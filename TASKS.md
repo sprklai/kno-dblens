@@ -532,6 +532,7 @@ sqlparser = "0.52"
 **Tests**: 17/17 passed ✅
 
 **Features**:
+
 - SQL parsing with sqlparser-rs (SQLite dialect)
 - Read-only query validation (SELECT only)
 - Query structure extraction (tables, joins, filters, aggregations)
@@ -542,6 +543,7 @@ sqlparser = "0.52"
 - Confidence scoring
 
 **API Compatibility**:
+
 - Fixed sqlparser v0.52 API changes for `order_by` and `group_by` fields
 
 ---
@@ -571,6 +573,7 @@ sqlparser = "0.52"
 **Tests**: 6/6 passed ✅
 
 **Features**:
+
 - Database overview generation
 - Key entity identification
 - Exploration path suggestions
@@ -610,6 +613,7 @@ lru = "0.12"
 **Tests**: 8/8 passed ✅
 
 **Features**:
+
 - Two-tier caching (in-memory LRU + persistent KnowledgeStore)
 - Configurable cache size (default 1000 entries)
 - Cache statistics tracking (hits, misses, hit rate)
@@ -621,20 +625,22 @@ lru = "0.12"
 
 ## Phase 3: Frontend UI (React + TypeScript)
 
-### 3.1 Connection Management
+### 3.1 Connection Management ✅
 
 #### ConnectionDialog Component
 
-- [ ] Create connection dialog UI
-- [ ] Add SQLite file picker
-- [ ] Add "Browse" button for file selection
-- [ ] Add "Test Connection" button
+- [x] Create connection dialog UI
+- [x] Add SQLite file picker
+- [x] Add "Browse" button for file selection
+- [x] Add "Test Connection" button
 - [ ] Add "Recent Files" list
-- [ ] Implement connection testing
-- [ ] Implement form validation
-- [ ] Add error handling and display
+- [x] Implement connection testing
+- [x] Implement form validation
+- [x] Add error handling and display
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/ConnectionDialog.tsx`
 - `src/components/SQLiteFilePicker.tsx`
@@ -643,14 +649,16 @@ lru = "0.12"
 
 #### WorkspaceSwitcher Component
 
-- [ ] Create workspace switcher dropdown
-- [ ] Display workspace list
-- [ ] Show active workspace indicator
-- [ ] Add "New Connection" action
-- [ ] Add "Delete Workspace" action
-- [ ] Implement workspace switching
+- [x] Create workspace switcher dropdown
+- [x] Display workspace list
+- [x] Show active workspace indicator
+- [x] Add "New Connection" action
+- [x] Add "Delete Workspace" action
+- [x] Implement workspace switching
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/WorkspaceSwitcher.tsx`
 
@@ -658,31 +666,35 @@ lru = "0.12"
 
 #### ConnectionStatus Component
 
-- [ ] Create connection status indicator
-- [ ] Show connected/disconnected state
-- [ ] Show read-only mode indicator
-- [ ] Show database name
-- [ ] Add disconnect action
+- [x] Create connection status indicator
+- [x] Show connected/disconnected state
+- [x] Show read-only mode indicator
+- [x] Show database name
+- [x] Add disconnect action
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/ConnectionStatus.tsx`
 
 ---
 
-### 3.2 Schema Explorer
+### 3.2 Schema Explorer ✅
 
 #### SchemaTree Component
 
-- [ ] Create tree view component
-- [ ] Display tables, views, indexes
-- [ ] Implement expand/collapse for columns
-- [ ] Add search and filtering
+- [x] Create tree view component
+- [x] Display tables, views, indexes
+- [x] Implement expand/collapse for columns
+- [x] Add search and filtering
 - [ ] Add context menu ("Explain This", "View Details")
 - [ ] Implement lazy loading for large schemas
-- [ ] Add icons for different entity types
+- [x] Add icons for different entity types
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/SchemaTree.tsx`
 - `src/components/SchemaTreeNode.tsx`
@@ -692,14 +704,16 @@ lru = "0.12"
 
 #### TableDetailPanel Component
 
-- [ ] Create table detail panel
-- [ ] Display column list with types and constraints
-- [ ] Display relationships (incoming/outgoing)
-- [ ] Display lightweight statistics (row count, size)
-- [ ] Add "Explain Table" button
-- [ ] Display table metadata (created date, comment)
+- [x] Create table detail panel
+- [x] Display column list with types and constraints
+- [x] Display relationships (incoming/outgoing)
+- [x] Display lightweight statistics (row count, size)
+- [x] Add "Explain Table" button
+- [x] Display table metadata (created date, comment)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/TableDetailPanel.tsx`
 - `src/components/ColumnList.tsx`
@@ -709,23 +723,27 @@ lru = "0.12"
 
 #### RelationshipGraph Component
 
-- [ ] Integrate `react-flow` for graph visualization
-- [ ] Display tables as nodes
-- [ ] Display relationships as edges
-- [ ] Add node selection and highlighting
-- [ ] Add zoom and pan controls
-- [ ] Add layout algorithm (hierarchical, force-directed)
-- [ ] Add edge labels (cardinality)
+- [x] Integrate `reactflow` for graph visualization
+- [x] Display tables as nodes
+- [x] Display relationships as edges
+- [x] Add node selection and highlighting
+- [x] Add zoom and pan controls
+- [x] Add layout algorithm (grid-based)
+- [x] Add edge labels (cardinality)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/RelationshipGraph.tsx`
 
-**Dependencies to Add**:
+**Dependencies Added**:
 
 ```json
-"reactflow": "^11.11.0"
+"reactflow": "^11.11.4"
 ```
+
+**Documentation**: See [docs/PHASE_3.2_SCHEMA_EXPLORER.md](docs/PHASE_3.2_SCHEMA_EXPLORER.md)
 
 ---
 

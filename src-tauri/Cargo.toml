@@ -44,6 +44,7 @@ eventsource-stream = "0.2"
 bytes = "1.5"
 sqlparser = "0.52"
 lru = "0.12"
+regex = "1.10"
 
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]

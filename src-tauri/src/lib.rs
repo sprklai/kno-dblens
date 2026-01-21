@@ -46,6 +46,12 @@ pub fn run() {
             commands::workspace::delete_workspace_command,
             commands::workspace::test_connection_command,
             commands::workspace::disconnect_workspace_command,
+            commands::schema::get_schema_metadata_command,
+            commands::schema::get_table_details_command,
+            commands::schema::get_relationships_command,
+            commands::explanation::explain_table_command,
+            commands::explanation::explain_column_command,
+            commands::explanation::explain_relationship_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]
