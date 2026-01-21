@@ -1,8 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
-
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+
+// Create context first
+const DialogContext = React.createContext<{
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}>({
+    open: false,
+    onOpenChange: () => { },
+});
 
 interface DialogProps {
     open?: boolean;
@@ -30,16 +38,6 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         </DialogContext.Provider>
     );
 }
-
-const DialogContext = React.createContext<{
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-}>({
-    open: false,
-    onOpenChange: () => { },
-});
-
-import React from "react";
 
 export function DialogTrigger({ children, asChild }: { children: ReactNode; asChild?: boolean }) {
     const { onOpenChange } = React.useContext(DialogContext);
