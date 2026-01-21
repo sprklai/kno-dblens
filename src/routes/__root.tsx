@@ -1,6 +1,8 @@
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { Component, ErrorInfo, ReactNode, useEffect } from "react";
 
+import { ConnectionStatus } from "@/components/ConnectionStatus";
+import { WorkspaceSwitcherSimple } from "@/components/WorkspaceSwitcherSimple";
 import { Sidebar } from "@/components/ui/sidebar";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -8,7 +10,7 @@ export const Route = createRootRoute({
   component: RootLayout,
 });
 
-// Error boundary for workspace components
+// Error boundary
 class WorkspaceErrorBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { hasError: boolean; error: Error | null }
@@ -23,40 +25,38 @@ class WorkspaceErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Workspace component error:", error, errorInfo);
+    console.error("Component error:", error, errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
-      console.error("Rendering fallback due to error:", this.state.error);
+      console.error("Error boundary triggered:", this.state.error);
       return this.props.fallback;
     }
-
     return this.props.children;
   }
 }
 
-// Safe workspace components wrapper
 function WorkspaceHeader() {
   const loadWorkspaces = useWorkspaceStore((state) => state.loadWorkspaces);
-  const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
 
   useEffect(() => {
-    // Load workspaces in background
-    loadWorkspaces().catch((err) => {
-      console.error("Failed to load workspaces:", err);
-    });
+    loadWorkspaces().catch((err) => console.error("Failed to load workspaces:", err));
   }, [loadWorkspaces]);
 
   return (
     <div className="flex items-center gap-4">
-      <div className="text-sm text-muted-foreground">
-        {workspaces.length === 0 ? "No workspaces" : `${workspaces.length} workspace(s)`}
-      </div>
-      <div className="rounded-full border px-2.5 py-0.5 text-xs font-semibold">
-        {connectionStatus === "connected" ? "✓ Connected" : "○ Disconnected"}
-      </div>
+      <WorkspaceErrorBoundary
+        fallback={<div className="text-sm text-muted-foreground">Switcher unavailable</div>}
+      >
+        <WorkspaceSwitcherSimple />
+      </WorkspaceErrorBoundary>
+
+      <WorkspaceErrorBoundary
+        fallback={<div className="text-sm text-muted-foreground">Status unavailable</div>}
+      >
+        <ConnectionStatus />
+      </WorkspaceErrorBoundary>
     </div>
   );
 }
@@ -71,11 +71,7 @@ function RootLayout() {
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
           <div className="text-sm font-medium">DBLens</div>
-          <WorkspaceErrorBoundary
-            fallback={<div className="text-sm text-muted-foreground">Workspace unavailable</div>}
-          >
-            <WorkspaceHeader />
-          </WorkspaceErrorBoundary>
+          <WorkspaceHeader />
         </div>
         <div className="flex-1 overflow-auto p-4 pt-6 md:p-6">
           <Outlet />
