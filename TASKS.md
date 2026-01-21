@@ -1,0 +1,938 @@
+# Database Comprehension Tool - Implementation Tasks
+
+> [!NOTE]
+> **Application Name**: TBD - Final name to be decided.
+>
+> **MVP Scope**: SQLite database support with cloud-first AI via Vercel AI Gateway.
+> PostgreSQL, MySQL, SSH tunnels, and local LLM support deferred to post-MVP.
+
+## Phase 1: Backend Infrastructure (Rust)
+
+### 1.1 Database Provider Abstraction
+- [ ] Design `DatabaseProvider` trait interface
+- [ ] Define metadata structures (`TableMetadata`, `ColumnMetadata`, `RelationshipMetadata`, etc.)
+- [ ] Create `ConnectionConfig` for SQLite
+- [ ] Implement provider factory pattern
+- [ ] Add connection pool management
+- [ ] Create error types for database operations
+
+**Files to Create**:
+- `src-tauri/src/database/provider.rs` - Core trait definition
+- `src-tauri/src/database/metadata.rs` - Metadata structures
+- `src-tauri/src/database/config.rs` - Connection configuration
+- `src-tauri/src/database/pool.rs` - Connection pool management
+- `src-tauri/src/database/error.rs` - Database-specific errors (extend existing)
+
+**Dependencies to Add**:
+```toml
+# SQLite already available via Diesel
+async-trait = "0.1"
+```
+
+---
+
+### 1.2 SQLite Provider (MVP)
+- [ ] Implement `SQLiteProvider` struct (leverage existing Diesel)
+- [ ] Implement connection lifecycle methods
+- [ ] Query `sqlite_master` for table metadata
+- [ ] Query `PRAGMA table_info` for column metadata
+- [ ] Query `PRAGMA foreign_key_list` for relationships
+- [ ] Query `PRAGMA index_list` for indexes
+- [ ] Implement lightweight statistics gathering
+- [ ] Handle SQLite-specific features (no schema, limited constraints)
+- [ ] Add read-only mode enforcement (`PRAGMA query_only = ON`)
+
+**Files to Create**:
+- `src-tauri/src/database/providers/sqlite.rs`
+
+**Tests to Write**:
+- Connection lifecycle (connect, disconnect, reconnect)
+- Schema introspection accuracy
+- Read-only validation
+- Error handling (file not found, permissions)
+
+---
+
+### 1.3 Schema Introspection Engine
+- [ ] Design `IntrospectionService` struct
+- [ ] Implement `analyze_schema()` method
+- [ ] Infer table roles (transactional, config, audit, junction)
+  - Detect junction tables (two FK columns only)
+  - Detect audit tables (`created_at`, `updated_at` patterns)
+  - Detect config tables (low row count, no timestamps)
+- [ ] Infer column semantics
+  - Identify primary keys and foreign keys
+  - Detect timestamps (`created_at`, `updated_at`, `deleted_at`)
+  - Detect soft deletes (`deleted_at`, `is_deleted`)
+  - Detect status/enum columns (limited distinct values)
+  - Detect user tracking (`created_by`, `updated_by`)
+- [ ] Infer implicit relationships
+  - Pattern matching (`user_id` → `users.id`)
+  - Naming convention detection
+- [ ] Detect naming conventions and patterns
+- [ ] Create `SchemaSnapshot` structure
+
+**Files to Create**:
+- `src-tauri/src/services/introspection.rs`
+- `src-tauri/src/services/schema_snapshot.rs`
+
+---
+
+### 1.4 Schema Fingerprinting & Change Detection
+- [ ] Design `SchemaFingerprint` struct
+- [ ] Implement fingerprint computation (hash of schema structure)
+- [ ] Implement table-level fingerprinting
+- [ ] Implement `SchemaDiff` structure
+- [ ] Implement diff algorithm (added/removed/modified tables/columns)
+- [ ] Add change detection service
+- [ ] Implement cache invalidation based on fingerprint
+
+**Files to Create**:
+- `src-tauri/src/services/schema_fingerprint.rs`
+- `src-tauri/src/services/schema_diff.rs`
+
+---
+
+### 1.5 Workspace Management
+- [ ] Design `Workspace` struct
+- [ ] Implement `WorkspaceManager` service
+- [ ] Implement `create_workspace()`
+- [ ] Implement `list_workspaces()`
+- [ ] Implement `switch_workspace()`
+- [ ] Implement `delete_workspace()`
+- [ ] Add workspace isolation logic
+- [ ] Integrate with database provider lifecycle
+
+**Files to Create**:
+- `src-tauri/src/services/workspace.rs`
+
+---
+
+### 1.6 Knowledge Store
+- [ ] Design `KnowledgeStore` service
+- [ ] Implement `save_explanation()`
+- [ ] Implement `get_explanation()`
+- [ ] Implement `save_annotation()`
+- [ ] Implement `get_annotations()`
+- [ ] Implement cache invalidation by fingerprint
+- [ ] Add explanation versioning
+
+**Files to Create**:
+- `src-tauri/src/services/knowledge_store.rs`
+
+---
+
+### 1.7 Credential Store
+- [ ] Design `CredentialStore` service
+- [ ] Integrate OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
+- [ ] Implement `save_credentials()` (for Vercel AI Gateway API key)
+- [ ] Implement `get_credentials()`
+- [ ] Implement `delete_credentials()`
+- [ ] Add encryption for credentials in memory
+- [ ] Implement secure credential clearing
+
+**Files to Create**:
+- `src-tauri/src/services/credential_store.rs`
+
+**Dependencies to Add**:
+```toml
+keyring = "2.3"
+```
+
+---
+
+### 1.8 Database Migrations
+- [ ] Create migration for `workspaces` table
+- [ ] Create migration for `schema_snapshots` table
+- [ ] Create migration for `explanations` table
+- [ ] Create migration for `user_annotations` table
+- [ ] Add indexes for performance
+- [ ] Update `schema.rs` with new tables
+
+**Files to Create**:
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_workspaces/up.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_workspaces/down.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_schema_snapshots/up.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_schema_snapshots/down.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_explanations/up.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_explanations/down.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_user_annotations/up.sql`
+- `src-tauri/migrations/YYYY-MM-DD-HHMMSS_create_user_annotations/down.sql`
+
+**Files to Modify**:
+- `src-tauri/src/database/schema.rs`
+- `src-tauri/src/database/models/mod.rs`
+
+---
+
+## Phase 2: AI Integration (Rust)
+
+### 2.1 LLM Provider Abstraction
+- [ ] Design `LLMProvider` trait
+- [ ] Define `CompletionRequest` and `CompletionResponse` structures
+- [ ] Define `Message` structure (role, content)
+- [ ] Implement provider factory pattern
+- [ ] Add context window management
+- [ ] Add token counting utilities
+- [ ] Implement streaming response handling
+
+**Files to Create**:
+- `src-tauri/src/ai/provider.rs`
+- `src-tauri/src/ai/types.rs`
+- `src-tauri/src/ai/context.rs`
+
+---
+
+### 2.2 Vercel AI Gateway Provider (MVP)
+- [ ] Implement `VercelAIGatewayProvider` struct
+- [ ] Implement API client using `reqwest`
+- [ ] Implement completion method (OpenAI-compatible chat completions API)
+- [ ] Implement streaming method
+- [ ] Add API key configuration
+- [ ] Add model selection (openai/gpt-4, anthropic/claude-sonnet-4.5, xai/grok-4, etc.)
+- [ ] Implement error handling and retries
+- [ ] Add rate limiting
+- [ ] Support Vercel AI Gateway features:
+  - Automatic failovers
+  - Spend monitoring
+  - BYOK (Bring Your Own Key)
+
+**Files to Create**:
+- `src-tauri/src/ai/providers/vercel_gateway.rs`
+
+**Dependencies to Add**:
+```toml
+reqwest = { version = "0.12", features = ["json", "stream"] }
+tokio = { version = "1", features = ["full"] }
+```
+
+**API Details**:
+- Base URL: `https://ai-gateway.vercel.sh/v1`
+- Compatible with OpenAI SDK format
+- Model format: `provider/model-name` (e.g., `anthropic/claude-sonnet-4.5`)
+- Authentication: Bearer token in `Authorization` header
+
+---
+
+### 2.3 Prompt Template System
+- [ ] Design prompt template structure
+- [ ] Create templates for schema interpretation
+- [ ] Create templates for relationship inference
+- [ ] Create templates for query explanation
+- [ ] Create templates for onboarding synthesis
+- [ ] Implement template rendering with context
+- [ ] Add multi-stage prompting support
+
+**Files to Create**:
+- `src-tauri/src/ai/prompts/mod.rs`
+- `src-tauri/src/ai/prompts/schema.rs`
+- `src-tauri/src/ai/prompts/relationship.rs`
+- `src-tauri/src/ai/prompts/query.rs`
+- `src-tauri/src/ai/prompts/onboarding.rs`
+
+---
+
+### 2.4 Schema Interpretation Agent
+- [ ] Design `SchemaInterpretationAgent` struct
+- [ ] Implement `explain_table()` method
+  - Stage 1: Extract patterns (naming, column types, constraints)
+  - Stage 2: Infer semantic role
+  - Stage 3: Synthesize explanation
+  - Stage 4: Link to evidence
+- [ ] Implement `explain_column()` method
+- [ ] Add confidence scoring
+- [ ] Implement explanation caching
+- [ ] Add uncertainty quantification
+
+**Files to Create**:
+- `src-tauri/src/ai/agents/schema_agent.rs`
+
+---
+
+### 2.5 Relationship Inference Agent
+- [ ] Design `RelationshipInferenceAgent` struct
+- [ ] Implement `explain_relationship()` method
+- [ ] Explain cardinality (one-to-one, one-to-many, many-to-many)
+- [ ] Describe lifecycle (cascade, restrict)
+- [ ] Infer business meaning
+- [ ] Add confidence scoring for inferred relationships
+
+**Files to Create**:
+- `src-tauri/src/ai/agents/relationship_agent.rs`
+
+---
+
+### 2.6 Query Explanation Agent
+- [ ] Design `QueryExplanationAgent` struct
+- [ ] Integrate SQL parser (`sqlparser-rs`)
+- [ ] Implement `explain_query()` method
+  - Parse SQL (read-only validation)
+  - Identify tables, joins, filters, aggregations
+  - Explain semantic intent
+  - Describe expected behavior
+- [ ] Implement `compare_queries()` method
+  - Structural diff
+  - Semantic diff
+  - Behavior differences
+- [ ] Add query validation (reject non-SELECT)
+
+**Files to Create**:
+- `src-tauri/src/ai/agents/query_agent.rs`
+
+**Dependencies to Add**:
+```toml
+sqlparser = "0.52"
+```
+
+---
+
+### 2.7 Onboarding Documentation Synthesis Agent
+- [ ] Design `OnboardingAgent` struct
+- [ ] Implement `generate_overview()` method
+- [ ] Identify key entities (high relationship count, central tables)
+- [ ] Detect common patterns (soft deletes, auditing, versioning)
+- [ ] Generate quick start guide
+- [ ] Suggest exploration paths
+- [ ] Format as markdown
+
+**Files to Create**:
+- `src-tauri/src/ai/agents/onboarding_agent.rs`
+
+---
+
+### 2.8 Explanation Cache
+- [ ] Design `ExplanationCache` struct
+- [ ] Implement cache storage (in-memory + persistent)
+- [ ] Implement cache retrieval with fingerprint validation
+- [ ] Implement cache invalidation
+- [ ] Add cache statistics (hit rate, size)
+
+**Files to Create**:
+- `src-tauri/src/ai/cache.rs`
+
+---
+
+## Phase 3: Frontend UI (React + TypeScript)
+
+### 3.1 Connection Management
+
+#### ConnectionDialog Component
+- [ ] Create connection dialog UI
+- [ ] Add SQLite file picker
+- [ ] Add "Browse" button for file selection
+- [ ] Add "Test Connection" button
+- [ ] Add "Recent Files" list
+- [ ] Implement connection testing
+- [ ] Implement form validation
+- [ ] Add error handling and display
+
+**Files to Create**:
+- `src/components/ConnectionDialog.tsx`
+- `src/components/SQLiteFilePicker.tsx`
+
+---
+
+#### WorkspaceSwitcher Component
+- [ ] Create workspace switcher dropdown
+- [ ] Display workspace list
+- [ ] Show active workspace indicator
+- [ ] Add "New Connection" action
+- [ ] Add "Delete Workspace" action
+- [ ] Implement workspace switching
+
+**Files to Create**:
+- `src/components/WorkspaceSwitcher.tsx`
+
+---
+
+#### ConnectionStatus Component
+- [ ] Create connection status indicator
+- [ ] Show connected/disconnected state
+- [ ] Show read-only mode indicator
+- [ ] Show database name
+- [ ] Add disconnect action
+
+**Files to Create**:
+- `src/components/ConnectionStatus.tsx`
+
+---
+
+### 3.2 Schema Explorer
+
+#### SchemaTree Component
+- [ ] Create tree view component
+- [ ] Display tables, views, indexes
+- [ ] Implement expand/collapse for columns
+- [ ] Add search and filtering
+- [ ] Add context menu ("Explain This", "View Details")
+- [ ] Implement lazy loading for large schemas
+- [ ] Add icons for different entity types
+
+**Files to Create**:
+- `src/components/SchemaTree.tsx`
+- `src/components/SchemaTreeNode.tsx`
+- `src/components/SchemaSearch.tsx`
+
+---
+
+#### TableDetailPanel Component
+- [ ] Create table detail panel
+- [ ] Display column list with types and constraints
+- [ ] Display relationships (incoming/outgoing)
+- [ ] Display lightweight statistics (row count, size)
+- [ ] Add "Explain Table" button
+- [ ] Display table metadata (created date, comment)
+
+**Files to Create**:
+- `src/components/TableDetailPanel.tsx`
+- `src/components/ColumnList.tsx`
+- `src/components/RelationshipList.tsx`
+
+---
+
+#### RelationshipGraph Component
+- [ ] Integrate `react-flow` for graph visualization
+- [ ] Display tables as nodes
+- [ ] Display relationships as edges
+- [ ] Add node selection and highlighting
+- [ ] Add zoom and pan controls
+- [ ] Add layout algorithm (hierarchical, force-directed)
+- [ ] Add edge labels (cardinality)
+
+**Files to Create**:
+- `src/components/RelationshipGraph.tsx`
+
+**Dependencies to Add**:
+```json
+"reactflow": "^11.11.0"
+```
+
+---
+
+### 3.3 Explanation Interface
+
+#### ExplanationPanel Component
+- [ ] Create explanation panel
+- [ ] Display explanation text with markdown support
+- [ ] Display evidence citations (clickable links to schema elements)
+- [ ] Display confidence indicator
+- [ ] Add user annotation input
+- [ ] Add "Export to Markdown" button
+- [ ] Implement loading and error states
+
+**Files to Create**:
+- `src/components/ExplanationPanel.tsx`
+- `src/components/EvidenceCitation.tsx`
+- `src/components/ConfidenceIndicator.tsx`
+- `src/components/AnnotationInput.tsx`
+
+---
+
+### 3.4 Query Understanding
+
+#### QueryInput Component
+- [ ] Integrate CodeMirror for SQL editing
+- [ ] Add SQL syntax highlighting
+- [ ] Add autocomplete (table and column names)
+- [ ] Add "Explain Query" button
+- [ ] Add query history dropdown
+- [ ] Implement query validation (read-only check)
+
+**Files to Create**:
+- `src/components/QueryInput.tsx`
+
+**Dependencies to Add**:
+```json
+"@codemirror/lang-sql": "^6.7.0",
+"@codemirror/state": "^6.4.0",
+"@codemirror/view": "^6.26.0",
+"@uiw/react-codemirror": "^4.21.0"
+```
+
+---
+
+#### QueryExplanationView Component
+- [ ] Create query explanation view
+- [ ] Display query structure (tables, joins, filters, aggregations)
+- [ ] Display semantic explanation
+- [ ] Display expected behavior
+- [ ] Add visual query plan (optional)
+
+**Files to Create**:
+- `src/components/QueryExplanationView.tsx`
+- `src/components/QueryStructure.tsx`
+
+---
+
+#### QueryComparisonView Component
+- [ ] Create query comparison view
+- [ ] Display side-by-side query editor
+- [ ] Display structural diff
+- [ ] Display semantic diff
+- [ ] Highlight differences
+
+**Files to Create**:
+- `src/components/QueryComparisonView.tsx`
+
+---
+
+### 3.5 Onboarding Dashboard
+
+#### OnboardingDashboard Component
+- [ ] Create onboarding dashboard
+- [ ] Display database overview summary
+- [ ] Display key entities list
+- [ ] Display common patterns detected
+- [ ] Display quick start guide
+- [ ] Add "Export Documentation" button
+- [ ] Add "Regenerate" button
+
+**Files to Create**:
+- `src/components/OnboardingDashboard.tsx`
+- `src/components/KeyEntitiesList.tsx`
+- `src/components/PatternsList.tsx`
+- `src/components/QuickStartGuide.tsx`
+
+---
+
+### 3.6 Settings
+
+#### SettingsDialog Component (Extend Existing)
+- [ ] Add "AI Provider" section
+- [ ] Add Vercel AI Gateway API key input
+- [ ] Add model selector (fetch available models from Vercel AI Gateway)
+- [ ] Add "Test Connection" button
+- [ ] Add explanation verbosity slider
+- [ ] Add privacy controls
+- [ ] Add cache management section
+
+**Files to Modify**:
+- `src/components/SettingsDialog.tsx`
+
+**Files to Create**:
+- `src/components/settings/VercelAISettings.tsx`
+- `src/components/settings/PrivacySettings.tsx`
+
+---
+
+### 3.7 State Management
+
+#### Workspace Store
+- [ ] Create Zustand store for workspace state
+- [ ] Add workspace list state
+- [ ] Add active workspace state
+- [ ] Add workspace switching actions
+- [ ] Add workspace creation/deletion actions
+
+**Files to Create**:
+- `src/stores/workspaceStore.ts`
+
+---
+
+#### Schema Store
+- [ ] Create Zustand store for schema state
+- [ ] Add schema snapshot state
+- [ ] Add selected table state
+- [ ] Add search query state
+- [ ] Add schema loading state
+
+**Files to Create**:
+- `src/stores/schemaStore.ts`
+
+---
+
+#### Explanation Store
+- [ ] Create Zustand store for explanation state
+- [ ] Add explanation cache state
+- [ ] Add loading state
+- [ ] Add error state
+- [ ] Add annotation state
+
+**Files to Create**:
+- `src/stores/explanationStore.ts`
+
+---
+
+### 3.8 Routing
+
+#### Routes
+- [ ] Create `/` route (onboarding dashboard or connection dialog)
+- [ ] Create `/workspace/:id` route (schema explorer)
+- [ ] Create `/workspace/:id/table/:table` route (table details)
+- [ ] Create `/workspace/:id/query` route (query understanding)
+- [ ] Create `/workspace/:id/onboarding` route (onboarding dashboard)
+- [ ] Create `/settings` route (settings dialog)
+
+**Files to Create**:
+- `src/routes/index.tsx`
+- `src/routes/workspace.$id.tsx`
+- `src/routes/workspace.$id.table.$table.tsx`
+- `src/routes/workspace.$id.query.tsx`
+- `src/routes/workspace.$id.onboarding.tsx`
+
+---
+
+## Phase 4: IPC Commands (Tauri)
+
+### 4.1 Database Commands
+- [ ] Implement `connect_database` command
+- [ ] Implement `disconnect_database` command
+- [ ] Implement `list_workspaces` command
+- [ ] Implement `delete_workspace` command
+- [ ] Implement `test_connection` command
+
+**Files to Create**:
+- `src-tauri/src/commands/database_commands.rs`
+
+---
+
+### 4.2 Schema Commands
+- [ ] Implement `get_schema` command
+- [ ] Implement `get_table_details` command
+- [ ] Implement `search_schema` command
+- [ ] Implement `get_relationships` command
+
+**Files to Create**:
+- `src-tauri/src/commands/schema_commands.rs`
+
+---
+
+### 4.3 Explanation Commands
+- [ ] Implement `explain_table` command
+- [ ] Implement `explain_column` command
+- [ ] Implement `explain_relationship` command
+- [ ] Implement `explain_query` command
+- [ ] Implement `compare_queries` command
+
+**Files to Create**:
+- `src-tauri/src/commands/explanation_commands.rs`
+
+---
+
+### 4.4 Onboarding Commands
+- [ ] Implement `generate_onboarding_summary` command
+
+**Files to Create**:
+- `src-tauri/src/commands/onboarding_commands.rs`
+
+---
+
+### 4.5 Knowledge Commands
+- [ ] Implement `save_annotation` command
+- [ ] Implement `get_annotations` command
+- [ ] Implement `clear_cache` command
+
+**Files to Create**:
+- `src-tauri/src/commands/knowledge_commands.rs`
+
+---
+
+### 4.6 LLM Commands
+- [ ] Implement `configure_llm_provider` command
+- [ ] Implement `test_llm_provider` command
+- [ ] Implement `get_llm_provider_config` command
+
+**Files to Create**:
+- `src-tauri/src/commands/llm_commands.rs`
+
+---
+
+### 4.7 Command Registration
+- [ ] Register all commands in `lib.rs`
+- [ ] Add state management for commands
+- [ ] Implement error handling and serialization
+
+**Files to Modify**:
+- `src-tauri/src/lib.rs`
+- `src-tauri/src/commands/mod.rs`
+
+---
+
+## Phase 5: Testing
+
+### 5.1 Backend Unit Tests
+
+#### Database Provider Tests
+- [ ] Test SQLite connection lifecycle
+- [ ] Test SQLite schema introspection
+- [ ] Test SQLite read-only validation
+- [ ] Test error handling (file not found, permissions)
+
+**Files to Create**:
+- `src-tauri/src/database/providers/sqlite_test.rs`
+
+---
+
+#### Schema Introspection Tests
+- [ ] Test table role inference
+- [ ] Test column semantic inference
+- [ ] Test implicit relationship inference
+- [ ] Test schema fingerprinting
+- [ ] Test change detection
+
+**Files to Create**:
+- `src-tauri/src/services/introspection_test.rs`
+- `src-tauri/src/services/schema_fingerprint_test.rs`
+
+---
+
+#### LLM Provider Tests
+- [ ] Test Vercel AI Gateway provider (mock responses)
+- [ ] Test context window management
+- [ ] Test streaming response handling
+- [ ] Test model selection
+- [ ] Test error handling and retries
+
+**Files to Create**:
+- `src-tauri/src/ai/providers/vercel_gateway_test.rs`
+
+---
+
+#### Agent Tests
+- [ ] Test schema interpretation agent (mock LLM)
+- [ ] Test relationship inference agent (mock LLM)
+- [ ] Test query explanation agent (SQL parsing)
+- [ ] Test onboarding agent (mock LLM)
+- [ ] Test evidence linking
+
+**Files to Create**:
+- `src-tauri/src/ai/agents/schema_agent_test.rs`
+- `src-tauri/src/ai/agents/relationship_agent_test.rs`
+- `src-tauri/src/ai/agents/query_agent_test.rs`
+- `src-tauri/src/ai/agents/onboarding_agent_test.rs`
+
+---
+
+### 5.2 Backend Integration Tests
+
+#### End-to-End Connection Flow
+- [ ] Set up Docker Compose for test SQLite databases
+- [ ] Test SQLite connection and introspection
+- [ ] Test schema change detection
+- [ ] Test explanation generation (with mock LLM)
+- [ ] Test caching behavior
+
+**Files to Create**:
+- `src-tauri/tests/integration_sqlite.rs`
+- `src-tauri/tests/docker-compose.yml`
+- `src-tauri/tests/fixtures/sample_schema.sql`
+
+---
+
+#### Multi-Workspace Tests
+- [ ] Test creating multiple workspaces
+- [ ] Test switching between workspaces
+- [ ] Test workspace isolation
+- [ ] Test deleting workspace and cleanup
+
+**Files to Create**:
+- `src-tauri/tests/integration_workspace.rs`
+
+---
+
+### 5.3 Frontend Tests
+
+#### Component Tests
+- [ ] Test ConnectionDialog form validation
+- [ ] Test SchemaTree rendering and search
+- [ ] Test ExplanationPanel display
+- [ ] Test QueryInput syntax highlighting
+- [ ] Test WorkspaceSwitcher
+
+**Files to Create**:
+- `src/__tests__/ConnectionDialog.test.tsx`
+- `src/__tests__/SchemaTree.test.tsx`
+- `src/__tests__/ExplanationPanel.test.tsx`
+- `src/__tests__/QueryInput.test.tsx`
+- `src/__tests__/WorkspaceSwitcher.test.tsx`
+
+---
+
+### 5.4 Manual Testing
+
+#### Test Database Setup
+- [ ] Create SQLite test database with sample schema
+- [ ] Document test database setup
+
+**Files to Create**:
+- `tests/fixtures/sqlite_setup.sql`
+- `tests/MANUAL_TESTING.md`
+
+---
+
+#### Manual Test Scenarios
+- [ ] Test first-time connection (SQLite)
+- [ ] Test schema exploration
+- [ ] Test query explanation
+- [ ] Test Vercel AI Gateway integration
+- [ ] Test workspace switching
+- [ ] Test credential security
+- [ ] Test read-only validation
+
+---
+
+## Phase 6: Documentation
+
+### 6.1 Architecture Documentation
+- [ ] Document system architecture
+- [ ] Document component responsibilities
+- [ ] Document data flow
+- [ ] Document provider abstraction strategy
+- [ ] Document AI integration approach
+
+**Files to Create**:
+- `docs/ARCHITECTURE.md`
+
+---
+
+### 6.2 User Guide
+- [ ] Write getting started guide
+- [ ] Document connection setup
+- [ ] Document schema exploration
+- [ ] Document explanation features
+- [ ] Document query understanding
+- [ ] Document onboarding dashboard
+- [ ] Add screenshots and examples
+
+**Files to Create**:
+- `docs/USER_GUIDE.md`
+
+---
+
+### 6.3 API Reference
+- [ ] Document all IPC commands
+- [ ] Document request/response types
+- [ ] Document error codes
+- [ ] Add usage examples
+
+**Files to Create**:
+- `docs/API_REFERENCE.md`
+
+---
+
+### 6.4 Security Documentation
+- [ ] Document credential storage
+- [ ] Document read-only enforcement
+- [ ] Document local-first privacy
+- [ ] Document connection security
+- [ ] Add security best practices
+
+**Files to Create**:
+- `docs/SECURITY.md`
+
+---
+
+### 6.5 Developer Documentation
+- [ ] Document development setup
+- [ ] Document build process
+- [ ] Document testing strategy
+- [ ] Document contribution guidelines
+- [ ] Add code style guide
+
+**Files to Create**:
+- `docs/DEVELOPMENT.md`
+- `CONTRIBUTING.md`
+
+---
+
+## Phase 7: Polish & Optimization
+
+### 7.1 Performance Optimization
+- [ ] Profile schema introspection performance
+- [ ] Optimize large schema handling (lazy loading, pagination)
+- [ ] Optimize explanation caching
+- [ ] Optimize memory usage
+- [ ] Add performance benchmarks
+
+---
+
+### 7.2 UI/UX Refinements
+- [ ] Conduct usability testing
+- [ ] Refine UI based on feedback
+- [ ] Add keyboard shortcuts
+- [ ] Improve loading states and animations
+- [ ] Add empty states and error messages
+- [ ] Improve responsive design
+
+---
+
+### 7.3 Error Handling
+- [ ] Improve error messages (user-friendly)
+- [ ] Add error recovery mechanisms
+- [ ] Add retry logic for network failures
+- [ ] Add graceful degradation
+
+---
+
+### 7.4 Logging & Diagnostics
+- [ ] Add structured logging
+- [ ] Add diagnostic information
+- [ ] Add debug mode
+- [ ] Add telemetry (opt-in)
+
+---
+
+### 7.5 Accessibility
+- [ ] Conduct accessibility audit
+- [ ] Add ARIA labels
+- [ ] Improve keyboard navigation
+- [ ] Add screen reader support
+- [ ] Test with accessibility tools
+
+---
+
+## Phase 8: Deployment
+
+### 8.1 Build Configuration
+- [ ] Configure production builds
+- [ ] Optimize bundle size
+- [ ] Add code signing (macOS, Windows)
+- [ ] Configure auto-updates
+
+---
+
+### 8.2 Release Preparation
+- [ ] Create release checklist
+- [ ] Write release notes
+- [ ] Create installer packages (macOS, Windows, Linux)
+- [ ] Test installers on all platforms
+
+---
+
+### 8.3 Distribution
+- [ ] Publish to GitHub Releases
+- [ ] Create website/landing page
+- [ ] Write announcement blog post
+- [ ] Prepare demo video
+
+---
+
+## Estimated Timeline
+
+- **Phase 1**: 2-3 weeks (reduced scope: SQLite only)
+- **Phase 2**: 1-2 weeks (reduced scope: Vercel AI Gateway only)
+- **Phase 3**: 2-3 weeks
+- **Phase 4**: 1 week
+- **Phase 5**: 2 weeks
+- **Phase 6**: 1 week
+- **Phase 7**: 1 week
+- **Phase 8**: 1 week
+
+**Total**: 9-13 weeks for MVP (reduced from 12-16 weeks)
+
+---
+
+## Post-MVP Roadmap
+
+### Future Enhancements
+- [ ] PostgreSQL database support
+- [ ] MySQL database support
+- [ ] SSH tunnel support for remote databases
+- [ ] Local LLM support (llama.cpp)
+- [ ] Direct OpenAI/Anthropic provider integrations
+- [ ] Advanced relationship visualization
+- [ ] Schema versioning and history
+- [ ] Team collaboration features
+- [ ] Export to various formats (PDF, HTML)
+- [ ] Custom prompt templates
+- [ ] Plugin system for extensibility
