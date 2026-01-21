@@ -26,9 +26,14 @@ A local-first desktop application that helps users understand, explain, and onbo
   - Implicit relationship inference with confidence scoring
   - Naming convention and pattern detection
   - Docker-based test environment
+- ✅ **Phase 1.4**: Schema Fingerprinting & Change Detection ([docs](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md))
+  - SHA-256 cryptographic fingerprinting
+  - Table-level granularity for efficient cache invalidation
+  - Detailed schema diff computation
+  - Change detection with 100% test coverage
 
 ### In Progress
-- 🔄 **Phase 1.4**: Schema Fingerprinting & Change Detection
+- 🔄 **Phase 1.5**: Workspace Management
 
 ## Features (Planned)
 

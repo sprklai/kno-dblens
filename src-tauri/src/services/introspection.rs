@@ -524,7 +524,7 @@ mod tests {
     #[test]
     fn test_column_semantic_type_inference() {
         let config = IntrospectionConfig::default();
-        let fk_columns = HashSet::new();
+        let fk_columns: HashSet<String> = HashSet::new();
 
         // Test timestamp detection
         let created_at = ColumnMetadata {

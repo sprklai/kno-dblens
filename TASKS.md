@@ -109,18 +109,32 @@ tokio = { version = "1", features = ["sync"] }
 
 ---
 
-### 1.4 Schema Fingerprinting & Change Detection
-- [ ] Design `SchemaFingerprint` struct
-- [ ] Implement fingerprint computation (hash of schema structure)
-- [ ] Implement table-level fingerprinting
-- [ ] Implement `SchemaDiff` structure
-- [ ] Implement diff algorithm (added/removed/modified tables/columns)
-- [ ] Add change detection service
-- [ ] Implement cache invalidation based on fingerprint
+### 1.4 Schema Fingerprinting & Change Detection ✅
+- [x] Design `SchemaFingerprint` struct
+- [x] Implement fingerprint computation (hash of schema structure)
+- [x] Implement table-level fingerprinting
+- [x] Implement `SchemaDiff` structure
+- [x] Implement diff algorithm (added/removed/modified tables/columns)
+- [x] Add change detection service
+- [x] Implement cache invalidation based on fingerprint
 
-**Files to Create**:
-- `src-tauri/src/services/schema_fingerprint.rs`
-- `src-tauri/src/services/schema_diff.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+- `src-tauri/src/services/schema_fingerprint.rs` - SHA-256 fingerprinting service (285 lines)
+- `src-tauri/src/services/schema_diff.rs` - Schema diff computation (310 lines)
+
+**Files Modified**:
+- `src-tauri/src/services/mod.rs` - Added module exports
+- `src-tauri/Cargo.toml` - Added sha2 and hex dependencies
+
+**Documentation**: See [docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md)
+
+**Features**:
+- SHA-256 cryptographic hashing for deterministic fingerprints
+- Table-level granularity for efficient cache invalidation
+- Detailed diff computation (columns, indexes, constraints)
+- 100% test pass rate (6/6 tests)
 
 ---
 
