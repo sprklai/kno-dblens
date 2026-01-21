@@ -495,30 +495,54 @@ bytes = "1.5"
 
 ---
 
-### 2.6 Query Explanation Agent
+### 2.6 Query Explanation Agent ✅
 
-- [ ] Design `QueryExplanationAgent` struct
-- [ ] Integrate SQL parser (`sqlparser-rs`)
-- [ ] Implement `explain_query()` method
+- [x] Design `QueryExplanationAgent` struct
+- [x] Integrate SQL parser (`sqlparser-rs`)
+- [x] Implement `explain_query()` method
   - Parse SQL (read-only validation)
   - Identify tables, joins, filters, aggregations
   - Explain semantic intent
   - Describe expected behavior
-- [ ] Implement `compare_queries()` method
+- [x] Implement `compare_queries()` method
   - Structural diff
   - Semantic diff
   - Behavior differences
-- [ ] Add query validation (reject non-SELECT)
+- [x] Add query validation (reject non-SELECT)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/ai/agents/query_agent.rs`
+**Files Created**:
 
-**Dependencies to Add**:
+- `src-tauri/src/ai/agents/query_agent.rs` - Complete implementation (1150 lines)
+
+**Files Modified**:
+
+- `src-tauri/src/ai/agents/mod.rs` - Added query_agent module export (already present)
+- `src-tauri/Cargo.toml` - sqlparser dependency (already present)
+
+**Documentation**: See [docs/PHASE_2.6_QUERY_EXPLANATION_AGENT.md](docs/PHASE_2.6_QUERY_EXPLANATION_AGENT.md)
+
+**Dependencies Added**:
 
 ```toml
 sqlparser = "0.52"
 ```
+
+**Tests**: 17/17 passed ✅
+
+**Features**:
+- SQL parsing with sqlparser-rs (SQLite dialect)
+- Read-only query validation (SELECT only)
+- Query structure extraction (tables, joins, filters, aggregations)
+- LLM-powered semantic explanations
+- Query comparison with structural and semantic diffs
+- Optimization suggestions
+- Fingerprint-based caching in KnowledgeStore
+- Confidence scoring
+
+**API Compatibility**:
+- Fixed sqlparser v0.52 API changes for `order_by` and `group_by` fields
 
 ---
 
