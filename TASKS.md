@@ -261,19 +261,36 @@ zeroize = "1.7"
 
 ## Phase 2: AI Integration (Rust)
 
-### 2.1 LLM Provider Abstraction
-- [ ] Design `LLMProvider` trait
-- [ ] Define `CompletionRequest` and `CompletionResponse` structures
-- [ ] Define `Message` structure (role, content)
-- [ ] Implement provider factory pattern
-- [ ] Add context window management
-- [ ] Add token counting utilities
-- [ ] Implement streaming response handling
+### 2.1 LLM Provider Abstraction ✅
+- [x] Design `LLMProvider` trait
+- [x] Define `CompletionRequest` and `CompletionResponse` structures
+- [x] Define `Message` structure (role, content)
+- [x] Implement provider factory pattern
+- [x] Add context window management
+- [x] Add token counting utilities
+- [x] Implement streaming response handling
 
-**Files to Create**:
-- `src-tauri/src/ai/provider.rs`
-- `src-tauri/src/ai/types.rs`
-- `src-tauri/src/ai/context.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+- `src-tauri/src/ai/mod.rs` - Module exports
+- `src-tauri/src/ai/provider.rs` - LLMProvider trait and factory (90 lines)
+- `src-tauri/src/ai/types.rs` - Message types and structures (175 lines)
+- `src-tauri/src/ai/context.rs` - Context window management (176 lines)
+
+**Files Modified**:
+- `src-tauri/src/lib.rs` - Added `pub mod ai;` export
+- `src-tauri/Cargo.toml` - Added async-trait and futures dependencies
+
+**Documentation**: See [docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
+
+**Dependencies Added**:
+```toml
+async-trait = "0.1"
+futures = "0.3"
+```
+
+**Tests**: 7/7 passed ✅
 
 ---
 
@@ -283,13 +300,13 @@ zeroize = "1.7"
 - [ ] Implement completion method (OpenAI-compatible chat completions API)
 - [ ] Implement streaming method
 - [ ] Add API key configuration
-- [ ] Add model selection (openai/gpt-4, anthropic/claude-sonnet-4.5, xai/grok-4, etc.)
+- [ ] Add model selection (openai/gpt-4.1-mini, anthropic/claude-haiku-4.5, xai/grok-code-fast-1, google/gemini-3-flash, etc.)
 - [ ] Implement error handling and retries
 - [ ] Add rate limiting
 - [ ] Support Vercel AI Gateway features:
   - Automatic failovers
   - Spend monitoring
-  - BYOK (Bring Your Own Key)
+  - BYOK (Bring Your Own Key) - key is added to .env for now. need to implement the functionality to read, save, delete key securely from user.
 
 **Files to Create**:
 - `src-tauri/src/ai/providers/vercel_gateway.rs`
