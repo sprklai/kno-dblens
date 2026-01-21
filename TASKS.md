@@ -546,33 +546,76 @@ sqlparser = "0.52"
 
 ---
 
-### 2.7 Onboarding Documentation Synthesis Agent
+### 2.7 Onboarding Documentation Synthesis Agent ✅
 
-- [ ] Design `OnboardingAgent` struct
-- [ ] Implement `generate_overview()` method
-- [ ] Identify key entities (high relationship count, central tables)
-- [ ] Detect common patterns (soft deletes, auditing, versioning)
-- [ ] Generate quick start guide
-- [ ] Suggest exploration paths
-- [ ] Format as markdown
+- [x] Design `OnboardingAgent` struct
+- [x] Implement `generate_overview()` method
+- [x] Identify key entities (high relationship count, central tables)
+- [x] Detect common patterns (soft deletes, auditing, versioning)
+- [x] Generate quick start guide
+- [x] Suggest exploration paths
+- [x] Format as markdown
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/ai/agents/onboarding_agent.rs`
+**Files Created**:
+
+- `src-tauri/src/ai/agents/onboarding_agent.rs` - Complete implementation (700 lines)
+
+**Files Modified**:
+
+- `src-tauri/src/ai/agents/mod.rs` - Added module export
+
+**Documentation**: See [docs/PHASE_2.7_ONBOARDING_AGENT.md](docs/PHASE_2.7_ONBOARDING_AGENT.md)
+
+**Tests**: 6/6 passed ✅
+
+**Features**:
+- Database overview generation
+- Key entity identification
+- Exploration path suggestions
+- Quick start guide creation
+- Full onboarding documentation orchestration
+- Fingerprint-based caching via KnowledgeStore
 
 ---
 
-### 2.8 Explanation Cache
+### 2.8 Explanation Cache ✅
 
-- [ ] Design `ExplanationCache` struct
-- [ ] Implement cache storage (in-memory + persistent)
-- [ ] Implement cache retrieval with fingerprint validation
-- [ ] Implement cache invalidation
-- [ ] Add cache statistics (hit rate, size)
+- [x] Design `ExplanationCache` struct
+- [x] Implement cache storage (in-memory + persistent)
+- [x] Implement cache retrieval with fingerprint validation
+- [x] Implement cache invalidation
+- [x] Add cache statistics (hit rate, size)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/ai/cache.rs`
+**Files Created**:
+
+- `src-tauri/src/ai/cache.rs` - Complete implementation (600 lines)
+
+**Files Modified**:
+
+- `src-tauri/src/ai/mod.rs` - Added module export
+- `src-tauri/Cargo.toml` - Added lru dependency
+
+**Documentation**: See [docs/PHASE_2.8_EXPLANATION_CACHE.md](docs/PHASE_2.8_EXPLANATION_CACHE.md)
+
+**Dependencies Added**:
+
+```toml
+lru = "0.12"
+```
+
+**Tests**: 8/8 passed ✅
+
+**Features**:
+- Two-tier caching (in-memory LRU + persistent KnowledgeStore)
+- Configurable cache size (default 1000 entries)
+- Cache statistics tracking (hits, misses, hit rate)
+- Fingerprint-based invalidation
+- Thread-safe access with Arc<Mutex<...>>
+- Automatic LRU eviction
 
 ---
 
