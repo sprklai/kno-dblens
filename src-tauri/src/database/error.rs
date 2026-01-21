@@ -35,6 +35,9 @@ pub enum DbError {
     #[error("Unsupported operation: {0}")]
     Unsupported(String),
 
+    #[error("Serialization error: {0}")]
+    Serialization(String),
+
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
 }

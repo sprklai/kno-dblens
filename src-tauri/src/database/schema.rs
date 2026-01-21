@@ -17,3 +17,61 @@ diesel::table! {
         notify_activity -> Integer,
     }
 }
+
+diesel::table! {
+    workspaces (id) {
+        id -> Text,
+        name -> Text,
+        database_type -> Text,
+        connection_config -> Text,
+        created_at -> Text,
+        last_accessed -> Text,
+    }
+}
+
+diesel::table! {
+    schema_snapshots (id) {
+        id -> Text,
+        workspace_id -> Text,
+        fingerprint -> Text,
+        snapshot_data -> Text,
+        created_at -> Text,
+    }
+}
+
+diesel::table! {
+    explanations (id) {
+        id -> Text,
+        workspace_id -> Text,
+        entity_type -> Text,
+        entity_id -> Text,
+        explanation -> Text,
+        evidence -> Nullable<Text>,
+        confidence -> Nullable<Float>,
+        fingerprint -> Text,
+        created_at -> Text,
+    }
+}
+
+diesel::table! {
+    user_annotations (id) {
+        id -> Text,
+        workspace_id -> Text,
+        entity_id -> Text,
+        annotation -> Text,
+        created_at -> Text,
+    }
+}
+
+diesel::joinable!(schema_snapshots -> workspaces (workspace_id));
+diesel::joinable!(explanations -> workspaces (workspace_id));
+diesel::joinable!(user_annotations -> workspaces (workspace_id));
+
+diesel::allow_tables_to_appear_in_same_query!(
+    settings,
+    workspaces,
+    schema_snapshots,
+    explanations,
+    user_annotations,
+);
+

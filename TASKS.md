@@ -138,32 +138,63 @@ tokio = { version = "1", features = ["sync"] }
 
 ---
 
-### 1.5 Workspace Management
-- [ ] Design `Workspace` struct
-- [ ] Implement `WorkspaceManager` service
-- [ ] Implement `create_workspace()`
-- [ ] Implement `list_workspaces()`
-- [ ] Implement `switch_workspace()`
-- [ ] Implement `delete_workspace()`
-- [ ] Add workspace isolation logic
-- [ ] Integrate with database provider lifecycle
+### 1.5 Workspace Management ✅
+- [x] Design `Workspace` struct
+- [x] Implement `WorkspaceManager` service
+- [x] Implement `create_workspace()`
+- [x] Implement `list_workspaces()`
+- [x] Implement `switch_workspace()`
+- [x] Implement `delete_workspace()`
+- [x] Add workspace isolation logic
+- [x] Integrate with database provider lifecycle
 
-**Files to Create**:
-- `src-tauri/src/services/workspace.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+- `src-tauri/migrations/2026-01-21-054200_create_workspaces/` - Workspaces table migration
+- `src-tauri/migrations/2026-01-21-054300_create_schema_snapshots/` - Schema snapshots table migration
+- `src-tauri/src/database/models/workspace.rs` - Diesel models
+- `src-tauri/src/services/workspace.rs` - Workspace manager service (295 lines)
+
+**Files Modified**:
+- `src-tauri/src/database/schema.rs` - Added workspaces and schema_snapshots tables
+- `src-tauri/src/database/models/mod.rs` - Added workspace module export
+- `src-tauri/src/services/mod.rs` - Added workspace module export
+- `src-tauri/src/database/metadata.rs` - Added DatabaseType::from_str method
+- `src-tauri/src/database/error.rs` - Added Serialization error variant
+- `src-tauri/Cargo.toml` - Added uuid dependency
+
+**Documentation**: See [docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md](docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md)
+
+**Tests**: 3/3 passed ✅
 
 ---
 
-### 1.6 Knowledge Store
-- [ ] Design `KnowledgeStore` service
-- [ ] Implement `save_explanation()`
-- [ ] Implement `get_explanation()`
-- [ ] Implement `save_annotation()`
-- [ ] Implement `get_annotations()`
-- [ ] Implement cache invalidation by fingerprint
-- [ ] Add explanation versioning
+### 1.6 Knowledge Store ✅
+- [x] Design `KnowledgeStore` service
+- [x] Implement `save_explanation()`
+- [x] Implement `get_explanation()`
+- [x] Implement `save_annotation()`
+- [x] Implement `get_annotations()`
+- [x] Implement cache invalidation by fingerprint
+- [x] Add explanation versioning
 
-**Files to Create**:
-- `src-tauri/src/services/knowledge_store.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+- `src-tauri/migrations/2026-01-21-054400_create_explanations/` - Explanations table migration
+- `src-tauri/migrations/2026-01-21-054500_create_user_annotations/` - User annotations table migration
+- `src-tauri/src/database/models/knowledge.rs` - Diesel models
+- `src-tauri/src/services/knowledge_store.rs` - Knowledge store service (420 lines)
+
+**Files Modified**:
+- `src-tauri/src/database/schema.rs` - Added explanations and user_annotations tables
+- `src-tauri/src/database/models/mod.rs` - Added knowledge module export
+- `src-tauri/src/services/mod.rs` - Added knowledge_store module export
+
+**Documentation**: See [docs/PHASE_1.6_KNOWLEDGE_STORE.md](docs/PHASE_1.6_KNOWLEDGE_STORE.md)
+
+**Tests**: 5/5 passed ✅
 
 ---
 

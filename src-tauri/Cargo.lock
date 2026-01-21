@@ -2145,6 +2145,7 @@ dependencies = [
  "tauri-plugin-window-state",
  "thiserror 2.0.17",
  "tokio",
+ "uuid",
 ]
 
 [[package]]

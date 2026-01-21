@@ -28,6 +28,17 @@ impl std::fmt::Display for DatabaseType {
     }
 }
 
+impl DatabaseType {
+    pub fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "SQLite" => Ok(DatabaseType::SQLite),
+            "PostgreSQL" => Ok(DatabaseType::PostgreSQL),
+            "MySQL" => Ok(DatabaseType::MySQL),
+            _ => Err(format!("Unknown database type: {}", s)),
+        }
+    }
+}
+
 /// Metadata about a database table.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TableMetadata {
