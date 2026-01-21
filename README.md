@@ -43,7 +43,7 @@ pnpm run tauri dev
 
 ## Documentation
 
-For complete documentation, guides, and API references, visit: **[https://www.zapstudio.dev/local-ts](https://www.zapstudio.dev/local-ts)**
+For complete documentation, guides, and API references, visit: **[https://www.zapstudio.dev/local-ts](https://www.zapstudio.dev/local-ts)** 
 
 ## Tech Stack
 
