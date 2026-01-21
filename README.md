@@ -31,9 +31,24 @@ A local-first desktop application that helps users understand, explain, and onbo
   - Table-level granularity for efficient cache invalidation
   - Detailed schema diff computation
   - Change detection with 100% test coverage
+- ✅ **Phase 1.5**: Workspace Management ([docs](docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md))
+  - Workspace CRUD operations with UUID-based IDs
+  - Schema snapshot storage and retrieval
+  - Cascade deletion of related data
+  - 3/3 tests passing
+- ✅ **Phase 1.6**: Knowledge Store ([docs](docs/PHASE_1.6_KNOWLEDGE_STORE.md))
+  - Explanation caching with fingerprint validation
+  - User annotation storage
+  - Cache invalidation logic
+  - 5/5 tests passing
+- ✅ **Phase 1.7**: Credential Store ([docs](docs/PHASE_1.7_CREDENTIAL_STORE.md))
+  - OS-native keychain integration (macOS, Windows, Linux)
+  - Secure API key storage for Vercel AI Gateway
+  - Memory-safe credential handling with zeroize
+  - 6/6 tests passing
 
 ### In Progress
-- 🔄 **Phase 1.5**: Workspace Management
+- 🔄 **Phase 1.8**: Database Migrations
 
 ## Features (Planned)
 

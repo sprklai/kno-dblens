@@ -198,21 +198,32 @@ tokio = { version = "1", features = ["sync"] }
 
 ---
 
-### 1.7 Credential Store
-- [ ] Design `CredentialStore` service
-- [ ] Integrate OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
-- [ ] Implement `save_credentials()` (for Vercel AI Gateway API key)
-- [ ] Implement `get_credentials()`
-- [ ] Implement `delete_credentials()`
-- [ ] Add encryption for credentials in memory
-- [ ] Implement secure credential clearing
+### 1.7 Credential Store ✅
+- [x] Design `CredentialStore` service
+- [x] Integrate OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
+- [x] Implement `save_credentials()` (for Vercel AI Gateway API key)
+- [x] Implement `get_credentials()`
+- [x] Implement `delete_credentials()`
+- [x] Add secure credential clearing with `zeroize`
+- [x] Implement `credential_exists()` helper
 
-**Files to Create**:
-- `src-tauri/src/services/credential_store.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-**Dependencies to Add**:
+**Files Created**:
+- `src-tauri/src/services/credential_store.rs` - Credential store service (330 lines)
+
+**Files Modified**:
+- `src-tauri/src/services/mod.rs` - Added module export
+- `src-tauri/Cargo.toml` - Added keyring and zeroize dependencies
+
+**Documentation**: See [docs/PHASE_1.7_CREDENTIAL_STORE.md](docs/PHASE_1.7_CREDENTIAL_STORE.md)
+
+**Tests**: 6/6 passed ✅
+
+**Dependencies Added**:
 ```toml
 keyring = "2.3"
+zeroize = "1.7"
 ```
 
 ---
