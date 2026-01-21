@@ -15,10 +15,14 @@ A local-first desktop application that helps users understand, explain, and onbo
   - SQLite provider with full schema introspection
   - Connection pool management and configuration
   - Comprehensive metadata structures
+- ✅ **Phase 1.2**: SQLite Provider Implementation ([docs](docs/PHASE_1.2_SQLITE_PROVIDER.md))
+  - Complete SQLite provider with all introspection methods
+  - Connection lifecycle management
+  - Read-only mode enforcement
+  - Lightweight statistics gathering
 
 ### In Progress
-- 🔄 **Phase 1.2**: Schema Introspection Engine
-- 📋 **Phase 1.3**: Schema Fingerprinting & Change Detection
+- 🔄 **Phase 1.3**: Schema Introspection Engine
 
 ## Features (Planned)
 
