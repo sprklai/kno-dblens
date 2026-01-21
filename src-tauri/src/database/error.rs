@@ -19,6 +19,24 @@ pub enum DbError {
 
     #[error("Invalid data: {0}")]
     InvalidData(String),
+
+    #[error("Provider error: {0}")]
+    Provider(String),
+
+    #[error("Introspection error: {0}")]
+    Introspection(String),
+
+    #[error("Configuration error: {0}")]
+    Config(String),
+
+    #[error("Not connected to database")]
+    NotConnected,
+
+    #[error("Unsupported operation: {0}")]
+    Unsupported(String),
+
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 // Implement Serialize for DbError so it can be returned from Tauri commands

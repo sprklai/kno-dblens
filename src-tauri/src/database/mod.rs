@@ -1,5 +1,10 @@
+pub mod config;
 pub mod error;
+pub mod metadata;
 pub mod models;
+pub mod pool;
+pub mod provider;
+pub mod providers;
 pub mod schema;
 pub mod utils;
 

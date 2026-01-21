@@ -1,32 +1,48 @@
-# Local.ts
+# Database Comprehension Tool (DBLens)
 
-A starter kit for building local-first applications for desktop and mobile.
+> [!NOTE]
+> **Application Name**: TBD - "DBLens" is used as a placeholder. Final name to be decided.
 
-## Features
+A local-first desktop application that helps users understand, explain, and onboard onto databases quickly using AI. Built on Tauri 2, it provides a database comprehension and onboarding layer focused on **describing and explaining what exists**, not prescribing how data should be modeled.
 
-- **Local-first** — Your data stays on your device, always available offline
-- **Cross-platform** — Build for macOS, Windows, Linux, iOS, and Android
-- **Lightweight** — Native performance with a small bundle size
-- **Secure** — Built-in Content Security Policy and Tauri's security model
+## Project Status
 
-## Built-in Functionality
+🚧 **In Active Development** - Phase 1: Backend Infrastructure
 
-- **Settings** — Persistent settings with theme, behavior, and developer options
-- **System Tray** — Background operation with show/hide and quit actions
-- **Notifications** — Native notifications with permission handling
-- **Database** — SQLite with Diesel ORM and automatic migrations
-- **Theming** — Light, dark, and system theme modes
-- **Logging** — Multi-target logging to console, webview, and files
-- **Window State** — Remember window size and position across restarts
-- **Autostart** — Launch at login with user-configurable settings
-- **Splash Screen** — Elegant loading screen while app initializes
+### Completed
+- ✅ **Phase 1.1**: Database Provider Abstraction ([docs](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md))
+  - Core trait interface for database operations
+  - SQLite provider with full schema introspection
+  - Connection pool management and configuration
+  - Comprehensive metadata structures
+
+### In Progress
+- 🔄 **Phase 1.2**: Schema Introspection Engine
+- 📋 **Phase 1.3**: Schema Fingerprinting & Change Detection
+
+## Features (Planned)
+
+- **Database Comprehension** — AI-powered explanations of database schemas, tables, and relationships
+- **Quick Onboarding** — Understand a new database within 30-90 minutes
+- **Local-first** — All schema metadata and explanations stored locally
+- **Privacy-focused** — Optional cloud LLM with clear indicators, local LLM support planned
+- **Read-only** — Safe introspection without modifying your database
+- **Multi-database** — SQLite (MVP), PostgreSQL and MySQL (future)
+
+## MVP Scope
+
+- **Database Support**: SQLite only
+- **AI Integration**: Cloud-first via Vercel AI Gateway
+- **Features**: Schema introspection, table/column explanations, relationship inference, query understanding
+
+PostgreSQL, MySQL, SSH tunnels, and local LLM support deferred to post-MVP.
 
 ## Quick Start
 
 ```bash
 # Clone the repository
-git clone https://github.com/zap-studio/local.ts.git my-app
-cd my-app
+git clone https://github.com/zap-studio/local.ts.git dblens
+cd dblens
 
 # Install dependencies
 pnpm install
@@ -43,12 +59,52 @@ pnpm run tauri dev
 
 ## Documentation
 
-For complete documentation, guides, and API references, visit: **[https://www.zapstudio.dev/local-ts](https://www.zapstudio.dev/local-ts)** 
+- [Implementation Plan](PLAN.md) - Complete architecture and design
+- [Task Breakdown](TASKS.md) - Detailed implementation tasks
+- [Phase 1.1: Database Provider Abstraction](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
 
 ## Tech Stack
 
-- **Frontend** — React 19, TypeScript, TanStack Router, Tailwind CSS
+- **Frontend** — React 19, TypeScript, TanStack Router, Tailwind CSS 4
 - **Desktop** — Tauri v2 (macOS, Windows, Linux, iOS, Android)
-- **Backend** — Rust with Diesel ORM
-- **Database** — SQLite
+- **Backend** — Rust with Diesel ORM, async-trait, tokio
+- **Database** — SQLite (app metadata + user databases)
+- **AI** — Vercel AI Gateway (MVP), local LLM support (future)
 - **Build** — Vite, Turborepo, pnpm
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                   Frontend (React)                      │
+│  UI Components • State Management • Routing             │
+└─────────────────────────────────────────────────────────┘
+                          ▼ IPC
+┌─────────────────────────────────────────────────────────┐
+│                  Backend (Rust/Tauri)                   │
+├─────────────────────────────────────────────────────────┤
+│  Database Provider Abstraction                          │
+│  ├─ SQLite Provider ✅                                  │
+│  ├─ PostgreSQL Provider (future)                        │
+│  └─ MySQL Provider (future)                             │
+├─────────────────────────────────────────────────────────┤
+│  Schema Intelligence                                     │
+│  ├─ Introspection Engine (in progress)                  │
+│  ├─ Fingerprinting & Change Detection                   │
+│  └─ Pattern Recognition                                 │
+├─────────────────────────────────────────────────────────┤
+│  AI Integration                                          │
+│  ├─ LLM Provider Abstraction                            │
+│  ├─ Vercel AI Gateway (MVP)                             │
+│  └─ Reasoning Agents                                    │
+├─────────────────────────────────────────────────────────┤
+│  Storage                                                 │
+│  ├─ Workspace Manager                                   │
+│  ├─ Knowledge Store                                     │
+│  └─ Credential Store                                    │
+└─────────────────────────────────────────────────────────┘
+```
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details
