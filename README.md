@@ -7,9 +7,10 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 ## Project Status
 
-🚧 **In Active Development** - Phase 1: Backend Infrastructure
+🚧 **In Active Development** - Phase 2: AI Integration (5/8 phases complete)
 
 ### Completed
+
 - ✅ **Phase 1.1**: Database Provider Abstraction ([docs](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md))
   - Core trait interface for database operations
   - SQLite provider with full schema introspection
@@ -55,6 +56,7 @@ A local-first desktop application that helps users understand, explain, and onbo
 ## Phase 1 Complete! 🎉
 
 All backend infrastructure is now in place:
+
 - Database abstraction layer ✅
 - Schema introspection and fingerprinting ✅
 - Workspace and knowledge management ✅
@@ -64,6 +66,7 @@ All backend infrastructure is now in place:
 ## Phase 2: AI Integration (In Progress)
 
 ### Completed
+
 - ✅ **Phase 2.1**: LLM Provider Abstraction ([docs](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md))
   - LLMProvider trait for multiple AI providers
   - Message types (CompletionRequest, CompletionResponse)
@@ -79,12 +82,38 @@ All backend infrastructure is now in place:
   - Secure API key storage integration
   - 6/6 tests passing
 
-### Next: Phase 2.3 - Prompt Template System
+- ✅ **Phase 2.3**: Prompt Template System ([docs](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md))
+  - PromptTemplate trait for structured prompts
+  - Schema prompts (tables, columns, patterns)
+  - Relationship prompts (explicit, implicit, network)
+  - Query prompts (explain, compare, optimize)
+  - Onboarding prompts (overview, key entities, quick start)
+  - 24/24 tests passing
+
+- ✅ **Phase 2.4**: Schema Interpretation Agent ([docs](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md))
+  - Multi-stage table explanation with evidence linking
+  - Column interpretation with context
+  - Pattern identification across database
+  - Confidence scoring (High/Medium/Low)
+  - Fingerprint-based cache invalidation
+  - 6/6 tests passing
+
+- ✅ **Phase 2.5**: Relationship Inference Agent ([docs](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md))
+  - Explicit relationship explanation with cardinality
+  - Lifecycle behavior detection (cascade, restrict)
+  - Implicit relationship inference from naming patterns
+  - Relationship network analysis
+  - Configurable confidence filtering
+  - 9/9 tests passing
+
+### Next: Phase 2.6 - Query Explanation Agent
 
 Ready to implement:
-- Structured prompts for schema interpretation
-- Template rendering with context
-- Evidence-based explanations
+
+- SQL parser integration (sqlparser-rs)
+- Query structure analysis
+- Semantic query explanation
+- Query comparison tools
 
 ## Features (Planned)
 
@@ -127,7 +156,22 @@ pnpm run tauri dev
 
 - [Implementation Plan](PLAN.md) - Complete architecture and design
 - [Task Breakdown](TASKS.md) - Detailed implementation tasks
+
+### Phase Documentation
+
 - [Phase 1.1: Database Provider Abstraction](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
+- [Phase 1.2: SQLite Provider](docs/PHASE_1.2_SQLITE_PROVIDER.md)
+- [Phase 1.3: Schema Introspection Engine](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
+- [Phase 1.4: Schema Fingerprinting](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md)
+- [Phase 1.5: Workspace Management](docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md)
+- [Phase 1.6: Knowledge Store](docs/PHASE_1.6_KNOWLEDGE_STORE.md)
+- [Phase 1.7: Credential Store](docs/PHASE_1.7_CREDENTIAL_STORE.md)
+- [Phase 1.8: Database Migrations](docs/PHASE_1.8_DATABASE_MIGRATIONS.md)
+- [Phase 2.1: LLM Provider Abstraction](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
+- [Phase 2.2: Vercel AI Gateway Provider](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
+- [Phase 2.3: Prompt Template System](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
+- [Phase 2.4: Schema Interpretation Agent](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md)
+- [Phase 2.5: Relationship Inference Agent](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md)
 
 ## Tech Stack
 
@@ -155,19 +199,21 @@ pnpm run tauri dev
 │  └─ MySQL Provider (future)                             │
 ├─────────────────────────────────────────────────────────┤
 │  Schema Intelligence                                     │
-│  ├─ Introspection Engine (in progress)                  │
-│  ├─ Fingerprinting & Change Detection                   │
-│  └─ Pattern Recognition                                 │
+│  ├─ Introspection Engine ✅                             │
+│  ├─ Fingerprinting & Change Detection ✅                │
+│  └─ Pattern Recognition ✅                              │
 ├─────────────────────────────────────────────────────────┤
 │  AI Integration                                          │
-│  ├─ LLM Provider Abstraction                            │
-│  ├─ Vercel AI Gateway (MVP)                             │
-│  └─ Reasoning Agents                                    │
+│  ├─ LLM Provider Abstraction ✅                         │
+│  ├─ Vercel AI Gateway Provider ✅                       │
+│  ├─ Prompt Template System ✅                           │
+│  ├─ Schema Interpretation Agent ✅                      │
+│  └─ Relationship Inference Agent ✅                     │
 ├─────────────────────────────────────────────────────────┤
 │  Storage                                                 │
-│  ├─ Workspace Manager                                   │
-│  ├─ Knowledge Store                                     │
-│  └─ Credential Store                                    │
+│  ├─ Workspace Manager ✅                                │
+│  ├─ Knowledge Store ✅                                  │
+│  └─ Credential Store ✅                                 │
 └─────────────────────────────────────────────────────────┘
 ```
 

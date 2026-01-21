@@ -17,6 +17,7 @@ Phase 2.2 implements a production-ready LLM provider that integrates with Vercel
 - And many more providers
 
 The implementation includes:
+
 1. **HTTP Client** - With automatic retries and exponential backoff
 2. **Streaming Support** - Real-time response streaming via Server-Sent Events
 3. **Error Handling** - Robust error handling with retry logic
@@ -85,6 +86,7 @@ pub struct VercelAIGatewayConfig {
 ```
 
 **Usage**:
+
 ```rust
 let config = VercelAIGatewayConfig::new("sk-proj-...")
     .with_base_url("https://gateway.vercel.ai/v1")
@@ -94,6 +96,7 @@ let config = VercelAIGatewayConfig::new("sk-proj-...")
 ```
 
 **Defaults**:
+
 - Base URL: `https://gateway.vercel.ai/v1`
 - Default Model: `anthropic/claude-sonnet-4.5`
 - Timeout: 30 seconds
@@ -115,6 +118,7 @@ pub struct VercelAIGatewayProvider {
 **Key Features**:
 
 #### HTTP Client Setup
+
 ```rust
 let client = Client::builder()
     .timeout(config.timeout)
@@ -122,7 +126,9 @@ let client = Client::builder()
 ```
 
 #### Request Building
+
 Converts application messages to OpenAI-compatible format:
+
 ```rust
 {
     "model": "anthropic/claude-sonnet-4.5",
@@ -136,6 +142,7 @@ Converts application messages to OpenAI-compatible format:
 ```
 
 #### Retry Logic with Exponential Backoff
+
 ```rust
 async fn execute_with_retry(
     &self,
@@ -144,12 +151,14 @@ async fn execute_with_retry(
 ```
 
 **Retry Strategy**:
+
 - Attempt 0: Immediate
 - Attempt 1: Wait 1 second
 - Attempt 2: Wait 2 seconds
 - Attempt 3: Wait 4 seconds
 
 **Retry Conditions**:
+
 - ✅ Retry: Server errors (5xx)
 - ✅ Retry: Rate limits (429)
 - ✅ Retry: Network failures
@@ -166,6 +175,7 @@ async fn complete(&self, request: CompletionRequest) -> Result<CompletionRespons
 ```
 
 **Flow**:
+
 1. Convert `CompletionRequest` to API format
 2. Execute POST to `/chat/completions`
 3. Retry on failures
@@ -174,6 +184,7 @@ async fn complete(&self, request: CompletionRequest) -> Result<CompletionRespons
 6. Return `CompletionResponse`
 
 **Example**:
+
 ```rust
 let provider = VercelAIGatewayProvider::new(config)?;
 
@@ -202,6 +213,7 @@ async fn stream(&self, request: CompletionRequest) -> Result<StreamResponse>
 ```
 
 **SSE Flow**:
+
 ```
 data: {"id":"chatcmpl-...","choices":[{"delta":{"content":"Hello"},"index":0}]}
 
@@ -213,6 +225,7 @@ data: [DONE]
 ```
 
 **Stream Processing**:
+
 1. Convert response to byte stream
 2. Parse as SSE events
 3. Extract delta content
@@ -220,6 +233,7 @@ data: [DONE]
 5. Mark final chunk when `finish_reason` present
 
 **Example**:
+
 ```rust
 use futures::StreamExt;
 
@@ -248,22 +262,23 @@ fn get_context_limit(model: &str) -> usize
 
 **Model Context Limits**:
 
-| Provider | Model | Context Window |
-|----------|-------|---------------|
-| Anthropic | claude-sonnet-4.5 | 200,000 tokens |
-| Anthropic | claude-haiku-4.5 | 200,000 tokens |
-| Anthropic | claude-opus-4.5 | 200,000 tokens |
-| OpenAI | gpt-4o | 128,000 tokens |
-| OpenAI | gpt-4-turbo | 128,000 tokens |
-| OpenAI | gpt-4 | 8,192 tokens |
-| OpenAI | gpt-3.5-turbo-16k | 16,384 tokens |
-| OpenAI | gpt-3.5-turbo | 4,096 tokens |
-| Google | gemini-2-flash | 1,000,000 tokens |
-| Google | gemini-3-flash | 1,000,000 tokens |
-| xAI | grok-code-fast-1 | 128,000 tokens |
-| Default | (unknown) | 4,096 tokens |
+| Provider  | Model             | Context Window   |
+| --------- | ----------------- | ---------------- |
+| Anthropic | claude-sonnet-4.5 | 200,000 tokens   |
+| Anthropic | claude-haiku-4.5  | 200,000 tokens   |
+| Anthropic | claude-opus-4.5   | 200,000 tokens   |
+| OpenAI    | gpt-4o            | 128,000 tokens   |
+| OpenAI    | gpt-4-turbo       | 128,000 tokens   |
+| OpenAI    | gpt-4             | 8,192 tokens     |
+| OpenAI    | gpt-3.5-turbo-16k | 16,384 tokens    |
+| OpenAI    | gpt-3.5-turbo     | 4,096 tokens     |
+| Google    | gemini-2-flash    | 1,000,000 tokens |
+| Google    | gemini-3-flash    | 1,000,000 tokens |
+| xAI       | grok-code-fast-1  | 128,000 tokens   |
+| Default   | (unknown)         | 4,096 tokens     |
 
 **Usage**:
+
 ```rust
 let provider = VercelAIGatewayProvider::new(config)?;
 let limit = provider.context_limit(); // 200,000 for claude-sonnet-4.5
@@ -278,6 +293,7 @@ let context_manager = ContextManager::new(limit);
 Comprehensive error handling using `DbError::Provider`.
 
 **Error Types**:
+
 - HTTP Client Creation Failures
 - Network Errors
 - Timeout Errors
@@ -287,6 +303,7 @@ Comprehensive error handling using `DbError::Provider`.
 - SSE Stream Errors
 
 **Example Errors**:
+
 ```rust
 // Client creation error
 Err(DbError::Provider("Failed to create HTTP client: ..."))
@@ -306,6 +323,7 @@ Err(DbError::Provider("Stream error: connection closed"))
 ## Files Created
 
 ### Implementation
+
 - `src-tauri/src/ai/providers/mod.rs` - Providers module (3 lines)
 - `src-tauri/src/ai/providers/vercel_gateway.rs` - Full implementation (500+ lines)
 
@@ -316,9 +334,11 @@ Err(DbError::Provider("Stream error: connection closed"))
 ## Files Modified
 
 ### Module Updates
+
 - `src-tauri/src/ai/mod.rs` - Added providers module export
 
 ### Dependencies
+
 - `src-tauri/Cargo.toml` - Added dependencies:
   ```toml
   reqwest = { version = "0.12", features = ["json", "stream"] }
@@ -594,13 +614,17 @@ async fn compare_models(question: &str) -> Result<()> {
 ## Vercel AI Gateway Features
 
 ### Unified API
+
 Single endpoint for multiple providers:
+
 ```
 POST https://gateway.vercel.ai/v1/chat/completions
 ```
 
 ### Model Selection
+
 Format: `provider/model-name`
+
 ```rust
 "anthropic/claude-sonnet-4.5"
 "openai/gpt-4o"
@@ -609,12 +633,15 @@ Format: `provider/model-name`
 ```
 
 ### Automatic Failover
+
 Vercel AI Gateway automatically retries with fallback models if the primary model fails.
 
 ### Spend Monitoring
+
 Track usage and costs across all providers in the Vercel dashboard.
 
 ### BYOK (Bring Your Own Key)
+
 Use your own API keys for each provider while still benefiting from the unified API.
 
 ---
@@ -646,12 +673,15 @@ let config = VercelAIGatewayConfig::new(api_key);
 ```
 
 ### HTTPS Only
+
 All requests use HTTPS (enforced by default Vercel AI Gateway URL).
 
 ### Timeout Protection
+
 30-second default timeout prevents hanging requests.
 
 ### Rate Limiting
+
 Automatic retry with exponential backoff for rate limit errors (429).
 
 ---
@@ -659,17 +689,21 @@ Automatic retry with exponential backoff for rate limit errors (429).
 ## Performance Considerations
 
 ### Request Latency
+
 - **Non-streaming**: 1-5 seconds typical (model-dependent)
 - **Streaming**: First chunk in ~500ms, then continuous stream
 
 ### Retry Impact
+
 - Max 3 retries = up to 7 seconds additional delay (1+2+4)
 - Only retries on transient failures
 
 ### Connection Reuse
+
 HTTP client reuses connections for multiple requests to the same endpoint.
 
 ### Streaming Benefits
+
 - Lower perceived latency (user sees results immediately)
 - Better UX for long responses
 - Can cancel early if needed
@@ -681,37 +715,49 @@ HTTP client reuses connections for multiple requests to the same endpoint.
 ### Common Issues
 
 #### 1. Authentication Errors (401)
+
 ```
 API request failed with status 401: Invalid API key
 ```
+
 **Solution**: Check API key in credential store
 
 #### 2. Rate Limit Errors (429)
+
 ```
 API request failed with status 429
 ```
+
 **Solution**: Automatic retry handles this, but consider:
+
 - Reducing request frequency
 - Upgrading Vercel AI Gateway plan
 
 #### 3. Timeout Errors
+
 ```
 HTTP request failed: operation timed out
 ```
+
 **Solution**:
+
 - Increase timeout: `.with_timeout(Duration::from_secs(60))`
 - Check network connection
 
 #### 4. Model Not Found (404)
+
 ```
 API request failed with status 404
 ```
+
 **Solution**: Verify model name format: `provider/model-name`
 
 #### 5. Stream Parsing Errors
+
 ```
 Failed to parse stream chunk: ...
 ```
+
 **Solution**: This usually indicates an API format change or network issue
 
 ---
@@ -728,6 +774,7 @@ Failed to parse stream chunk: ...
 ### Phase 2.3+ Requirements
 
 For the reasoning agents to work effectively:
+
 1. ✅ Integrate with Phase 1 knowledge store
 2. ✅ Add prompt templates (Phase 2.3)
 3. ✅ Implement schema interpretation agent (Phase 2.4)
@@ -797,12 +844,14 @@ let response = provider.complete(request).await?;
 **Phase 2.3: Prompt Template System**
 
 With the LLM provider working, Phase 2.3 will create structured prompts for:
+
 - Schema interpretation
 - Relationship inference
 - Query explanation
 - Onboarding documentation
 
 Example prompt template:
+
 ```rust
 pub struct SchemaPrompt;
 
@@ -852,6 +901,7 @@ tokio = { version = "1", features = ["sync"] }
 ## References
 
 ### External Documentation
+
 - [Vercel AI Gateway Docs](https://vercel.com/docs/ai-gateway)
 - [OpenAI Chat Completion API](https://platform.openai.com/docs/api-reference/chat)
 - [reqwest Documentation](https://docs.rs/reqwest)
@@ -859,6 +909,7 @@ tokio = { version = "1", features = ["sync"] }
 - [Server-Sent Events Specification](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 
 ### Internal Documentation
+
 - [PLAN.md](../PLAN.md) - Overall architecture
 - [TASKS.md](../TASKS.md) - Implementation roadmap
 - [Phase 2.1: LLM Provider Abstraction](PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)

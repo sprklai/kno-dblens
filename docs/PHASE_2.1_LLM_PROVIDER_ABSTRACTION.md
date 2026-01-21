@@ -11,6 +11,7 @@
 Phase 2.1 establishes the foundational abstraction layer for integrating Large Language Models (LLMs) into the database comprehension tool. This phase creates a provider-agnostic interface that allows the application to work with different LLM providers (Vercel AI Gateway, OpenAI, Anthropic, local models, etc.) through a unified API.
 
 The implementation focuses on three core components:
+
 1. **LLM Provider Trait** - Unified interface for all LLM providers
 2. **Message Types** - Standardized request/response structures
 3. **Context Management** - Token counting and context window management
@@ -52,6 +53,7 @@ graph TB
 The `LLMProvider` trait defines a unified interface for all LLM providers.
 
 **Key Responsibilities**:
+
 - Complete LLM requests (non-streaming)
 - Stream LLM responses (for real-time feedback)
 - Report context window limits
@@ -81,6 +83,7 @@ pub trait LLMProvider: Send + Sync {
 ```
 
 **Design Decisions**:
+
 - `async_trait` for async methods in traits (Rust limitation workaround)
 - `Send + Sync` bounds for thread safety
 - Streaming support via `Pin<Box<dyn Stream>>` for flexibility
@@ -108,6 +111,7 @@ pub struct Message {
 ```
 
 **Convenience Constructors**:
+
 ```rust
 Message::system("You are a helpful database assistant")
 Message::user("Explain this table")
@@ -128,6 +132,7 @@ pub struct CompletionRequest {
 ```
 
 **Builder Pattern**:
+
 ```rust
 let request = CompletionRequest::new("openai/gpt-4", messages)
     .with_temperature(0.7)
@@ -169,6 +174,7 @@ pub struct StreamChunk {
 Manages context windows and token estimation to prevent exceeding model limits.
 
 **Key Features**:
+
 - Rough token estimation (~4 chars per token)
 - Context window validation
 - Intelligent message truncation
@@ -200,6 +206,7 @@ impl ContextManager {
 ```
 
 **Truncation Strategy**:
+
 1. Separate system messages from conversation
 2. Always preserve system messages (highest priority)
 3. Keep most recent conversation messages
@@ -207,6 +214,7 @@ impl ContextManager {
 5. Maintain chronological order
 
 **Example**:
+
 ```rust
 let manager = ContextManager::new(4096);
 
@@ -242,6 +250,7 @@ impl ProviderFactory {
 ```
 
 **Future Usage**:
+
 ```rust
 // Phase 2.2 implementation
 let provider = ProviderFactory::create("vercel")?;
@@ -253,6 +262,7 @@ let response = provider.complete(request).await?;
 ## Files Created
 
 ### Core Implementation
+
 - `src-tauri/src/ai/mod.rs` - Module exports
 - `src-tauri/src/ai/provider.rs` - LLMProvider trait and factory (90 lines)
 - `src-tauri/src/ai/types.rs` - Message types and structures (175 lines)
@@ -326,25 +336,32 @@ cargo test ai:: -- --nocapture
 ## Design Principles
 
 ### 1. Provider Agnostic
+
 The abstraction allows seamless switching between providers:
+
 - Vercel AI Gateway (unified API)
 - OpenAI (direct integration)
 - Anthropic (Claude models)
 - Local LLMs (llama.cpp, ollama)
 
 ### 2. OpenAI Compatible
+
 Message format follows OpenAI's chat completion API for maximum compatibility.
 
 ### 3. Async First
+
 All provider operations are async for non-blocking execution.
 
 ### 4. Type Safe
+
 Strong typing with Rust's type system prevents runtime errors.
 
 ### 5. Streaming Support
+
 First-class streaming support for real-time user feedback.
 
 ### 6. Context Awareness
+
 Built-in context window management prevents token overflow.
 
 ---
@@ -354,22 +371,26 @@ Built-in context window management prevents token overflow.
 ### Approximation Strategy
 
 **Current Implementation**: Simple character-based estimation
+
 ```rust
 tokens ≈ (chars + 3) / 4
 ```
 
 **Accuracy**:
+
 - English text: ~75-85% accurate
 - Code: ~60-70% accurate
 - JSON: ~70-80% accurate
 
 **Overhead**:
+
 - Message structure: +4 tokens per message
 - Role indicators: Included in content estimate
 
 ### Future Improvements
 
 For Phase 2.2+, consider:
+
 1. **tiktoken** integration (OpenAI's tokenizer)
 2. **Provider-specific tokenizers** (Claude, GPT-4)
 3. **Cached tokenization** for repeated content
@@ -546,6 +567,7 @@ async fn multi_turn_conversation(
 ### Phase 2.2 Requirements
 
 To make this abstraction usable:
+
 1. ✅ Implement Vercel AI Gateway provider
 2. ✅ Add HTTP client with retries
 3. ✅ Implement streaming via SSE

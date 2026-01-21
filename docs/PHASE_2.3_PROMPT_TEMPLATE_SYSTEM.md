@@ -16,6 +16,7 @@ Phase 2.3 implements a comprehensive prompt template system that transforms data
 4. **Onboarding Synthesis** - Generate documentation for new developers
 
 The prompt system follows these principles:
+
 - **Evidence-based**: Always cite specific schema structures
 - **Confidence-aware**: Express uncertainty appropriately
 - **Business-focused**: Translate technical details into business meaning
@@ -107,9 +108,11 @@ pub trait PromptTemplate {
 Explains what a database table represents based on its structure.
 
 **Input**:
+
 - `EnrichedTableMetadata` - Table with columns, constraints, indexes
 
 **Output Structure**:
+
 ```
 **Purpose**: [Brief explanation of what this table stores]
 
@@ -122,6 +125,7 @@ Explains what a database table represents based on its structure.
 ```
 
 **Example Usage**:
+
 ```rust
 use crate::ai::prompts::{PromptTemplate, schema::ExplainTablePrompt};
 
@@ -141,6 +145,7 @@ let response = provider.complete(CompletionRequest::new()
 Explains a specific column's purpose and meaning.
 
 **Input**:
+
 - `table_name: String`
 - `column: EnrichedColumnMetadata`
 - `related_columns: Vec<EnrichedColumnMetadata>`
@@ -148,6 +153,7 @@ Explains a specific column's purpose and meaning.
 **Output**: 2-3 sentence explanation with evidence
 
 **Example**:
+
 ```rust
 let column = table.columns.iter()
     .find(|c| c.metadata.name == "email")
@@ -170,9 +176,11 @@ let prompt = ExplainColumnPrompt::new(
 Identifies naming conventions and common patterns across multiple tables.
 
 **Input**:
+
 - `tables: Vec<EnrichedTableMetadata>`
 
 **Output Categories**:
+
 1. **Naming Conventions** - Patterns in table/column names
 2. **Common Patterns** - Recurring column patterns (timestamps, soft deletes)
 3. **Schema Organization** - How the database is organized
@@ -189,18 +197,21 @@ Identifies naming conventions and common patterns across multiple tables.
 Explains the business meaning of a database relationship.
 
 **Input**:
+
 - `from_table: String`
 - `to_table: String`
 - `relationship: RelationshipMetadata`
 - Optional table context
 
 **Output Structure**:
+
 1. **Business Meaning** - What the relationship represents
 2. **Cardinality** - One-to-one, one-to-many, etc.
 3. **Lifecycle** - Cascade behaviors and dependencies
 4. **Purpose** - Why the application needs this
 
 **Example**:
+
 ```rust
 let relationship = RelationshipMetadata {
     from_table: "posts".to_string(),
@@ -226,15 +237,18 @@ let prompt = ExplainRelationshipPrompt::new(
 Identifies likely foreign key relationships based on naming patterns.
 
 **Input**:
+
 - `table: EnrichedTableMetadata`
 - `all_tables: Vec<String>`
 
 **Pattern Detection**:
+
 - Columns ending in `_id`
 - Columns containing `_ref`
 - Columns named `parent_id`
 
 **Output Format**:
+
 ```
 - `column_name` → `likely_table` (confidence: High/Medium/Low, reason: ...)
 ```
@@ -244,10 +258,12 @@ Identifies likely foreign key relationships based on naming patterns.
 Analyzes how a central table connects to others.
 
 **Input**:
+
 - `central_table: String`
 - `related_tables: Vec<(String, RelationshipType, String)>`
 
 **Analysis Focus**:
+
 1. Role of central table
 2. How related tables support/extend it
 3. Connection patterns
@@ -264,10 +280,12 @@ Analyzes how a central table connects to others.
 Explains what a SQL query does in plain English.
 
 **Input**:
+
 - `sql: String`
 - `context: Option<String>`
 
 **Output Structure**:
+
 1. **What it does** - Plain English description
 2. **Query structure** - Main components breakdown
 3. **Business purpose** - What question it answers
@@ -275,6 +293,7 @@ Explains what a SQL query does in plain English.
 5. **Performance notes** - Potential considerations
 
 **Example**:
+
 ```rust
 let sql = r#"
     SELECT u.email, COUNT(p.id) as post_count
@@ -296,11 +315,13 @@ let prompt = ExplainQueryPrompt::new(
 Compares two SQL queries and explains differences.
 
 **Input**:
+
 - `query1: String` (original)
 - `query2: String` (modified)
 - Optional labels
 
 **Comparison Points**:
+
 1. **Structural Differences** - SQL structure changes
 2. **Semantic Differences** - Result differences
 3. **Performance Impact** - Speed comparison
@@ -312,10 +333,12 @@ Compares two SQL queries and explains differences.
 Identifies optimization opportunities for a SQL query.
 
 **Input**:
+
 - `sql: String`
 - `schema_context: Option<String>`
 
 **Analysis Areas**:
+
 1. **Performance Issues** - Potential bottlenecks
 2. **Missing Indexes** - Suggested indexes
 3. **Query Rewrite** - More efficient alternatives
@@ -326,11 +349,13 @@ Identifies optimization opportunities for a SQL query.
 Interprets query results and provides insights.
 
 **Input**:
+
 - `sql: String`
 - `result_count: usize`
 - `sample_results: Option<String>`
 
 **Insights**:
+
 1. **Interpretation** - What results tell us
 2. **Data Patterns** - Notable patterns
 3. **Completeness** - Reasonable result count?
@@ -347,29 +372,36 @@ Interprets query results and provides insights.
 Creates a comprehensive database overview for new developers.
 
 **Input**:
+
 - `database_name: String`
 - `table_count: usize`
 - `tables: Vec<EnrichedTableMetadata>`
 - `patterns: Vec<SchemaPattern>`
 
 **Output Structure**:
+
 ```markdown
 # Database Overview: {name}
 
 ## What This Database Does
+
 [2-3 sentences explaining primary purpose]
 
 ## Key Statistics
+
 - Total Tables: {count}
 - [Other notable statistics]
 
 ## Core Entities
+
 [5-7 most important tables]
 
 ## Common Patterns
+
 [Naming conventions, timestamps, soft deletes]
 
 ## Getting Started
+
 [Practical tips for new developers]
 ```
 
@@ -378,12 +410,14 @@ Creates a comprehensive database overview for new developers.
 Identifies the 5-7 most important tables in the database.
 
 **Selection Criteria**:
+
 1. **Centrality** - Tables with many relationships
 2. **Business Importance** - Transactional tables
 3. **Data Volume** - Tables with significant data
 4. **Naming** - Simple, domain-relevant names
 
 **For Each Entity**:
+
 - Why it's important
 - What it represents
 - How it connects to others
@@ -393,10 +427,12 @@ Identifies the 5-7 most important tables in the database.
 Creates a guided exploration path for developers.
 
 **Input**:
+
 - `database_name: String`
 - `key_tables: Vec<String>`
 
 **Output Sections**:
+
 1. **Starter Queries** - 3-4 simple SELECT queries
 2. **Exploration Sequence** - Order to explore tables
 3. **Key Relationships** - Relationships to understand first
@@ -407,11 +443,13 @@ Creates a guided exploration path for developers.
 Creates a practical quick start guide.
 
 **Input**:
+
 - `database_name: String`
 - `database_type: String`
 - `key_insights: String`
 
 **Guide Sections**:
+
 1. **Prerequisites** - What's needed for access
 2. **First Steps** - Step-by-step initial exploration
 3. **Common Queries** - 3-5 frequently needed queries
@@ -898,10 +936,12 @@ Consistent formatting enables reliable parsing:
 
 ```markdown
 ## Structured Section
+
 - **Key Point**: Value
 - **Another Point**: Value
 
 ### Sub-section
+
 1. First item
 2. Second item
 ```
@@ -1010,6 +1050,7 @@ Approximate token counts per prompt type:
 ### Optimization Tips
 
 1. **Limit Related Data**: Don't include all columns/relationships
+
    ```rust
    let related = table.columns.iter()
        .take(5) // Limit to 5 most relevant
@@ -1018,6 +1059,7 @@ Approximate token counts per prompt type:
    ```
 
 2. **Use Truncation**: For large tables, truncate descriptions
+
    ```rust
    let description = PromptHelpers::truncate(&table.comment, 200);
    ```

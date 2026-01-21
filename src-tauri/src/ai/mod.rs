@@ -1,9 +1,11 @@
+pub mod agents;
 pub mod context;
 pub mod prompts;
 pub mod provider;
 pub mod providers;
 pub mod types;
 
+pub use agents::{RelationshipInferenceAgent, SchemaInterpretationAgent};
 pub use context::ContextManager;
 pub use prompts::PromptTemplate;
 pub use provider::{LLMProvider, ProviderFactory};

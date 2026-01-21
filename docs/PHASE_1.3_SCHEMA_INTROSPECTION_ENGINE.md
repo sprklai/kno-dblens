@@ -12,6 +12,7 @@ This phase implemented the Schema Introspection Engine, a rule-based pattern det
 ### Core Components
 
 #### IntrospectionService
+
 The main service that orchestrates schema analysis with configurable thresholds:
 
 ```rust
@@ -28,12 +29,14 @@ pub struct IntrospectionConfig {
 ```
 
 **Key Features**:
+
 - Configurable confidence thresholds for relationship inference
 - Extensible pattern detection system
 - Deterministic, rule-based analysis (no AI dependency)
 - Full async support
 
 #### SchemaSnapshot
+
 Enriched schema representation with inferred metadata:
 
 ```rust
@@ -54,16 +57,19 @@ pub struct SchemaSnapshot {
 Automatically classifies tables based on structural patterns:
 
 **Junction Tables**:
+
 - Exactly 2 foreign key columns
 - Minimal additional columns (≤4 total)
 - Example: `user_roles`, `post_tags`
 
 **Audit Tables**:
+
 - Contains `created_at`, `updated_at`, `created_by` patterns
 - Table name contains "audit" or "log"
 - Example: `audit_logs`, `user_activity_log`
 
 **Configuration Tables**:
+
 - Low row count (<100 by default, configurable)
 - No timestamp columns
 - Often has key/value pattern
@@ -71,6 +77,7 @@ Automatically classifies tables based on structural patterns:
 - Example: `settings`, `feature_flags`
 
 **Transactional Tables**:
+
 - Has timestamp columns (`created_at` or `updated_at`)
 - Moderate to high row count
 - Example: `users`, `posts`, `comments`
@@ -80,19 +87,23 @@ Automatically classifies tables based on structural patterns:
 Identifies column meanings beyond data types:
 
 **Timestamps**:
+
 - `created_at`, `createdat`, `created_date` → **CreatedTimestamp**
 - `updated_at`, `updatedat`, `modified_at` → **UpdatedTimestamp**
 - `deleted_at`, `deletedat` → **DeletedTimestamp**
 
 **Soft Delete Patterns**:
+
 - `is_deleted`, `deleted` → **SoftDeleteFlag**
 - `is_active`, `active` → **SoftDeleteFlag** (inverted)
 
 **User Tracking**:
+
 - `created_by`, `updated_by`, `deleted_by` → **UserTracking**
 - Columns ending with `_by` or `_user_id` containing tracking keywords
 
 **Status/Enum Columns**:
+
 - Columns named `status`, `state`, `type` → **StatusEnum**
 - Can be extended with distinct value counting
 
@@ -101,10 +112,12 @@ Identifies column meanings beyond data types:
 Pattern-based relationship detection with confidence scoring:
 
 **Pattern Matching**:
+
 - `{table_name}_id` → `{table_name}s.id`
 - Example: `user_id` → `users.id`, `post_id` → `posts.id`
 
 **Confidence Calculation**:
+
 ```rust
 Base confidence: 0.8
 + Exact name match: +0.1
@@ -113,6 +126,7 @@ Base confidence: 0.8
 ```
 
 **Requirements**:
+
 - Target table must exist
 - Target must have `id` primary key column
 - Confidence must meet threshold (default: 0.7)
@@ -122,17 +136,20 @@ Base confidence: 0.8
 Analyzes schema-wide naming patterns:
 
 **Case Style Detection**:
+
 - **SnakeCase**: `user_roles`, `created_at` (>70% threshold)
 - **CamelCase**: `userRoles`, `createdAt`
 - **PascalCase**: `UserRoles`, `CreatedAt`
 - **Mixed**: No clear majority
 
 **Table Plurality**:
+
 - **Plural**: `users`, `posts`, `comments`
 - **Singular**: `user`, `post`, `comment`
 - **Mixed**: Inconsistent naming
 
 **Timestamp Patterns**:
+
 - **SuffixAt**: `created_at`, `updated_at`
 - **SuffixDate**: `created_date`, `updated_date`
 - **SuffixTime**: `created_time`, `updated_time`
@@ -150,15 +167,18 @@ Identifies common database patterns:
 ## Files Created
 
 ### Core Implementation
+
 - [`src-tauri/src/services/introspection.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/services/introspection.rs) (520 lines)
 - [`src-tauri/src/services/schema_snapshot.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/services/schema_snapshot.rs) (236 lines)
 
 ### Test Infrastructure
+
 - [`src-tauri/tests/docker-compose.yml`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/tests/docker-compose.yml)
 - [`src-tauri/tests/init-sqlite.sh`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/tests/init-sqlite.sh) (270 lines)
 - [`src-tauri/tests/README.md`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/tests/README.md)
 
 ### Files Modified
+
 - [`src-tauri/src/services/mod.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/services/mod.rs) - Added module exports
 - [`src-tauri/Cargo.toml`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/Cargo.toml) - Added chrono dependency
 
@@ -193,18 +213,19 @@ The pattern detection system is designed to be easily extended:
 ```rust
 fn detect_schema_patterns(&self, tables: &[EnrichedTableMetadata]) -> Vec<SchemaPattern> {
     let mut patterns = Vec::new();
-    
+
     // Easy to add new pattern checks
     if has_soft_deletes { patterns.push(SchemaPattern::SoftDeletes); }
     if has_timestamps { patterns.push(SchemaPattern::Timestamps); }
     if has_user_tracking { patterns.push(SchemaPattern::UserTracking); }
     if has_versioning { patterns.push(SchemaPattern::Versioning); }
-    
+
     patterns
 }
 ```
 
 New patterns can be added by:
+
 1. Adding variant to `SchemaPattern` enum
 2. Adding detection logic in `detect_schema_patterns()`
 
@@ -219,7 +240,7 @@ async fn infer_implicit_relationships(
     if col_name.ends_with("_id") {
         let potential_table_name = &col_name[..col_name.len() - 3];
         let target_table = self.find_matching_table(&table_map, potential_table_name);
-        
+
         if let Some(target) = target_table {
             let confidence = self.calculate_relationship_confidence(column, target);
             if confidence >= self.config.min_confidence_threshold {
@@ -240,6 +261,7 @@ docker-compose up -d
 ```
 
 This creates a comprehensive test database with:
+
 - 11 tables covering all role types
 - Explicit and implicit foreign keys
 - Various column semantic types
@@ -248,19 +270,23 @@ This creates a comprehensive test database with:
 ### Test Database Schema
 
 **Transactional Tables**:
+
 - `users` (4 rows, has timestamps, soft delete)
 - `posts` (4 rows, has status enum, implicit FK to users)
 - `comments` (4 rows, explicit FKs)
 
 **Junction Tables**:
+
 - `user_roles` (3 rows, links users ↔ roles)
 - `post_tags` (3 rows, links posts ↔ tags)
 
 **Configuration Tables**:
+
 - `settings` (4 rows, key-value pattern)
 - `feature_flags` (3 rows, boolean flags)
 
 **Audit Tables**:
+
 - `audit_logs` (4 rows, full tracking)
 - `user_activity_log` (4 rows, user activity)
 
@@ -281,8 +307,8 @@ assert_eq!(deleted_at_column.semantic_type, ColumnSemanticType::DeletedTimestamp
 assert_eq!(status_column.semantic_type, ColumnSemanticType::StatusEnum);
 
 // Implicit relationships
-assert!(relationships.iter().any(|r| 
-    r.from_table == "posts" && 
+assert!(relationships.iter().any(|r|
+    r.from_table == "posts" &&
     r.from_column == "user_id" &&
     r.to_table == "users" &&
     !r.is_explicit
@@ -302,11 +328,13 @@ assert!(snapshot.patterns_detected.contains(&SchemaPattern::UserTracking));
 ## Integration with Previous Phases
 
 ### Phase 1.1: Database Provider Abstraction
+
 - Uses `DatabaseProvider` trait for all database operations
 - Leverages metadata structures (`TableMetadata`, `ColumnMetadata`, etc.)
 - Async-compatible via `async_trait`
 
 ### Phase 1.2: SQLite Provider
+
 - Calls SQLite provider methods for introspection
 - Processes results from `get_tables()`, `get_columns()`, `get_constraints()`, etc.
 - Uses statistics from `get_table_stats()` and `get_column_stats()`
@@ -322,12 +350,15 @@ Used for timestamp handling in `SchemaSnapshot.created_at`.
 ## Next Steps
 
 ### Phase 1.4: Schema Fingerprinting & Change Detection
+
 With the introspection engine complete, the next phase will:
+
 1. Generate fingerprints from `SchemaSnapshot`
 2. Detect schema changes over time
 3. Implement cache invalidation based on fingerprints
 
 ### Recommended Enhancements (Future)
+
 - **Advanced Enum Detection**: Use `get_column_stats()` to check distinct value count
 - **Composite FK Detection**: Handle multi-column foreign keys in implicit inference
 - **Custom Pattern Rules**: Allow users to define custom detection patterns
@@ -355,6 +386,7 @@ cargo test introspection
 ```
 
 ### Expected Compilation
+
 ✅ Builds successfully with 0 errors  
 ⚠️ 37 warnings (expected - unused code warnings until integration)
 
@@ -384,6 +416,7 @@ Phase 1.3 successfully delivers a production-ready Schema Introspection Engine w
 - **Type-Safe**: Full Rust type safety with serde serialization
 
 The implementation provides a solid foundation for:
+
 - Phase 1.4 (Schema Fingerprinting)
 - Phase 2 (AI-powered explanation generation)
 - Future UI components for schema visualization

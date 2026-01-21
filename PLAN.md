@@ -18,12 +18,14 @@ This is a local-first desktop application that helps users understand, explain, 
 ## Product Philosophy
 
 ### What This Tool IS
+
 - A **descriptive comprehension layer** that explains database schemas
 - An **onboarding accelerator** for new team members
 - A **knowledge extraction tool** that infers semantic meaning from structure
 - A **local-first, privacy-focused** desktop application
 
 ### What This Tool is NOT
+
 - NOT a semantic layer or metrics engine
 - NOT a SQL executor or query generator
 - NOT a BI tool or dashboard builder
@@ -43,11 +45,11 @@ graph TB
         Store[Zustand State]
         Router[TanStack Router]
     end
-    
+
     subgraph "IPC Layer (Tauri)"
         Commands[Tauri Commands]
     end
-    
+
     subgraph "Backend (Rust)"
         subgraph "Database Layer"
             DBAbstraction[Database Provider Abstraction]
@@ -55,34 +57,34 @@ graph TB
             PG[PostgreSQL Provider - Future]
             MY[MySQL Provider - Future]
         end
-        
+
         subgraph "Schema Intelligence"
             Introspection[Schema Introspection Engine]
             Fingerprint[Schema Fingerprinting]
             Diff[Change Detection]
             Cache[Schema Cache]
         end
-        
+
         subgraph "AI Integration"
             LLMAbstraction[LLM Provider Abstraction]
             Vercel[Vercel AI Gateway - MVP]
             Local[Local LLM - Future]
         end
-        
+
         subgraph "Reasoning Agents"
             SchemaAgent[Schema Interpretation Agent]
             RelAgent[Relationship Inference Agent]
             QueryAgent[Query Explanation Agent]
             OnboardAgent[Onboarding Synthesis Agent]
         end
-        
+
         subgraph "Storage"
             Workspace[Workspace Manager]
             Knowledge[Knowledge Store]
             Credentials[Secure Credential Store]
         end
     end
-    
+
     UI --> Commands
     Commands --> DBAbstraction
     Commands --> Introspection
@@ -110,6 +112,7 @@ graph TB
 **Purpose**: Unified interface for connecting to and introspecting different relational databases.
 
 **Key Responsibilities**:
+
 - Connection lifecycle management (connect, disconnect, test)
 - Schema introspection (tables, columns, constraints, indexes, relationships)
 - Lightweight statistics gathering (row counts, nullability, cardinality)
@@ -117,13 +120,16 @@ graph TB
 - Provider-specific feature handling
 
 **MVP Database Support**:
+
 - SQLite (via existing Diesel setup)
 
 **Future Database Support** (post-MVP):
+
 - PostgreSQL (via `tokio-postgres`)
 - MySQL (via `mysql_async`)
 
 **Interface Design**:
+
 ```rust
 pub trait DatabaseProvider: Send + Sync {
     // Connection lifecycle
@@ -131,18 +137,18 @@ pub trait DatabaseProvider: Send + Sync {
     fn disconnect(&mut self) -> Result<()>;
     fn test_connection(&self) -> Result<bool>;
     fn is_read_only(&self) -> Result<bool>;
-    
+
     // Schema introspection
     fn get_tables(&self) -> Result<Vec<TableMetadata>>;
     fn get_columns(&self, table: &str) -> Result<Vec<ColumnMetadata>>;
     fn get_constraints(&self, table: &str) -> Result<Vec<ConstraintMetadata>>;
     fn get_indexes(&self, table: &str) -> Result<Vec<IndexMetadata>>;
     fn get_relationships(&self) -> Result<Vec<RelationshipMetadata>>;
-    
+
     // Lightweight statistics
     fn get_table_stats(&self, table: &str) -> Result<TableStats>;
     fn get_column_stats(&self, table: &str, column: &str) -> Result<ColumnStats>;
-    
+
     // Provider metadata
     fn provider_type(&self) -> DatabaseType;
     fn version(&self) -> Result<String>;
@@ -156,6 +162,7 @@ pub trait DatabaseProvider: Send + Sync {
 **Purpose**: Analyze database schemas to produce human-understandable semantic representations.
 
 **Key Responsibilities**:
+
 - Extract metadata (tables, columns, constraints, relationships)
 - Infer table roles (transactional, configuration, audit, historical, junction)
 - Infer column semantics (identifiers, timestamps, flags, soft deletes, states)
@@ -165,6 +172,7 @@ pub trait DatabaseProvider: Send + Sync {
 - Detect and explain schema changes over time
 
 **Inference Examples**:
+
 - Table with `created_at`, `updated_at` → likely transactional
 - Table with two FK columns only → likely junction table
 - Column named `deleted_at` → soft delete pattern
@@ -178,6 +186,7 @@ pub trait DatabaseProvider: Send + Sync {
 **Purpose**: Treat language models as interchangeable providers for explanation generation.
 
 **Key Responsibilities**:
+
 - Abstract differences in prompt format, context limits, streaming
 - Manage context windows and token limits
 - Handle streaming responses
@@ -185,6 +194,7 @@ pub trait DatabaseProvider: Send + Sync {
 - Support Vercel AI Gateway unified API
 
 **MVP Provider**:
+
 - **Vercel AI Gateway** - Unified API to access hundreds of models (OpenAI, Anthropic, xAI, etc.)
   - Single endpoint: `https://ai-gateway.vercel.sh/v1`
   - Automatic failovers and retries
@@ -193,10 +203,12 @@ pub trait DatabaseProvider: Send + Sync {
   - OpenAI-compatible API format
 
 **Future Providers** (post-MVP):
+
 - Local LLM (via `llama.cpp` / `llama-cpp-rs`)
 - Direct provider integrations (if needed)
 
 **Interface Design**:
+
 ```rust
 #[async_trait]
 pub trait LLMProvider: Send + Sync {
@@ -214,6 +226,7 @@ pub trait LLMProvider: Send + Sync {
 **Purpose**: Multi-stage reasoning components that generate explanations grounded in schema evidence.
 
 **Design Principles**:
+
 - Task-scoped (not autonomous)
 - Deterministic and reproducible
 - Evidence-based (always cite schema elements)
@@ -223,24 +236,28 @@ pub trait LLMProvider: Send + Sync {
 **Agent Types**:
 
 #### Schema Interpretation Agent
+
 - Explains table purpose and role
 - Explains column meaning and constraints
 - Identifies patterns and conventions
 - Links explanations to schema evidence
 
 #### Relationship Inference Agent
+
 - Explains explicit foreign key relationships
 - Infers implicit relationships from naming
 - Describes cardinality and lifecycle
 - Explains business meaning of relationships
 
 #### Query Explanation Agent
+
 - Parses SQL queries (read-only validation)
 - Explains query structure (joins, filters, aggregations)
 - Describes semantic intent
 - Compares two queries (structural and semantic diff)
 
 #### Onboarding Documentation Synthesis Agent
+
 - Identifies key entities in database
 - Detects common patterns
 - Generates quick start guide
@@ -253,6 +270,7 @@ pub trait LLMProvider: Send + Sync {
 **Purpose**: Isolate data and knowledge per database connection.
 
 **Key Responsibilities**:
+
 - Workspace creation and management
 - Schema snapshot storage with fingerprinting
 - Explanation caching (keyed by schema fingerprint)
@@ -260,6 +278,7 @@ pub trait LLMProvider: Send + Sync {
 - Secure credential storage (OS keychain)
 
 **Storage Strategy**:
+
 - App metadata: SQLite (existing Diesel setup)
 - Schema snapshots: JSON in SQLite
 - Explanations: Cached in SQLite with fingerprint invalidation
@@ -279,7 +298,7 @@ sequenceDiagram
     participant Provider
     participant Introspection
     participant Cache
-    
+
     UI->>IPC: connect_database(config)
     IPC->>Workspace: create_workspace(config)
     Workspace->>Provider: connect()
@@ -306,7 +325,7 @@ sequenceDiagram
     participant LLM
     participant Cache
     participant Knowledge
-    
+
     UI->>IPC: explain_table(workspace_id, table_name)
     IPC->>Cache: get_cached_explanation(entity_id, fingerprint)
     alt Cache Hit
@@ -333,18 +352,21 @@ sequenceDiagram
 ## Security & Privacy
 
 ### Credential Security
+
 - Store database credentials in OS keychain
 - Never log credentials
 - Clear credentials from memory after use
 - Support SSH key-based authentication
 
 ### Read-Only Enforcement
+
 - Validate connection permissions on connect
 - Explicitly surface when write permissions detected
 - Never execute INSERT, UPDATE, DELETE, or DDL
 - Query explanation agent validates read-only SQL
 
 ### Local-First Privacy
+
 - All schema metadata and explanations stored locally
 - Clear indicator when cloud LLM providers are used
 - Option to use local-only LLM models
@@ -352,6 +374,7 @@ sequenceDiagram
 - No data exfiltration to external servers
 
 ### Connection Security
+
 - Support SSH tunneling for remote databases
 - Validate SSL/TLS certificates
 - Timeout idle connections
@@ -362,24 +385,28 @@ sequenceDiagram
 ## User Experience Principles
 
 ### Progressive Disclosure
+
 1. **Connection** → Simple connection dialog
 2. **Overview** → High-level database summary
 3. **Exploration** → Schema tree and search
 4. **Deep Dive** → Detailed explanations on demand
 
 ### Fast Time-to-Value
+
 - Connect → Understand within 5 minutes
 - Automatic schema analysis on connect
 - Pre-generate key entity explanations
 - Instant search and filtering
 
 ### Clarity & Trust
+
 - Always cite evidence for inferences
 - Show confidence scores for inferred relationships
 - Allow user annotations and overrides
 - Clearly separate facts from inferences
 
 ### Exportability
+
 - Export explanations to markdown
 - Export onboarding documentation
 - Copy-paste friendly formatting
@@ -389,6 +416,7 @@ sequenceDiagram
 ## Frontend UI Components
 
 ### Connection Management
+
 - **ConnectionDialog**: Database connection configuration (SQLite file path)
 - **WorkspaceSwitcher**: Dropdown to switch between database workspaces
 - **ConnectionStatus**: Indicator showing connection state and read-only mode
@@ -397,27 +425,32 @@ sequenceDiagram
 > SSH tunnel support deferred to post-MVP. MVP focuses on local SQLite files only.
 
 ### Schema Explorer
+
 - **SchemaTree**: Tree view of tables, views, indexes with search and filtering
 - **TableDetailPanel**: Detailed table view (columns, constraints, relationships, stats)
 - **RelationshipGraph**: Visual relationship diagram (using `react-flow`)
 
 ### Explanation Interface
+
 - **ExplanationPanel**: Display AI-generated explanations with evidence citations
 - **ConfidenceIndicator**: Visual indicator of inference confidence
 - **AnnotationInput**: User annotation and override system
 - **ExportButton**: Export explanations to markdown
 
 ### Query Understanding
+
 - **QueryInput**: SQL query input with syntax highlighting (CodeMirror)
 - **QueryExplanationView**: Query explanation and structure visualization
 - **QueryComparisonView**: Side-by-side query comparison with diff
 
 ### Onboarding Dashboard
+
 - **OnboardingDashboard**: Database overview with key entities and patterns
 - **QuickStartGuide**: Generated onboarding guide
 - **ExportDocumentation**: Export onboarding docs to markdown
 
 ### Settings
+
 - **LLMProviderSettings**: Vercel AI Gateway API key configuration
 - **ModelSelection**: Choose from available models via Vercel AI Gateway
 - **PrivacySettings**: Data privacy and usage controls
@@ -427,17 +460,20 @@ sequenceDiagram
 ## IPC Commands
 
 ### Database Commands
+
 - `connect_database(config)` → `Workspace`
 - `disconnect_database(workspace_id)` → `()`
 - `list_workspaces()` → `Vec<Workspace>`
 - `delete_workspace(workspace_id)` → `()`
 
 ### Schema Commands
+
 - `get_schema(workspace_id)` → `SchemaSnapshot`
 - `get_table_details(workspace_id, table_name)` → `TableDetails`
 - `search_schema(workspace_id, query)` → `Vec<SearchResult>`
 
 ### Explanation Commands
+
 - `explain_table(workspace_id, table_name)` → `TableExplanation`
 - `explain_column(workspace_id, table_name, column_name)` → `ColumnExplanation`
 - `explain_relationship(workspace_id, relationship_id)` → `RelationshipExplanation`
@@ -445,14 +481,17 @@ sequenceDiagram
 - `compare_queries(workspace_id, sql1, sql2)` → `QueryComparison`
 
 ### Onboarding Commands
+
 - `generate_onboarding_summary(workspace_id)` → `OnboardingDocument`
 
 ### Knowledge Commands
+
 - `save_annotation(workspace_id, entity_id, annotation)` → `()`
 - `get_annotations(workspace_id, entity_id)` → `Vec<Annotation>`
 - `clear_cache(workspace_id)` → `()`
 
 ### LLM Commands
+
 - `configure_llm_provider(config)` → `()`
 - `test_llm_provider(config)` → `TestResult`
 
@@ -461,6 +500,7 @@ sequenceDiagram
 ## Database Schema (SQLite for App Metadata)
 
 ### Workspaces Table
+
 ```sql
 CREATE TABLE workspaces (
     id TEXT PRIMARY KEY,
@@ -472,6 +512,7 @@ CREATE TABLE workspaces (
 ```
 
 ### Schema Snapshots Table
+
 ```sql
 CREATE TABLE schema_snapshots (
     id TEXT PRIMARY KEY,
@@ -484,6 +525,7 @@ CREATE TABLE schema_snapshots (
 ```
 
 ### Explanations Table
+
 ```sql
 CREATE TABLE explanations (
     id TEXT PRIMARY KEY,
@@ -503,6 +545,7 @@ CREATE INDEX idx_explanations_fingerprint ON explanations(fingerprint);
 ```
 
 ### User Annotations Table
+
 ```sql
 CREATE TABLE user_annotations (
     id TEXT PRIMARY KEY,
@@ -519,6 +562,7 @@ CREATE TABLE user_annotations (
 ## Technology Stack
 
 ### Frontend
+
 - **Framework**: React 19 ✓ (keeping existing)
 - **Language**: TypeScript
 - **Routing**: TanStack Router
@@ -529,6 +573,7 @@ CREATE TABLE user_annotations (
 - **Diagrams**: react-flow (relationship visualization)
 
 ### Backend (Rust)
+
 - **Framework**: Tauri 2
 - **Database Drivers**:
   - SQLite: Diesel (existing) ✓ MVP
@@ -542,6 +587,7 @@ CREATE TABLE user_annotations (
 - **Error Handling**: `thiserror`, `anyhow`
 
 ### Build & Development
+
 - **Package Manager**: pnpm
 - **Build Tool**: Vite
 - **Monorepo**: Turborepo
@@ -554,17 +600,20 @@ CREATE TABLE user_annotations (
 ## Implementation Timeline
 
 ### Phase 1: Backend Infrastructure (2-3 weeks)
+
 - Database provider abstraction
 - SQLite provider (leverage existing Diesel)
 - Schema introspection engine
 - Workspace and storage layer
 
 ### Phase 2: AI Integration (1-2 weeks)
+
 - LLM provider abstraction
 - Vercel AI Gateway integration
 - Reasoning agents (schema, relationship, query, onboarding)
 
 ### Phase 3: Frontend UI (2-3 weeks)
+
 - Connection management
 - Schema explorer
 - Explanation interface
@@ -573,22 +622,26 @@ CREATE TABLE user_annotations (
 - Settings
 
 ### Phase 4: IPC Layer (1 week)
+
 - Tauri commands for all operations
 - Error handling and validation
 - State management
 
 ### Phase 5: Testing (2 weeks)
+
 - Unit tests (Rust)
 - Integration tests (end-to-end flows)
 - Manual testing with real databases
 
 ### Phase 6: Documentation (1 week)
+
 - Architecture documentation
 - User guide
 - API reference
 - Security documentation
 
 ### Phase 7: Polish (1 week)
+
 - Performance optimization
 - UI/UX refinements
 - Error handling improvements
@@ -614,21 +667,25 @@ CREATE TABLE user_annotations (
 ## Success Metrics
 
 ### Time-to-Understanding
+
 - User can connect and understand database purpose within **5 minutes**
 - User can identify key entities within **10 minutes**
 - User can explain a complex query within **2 minutes**
 
 ### Explanation Quality
+
 - Explanations are accurate (verified against known schemas)
 - Explanations cite evidence (100% of inferences linked to schema)
 - Confidence scores correlate with accuracy
 
 ### Performance
+
 - Schema introspection completes in **< 30 seconds** for 100-table database
 - Explanation generation completes in **< 10 seconds** (with cloud LLM)
 - UI remains responsive during background operations
 
 ### Security
+
 - Zero credential leaks (verified via security audit)
 - Read-only enforcement (100% of queries validated)
 - Local-first guarantee (no unexpected network requests)

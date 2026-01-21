@@ -9,6 +9,7 @@
 ## Phase 1: Backend Infrastructure (Rust)
 
 ### 1.1 Database Provider Abstraction ✅
+
 - [x] Design `DatabaseProvider` trait interface
 - [x] Define metadata structures (`TableMetadata`, `ColumnMetadata`, `RelationshipMetadata`, etc.)
 - [x] Create `ConnectionConfig` for SQLite
@@ -19,6 +20,7 @@
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/database/provider.rs` - Core trait definition
 - `src-tauri/src/database/metadata.rs` - Metadata structures
 - `src-tauri/src/database/config.rs` - Connection configuration
@@ -27,6 +29,7 @@
 - `src-tauri/src/database/providers/sqlite.rs` - SQLite provider implementation
 
 **Files Modified**:
+
 - `src-tauri/src/database/error.rs` - Extended with new error variants
 - `src-tauri/src/database/mod.rs` - Added module exports
 - `src-tauri/Cargo.toml` - Added async-trait and tokio dependencies
@@ -34,6 +37,7 @@
 **Documentation**: See [docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
 
 **Dependencies Added**:
+
 ```toml
 async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
@@ -42,6 +46,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.2 SQLite Provider (MVP) ✅
+
 - [x] Implement `SQLiteProvider` struct (leverage existing Diesel)
 - [x] Implement connection lifecycle methods
 - [x] Query `sqlite_master` for table metadata
@@ -55,11 +60,13 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/database/providers/sqlite.rs` - Complete SQLite provider implementation (491 lines)
 
 **Documentation**: See [docs/PHASE_1.2_SQLITE_PROVIDER.md](docs/PHASE_1.2_SQLITE_PROVIDER.md)
 
 **Tests to Write**:
+
 - Connection lifecycle (connect, disconnect, reconnect)
 - Schema introspection accuracy
 - Read-only validation
@@ -68,6 +75,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.3 Schema Introspection Engine ✅
+
 - [x] Design `IntrospectionService` struct
 - [x] Implement `analyze_schema()` method
 - [x] Infer table roles (transactional, config, audit, junction)
@@ -89,6 +97,7 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/services/introspection.rs` - Main introspection service (520 lines)
 - `src-tauri/src/services/schema_snapshot.rs` - Enriched schema structures (236 lines)
 - `src-tauri/tests/docker-compose.yml` - Docker test environment
@@ -96,12 +105,14 @@ tokio = { version = "1", features = ["sync"] }
 - `src-tauri/tests/README.md` - Test environment documentation
 
 **Files Modified**:
+
 - `src-tauri/src/services/mod.rs` - Added module exports
 - `src-tauri/Cargo.toml` - Added chrono dependency
 
 **Documentation**: See [docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
 
 **Features**:
+
 - Configurable confidence thresholds (default: 0.7)
 - Extensible pattern detection system
 - Rule-based deterministic analysis
@@ -110,6 +121,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.4 Schema Fingerprinting & Change Detection ✅
+
 - [x] Design `SchemaFingerprint` struct
 - [x] Implement fingerprint computation (hash of schema structure)
 - [x] Implement table-level fingerprinting
@@ -121,16 +133,19 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/services/schema_fingerprint.rs` - SHA-256 fingerprinting service (285 lines)
 - `src-tauri/src/services/schema_diff.rs` - Schema diff computation (310 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/services/mod.rs` - Added module exports
 - `src-tauri/Cargo.toml` - Added sha2 and hex dependencies
 
 **Documentation**: See [docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md)
 
 **Features**:
+
 - SHA-256 cryptographic hashing for deterministic fingerprints
 - Table-level granularity for efficient cache invalidation
 - Detailed diff computation (columns, indexes, constraints)
@@ -139,6 +154,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.5 Workspace Management ✅
+
 - [x] Design `Workspace` struct
 - [x] Implement `WorkspaceManager` service
 - [x] Implement `create_workspace()`
@@ -151,12 +167,14 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/migrations/2026-01-21-054200_create_workspaces/` - Workspaces table migration
 - `src-tauri/migrations/2026-01-21-054300_create_schema_snapshots/` - Schema snapshots table migration
 - `src-tauri/src/database/models/workspace.rs` - Diesel models
 - `src-tauri/src/services/workspace.rs` - Workspace manager service (295 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/database/schema.rs` - Added workspaces and schema_snapshots tables
 - `src-tauri/src/database/models/mod.rs` - Added workspace module export
 - `src-tauri/src/services/mod.rs` - Added workspace module export
@@ -171,6 +189,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.6 Knowledge Store ✅
+
 - [x] Design `KnowledgeStore` service
 - [x] Implement `save_explanation()`
 - [x] Implement `get_explanation()`
@@ -182,12 +201,14 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/migrations/2026-01-21-054400_create_explanations/` - Explanations table migration
 - `src-tauri/migrations/2026-01-21-054500_create_user_annotations/` - User annotations table migration
 - `src-tauri/src/database/models/knowledge.rs` - Diesel models
 - `src-tauri/src/services/knowledge_store.rs` - Knowledge store service (420 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/database/schema.rs` - Added explanations and user_annotations tables
 - `src-tauri/src/database/models/mod.rs` - Added knowledge module export
 - `src-tauri/src/services/mod.rs` - Added knowledge_store module export
@@ -199,6 +220,7 @@ tokio = { version = "1", features = ["sync"] }
 ---
 
 ### 1.7 Credential Store ✅
+
 - [x] Design `CredentialStore` service
 - [x] Integrate OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
 - [x] Implement `save_credentials()` (for Vercel AI Gateway API key)
@@ -210,9 +232,11 @@ tokio = { version = "1", features = ["sync"] }
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/services/credential_store.rs` - Credential store service (330 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/services/mod.rs` - Added module export
 - `src-tauri/Cargo.toml` - Added keyring and zeroize dependencies
 
@@ -221,6 +245,7 @@ tokio = { version = "1", features = ["sync"] }
 **Tests**: 6/6 passed ✅
 
 **Dependencies Added**:
+
 ```toml
 keyring = "2.3"
 zeroize = "1.7"
@@ -231,6 +256,7 @@ zeroize = "1.7"
 ---
 
 ### 1.8 Database Migrations ✅
+
 - [x] Verify migration for `workspaces` table
 - [x] Verify migration for `schema_snapshots` table
 - [x] Verify migration for `explanations` table
@@ -243,12 +269,14 @@ zeroize = "1.7"
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Migrations Verified**:
+
 - `2026-01-21-054200_create_workspaces` - Workspace table with timestamps
 - `2026-01-21-054300_create_schema_snapshots` - Snapshots with 2 indexes
 - `2026-01-21-054400_create_explanations` - Explanations with 2 indexes
 - `2026-01-21-054500_create_user_annotations` - Annotations with 1 index
 
 **Files Verified**:
+
 - All migration up.sql files
 - All migration down.sql files
 - `src-tauri/src/database/schema.rs` - Auto-generated, up to date
@@ -262,6 +290,7 @@ zeroize = "1.7"
 ## Phase 2: AI Integration (Rust)
 
 ### 2.1 LLM Provider Abstraction ✅
+
 - [x] Design `LLMProvider` trait
 - [x] Define `CompletionRequest` and `CompletionResponse` structures
 - [x] Define `Message` structure (role, content)
@@ -273,18 +302,21 @@ zeroize = "1.7"
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/ai/mod.rs` - Module exports
 - `src-tauri/src/ai/provider.rs` - LLMProvider trait and factory (90 lines)
 - `src-tauri/src/ai/types.rs` - Message types and structures (175 lines)
 - `src-tauri/src/ai/context.rs` - Context window management (176 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/lib.rs` - Added `pub mod ai;` export
 - `src-tauri/Cargo.toml` - Added async-trait and futures dependencies
 
 **Documentation**: See [docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
 
 **Dependencies Added**:
+
 ```toml
 async-trait = "0.1"
 futures = "0.3"
@@ -295,6 +327,7 @@ futures = "0.3"
 ---
 
 ### 2.2 Vercel AI Gateway Provider (MVP) ✅
+
 - [x] Implement `VercelAIGatewayProvider` struct
 - [x] Implement API client using `reqwest`
 - [x] Implement completion method (OpenAI-compatible chat completions API)
@@ -311,16 +344,19 @@ futures = "0.3"
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/ai/providers/mod.rs` - Providers module (3 lines)
 - `src-tauri/src/ai/providers/vercel_gateway.rs` - Complete implementation (503 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/ai/mod.rs` - Added providers module export
 - `src-tauri/Cargo.toml` - Added reqwest, eventsource-stream, and bytes dependencies
 
 **Documentation**: See [docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
 
 **Dependencies Added**:
+
 ```toml
 reqwest = { version = "0.12", features = ["json", "stream"] }
 eventsource-stream = "0.2"
@@ -328,6 +364,7 @@ bytes = "1.5"
 ```
 
 **Features Implemented**:
+
 - HTTP client with configurable timeout
 - Exponential backoff retry logic (1s, 2s, 4s delays)
 - Streaming via Server-Sent Events (SSE)
@@ -339,6 +376,7 @@ bytes = "1.5"
 **API Endpoint**: `https://gateway.vercel.ai/v1/chat/completions`
 
 **Supported Providers**:
+
 - OpenAI (gpt-4o, gpt-4, gpt-3.5-turbo)
 - Anthropic (claude-sonnet-4.5, claude-haiku-4.5, claude-opus-4.5)
 - Google (gemini-2-flash, gemini-3-flash)
@@ -349,6 +387,7 @@ bytes = "1.5"
 ---
 
 ### 2.3 Prompt Template System ✅
+
 - [x] Design prompt template structure
 - [x] Create templates for schema interpretation
 - [x] Create templates for relationship inference
@@ -360,6 +399,7 @@ bytes = "1.5"
 **Status**: ✅ **COMPLETE** (2026-01-21)
 
 **Files Created**:
+
 - `src-tauri/src/ai/prompts/mod.rs` - Core trait and helpers (65 lines)
 - `src-tauri/src/ai/prompts/schema.rs` - Schema interpretation prompts (480 lines)
 - `src-tauri/src/ai/prompts/relationship.rs` - Relationship inference prompts (410 lines)
@@ -367,11 +407,13 @@ bytes = "1.5"
 - `src-tauri/src/ai/prompts/onboarding.rs` - Onboarding synthesis prompts (420 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/ai/mod.rs` - Added prompts module export
 
 **Documentation**: See [docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
 
 **Prompt Types Implemented**:
+
 - **Schema Prompts**: ExplainTablePrompt, ExplainColumnPrompt, IdentifyPatternsPrompt
 - **Relationship Prompts**: ExplainRelationshipPrompt, InferImplicitRelationshipsPrompt, ExplainRelationshipNetworkPrompt
 - **Query Prompts**: ExplainQueryPrompt, CompareQueriesPrompt, OptimizeQueryPrompt, ExplainQueryResultsPrompt
@@ -381,37 +423,80 @@ bytes = "1.5"
 
 ---
 
-### 2.4 Schema Interpretation Agent
-- [ ] Design `SchemaInterpretationAgent` struct
-- [ ] Implement `explain_table()` method
+### 2.4 Schema Interpretation Agent ✅
+
+- [x] Design `SchemaInterpretationAgent` struct
+- [x] Implement `explain_table()` method
   - Stage 1: Extract patterns (naming, column types, constraints)
   - Stage 2: Infer semantic role
   - Stage 3: Synthesize explanation
   - Stage 4: Link to evidence
-- [ ] Implement `explain_column()` method
-- [ ] Add confidence scoring
-- [ ] Implement explanation caching
-- [ ] Add uncertainty quantification
+- [x] Implement `explain_column()` method
+- [x] Add confidence scoring
+- [x] Implement explanation caching
+- [x] Add uncertainty quantification
+- [x] Implement `identify_patterns()` method for database-wide analysis
 
-**Files to Create**:
-- `src-tauri/src/ai/agents/schema_agent.rs`
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+
+- `src-tauri/src/ai/agents/mod.rs` - Agent module exports
+- `src-tauri/src/ai/agents/schema_agent.rs` - Complete implementation (703 lines)
+
+**Files Modified**:
+
+- `src-tauri/src/ai/mod.rs` - Added agents module export
+- `src-tauri/Cargo.toml` - Added tokio test features to dev-dependencies
+
+**Documentation**: See [docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md)
+
+**Features Implemented**:
+
+- Multi-stage prompting for table explanations
+- Evidence extraction from LLM responses
+- Confidence scoring (High/Medium/Low → 0.9/0.6/0.3)
+- Fingerprint-based cache invalidation
+- Pattern identification across multiple tables
+
+**Tests**: 6/6 passed ✅
 
 ---
 
-### 2.5 Relationship Inference Agent
-- [ ] Design `RelationshipInferenceAgent` struct
-- [ ] Implement `explain_relationship()` method
-- [ ] Explain cardinality (one-to-one, one-to-many, many-to-many)
-- [ ] Describe lifecycle (cascade, restrict)
-- [ ] Infer business meaning
-- [ ] Add confidence scoring for inferred relationships
+### 2.5 Relationship Inference Agent ✅
 
-**Files to Create**:
-- `src-tauri/src/ai/agents/relationship_agent.rs`
+- [x] Design `RelationshipInferenceAgent` struct
+- [x] Implement `explain_relationship()` method
+- [x] Explain cardinality (one-to-one, one-to-many, many-to-many)
+- [x] Describe lifecycle (cascade, restrict, set null, no action)
+- [x] Infer business meaning
+- [x] Add confidence scoring for inferred relationships
+- [x] Implement `infer_implicit_relationships()` method
+- [x] Implement `explain_relationship_network()` method
+
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+
+- `src-tauri/src/ai/agents/relationship_agent.rs` - Complete implementation (897 lines)
+
+**Documentation**: See [docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md)
+
+**Features Implemented**:
+
+- Explicit relationship explanation with cardinality and lifecycle
+- Implicit relationship inference from naming patterns
+- Confidence filtering (configurable threshold, default 0.6)
+- Relationship network analysis
+- Cache integration with fingerprint-based invalidation
+- Evidence citation extraction
+
+**Tests**: 9/9 passed ✅
 
 ---
 
 ### 2.6 Query Explanation Agent
+
 - [ ] Design `QueryExplanationAgent` struct
 - [ ] Integrate SQL parser (`sqlparser-rs`)
 - [ ] Implement `explain_query()` method
@@ -426,9 +511,11 @@ bytes = "1.5"
 - [ ] Add query validation (reject non-SELECT)
 
 **Files to Create**:
+
 - `src-tauri/src/ai/agents/query_agent.rs`
 
 **Dependencies to Add**:
+
 ```toml
 sqlparser = "0.52"
 ```
@@ -436,6 +523,7 @@ sqlparser = "0.52"
 ---
 
 ### 2.7 Onboarding Documentation Synthesis Agent
+
 - [ ] Design `OnboardingAgent` struct
 - [ ] Implement `generate_overview()` method
 - [ ] Identify key entities (high relationship count, central tables)
@@ -445,11 +533,13 @@ sqlparser = "0.52"
 - [ ] Format as markdown
 
 **Files to Create**:
+
 - `src-tauri/src/ai/agents/onboarding_agent.rs`
 
 ---
 
 ### 2.8 Explanation Cache
+
 - [ ] Design `ExplanationCache` struct
 - [ ] Implement cache storage (in-memory + persistent)
 - [ ] Implement cache retrieval with fingerprint validation
@@ -457,6 +547,7 @@ sqlparser = "0.52"
 - [ ] Add cache statistics (hit rate, size)
 
 **Files to Create**:
+
 - `src-tauri/src/ai/cache.rs`
 
 ---
@@ -466,6 +557,7 @@ sqlparser = "0.52"
 ### 3.1 Connection Management
 
 #### ConnectionDialog Component
+
 - [ ] Create connection dialog UI
 - [ ] Add SQLite file picker
 - [ ] Add "Browse" button for file selection
@@ -476,12 +568,14 @@ sqlparser = "0.52"
 - [ ] Add error handling and display
 
 **Files to Create**:
+
 - `src/components/ConnectionDialog.tsx`
 - `src/components/SQLiteFilePicker.tsx`
 
 ---
 
 #### WorkspaceSwitcher Component
+
 - [ ] Create workspace switcher dropdown
 - [ ] Display workspace list
 - [ ] Show active workspace indicator
@@ -490,11 +584,13 @@ sqlparser = "0.52"
 - [ ] Implement workspace switching
 
 **Files to Create**:
+
 - `src/components/WorkspaceSwitcher.tsx`
 
 ---
 
 #### ConnectionStatus Component
+
 - [ ] Create connection status indicator
 - [ ] Show connected/disconnected state
 - [ ] Show read-only mode indicator
@@ -502,6 +598,7 @@ sqlparser = "0.52"
 - [ ] Add disconnect action
 
 **Files to Create**:
+
 - `src/components/ConnectionStatus.tsx`
 
 ---
@@ -509,6 +606,7 @@ sqlparser = "0.52"
 ### 3.2 Schema Explorer
 
 #### SchemaTree Component
+
 - [ ] Create tree view component
 - [ ] Display tables, views, indexes
 - [ ] Implement expand/collapse for columns
@@ -518,6 +616,7 @@ sqlparser = "0.52"
 - [ ] Add icons for different entity types
 
 **Files to Create**:
+
 - `src/components/SchemaTree.tsx`
 - `src/components/SchemaTreeNode.tsx`
 - `src/components/SchemaSearch.tsx`
@@ -525,6 +624,7 @@ sqlparser = "0.52"
 ---
 
 #### TableDetailPanel Component
+
 - [ ] Create table detail panel
 - [ ] Display column list with types and constraints
 - [ ] Display relationships (incoming/outgoing)
@@ -533,6 +633,7 @@ sqlparser = "0.52"
 - [ ] Display table metadata (created date, comment)
 
 **Files to Create**:
+
 - `src/components/TableDetailPanel.tsx`
 - `src/components/ColumnList.tsx`
 - `src/components/RelationshipList.tsx`
@@ -540,6 +641,7 @@ sqlparser = "0.52"
 ---
 
 #### RelationshipGraph Component
+
 - [ ] Integrate `react-flow` for graph visualization
 - [ ] Display tables as nodes
 - [ ] Display relationships as edges
@@ -549,9 +651,11 @@ sqlparser = "0.52"
 - [ ] Add edge labels (cardinality)
 
 **Files to Create**:
+
 - `src/components/RelationshipGraph.tsx`
 
 **Dependencies to Add**:
+
 ```json
 "reactflow": "^11.11.0"
 ```
@@ -561,6 +665,7 @@ sqlparser = "0.52"
 ### 3.3 Explanation Interface
 
 #### ExplanationPanel Component
+
 - [ ] Create explanation panel
 - [ ] Display explanation text with markdown support
 - [ ] Display evidence citations (clickable links to schema elements)
@@ -570,6 +675,7 @@ sqlparser = "0.52"
 - [ ] Implement loading and error states
 
 **Files to Create**:
+
 - `src/components/ExplanationPanel.tsx`
 - `src/components/EvidenceCitation.tsx`
 - `src/components/ConfidenceIndicator.tsx`
@@ -580,6 +686,7 @@ sqlparser = "0.52"
 ### 3.4 Query Understanding
 
 #### QueryInput Component
+
 - [ ] Integrate CodeMirror for SQL editing
 - [ ] Add SQL syntax highlighting
 - [ ] Add autocomplete (table and column names)
@@ -588,9 +695,11 @@ sqlparser = "0.52"
 - [ ] Implement query validation (read-only check)
 
 **Files to Create**:
+
 - `src/components/QueryInput.tsx`
 
 **Dependencies to Add**:
+
 ```json
 "@codemirror/lang-sql": "^6.7.0",
 "@codemirror/state": "^6.4.0",
@@ -601,6 +710,7 @@ sqlparser = "0.52"
 ---
 
 #### QueryExplanationView Component
+
 - [ ] Create query explanation view
 - [ ] Display query structure (tables, joins, filters, aggregations)
 - [ ] Display semantic explanation
@@ -608,12 +718,14 @@ sqlparser = "0.52"
 - [ ] Add visual query plan (optional)
 
 **Files to Create**:
+
 - `src/components/QueryExplanationView.tsx`
 - `src/components/QueryStructure.tsx`
 
 ---
 
 #### QueryComparisonView Component
+
 - [ ] Create query comparison view
 - [ ] Display side-by-side query editor
 - [ ] Display structural diff
@@ -621,6 +733,7 @@ sqlparser = "0.52"
 - [ ] Highlight differences
 
 **Files to Create**:
+
 - `src/components/QueryComparisonView.tsx`
 
 ---
@@ -628,6 +741,7 @@ sqlparser = "0.52"
 ### 3.5 Onboarding Dashboard
 
 #### OnboardingDashboard Component
+
 - [ ] Create onboarding dashboard
 - [ ] Display database overview summary
 - [ ] Display key entities list
@@ -637,6 +751,7 @@ sqlparser = "0.52"
 - [ ] Add "Regenerate" button
 
 **Files to Create**:
+
 - `src/components/OnboardingDashboard.tsx`
 - `src/components/KeyEntitiesList.tsx`
 - `src/components/PatternsList.tsx`
@@ -647,6 +762,7 @@ sqlparser = "0.52"
 ### 3.6 Settings
 
 #### SettingsDialog Component (Extend Existing)
+
 - [ ] Add "AI Provider" section
 - [ ] Add Vercel AI Gateway API key input
 - [ ] Add model selector (fetch available models from Vercel AI Gateway)
@@ -656,9 +772,11 @@ sqlparser = "0.52"
 - [ ] Add cache management section
 
 **Files to Modify**:
+
 - `src/components/SettingsDialog.tsx`
 
 **Files to Create**:
+
 - `src/components/settings/VercelAISettings.tsx`
 - `src/components/settings/PrivacySettings.tsx`
 
@@ -667,6 +785,7 @@ sqlparser = "0.52"
 ### 3.7 State Management
 
 #### Workspace Store
+
 - [ ] Create Zustand store for workspace state
 - [ ] Add workspace list state
 - [ ] Add active workspace state
@@ -674,11 +793,13 @@ sqlparser = "0.52"
 - [ ] Add workspace creation/deletion actions
 
 **Files to Create**:
+
 - `src/stores/workspaceStore.ts`
 
 ---
 
 #### Schema Store
+
 - [ ] Create Zustand store for schema state
 - [ ] Add schema snapshot state
 - [ ] Add selected table state
@@ -686,11 +807,13 @@ sqlparser = "0.52"
 - [ ] Add schema loading state
 
 **Files to Create**:
+
 - `src/stores/schemaStore.ts`
 
 ---
 
 #### Explanation Store
+
 - [ ] Create Zustand store for explanation state
 - [ ] Add explanation cache state
 - [ ] Add loading state
@@ -698,6 +821,7 @@ sqlparser = "0.52"
 - [ ] Add annotation state
 
 **Files to Create**:
+
 - `src/stores/explanationStore.ts`
 
 ---
@@ -705,6 +829,7 @@ sqlparser = "0.52"
 ### 3.8 Routing
 
 #### Routes
+
 - [ ] Create `/` route (onboarding dashboard or connection dialog)
 - [ ] Create `/workspace/:id` route (schema explorer)
 - [ ] Create `/workspace/:id/table/:table` route (table details)
@@ -713,6 +838,7 @@ sqlparser = "0.52"
 - [ ] Create `/settings` route (settings dialog)
 
 **Files to Create**:
+
 - `src/routes/index.tsx`
 - `src/routes/workspace.$id.tsx`
 - `src/routes/workspace.$id.table.$table.tsx`
@@ -724,6 +850,7 @@ sqlparser = "0.52"
 ## Phase 4: IPC Commands (Tauri)
 
 ### 4.1 Database Commands
+
 - [ ] Implement `connect_database` command
 - [ ] Implement `disconnect_database` command
 - [ ] Implement `list_workspaces` command
@@ -731,22 +858,26 @@ sqlparser = "0.52"
 - [ ] Implement `test_connection` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/database_commands.rs`
 
 ---
 
 ### 4.2 Schema Commands
+
 - [ ] Implement `get_schema` command
 - [ ] Implement `get_table_details` command
 - [ ] Implement `search_schema` command
 - [ ] Implement `get_relationships` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/schema_commands.rs`
 
 ---
 
 ### 4.3 Explanation Commands
+
 - [ ] Implement `explain_table` command
 - [ ] Implement `explain_column` command
 - [ ] Implement `explain_relationship` command
@@ -754,44 +885,53 @@ sqlparser = "0.52"
 - [ ] Implement `compare_queries` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/explanation_commands.rs`
 
 ---
 
 ### 4.4 Onboarding Commands
+
 - [ ] Implement `generate_onboarding_summary` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/onboarding_commands.rs`
 
 ---
 
 ### 4.5 Knowledge Commands
+
 - [ ] Implement `save_annotation` command
 - [ ] Implement `get_annotations` command
 - [ ] Implement `clear_cache` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/knowledge_commands.rs`
 
 ---
 
 ### 4.6 LLM Commands
+
 - [ ] Implement `configure_llm_provider` command
 - [ ] Implement `test_llm_provider` command
 - [ ] Implement `get_llm_provider_config` command
 
 **Files to Create**:
+
 - `src-tauri/src/commands/llm_commands.rs`
 
 ---
 
 ### 4.7 Command Registration
+
 - [ ] Register all commands in `lib.rs`
 - [ ] Add state management for commands
 - [ ] Implement error handling and serialization
 
 **Files to Modify**:
+
 - `src-tauri/src/lib.rs`
 - `src-tauri/src/commands/mod.rs`
 
@@ -802,17 +942,20 @@ sqlparser = "0.52"
 ### 5.1 Backend Unit Tests
 
 #### Database Provider Tests
+
 - [ ] Test SQLite connection lifecycle
 - [ ] Test SQLite schema introspection
 - [ ] Test SQLite read-only validation
 - [ ] Test error handling (file not found, permissions)
 
 **Files to Create**:
+
 - `src-tauri/src/database/providers/sqlite_test.rs`
 
 ---
 
 #### Schema Introspection Tests
+
 - [ ] Test table role inference
 - [ ] Test column semantic inference
 - [ ] Test implicit relationship inference
@@ -820,12 +963,14 @@ sqlparser = "0.52"
 - [ ] Test change detection
 
 **Files to Create**:
+
 - `src-tauri/src/services/introspection_test.rs`
 - `src-tauri/src/services/schema_fingerprint_test.rs`
 
 ---
 
 #### LLM Provider Tests
+
 - [ ] Test Vercel AI Gateway provider (mock responses)
 - [ ] Test context window management
 - [ ] Test streaming response handling
@@ -833,11 +978,13 @@ sqlparser = "0.52"
 - [ ] Test error handling and retries
 
 **Files to Create**:
+
 - `src-tauri/src/ai/providers/vercel_gateway_test.rs`
 
 ---
 
 #### Agent Tests
+
 - [ ] Test schema interpretation agent (mock LLM)
 - [ ] Test relationship inference agent (mock LLM)
 - [ ] Test query explanation agent (SQL parsing)
@@ -845,6 +992,7 @@ sqlparser = "0.52"
 - [ ] Test evidence linking
 
 **Files to Create**:
+
 - `src-tauri/src/ai/agents/schema_agent_test.rs`
 - `src-tauri/src/ai/agents/relationship_agent_test.rs`
 - `src-tauri/src/ai/agents/query_agent_test.rs`
@@ -855,6 +1003,7 @@ sqlparser = "0.52"
 ### 5.2 Backend Integration Tests
 
 #### End-to-End Connection Flow
+
 - [ ] Set up Docker Compose for test SQLite databases
 - [ ] Test SQLite connection and introspection
 - [ ] Test schema change detection
@@ -862,6 +1011,7 @@ sqlparser = "0.52"
 - [ ] Test caching behavior
 
 **Files to Create**:
+
 - `src-tauri/tests/integration_sqlite.rs`
 - `src-tauri/tests/docker-compose.yml`
 - `src-tauri/tests/fixtures/sample_schema.sql`
@@ -869,12 +1019,14 @@ sqlparser = "0.52"
 ---
 
 #### Multi-Workspace Tests
+
 - [ ] Test creating multiple workspaces
 - [ ] Test switching between workspaces
 - [ ] Test workspace isolation
 - [ ] Test deleting workspace and cleanup
 
 **Files to Create**:
+
 - `src-tauri/tests/integration_workspace.rs`
 
 ---
@@ -882,6 +1034,7 @@ sqlparser = "0.52"
 ### 5.3 Frontend Tests
 
 #### Component Tests
+
 - [ ] Test ConnectionDialog form validation
 - [ ] Test SchemaTree rendering and search
 - [ ] Test ExplanationPanel display
@@ -889,6 +1042,7 @@ sqlparser = "0.52"
 - [ ] Test WorkspaceSwitcher
 
 **Files to Create**:
+
 - `src/__tests__/ConnectionDialog.test.tsx`
 - `src/__tests__/SchemaTree.test.tsx`
 - `src/__tests__/ExplanationPanel.test.tsx`
@@ -900,16 +1054,19 @@ sqlparser = "0.52"
 ### 5.4 Manual Testing
 
 #### Test Database Setup
+
 - [ ] Create SQLite test database with sample schema
 - [ ] Document test database setup
 
 **Files to Create**:
+
 - `tests/fixtures/sqlite_setup.sql`
 - `tests/MANUAL_TESTING.md`
 
 ---
 
 #### Manual Test Scenarios
+
 - [ ] Test first-time connection (SQLite)
 - [ ] Test schema exploration
 - [ ] Test query explanation
@@ -923,6 +1080,7 @@ sqlparser = "0.52"
 ## Phase 6: Documentation
 
 ### 6.1 Architecture Documentation
+
 - [ ] Document system architecture
 - [ ] Document component responsibilities
 - [ ] Document data flow
@@ -930,11 +1088,13 @@ sqlparser = "0.52"
 - [ ] Document AI integration approach
 
 **Files to Create**:
+
 - `docs/ARCHITECTURE.md`
 
 ---
 
 ### 6.2 User Guide
+
 - [ ] Write getting started guide
 - [ ] Document connection setup
 - [ ] Document schema exploration
@@ -944,22 +1104,26 @@ sqlparser = "0.52"
 - [ ] Add screenshots and examples
 
 **Files to Create**:
+
 - `docs/USER_GUIDE.md`
 
 ---
 
 ### 6.3 API Reference
+
 - [ ] Document all IPC commands
 - [ ] Document request/response types
 - [ ] Document error codes
 - [ ] Add usage examples
 
 **Files to Create**:
+
 - `docs/API_REFERENCE.md`
 
 ---
 
 ### 6.4 Security Documentation
+
 - [ ] Document credential storage
 - [ ] Document read-only enforcement
 - [ ] Document local-first privacy
@@ -967,11 +1131,13 @@ sqlparser = "0.52"
 - [ ] Add security best practices
 
 **Files to Create**:
+
 - `docs/SECURITY.md`
 
 ---
 
 ### 6.5 Developer Documentation
+
 - [ ] Document development setup
 - [ ] Document build process
 - [ ] Document testing strategy
@@ -979,6 +1145,7 @@ sqlparser = "0.52"
 - [ ] Add code style guide
 
 **Files to Create**:
+
 - `docs/DEVELOPMENT.md`
 - `CONTRIBUTING.md`
 
@@ -987,6 +1154,7 @@ sqlparser = "0.52"
 ## Phase 7: Polish & Optimization
 
 ### 7.1 Performance Optimization
+
 - [ ] Profile schema introspection performance
 - [ ] Optimize large schema handling (lazy loading, pagination)
 - [ ] Optimize explanation caching
@@ -996,6 +1164,7 @@ sqlparser = "0.52"
 ---
 
 ### 7.2 UI/UX Refinements
+
 - [ ] Conduct usability testing
 - [ ] Refine UI based on feedback
 - [ ] Add keyboard shortcuts
@@ -1006,6 +1175,7 @@ sqlparser = "0.52"
 ---
 
 ### 7.3 Error Handling
+
 - [ ] Improve error messages (user-friendly)
 - [ ] Add error recovery mechanisms
 - [ ] Add retry logic for network failures
@@ -1014,6 +1184,7 @@ sqlparser = "0.52"
 ---
 
 ### 7.4 Logging & Diagnostics
+
 - [ ] Add structured logging
 - [ ] Add diagnostic information
 - [ ] Add debug mode
@@ -1022,6 +1193,7 @@ sqlparser = "0.52"
 ---
 
 ### 7.5 Accessibility
+
 - [ ] Conduct accessibility audit
 - [ ] Add ARIA labels
 - [ ] Improve keyboard navigation
@@ -1033,6 +1205,7 @@ sqlparser = "0.52"
 ## Phase 8: Deployment
 
 ### 8.1 Build Configuration
+
 - [ ] Configure production builds
 - [ ] Optimize bundle size
 - [ ] Add code signing (macOS, Windows)
@@ -1041,6 +1214,7 @@ sqlparser = "0.52"
 ---
 
 ### 8.2 Release Preparation
+
 - [ ] Create release checklist
 - [ ] Write release notes
 - [ ] Create installer packages (macOS, Windows, Linux)
@@ -1049,6 +1223,7 @@ sqlparser = "0.52"
 ---
 
 ### 8.3 Distribution
+
 - [ ] Publish to GitHub Releases
 - [ ] Create website/landing page
 - [ ] Write announcement blog post
@@ -1074,6 +1249,7 @@ sqlparser = "0.52"
 ## Post-MVP Roadmap
 
 ### Future Enhancements
+
 - [ ] PostgreSQL database support
 - [ ] MySQL database support
 - [ ] SSH tunnel support for remote databases

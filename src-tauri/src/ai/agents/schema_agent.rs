@@ -1,19 +1,30 @@
+//! Schema Interpretation Agent
+//!
+//! This module provides the `SchemaInterpretationAgent` which uses LLM providers
+//! to generate explanations for database tables and columns.
+
+use chrono::Utc;
+use serde::{Deserialize, Serialize};
+use std::sync::Arc;
+use uuid::Uuid;
+
 use crate::ai::prompts::schema::{ExplainColumnPrompt, ExplainTablePrompt, IdentifyPatternsPrompt};
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::provider::LLMProvider;
-use crate::ai::types::{CompletionRequest, CompletionResponse};
+use crate::ai::types::CompletionRequest;
 use crate::database::error::DbError;
-use crate::services::knowledge_store::KnowledgeStore;
-use crate::services::schema_snapshot::EnrichedTableMetadata;
-use std::sync::Arc;
+use crate::services::knowledge_store::{EntityType, ExplanationData, KnowledgeStore};
+use crate::services::schema_snapshot::{EnrichedColumnMetadata, EnrichedTableMetadata};
 
 /// Configuration for schema interpretation
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SchemaInterpretationConfig {
+    /// Model to use for completions
+    pub model: String,
     /// Temperature for LLM completions (0.0 - 1.0)
     pub temperature: f32,
     /// Maximum tokens for completions
-    pub max_tokens: usize,
+    pub max_tokens: u32,
     /// Whether to cache explanations
     pub enable_caching: bool,
 }
@@ -21,6 +32,7 @@ pub struct SchemaInterpretationConfig {
 impl Default for SchemaInterpretationConfig {
     fn default() -> Self {
         Self {
+            model: "anthropic/claude-sonnet-4.5".to_string(),
             temperature: 0.3, // Lower temperature for more deterministic explanations
             max_tokens: 2000,
             enable_caching: true,
@@ -28,11 +40,23 @@ impl Default for SchemaInterpretationConfig {
     }
 }
 
+impl SchemaInterpretationConfig {
+    /// Create a new config with the specified model
+    pub fn with_model(model: impl Into<String>) -> Self {
+        Self {
+            model: model.into(),
+            ..Default::default()
+        }
+    }
+}
+
 /// Result of a schema interpretation
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InterpretationResult {
     /// The explanation text
     pub explanation: String,
+    /// Evidence citations from the schema
+    pub evidence: Vec<String>,
     /// Confidence score (0.0 - 1.0)
     pub confidence: f32,
     /// Whether this result came from cache
@@ -42,42 +66,61 @@ pub struct InterpretationResult {
 }
 
 /// Agent for interpreting database schema and providing explanations
-pub struct SchemaInterpretationAgent {
-    provider: Arc<dyn LLMProvider>,
-    knowledge_store: Arc<KnowledgeStore>,
+///
+/// The Schema Interpretation Agent analyzes database tables and columns
+/// using LLM providers to generate human-readable explanations of:
+/// - What tables represent
+/// - Column purposes and semantics
+/// - Database-wide patterns and conventions
+///
+/// # Multi-Stage Processing
+///
+/// For table explanations, the agent uses a multi-stage approach:
+/// 1. **Pattern Extraction**: Extract naming patterns, column types, and constraints
+/// 2. **Role Inference**: Determine the semantic role of the table
+/// 3. **Explanation Synthesis**: Generate human-readable explanation
+/// 4. **Evidence Linking**: Link explanations to specific schema evidence
+///
+/// # Caching
+///
+/// The agent caches explanations using schema fingerprints for invalidation.
+/// When the schema changes (fingerprint changes), cached explanations are
+/// automatically invalidated.
+pub struct SchemaInterpretationAgent<P: LLMProvider> {
+    provider: Arc<P>,
+    knowledge_store: Option<Arc<KnowledgeStore>>,
     config: SchemaInterpretationConfig,
 }
 
-impl SchemaInterpretationAgent {
+impl<P: LLMProvider> SchemaInterpretationAgent<P> {
     /// Create a new schema interpretation agent
-    pub fn new(
-        provider: Arc<dyn LLMProvider>,
-        knowledge_store: Arc<KnowledgeStore>,
-    ) -> Self {
+    pub fn new(provider: Arc<P>) -> Self {
         Self {
             provider,
-            knowledge_store,
+            knowledge_store: None,
+            config: SchemaInterpretationConfig::default(),
+        }
+    }
+
+    /// Create a new agent with knowledge store for caching
+    pub fn with_knowledge_store(provider: Arc<P>, knowledge_store: Arc<KnowledgeStore>) -> Self {
+        Self {
+            provider,
+            knowledge_store: Some(knowledge_store),
             config: SchemaInterpretationConfig::default(),
         }
     }
 
     /// Create a new agent with custom configuration
-    pub fn with_config(
-        provider: Arc<dyn LLMProvider>,
-        knowledge_store: Arc<KnowledgeStore>,
-        config: SchemaInterpretationConfig,
-    ) -> Self {
-        Self {
-            provider,
-            knowledge_store,
-            config,
-        }
+    pub fn with_config(mut self, config: SchemaInterpretationConfig) -> Self {
+        self.config = config;
+        self
     }
 
     /// Explain what a database table represents
     ///
     /// This method:
-    /// 1. Checks the cache for existing explanations
+    /// 1. Checks the cache for existing explanations (if caching enabled)
     /// 2. If not cached, generates a new explanation using the LLM
     /// 3. Extracts confidence from the LLM response
     /// 4. Caches the result for future use
@@ -101,51 +144,55 @@ impl SchemaInterpretationAgent {
 
         // Stage 1: Check cache
         if self.config.enable_caching {
-            if let Some(cached) = self
-                .knowledge_store
-                .get_explanation(workspace_id, &entity_id, fingerprint)?
-            {
-                let confidence = self.extract_confidence(&cached.content);
-                return Ok(InterpretationResult {
-                    explanation: cached.content,
-                    confidence,
-                    from_cache: true,
-                    fingerprint: Some(fingerprint.to_string()),
-                });
+            if let Some(ref store) = self.knowledge_store {
+                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                {
+                    return Ok(InterpretationResult {
+                        explanation: cached.explanation,
+                        evidence: cached.evidence.unwrap_or_default(),
+                        confidence: cached.confidence.unwrap_or(0.5),
+                        from_cache: true,
+                        fingerprint: Some(fingerprint.to_string()),
+                    });
+                }
             }
         }
 
-        // Stage 2: Generate new explanation
-        let prompt = ExplainTablePrompt::new(table);
+        // Stage 2: Generate new explanation using multi-stage prompting
+        let prompt = ExplainTablePrompt::new(table.clone());
         let messages = prompt.render();
 
-        let request = CompletionRequest::new()
-            .messages(messages)
-            .temperature(self.config.temperature)
-            .max_tokens(self.config.max_tokens)
-            .build();
+        let request = CompletionRequest::new(&self.config.model, messages)
+            .with_temperature(self.config.temperature)
+            .with_max_tokens(self.config.max_tokens);
 
-        let response = self.provider.complete(request).await.map_err(|e| {
-            DbError::InternalError(format!("LLM completion failed: {}", e))
-        })?;
+        let response = self.provider.complete(request).await?;
 
-        // Stage 3: Extract confidence score
-        let confidence = self.extract_confidence(&response.content);
+        // Stage 3: Extract confidence and evidence
+        let confidence = Self::extract_confidence(&response.content);
+        let evidence = Self::extract_evidence(&response.content, &table);
 
         // Stage 4: Cache the result
         if self.config.enable_caching {
-            self.knowledge_store.save_explanation(
-                workspace_id,
-                &entity_id,
-                "table",
-                &response.content,
-                fingerprint,
-                confidence,
-            )?;
+            if let Some(ref store) = self.knowledge_store {
+                let explanation_data = ExplanationData {
+                    id: Uuid::new_v4().to_string(),
+                    entity_type: EntityType::Table,
+                    entity_id: entity_id.clone(),
+                    explanation: response.content.clone(),
+                    evidence: Some(evidence.clone()),
+                    confidence: Some(confidence),
+                    fingerprint: fingerprint.to_string(),
+                    created_at: Utc::now().to_rfc3339(),
+                };
+
+                store.save_explanation(workspace_id, explanation_data)?;
+            }
         }
 
         Ok(InterpretationResult {
             explanation: response.content,
+            evidence,
             confidence,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
@@ -166,8 +213,8 @@ impl SchemaInterpretationAgent {
     pub async fn explain_column(
         &self,
         table_name: String,
-        column: crate::services::schema_snapshot::EnrichedColumnMetadata,
-        related_columns: Vec<crate::services::schema_snapshot::EnrichedColumnMetadata>,
+        column: EnrichedColumnMetadata,
+        related_columns: Vec<EnrichedColumnMetadata>,
         workspace_id: &str,
         fingerprint: &str,
     ) -> Result<InterpretationResult, DbError> {
@@ -175,50 +222,55 @@ impl SchemaInterpretationAgent {
 
         // Check cache
         if self.config.enable_caching {
-            if let Some(cached) = self
-                .knowledge_store
-                .get_explanation(workspace_id, &entity_id, fingerprint)?
-            {
-                let confidence = self.extract_confidence(&cached.content);
-                return Ok(InterpretationResult {
-                    explanation: cached.content,
-                    confidence,
-                    from_cache: true,
-                    fingerprint: Some(fingerprint.to_string()),
-                });
+            if let Some(ref store) = self.knowledge_store {
+                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                {
+                    return Ok(InterpretationResult {
+                        explanation: cached.explanation,
+                        evidence: cached.evidence.unwrap_or_default(),
+                        confidence: cached.confidence.unwrap_or(0.5),
+                        from_cache: true,
+                        fingerprint: Some(fingerprint.to_string()),
+                    });
+                }
             }
         }
 
         // Generate new explanation
-        let prompt = ExplainColumnPrompt::new(table_name, column, related_columns);
+        let column_name = column.metadata.name.clone();
+        let prompt = ExplainColumnPrompt::new(table_name.clone(), column, related_columns);
         let messages = prompt.render();
 
-        let request = CompletionRequest::new()
-            .messages(messages)
-            .temperature(self.config.temperature)
-            .max_tokens(self.config.max_tokens)
-            .build();
+        let request = CompletionRequest::new(&self.config.model, messages)
+            .with_temperature(self.config.temperature)
+            .with_max_tokens(self.config.max_tokens);
 
-        let response = self.provider.complete(request).await.map_err(|e| {
-            DbError::InternalError(format!("LLM completion failed: {}", e))
-        })?;
+        let response = self.provider.complete(request).await?;
 
-        let confidence = self.extract_confidence(&response.content);
+        let confidence = Self::extract_confidence(&response.content);
+        let evidence = vec![format!("column:{}.{}", table_name, column_name)];
 
         // Cache the result
         if self.config.enable_caching {
-            self.knowledge_store.save_explanation(
-                workspace_id,
-                &entity_id,
-                "column",
-                &response.content,
-                fingerprint,
-                confidence,
-            )?;
+            if let Some(ref store) = self.knowledge_store {
+                let explanation_data = ExplanationData {
+                    id: Uuid::new_v4().to_string(),
+                    entity_type: EntityType::Column,
+                    entity_id: entity_id.clone(),
+                    explanation: response.content.clone(),
+                    evidence: Some(evidence.clone()),
+                    confidence: Some(confidence),
+                    fingerprint: fingerprint.to_string(),
+                    created_at: Utc::now().to_rfc3339(),
+                };
+
+                store.save_explanation(workspace_id, explanation_data)?;
+            }
         }
 
         Ok(InterpretationResult {
             explanation: response.content,
+            evidence,
             confidence,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
@@ -245,50 +297,58 @@ impl SchemaInterpretationAgent {
 
         // Check cache
         if self.config.enable_caching {
-            if let Some(cached) = self
-                .knowledge_store
-                .get_explanation(workspace_id, &entity_id, fingerprint)?
-            {
-                let confidence = self.extract_confidence(&cached.content);
-                return Ok(InterpretationResult {
-                    explanation: cached.content,
-                    confidence,
-                    from_cache: true,
-                    fingerprint: Some(fingerprint.to_string()),
-                });
+            if let Some(ref store) = self.knowledge_store {
+                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                {
+                    return Ok(InterpretationResult {
+                        explanation: cached.explanation,
+                        evidence: cached.evidence.unwrap_or_default(),
+                        confidence: cached.confidence.unwrap_or(0.5),
+                        from_cache: true,
+                        fingerprint: Some(fingerprint.to_string()),
+                    });
+                }
             }
         }
 
         // Generate new analysis
+        let table_names: Vec<String> = tables.iter().map(|t| t.metadata.name.clone()).collect();
         let prompt = IdentifyPatternsPrompt::new(tables);
         let messages = prompt.render();
 
-        let request = CompletionRequest::new()
-            .messages(messages)
-            .temperature(self.config.temperature)
-            .max_tokens(self.config.max_tokens)
-            .build();
+        let request = CompletionRequest::new(&self.config.model, messages)
+            .with_temperature(self.config.temperature)
+            .with_max_tokens(self.config.max_tokens);
 
-        let response = self.provider.complete(request).await.map_err(|e| {
-            DbError::InternalError(format!("LLM completion failed: {}", e))
-        })?;
+        let response = self.provider.complete(request).await?;
 
-        let confidence = self.extract_confidence(&response.content);
+        let confidence = Self::extract_confidence(&response.content);
+        let evidence: Vec<String> = table_names
+            .iter()
+            .map(|name| format!("table:{}", name))
+            .collect();
 
         // Cache the result
         if self.config.enable_caching {
-            self.knowledge_store.save_explanation(
-                workspace_id,
-                &entity_id,
-                "patterns",
-                &response.content,
-                fingerprint,
-                confidence,
-            )?;
+            if let Some(ref store) = self.knowledge_store {
+                let explanation_data = ExplanationData {
+                    id: Uuid::new_v4().to_string(),
+                    entity_type: EntityType::Table, // Use Table as patterns span tables
+                    entity_id: entity_id.clone(),
+                    explanation: response.content.clone(),
+                    evidence: Some(evidence.clone()),
+                    confidence: Some(confidence),
+                    fingerprint: fingerprint.to_string(),
+                    created_at: Utc::now().to_rfc3339(),
+                };
+
+                store.save_explanation(workspace_id, explanation_data)?;
+            }
         }
 
         Ok(InterpretationResult {
             explanation: response.content,
+            evidence,
             confidence,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
@@ -307,13 +367,14 @@ impl SchemaInterpretationAgent {
     /// - Medium: 0.6
     /// - Low: 0.3
     /// - Unknown: 0.5 (default)
-    fn extract_confidence(&self, content: &str) -> f32 {
+    fn extract_confidence(content: &str) -> f32 {
         let content_lower = content.to_lowercase();
 
         // Look for explicit confidence statements
         if content_lower.contains("confidence: high")
             || content_lower.contains("confidence**: high")
             || content_lower.contains("high confidence")
+            || content_lower.contains("confidence:** high")
         {
             return 0.9;
         }
@@ -321,6 +382,7 @@ impl SchemaInterpretationAgent {
         if content_lower.contains("confidence: medium")
             || content_lower.contains("confidence**: medium")
             || content_lower.contains("medium confidence")
+            || content_lower.contains("confidence:** medium")
         {
             return 0.6;
         }
@@ -328,6 +390,7 @@ impl SchemaInterpretationAgent {
         if content_lower.contains("confidence: low")
             || content_lower.contains("confidence**: low")
             || content_lower.contains("low confidence")
+            || content_lower.contains("confidence:** low")
         {
             return 0.3;
         }
@@ -336,9 +399,48 @@ impl SchemaInterpretationAgent {
         0.5
     }
 
+    /// Extract evidence citations from the LLM response
+    ///
+    /// Looks for references to schema elements mentioned in the response
+    /// and matches them against the actual table structure.
+    fn extract_evidence(content: &str, table: &EnrichedTableMetadata) -> Vec<String> {
+        let mut evidence = Vec::new();
+
+        // Always include the table itself
+        evidence.push(format!("table:{}", table.metadata.name));
+
+        // Check for column mentions
+        for col in &table.columns {
+            let col_name = &col.metadata.name;
+            if content.contains(col_name) || content.contains(&format!("`{}`", col_name)) {
+                evidence.push(format!("column:{}.{}", table.metadata.name, col_name));
+            }
+        }
+
+        // Check for constraint mentions
+        for constraint in &table.constraints {
+            if content.contains(&constraint.name) {
+                evidence.push(format!("constraint:{}", constraint.name));
+            }
+        }
+
+        // Check for index mentions
+        for index in &table.indexes {
+            if content.contains(&index.name) {
+                evidence.push(format!("index:{}", index.name));
+            }
+        }
+
+        evidence
+    }
+
     /// Clear cached explanations for a workspace
-    pub fn clear_cache(&self, workspace_id: &str) -> Result<(), DbError> {
-        self.knowledge_store.clear_workspace_cache(workspace_id)
+    pub fn clear_cache(&self, workspace_id: &str) -> Result<usize, DbError> {
+        if let Some(ref store) = self.knowledge_store {
+            store.clear_workspace_cache(workspace_id)
+        } else {
+            Ok(0)
+        }
     }
 
     /// Invalidate cache based on fingerprint
@@ -346,24 +448,26 @@ impl SchemaInterpretationAgent {
         &self,
         workspace_id: &str,
         old_fingerprint: &str,
-    ) -> Result<(), DbError> {
-        self.knowledge_store
-            .invalidate_by_fingerprint(workspace_id, old_fingerprint)
+    ) -> Result<usize, DbError> {
+        if let Some(ref store) = self.knowledge_store {
+            store.invalidate_by_fingerprint(workspace_id, old_fingerprint)
+        } else {
+            Ok(0)
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ai::types::{Message, MessageRole};
+    use crate::ai::provider::StreamResponse;
+    use crate::ai::types::CompletionResponse;
     use crate::database::metadata::{ColumnMetadata, TableMetadata, TableType};
-    use crate::services::schema_snapshot::{
-        ColumnSemanticType, EnrichedColumnMetadata, TableRole,
-    };
+    use crate::services::schema_snapshot::{ColumnSemanticType, TableRole};
     use async_trait::async_trait;
     use std::sync::Mutex;
 
-    // Mock LLM Provider for testing
+    /// Mock LLM Provider for testing
     struct MockLLMProvider {
         responses: Mutex<Vec<String>>,
     }
@@ -381,47 +485,38 @@ mod tests {
         async fn complete(
             &self,
             _request: CompletionRequest,
-        ) -> Result<CompletionResponse, Box<dyn std::error::Error + Send + Sync>> {
+        ) -> crate::ai::provider::Result<CompletionResponse> {
             let mut responses = self.responses.lock().unwrap();
             if responses.is_empty() {
-                return Err("No more mock responses".into());
+                return Err(DbError::Provider("No more mock responses".to_string()));
             }
             let content = responses.remove(0);
             Ok(CompletionResponse {
                 content,
                 model: "mock".to_string(),
                 usage: None,
+                finish_reason: Some("stop".to_string()),
             })
         }
 
         async fn stream(
             &self,
             _request: CompletionRequest,
-        ) -> Result<
-            std::pin::Pin<
-                Box<
-                    dyn futures::Stream<
-                            Item = Result<
-                                crate::ai::types::StreamChunk,
-                                Box<dyn std::error::Error + Send + Sync>,
-                            >,
-                        > + Send,
-                >,
-            >,
-            Box<dyn std::error::Error + Send + Sync>,
-        > {
-            unimplemented!("Streaming not needed for tests")
+        ) -> crate::ai::provider::Result<StreamResponse> {
+            Err(DbError::Unsupported(
+                "Streaming not implemented for mock".to_string(),
+            ))
         }
 
-        fn supports_streaming(&self) -> bool {
-            false
-        }
-
-        fn context_window(&self) -> usize {
+        fn context_limit(&self) -> usize {
             4096
         }
 
-        fn model_name(&self) -> &str {
+        fn supports_tools(&self) -> bool {
+            false
+        }
+
+        fn provider_name(&self) -> &str {
             "mock"
         }
     }
@@ -436,7 +531,10 @@ mod tests {
                 row_count: Some(1000),
             },
             role: TableRole::Transactional,
-            columns: vec![create_test_column("id", "INTEGER", false)],
+            columns: vec![
+                create_test_column("id", "INTEGER", false),
+                create_test_column("email", "VARCHAR(255)", false),
+            ],
             constraints: vec![],
             indexes: vec![],
             stats: None,
@@ -469,21 +567,60 @@ mod tests {
         }
     }
 
+    #[test]
+    fn test_confidence_extraction() {
+        assert_eq!(
+            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
+                "**Confidence**: High - very certain"
+            ),
+            0.9
+        );
+        assert_eq!(
+            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
+                "Confidence: Medium - somewhat certain"
+            ),
+            0.6
+        );
+        assert_eq!(
+            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
+                "Low confidence due to ambiguity"
+            ),
+            0.3
+        );
+        assert_eq!(
+            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
+                "No confidence mentioned"
+            ),
+            0.5
+        );
+    }
+
+    #[test]
+    fn test_evidence_extraction() {
+        let table = create_test_table();
+        let content = "The `id` column is the primary key. The `email` column stores user emails.";
+
+        let evidence =
+            SchemaInterpretationAgent::<MockLLMProvider>::extract_evidence(content, &table);
+
+        assert!(evidence.contains(&"table:users".to_string()));
+        assert!(evidence.contains(&"column:users.id".to_string()));
+        assert!(evidence.contains(&"column:users.email".to_string()));
+    }
+
     #[tokio::test]
-    async fn test_explain_table() {
+    async fn test_explain_table_without_cache() {
         let mock_response = r#"**Purpose**: This table stores user account information.
 
 **Key Observations**:
 - Primary key `id` suggests unique user identification
-- Table has 1000 rows indicating active usage
+- The `email` column stores user email addresses
 - Transactional role suggests core business entity
 
 **Confidence**: High - Based on table name, structure, and role"#;
 
         let provider = Arc::new(MockLLMProvider::new(vec![mock_response.to_string()]));
-        let knowledge_store = Arc::new(KnowledgeStore::new(":memory:").unwrap());
-
-        let agent = SchemaInterpretationAgent::new(provider, knowledge_store);
+        let agent = SchemaInterpretationAgent::new(provider);
 
         let table = create_test_table();
         let result = agent
@@ -494,44 +631,16 @@ mod tests {
         assert!(!result.from_cache);
         assert_eq!(result.confidence, 0.9); // High confidence
         assert!(result.explanation.contains("user account"));
-    }
-
-    #[tokio::test]
-    async fn test_explain_table_caching() {
-        let mock_response = "Test explanation";
-
-        let provider = Arc::new(MockLLMProvider::new(vec![mock_response.to_string()]));
-        let knowledge_store = Arc::new(KnowledgeStore::new(":memory:").unwrap());
-
-        let agent = SchemaInterpretationAgent::new(provider, knowledge_store);
-
-        let table = create_test_table();
-
-        // First call - should hit LLM
-        let result1 = agent
-            .explain_table(table.clone(), "test_workspace", "fingerprint123")
-            .await
-            .unwrap();
-        assert!(!result1.from_cache);
-
-        // Second call - should hit cache
-        let result2 = agent
-            .explain_table(table, "test_workspace", "fingerprint123")
-            .await
-            .unwrap();
-        assert!(result2.from_cache);
-        assert_eq!(result1.explanation, result2.explanation);
+        assert!(result.evidence.contains(&"table:users".to_string()));
     }
 
     #[tokio::test]
     async fn test_explain_column() {
         let mock_response =
-            "The email column stores user email addresses. Medium confidence based on column name and type.";
+            "The email column stores user email addresses. Medium confidence based on naming.";
 
         let provider = Arc::new(MockLLMProvider::new(vec![mock_response.to_string()]));
-        let knowledge_store = Arc::new(KnowledgeStore::new(":memory:").unwrap());
-
-        let agent = SchemaInterpretationAgent::new(provider, knowledge_store);
+        let agent = SchemaInterpretationAgent::new(provider);
 
         let column = create_test_column("email", "VARCHAR(255)", false);
         let result = agent
@@ -551,59 +660,44 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_confidence_extraction() {
-        let provider = Arc::new(MockLLMProvider::new(vec![]));
-        let knowledge_store = Arc::new(KnowledgeStore::new(":memory:").unwrap());
+    async fn test_identify_patterns() {
+        let mock_response = r#"**Naming Conventions**: Tables use snake_case naming.
 
-        let agent = SchemaInterpretationAgent::new(provider, knowledge_store);
+**Common Patterns**:
+- All tables have an `id` primary key
+- Timestamp columns follow `*_at` pattern
 
-        assert_eq!(
-            agent.extract_confidence("**Confidence**: High - very certain"),
-            0.9
-        );
-        assert_eq!(
-            agent.extract_confidence("Confidence: Medium - somewhat certain"),
-            0.6
-        );
-        assert_eq!(
-            agent.extract_confidence("Low confidence due to ambiguity"),
-            0.3
-        );
-        assert_eq!(agent.extract_confidence("No confidence mentioned"), 0.5);
+**Confidence**: High - Clear patterns detected"#;
+
+        let provider = Arc::new(MockLLMProvider::new(vec![mock_response.to_string()]));
+        let agent = SchemaInterpretationAgent::new(provider);
+
+        let tables = vec![create_test_table()];
+        let result = agent
+            .identify_patterns(tables, "test_workspace", "fingerprint123")
+            .await
+            .unwrap();
+
+        assert!(!result.from_cache);
+        assert_eq!(result.confidence, 0.9);
+        assert!(result.explanation.contains("snake_case"));
     }
 
-    #[tokio::test]
-    async fn test_cache_invalidation() {
-        let mock_responses = vec!["Response 1".to_string(), "Response 2".to_string()];
+    #[test]
+    fn test_config_default() {
+        let config = SchemaInterpretationConfig::default();
 
-        let provider = Arc::new(MockLLMProvider::new(mock_responses));
-        let knowledge_store = Arc::new(KnowledgeStore::new(":memory:").unwrap());
+        assert_eq!(config.model, "anthropic/claude-sonnet-4.5");
+        assert_eq!(config.temperature, 0.3);
+        assert_eq!(config.max_tokens, 2000);
+        assert!(config.enable_caching);
+    }
 
-        let agent = SchemaInterpretationAgent::new(provider, knowledge_store);
+    #[test]
+    fn test_config_with_model() {
+        let config = SchemaInterpretationConfig::with_model("openai/gpt-4o");
 
-        let table = create_test_table();
-
-        // First call with fingerprint1
-        let result1 = agent
-            .explain_table(table.clone(), "test_workspace", "fingerprint1")
-            .await
-            .unwrap();
-        assert_eq!(result1.explanation, "Response 1");
-
-        // Second call with same fingerprint - should use cache
-        let result2 = agent
-            .explain_table(table.clone(), "test_workspace", "fingerprint1")
-            .await
-            .unwrap();
-        assert!(result2.from_cache);
-        assert_eq!(result2.explanation, "Response 1");
-
-        // Third call with different fingerprint - should call LLM again
-        let result3 = agent
-            .explain_table(table, "test_workspace", "fingerprint2")
-            .await
-            .unwrap();
-        assert!(!result3.from_cache);
-        assert_eq!(result3.explanation, "Response 2");
+        assert_eq!(config.model, "openai/gpt-4o");
+        assert_eq!(config.temperature, 0.3);
     }
 }

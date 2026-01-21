@@ -12,6 +12,7 @@ This phase implemented the knowledge store for caching AI-generated explanations
 ### Core Components
 
 #### KnowledgeStore Service
+
 Manages explanation caching and user annotations:
 
 ```rust
@@ -39,6 +40,7 @@ pub struct KnowledgeStore {
 ```
 
 **Key Features**:
+
 - Fingerprint-based cache validation
 - Evidence link storage (JSON array)
 - Confidence scoring
@@ -50,6 +52,7 @@ pub struct KnowledgeStore {
 #### ✅ Explanation Caching
 
 **Save Explanation**:
+
 ```rust
 let explanation = ExplanationData {
     id: Uuid::new_v4().to_string(),
@@ -66,6 +69,7 @@ store.save_explanation(&workspace_id, explanation)?;
 ```
 
 **Get Explanation** (with fingerprint validation):
+
 ```rust
 if let Some(explanation) = store.get_explanation(
     &workspace_id,
@@ -82,12 +86,14 @@ if let Some(explanation) = store.get_explanation(
 #### ✅ Cache Invalidation
 
 **Invalidate by Fingerprint**:
+
 ```rust
 let count = store.invalidate_by_fingerprint(&workspace_id, &old_fingerprint)?;
 println!("Invalidated {} explanations", count);
 ```
 
 **Clear Workspace Cache**:
+
 ```rust
 let count = store.clear_workspace_cache(&workspace_id)?;
 println!("Cleared {} explanations", count);
@@ -96,6 +102,7 @@ println!("Cleared {} explanations", count);
 #### ✅ User Annotations
 
 **Save Annotation**:
+
 ```rust
 let annotation = store.save_annotation(
     &workspace_id,
@@ -105,6 +112,7 @@ let annotation = store.save_annotation(
 ```
 
 **Get Annotations**:
+
 ```rust
 let annotations = store.get_annotations(&workspace_id, "users")?;
 for annotation in annotations {
@@ -113,6 +121,7 @@ for annotation in annotations {
 ```
 
 **Delete Annotation**:
+
 ```rust
 store.delete_annotation(&annotation_id)?;
 ```
@@ -120,6 +129,7 @@ store.delete_annotation(&annotation_id)?;
 ## Database Schema
 
 ### Explanations Table
+
 ```sql
 CREATE TABLE explanations (
     id TEXT PRIMARY KEY NOT NULL,
@@ -139,6 +149,7 @@ CREATE INDEX idx_explanations_fingerprint ON explanations(fingerprint);
 ```
 
 ### User Annotations Table
+
 ```sql
 CREATE TABLE user_annotations (
     id TEXT PRIMARY KEY NOT NULL,
@@ -155,6 +166,7 @@ CREATE INDEX idx_annotations_workspace_entity ON user_annotations(workspace_id, 
 ## Files Created
 
 ### Database Layer
+
 - [`migrations/2026-01-21-054400_create_explanations/up.sql`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/migrations/2026-01-21-054400_create_explanations/up.sql)
 - [`migrations/2026-01-21-054400_create_explanations/down.sql`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/migrations/2026-01-21-054400_create_explanations/down.sql)
 - [`migrations/2026-01-21-054500_create_user_annotations/up.sql`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/migrations/2026-01-21-054500_create_user_annotations/up.sql)
@@ -162,9 +174,11 @@ CREATE INDEX idx_annotations_workspace_entity ON user_annotations(workspace_id, 
 - [`src/database/models/knowledge.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/database/models/knowledge.rs) - Diesel models
 
 ### Service Layer
+
 - [`src/services/knowledge_store.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/services/knowledge_store.rs) (420 lines)
 
 ### Files Modified
+
 - [`src/database/schema.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/database/schema.rs) - Added table definitions
 - [`src/database/models/mod.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/database/models/mod.rs) - Added module export
 - [`src/services/mod.rs`](file:///Users/rakesh/RD_Projects/Tauri/tauri2template/src-tauri/src/services/mod.rs) - Added module export
@@ -174,6 +188,7 @@ CREATE INDEX idx_annotations_workspace_entity ON user_annotations(workspace_id, 
 ### Unit Tests (5/5 passed ✅)
 
 **Tests implemented**:
+
 - ✅ `test_save_and_get_explanation` - Save and retrieve with fingerprint match
 - ✅ `test_fingerprint_mismatch` - Verify cache miss on fingerprint change
 - ✅ `test_invalidate_by_fingerprint` - Invalidate old explanations
@@ -181,11 +196,13 @@ CREATE INDEX idx_annotations_workspace_entity ON user_annotations(workspace_id, 
 - ✅ `test_clear_workspace_cache` - Clear all cache for workspace
 
 **Run tests**:
+
 ```bash
 cargo test knowledge_store --lib
 ```
 
 **Test output**:
+
 ```
 running 5 tests
 test services::knowledge_store::tests::test_save_and_get_explanation ... ok
@@ -270,7 +287,7 @@ if FingerprintService::has_changed(&old_fingerprint, &new_fingerprint) {
         &old_fingerprint,
         &new_fingerprint
     );
-    
+
     // Invalidate explanations for changed tables
     for table in changed_tables {
         let old_hash = &old_fingerprint.table_hashes[&table];
@@ -282,6 +299,7 @@ if FingerprintService::has_changed(&old_fingerprint, &new_fingerprint) {
 ### Explanation Versioning
 
 Multiple explanations can exist for the same entity with different fingerprints, enabling:
+
 - Historical tracking of schema evolution
 - Comparison of explanations across schema versions
 - Rollback to previous schema states
@@ -289,16 +307,19 @@ Multiple explanations can exist for the same entity with different fingerprints,
 ## Integration with Other Phases
 
 ### Phase 1.4: Schema Fingerprinting
+
 - Uses fingerprints as cache keys
 - Enables automatic cache invalidation on schema changes
 - Provides table-level granularity for efficient updates
 
 ### Phase 1.5: Workspace Management
+
 - Workspace isolation for explanations and annotations
 - Cascade deletion ensures data consistency
 - Snapshot integration for fingerprint retrieval
 
 ### Future Integration (Phase 2: AI Integration)
+
 - Explanation storage for AI-generated content
 - Evidence linking to schema elements
 - Confidence scoring for AI inferences
