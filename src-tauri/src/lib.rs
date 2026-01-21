@@ -40,6 +40,12 @@ pub fn run() {
             commands::settings::set_tray_visible,
             commands::window::close_splashscreen,
             commands::notifications::are_notifications_enabled,
+            commands::workspace::create_workspace_command,
+            commands::workspace::list_workspaces_command,
+            commands::workspace::switch_workspace_command,
+            commands::workspace::delete_workspace_command,
+            commands::workspace::test_connection_command,
+            commands::workspace::disconnect_workspace_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]
