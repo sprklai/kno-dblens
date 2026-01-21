@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  # SQLite test database container
+  sqlite-test:
+    image: alpine:latest
+    container_name: dblens-sqlite-test
+    volumes:
+      - ./test-data:/data
+      - ./init-sqlite.sh:/init-sqlite.sh
+    command: sh /init-sqlite.sh
+    working_dir: /data
+
+volumes:
+  test-data:

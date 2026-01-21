@@ -20,9 +20,15 @@ A local-first desktop application that helps users understand, explain, and onbo
   - Connection lifecycle management
   - Read-only mode enforcement
   - Lightweight statistics gathering
+- ✅ **Phase 1.3**: Schema Introspection Engine ([docs](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md))
+  - Table role inference (junction, audit, config, transactional)
+  - Column semantic detection (timestamps, soft deletes, user tracking)
+  - Implicit relationship inference with confidence scoring
+  - Naming convention and pattern detection
+  - Docker-based test environment
 
 ### In Progress
-- 🔄 **Phase 1.3**: Schema Introspection Engine
+- 🔄 **Phase 1.4**: Schema Fingerprinting & Change Detection
 
 ## Features (Planned)
 
