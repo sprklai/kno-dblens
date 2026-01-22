@@ -62,7 +62,7 @@ pub async fn generate_onboarding_summary_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -143,7 +143,7 @@ pub async fn generate_database_overview_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)

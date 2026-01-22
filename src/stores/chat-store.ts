@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { create } from "zustand";
 
+import { DEFAULT_MODEL } from "@/lib/models";
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -103,8 +105,6 @@ interface ChatState {
   addTagToSession: (sessionId: string, tagId: string) => Promise<void>;
   removeTagFromSession: (sessionId: string, tagId: string) => Promise<void>;
 }
-
-const DEFAULT_MODEL = "google/gemini-3-flash";
 
 export const useChatStore = create<ChatState>((set, get) => ({
   // Initial state

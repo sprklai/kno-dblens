@@ -270,7 +270,7 @@ pub async fn explain_column_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -385,7 +385,7 @@ pub async fn explain_relationship_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -491,7 +491,7 @@ pub async fn explain_query_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -571,7 +571,7 @@ pub async fn compare_queries_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)

@@ -114,7 +114,7 @@ impl Default for VercelAIGatewayConfig {
         Self {
             api_key: String::new(),
             base_url: DEFAULT_BASE_URL.to_string(),
-            default_model: "anthropic/claude-sonnet-4.5".to_string(),
+            default_model: "google/gemini-3-flash".to_string(),
             timeout: DEFAULT_TIMEOUT,
             max_retries: MAX_RETRIES,
         }

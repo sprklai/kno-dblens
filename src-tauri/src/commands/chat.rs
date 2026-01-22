@@ -413,7 +413,7 @@ pub async fn database_chat_command(
 /// Generate a short title for a chat based on the first message
 async fn generate_chat_title(api_key: &str, first_message: &str) -> Result<String, String> {
     let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-haiku-4.5");
+        .with_default_model("google/gemini-3-flash");
 
     let llm_provider = VercelAIGatewayProvider::new(llm_config)
         .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
@@ -423,7 +423,7 @@ async fn generate_chat_title(api_key: &str, first_message: &str) -> Result<Strin
         Message::user(format!("First message: {}", first_message)),
     ];
 
-    let request = CompletionRequest::new("anthropic/claude-haiku-4.5", messages)
+    let request = CompletionRequest::new("google/gemini-3-flash", messages)
         .with_temperature(0.3)
         .with_max_tokens(20);
 

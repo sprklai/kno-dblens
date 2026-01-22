@@ -13,7 +13,7 @@ impl ProviderFactory {
     /// Create a new database provider from the given configuration.
     pub async fn create(config: ConnectionConfig) -> DbResult<Box<dyn DatabaseProvider>> {
         match config {
-            ConnectionConfig::SQLite(ref sqlite_config) => {
+            ConnectionConfig::SQLite(ref _sqlite_config) => {
                 let mut provider = sqlite::SQLiteProvider::new();
                 provider.connect(config.clone()).await?;
                 Ok(Box::new(provider))

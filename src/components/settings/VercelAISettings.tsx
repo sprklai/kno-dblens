@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 import { SettingRow } from "@/components/setting-row";
@@ -30,6 +30,7 @@ export function VercelAISettings({
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [localApiKey, setLocalApiKey] = useState(apiKey);
+  const [showApiKey, setShowApiKey] = useState(false);
 
   const handleTestConnection = async () => {
     if (!localApiKey.trim()) {
@@ -78,14 +79,30 @@ export function VercelAISettings({
       >
         <div className="flex w-full max-w-sm flex-col gap-2">
           <div className="flex gap-2">
-            <Input
-              id="api-key"
-              type="password"
-              placeholder="Enter API key"
-              value={localApiKey}
-              onChange={(e) => setLocalApiKey(e.target.value)}
-              className="flex-1"
-            />
+            <div className="relative flex-1">
+              <Input
+                id="api-key"
+                type={showApiKey ? "text" : "password"}
+                placeholder="Enter API key"
+                value={localApiKey}
+                onChange={(e) => setLocalApiKey(e.target.value)}
+                className="pr-10"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                onClick={() => setShowApiKey(!showApiKey)}
+                tabIndex={-1}
+              >
+                {showApiKey ? (
+                  <EyeOff className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+            </div>
             <Button
               onClick={handleSaveApiKey}
               disabled={localApiKey === apiKey}
