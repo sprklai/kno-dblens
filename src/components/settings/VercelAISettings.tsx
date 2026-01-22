@@ -54,7 +54,7 @@ export function VercelAISettings({
     setTestResult(null);
 
     try {
-      const result = await invoke<TestResult>("test_llm_provider", {
+      const result = await invoke<TestResult>("test_llm_provider_command", {
         config: {
           api_key: localApiKey,
           model: selectedModel,
@@ -62,9 +62,10 @@ export function VercelAISettings({
       });
       setTestResult(result);
     } catch (error) {
+      console.error("Connection test error:", error);
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : "Connection test failed",
+        message: error instanceof Error ? error.message : String(error),
       });
     } finally {
       setIsTestingConnection(false);
@@ -105,9 +106,8 @@ export function VercelAISettings({
           </div>
           {testResult && (
             <div
-              className={`flex items-center gap-2 text-sm ${
-                testResult.success ? "text-green-600" : "text-red-600"
-              }`}
+              className={`flex items-center gap-2 text-sm ${testResult.success ? "text-green-600" : "text-red-600"
+                }`}
             >
               {testResult.success ? (
                 <CheckCircle2 className="h-4 w-4" />

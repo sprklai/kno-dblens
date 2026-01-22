@@ -13,7 +13,7 @@ use crate::ai::types::{
 use crate::database::error::DbError;
 
 /// Default base URL for Vercel AI Gateway
-const DEFAULT_BASE_URL: &str = "https://gateway.vercel.ai/v1";
+const DEFAULT_BASE_URL: &str = "https://ai-gateway.vercel.sh/v1";
 
 /// Default timeout for HTTP requests (30 seconds)
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);

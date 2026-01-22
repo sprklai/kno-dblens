@@ -1,15 +1,57 @@
 import { BarChart3, Columns, Link2, Loader2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 
 import { ColumnList } from "@/components/ColumnList";
 import { RelationshipList } from "@/components/RelationshipList";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function TableDetailPanel() {
   const { selectedTableDetails, isLoading, selectTable } = useSchemaStore();
   const { activeWorkspaceId } = useWorkspaceStore();
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [explanationError, setExplanationError] = useState<string | null>(null);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  const handleExplainTable = async () => {
+    if (!activeWorkspaceId || !selectedTableDetails) return;
+
+    setIsExplaining(true);
+    setExplanationError(null);
+    setShowExplanation(true);
+
+    try {
+      const result = await invoke<{
+        table_name: string;
+        explanation: string;
+        confidence: number;
+        cached: boolean;
+      }>("explain_table_command", {
+        workspaceId: activeWorkspaceId,
+        tableName: selectedTableDetails.table.name,
+      });
+
+      setExplanation(result.explanation);
+    } catch (error) {
+      console.error("Failed to explain table:", error);
+      setExplanationError(
+        error instanceof Error ? error.message : "Failed to generate explanation"
+      );
+    } finally {
+      setIsExplaining(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -68,9 +110,23 @@ export function TableDetailPanel() {
               </p>
             )}
           </div>
-          <Button size="sm" variant="default">
-            <Sparkles className="h-4 w-4" />
-            Explain Table
+          <Button
+            size="sm"
+            variant="default"
+            onClick={handleExplainTable}
+            disabled={isExplaining}
+          >
+            {isExplaining ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Explaining...
+              </>
+            ) : (
+              <>
+                <Sparkles className="mr-2 h-4 w-4" />
+                Explain Table
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -172,6 +228,40 @@ export function TableDetailPanel() {
           </div>
         </Tabs>
       </div>
+
+      {/* Explanation Dialog */}
+      <AlertDialog open={showExplanation} onOpenChange={setShowExplanation}>
+        <AlertDialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Table Explanation: {selectedTableDetails?.table.name}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              AI-generated explanation of the table's purpose and structure
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="mt-4 space-y-4">
+            {isExplaining && (
+              <div className="flex items-center justify-center p-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            )}
+            {explanationError && (
+              <div className="rounded-md border border-destructive bg-destructive/10 p-4 text-sm text-destructive">
+                {explanationError}
+              </div>
+            )}
+            {explanation && !isExplaining && (
+              <div className="prose prose-sm dark:prose-invert max-w-none">
+                <p className="whitespace-pre-wrap">{explanation}</p>
+              </div>
+            )}
+          </div>
+          <div className="flex justify-end mt-4">
+            <Button onClick={() => setShowExplanation(false)}>Close</Button>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

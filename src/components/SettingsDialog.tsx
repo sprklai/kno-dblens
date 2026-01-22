@@ -73,7 +73,7 @@ export function SettingsDialog({
   const handleApiKeyChange = async (newApiKey: string) => {
     setApiKey(newApiKey);
     try {
-      await invoke("configure_llm_provider", {
+      await invoke("configure_llm_provider_command", {
         config: {
           api_key: newApiKey,
           model: selectedModel,
@@ -87,7 +87,7 @@ export function SettingsDialog({
   const handleModelChange = async (newModel: string) => {
     setSelectedModel(newModel);
     try {
-      await invoke("configure_llm_provider", {
+      await invoke("configure_llm_provider_command", {
         config: {
           api_key: apiKey,
           model: newModel,

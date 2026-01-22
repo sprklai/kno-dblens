@@ -1,7 +1,10 @@
 import { Outlet, createRootRoute } from "@tanstack/react-router";
-import { Component, ErrorInfo, ReactNode, useEffect } from "react";
+import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
+import { Settings } from "lucide-react";
 
 import { ConnectionStatus } from "@/components/ConnectionStatus";
+import { SettingsDialog } from "@/components/SettingsDialog";
+import { Button } from "@/components/ui/button";
 import { Sidebar } from "@/components/ui/sidebar";
 import { WorkspaceSwitcherSimple } from "@/components/WorkspaceSwitcherSimple";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -72,6 +75,9 @@ function WorkspaceHeader() {
 }
 
 function RootLayout() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
@@ -81,12 +87,28 @@ function RootLayout() {
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
           <div className="text-sm font-medium">DBLens</div>
-          <WorkspaceHeader />
+          <div className="flex items-center gap-2">
+            <WorkspaceHeader />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSettingsOpen(true)}
+              title="Settings"
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
         <div className="flex-1 overflow-auto p-4 pt-6 md:p-6">
           <Outlet />
         </div>
       </main>
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        workspaceId={activeWorkspaceId}
+      />
     </div>
   );
 }
