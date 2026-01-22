@@ -1,9 +1,11 @@
 import { BarChart3, Columns, Link2, Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import ReactMarkdown from "react-markdown";
 
 import { ColumnList } from "@/components/ColumnList";
 import { RelationshipList } from "@/components/RelationshipList";
+import { ContextualHelpPanel } from "@/components/ContextualHelpPanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -15,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { HELP_CONTENT } from "@/lib/help-content";
 
 export function TableDetailPanel() {
   const { selectedTableDetails, isLoading, selectTable } = useSchemaStore();
@@ -154,74 +157,102 @@ export function TableDetailPanel() {
 
           <div className="flex-1 overflow-y-auto">
             <TabsContent className="p-4" value="columns">
-              <ColumnList columns={columns} />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2">
+                  <ColumnList columns={columns} />
+                </div>
+                <div className="lg:col-span-1">
+                  <ContextualHelpPanel
+                    title="About Columns"
+                    content={HELP_CONTENT.columns}
+                  />
+                </div>
+              </div>
             </TabsContent>
 
             <TabsContent className="p-4" value="relationships">
-              <RelationshipList
-                incomingRelationships={incoming_relationships}
-                outgoingRelationships={outgoing_relationships}
-                onNavigateToTable={(tableName) =>
-                  activeWorkspaceId && selectTable(tableName, activeWorkspaceId)
-                }
-              />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2">
+                  <RelationshipList
+                    incomingRelationships={incoming_relationships}
+                    outgoingRelationships={outgoing_relationships}
+                    onNavigateToTable={(tableName) =>
+                      activeWorkspaceId && selectTable(tableName, activeWorkspaceId)
+                    }
+                  />
+                </div>
+                <div className="lg:col-span-1">
+                  <ContextualHelpPanel
+                    title="About Relationships"
+                    content={HELP_CONTENT.relationships}
+                  />
+                </div>
+              </div>
             </TabsContent>
 
             <TabsContent className="p-4" value="stats">
-              <div className="space-y-4">
-                <div className="rounded-md border border-border p-4">
-                  <h3 className="mb-3 text-sm font-semibold">
-                    Table Statistics
-                  </h3>
-                  <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Row Count</dt>
-                      <dd className="font-mono font-medium">
-                        {stats?.row_count.toLocaleString() || "N/A"}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Size</dt>
-                      <dd className="font-mono font-medium">
-                        {stats?.size_bytes
-                          ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
-                          : "N/A"}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Last Modified</dt>
-                      <dd className="font-mono font-medium">
-                        {stats?.last_modified || "N/A"}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2 space-y-4">
+                  <div className="rounded-md border border-border p-4">
+                    <h3 className="mb-3 text-sm font-semibold">
+                      Table Statistics
+                    </h3>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Row Count</dt>
+                        <dd className="font-mono font-medium">
+                          {stats?.row_count.toLocaleString() || "N/A"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Size</dt>
+                        <dd className="font-mono font-medium">
+                          {stats?.size_bytes
+                            ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
+                            : "N/A"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Last Modified</dt>
+                        <dd className="font-mono font-medium">
+                          {stats?.last_modified || "N/A"}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
 
-                <div className="rounded-md border border-border p-4">
-                  <h3 className="mb-3 text-sm font-semibold">
-                    Schema Information
-                  </h3>
-                  <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Columns</dt>
-                      <dd className="font-mono font-medium">
-                        {columns.length}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Indexes</dt>
-                      <dd className="font-mono font-medium">
-                        {indexes.length}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Relationships</dt>
-                      <dd className="font-mono font-medium">
-                        {outgoing_relationships.length +
-                          incoming_relationships.length}
-                      </dd>
-                    </div>
-                  </dl>
+                  <div className="rounded-md border border-border p-4">
+                    <h3 className="mb-3 text-sm font-semibold">
+                      Schema Information
+                    </h3>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Columns</dt>
+                        <dd className="font-mono font-medium">
+                          {columns.length}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Indexes</dt>
+                        <dd className="font-mono font-medium">
+                          {indexes.length}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Relationships</dt>
+                        <dd className="font-mono font-medium">
+                          {outgoing_relationships.length +
+                            incoming_relationships.length}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+                <div className="lg:col-span-1">
+                  <ContextualHelpPanel
+                    title="About Statistics"
+                    content={HELP_CONTENT.statistics}
+                  />
                 </div>
               </div>
             </TabsContent>
@@ -231,7 +262,7 @@ export function TableDetailPanel() {
 
       {/* Explanation Dialog */}
       <AlertDialog open={showExplanation} onOpenChange={setShowExplanation}>
-        <AlertDialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <AlertDialogContent className="max-w-6xl max-h-[85vh] overflow-hidden flex flex-col">
           <AlertDialogHeader>
             <AlertDialogTitle>
               Table Explanation: {selectedTableDetails?.table.name}
@@ -240,24 +271,34 @@ export function TableDetailPanel() {
               AI-generated explanation of the table's purpose and structure
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="mt-4 space-y-4">
-            {isExplaining && (
-              <div className="flex items-center justify-center p-8">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <div className="flex-1 overflow-y-auto mt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="lg:col-span-2 space-y-4">
+                {isExplaining && (
+                  <div className="flex items-center justify-center p-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                )}
+                {explanationError && (
+                  <div className="rounded-md border border-destructive bg-destructive/10 p-4 text-sm text-destructive">
+                    {explanationError}
+                  </div>
+                )}
+                {explanation && !isExplaining && (
+                  <div className="prose prose-sm dark:prose-invert max-w-none rounded-lg border border-border bg-card p-6">
+                    <ReactMarkdown>{explanation}</ReactMarkdown>
+                  </div>
+                )}
               </div>
-            )}
-            {explanationError && (
-              <div className="rounded-md border border-destructive bg-destructive/10 p-4 text-sm text-destructive">
-                {explanationError}
+              <div className="lg:col-span-1">
+                <ContextualHelpPanel
+                  title="About AI Explanations"
+                  content={HELP_CONTENT.tableExplanation}
+                />
               </div>
-            )}
-            {explanation && !isExplaining && (
-              <div className="prose prose-sm dark:prose-invert max-w-none">
-                <p className="whitespace-pre-wrap">{explanation}</p>
-              </div>
-            )}
+            </div>
           </div>
-          <div className="flex justify-end mt-4">
+          <div className="flex justify-end mt-4 pt-4 border-t border-border">
             <Button onClick={() => setShowExplanation(false)}>Close</Button>
           </div>
         </AlertDialogContent>
