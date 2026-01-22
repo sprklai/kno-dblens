@@ -18,49 +18,61 @@ export function ColumnList({ columns }: ColumnListProps) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-sm">
-        <thead className="border-b border-border">
+        <thead className="border-b border-border bg-muted/50">
           <tr className="text-left">
-            <th className="px-4 py-2 font-medium">Name</th>
-            <th className="px-4 py-2 font-medium">Type</th>
-            <th className="px-4 py-2 font-medium">Constraints</th>
-            <th className="px-4 py-2 font-medium">Default</th>
+            <th className="px-4 py-3 font-semibold text-foreground">Name</th>
+            <th className="px-4 py-3 font-semibold text-foreground">Type</th>
+            <th className="px-4 py-3 font-semibold text-foreground">
+              Constraints
+            </th>
+            <th className="px-4 py-3 font-semibold text-foreground">Default</th>
           </tr>
         </thead>
-        <tbody>
-          {columns.map((column) => (
+        <tbody className="divide-y divide-border">
+          {columns.map((column, index) => (
             <tr
               key={column.name}
-              className="border-b border-border hover:bg-accent"
+              className={`transition-colors hover:bg-accent/50 ${
+                index % 2 === 0 ? "bg-background" : "bg-muted/20"
+              }`}
             >
-              <td className="px-4 py-2">
+              <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   {column.is_primary_key && (
-                    <Key className="h-3 w-3 text-yellow-500" />
+                    <Key className="h-4 w-4 text-amber-500" />
                   )}
-                  <span className="font-mono font-medium">{column.name}</span>
+                  <span className="font-mono font-semibold text-cyan-600 dark:text-cyan-400">
+                    {column.name}
+                  </span>
                 </div>
               </td>
-              <td className="px-4 py-2">
-                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+              <td className="px-4 py-3">
+                <code className="rounded-md bg-purple-100 px-2 py-1 font-mono text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
                   {column.data_type}
                 </code>
               </td>
-              <td className="px-4 py-2">
-                <div className="flex flex-wrap gap-1">
+              <td className="px-4 py-3">
+                <div className="flex flex-wrap gap-1.5">
                   {column.is_primary_key && (
-                    <Badge variant="default">PRIMARY KEY</Badge>
+                    <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50">
+                      PRIMARY KEY
+                    </Badge>
                   )}
                   {!column.is_nullable && (
-                    <Badge variant="outline">NOT NULL</Badge>
+                    <Badge
+                      className="border-rose-300 text-rose-700 dark:border-rose-700 dark:text-rose-400"
+                      variant="outline"
+                    >
+                      NOT NULL
+                    </Badge>
                   )}
-                  {/* Note: FK detection would require relationship data */}
                 </div>
               </td>
-              <td className="px-4 py-2">
+              <td className="px-4 py-3">
                 {column.default_value ? (
-                  <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                  <code className="rounded-md bg-emerald-100 px-2 py-1 font-mono text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
                     {column.default_value}
                   </code>
                 ) : (
