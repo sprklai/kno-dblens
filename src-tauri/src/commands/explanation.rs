@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tauri::State;
 
+use crate::ai::agents::query_agent::{QueryExplanationAgent, QueryExplanationConfig};
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
@@ -371,6 +372,219 @@ pub async fn explain_relationship_command(
         evidence,
         confidence: result.confidence,
         cached: result.from_cache,
+    })
+}
+
+/// Query explanation response
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QueryExplanationResponse {
+    pub sql: String,
+    pub structure: serde_json::Value,
+    pub explanation: String,
+    pub confidence: f32,
+    pub cached: bool,
+}
+
+/// Query comparison response
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QueryComparisonResponse {
+    pub query1: String,
+    pub query2: String,
+    pub structural_diff: String,
+    pub semantic_diff: String,
+    pub differences: Vec<String>,
+    pub confidence: f32,
+}
+
+/// Explain a SQL query
+#[tauri::command]
+pub async fn explain_query_command(
+    workspace_id: String,
+    sql: String,
+    pool: State<'_, DbPool>,
+) -> Result<QueryExplanationResponse, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Connect to the database
+    let mut provider = SQLiteProvider::new();
+    provider
+        .connect(workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to connect to database: {}", e))?;
+
+    // Create introspection service
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
+    let introspection_service = IntrospectionService::new(provider_arc.clone());
+
+    // Analyze schema
+    let schema_snapshot = introspection_service
+        .analyze_schema()
+        .await
+        .map_err(|e| format!("Failed to analyze schema: {}", e))?;
+
+    // Generate fingerprint
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
+
+    // Get API key from credential store
+    let credential_store = CredentialStore::new();
+    let api_key = credential_store
+        .get_credentials(CredentialType::VercelAIGateway, "default")
+        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
+
+    // Create LLM provider
+    let llm_config = VercelAIGatewayConfig::new(api_key)
+        .with_default_model("anthropic/claude-sonnet-4.5");
+
+    let llm_provider = Arc::new(
+        VercelAIGatewayProvider::new(llm_config)
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+    );
+
+    // Create knowledge store for caching
+    let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
+
+    // Create query agent with knowledge store
+    let query_agent = QueryExplanationAgent::with_knowledge_store(
+        llm_provider,
+        knowledge_store,
+    );
+
+    // Explain query (with optional context about schema)
+    let context = Some(format!(
+        "Database has {} tables",
+        schema_snapshot.tables.len()
+    ));
+    
+    let result = query_agent
+        .explain_query(
+            &sql,
+            context,
+            &workspace_id,
+            &fingerprint.overall_hash,
+        )
+        .await
+        .map_err(|e| format!("Failed to explain query: {}", e))?;
+
+    // Serialize structure to JSON
+    let structure = serde_json::to_value(&result.structure)
+        .map_err(|e| format!("Failed to serialize query structure: {}", e))?;
+
+    Ok(QueryExplanationResponse {
+        sql: result.sql,
+        structure,
+        explanation: result.explanation,
+        confidence: result.confidence,
+        cached: result.from_cache,
+    })
+}
+
+/// Compare two SQL queries
+#[tauri::command]
+pub async fn compare_queries_command(
+    workspace_id: String,
+    sql1: String,
+    sql2: String,
+    pool: State<'_, DbPool>,
+) -> Result<QueryComparisonResponse, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Connect to the database
+    let mut provider = SQLiteProvider::new();
+    provider
+        .connect(workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to connect to database: {}", e))?;
+
+    // Create introspection service
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
+    let introspection_service = IntrospectionService::new(provider_arc.clone());
+
+    // Analyze schema
+    let schema_snapshot = introspection_service
+        .analyze_schema()
+        .await
+        .map_err(|e| format!("Failed to analyze schema: {}", e))?;
+
+    // Generate fingerprint
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
+
+    // Get API key from credential store
+    let credential_store = CredentialStore::new();
+    let api_key = credential_store
+        .get_credentials(CredentialType::VercelAIGateway, "default")
+        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
+
+    // Create LLM provider
+    let llm_config = VercelAIGatewayConfig::new(api_key)
+        .with_default_model("anthropic/claude-sonnet-4.5");
+
+    let llm_provider = Arc::new(
+        VercelAIGatewayProvider::new(llm_config)
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+    );
+
+    // Create knowledge store for caching
+    let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
+
+    // Create query agent with knowledge store
+    let query_agent = QueryExplanationAgent::with_knowledge_store(
+        llm_provider,
+        knowledge_store,
+    );
+
+    // Compare queries
+    let result = query_agent
+        .compare_queries(
+            &sql1,
+            &sql2,
+            Some("Query 1".to_string()),
+            Some("Query 2".to_string()),
+        )
+        .await
+        .map_err(|e| format!("Failed to compare queries: {}", e))?;
+
+    // Serialize structural diff
+    let structural_diff_json = serde_json::to_string(&result.structural_diff)
+        .map_err(|e| format!("Failed to serialize structural diff: {}", e))?;
+
+    // Extract key differences from structural diff
+    let mut differences = Vec::new();
+    if !result.structural_diff.tables_added.is_empty() {
+        differences.push(format!("Tables added: {}", result.structural_diff.tables_added.join(", ")));
+    }
+    if !result.structural_diff.tables_removed.is_empty() {
+        differences.push(format!("Tables removed: {}", result.structural_diff.tables_removed.join(", ")));
+    }
+    if result.structural_diff.joins_changed {
+        differences.push("Joins changed".to_string());
+    }
+    if result.structural_diff.where_changed {
+        differences.push("WHERE clause changed".to_string());
+    }
+    if result.structural_diff.group_by_changed {
+        differences.push("GROUP BY changed".to_string());
+    }
+    if result.structural_diff.order_by_changed {
+        differences.push("ORDER BY changed".to_string());
+    }
+
+    Ok(QueryComparisonResponse {
+        query1: sql1,
+        query2: sql2,
+        structural_diff: structural_diff_json,
+        semantic_diff: result.explanation,
+        differences,
+        confidence: result.confidence,
     })
 }
 

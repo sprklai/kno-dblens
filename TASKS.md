@@ -1027,66 +1027,217 @@ lru = "0.12"
 
 ## Phase 4: IPC Commands (Tauri)
 
-### 4.1 Database Commands
+### 4.1 Database Commands ✅
 
-- [ ] Implement `connect_database` command
-- [ ] Implement `disconnect_database` command
-- [ ] Implement `list_workspaces` command
-- [ ] Implement `delete_workspace` command
-- [ ] Implement `test_connection` command
+- [x] Implement `connect_database` command (as `create_workspace_command`)
+- [x] Implement `disconnect_database` command (as `disconnect_workspace_command`)
+- [x] Implement `list_workspaces` command (as `list_workspaces_command`)
+- [x] Implement `delete_workspace` command (as `delete_workspace_command`)
+- [x] Implement `test_connection` command (as `test_connection_command`)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/commands/database_commands.rs`
+**Files Created**:
 
----
+- `src-tauri/src/commands/workspace.rs` - All workspace/database commands (186 lines)
 
-### 4.2 Schema Commands
+**Files Modified**:
 
-- [ ] Implement `get_schema` command
-- [ ] Implement `get_table_details` command
-- [ ] Implement `search_schema` command
-- [ ] Implement `get_relationships` command
+- `src-tauri/src/lib.rs` - Command registration in invoke handler
 
-**Files to Create**:
+**Documentation**: See [docs/PHASE_4.1_DATABASE_COMMANDS.md](docs/PHASE_4.1_DATABASE_COMMANDS.md)
 
-- `src-tauri/src/commands/schema_commands.rs`
+**Commands Implemented**:
 
----
+- `create_workspace_command` - Create workspace and connect to SQLite database
+- `list_workspaces_command` - List all workspaces sorted by last accessed
+- `switch_workspace_command` - Switch to workspace and update timestamp
+- `delete_workspace_command` - Delete workspace and cascade cleanup
+- `test_connection_command` - Test database connection without creating workspace
+- `disconnect_workspace_command` - Disconnect from workspace (no-op, for API completeness)
 
-### 4.3 Explanation Commands
+**Features**:
 
-- [ ] Implement `explain_table` command
-- [ ] Implement `explain_column` command
-- [ ] Implement `explain_relationship` command
-- [ ] Implement `explain_query` command
-- [ ] Implement `compare_queries` command
-
-**Files to Create**:
-
-- `src-tauri/src/commands/explanation_commands.rs`
-
----
-
-### 4.4 Onboarding Commands
-
-- [ ] Implement `generate_onboarding_summary` command
-
-**Files to Create**:
-
-- `src-tauri/src/commands/onboarding_commands.rs`
+- Read-only enforcement for all SQLite connections
+- Connection testing with metadata (table count, file size)
+- Workspace isolation with UUID identifiers
+- Automatic last accessed timestamp tracking
+- Cascade deletion of associated data
+- User-friendly error messages
 
 ---
 
-### 4.5 Knowledge Commands
+### 4.2 Schema Commands ✅
 
-- [ ] Implement `save_annotation` command
-- [ ] Implement `get_annotations` command
-- [ ] Implement `clear_cache` command
+- [x] Implement `get_schema` command (as `get_schema_metadata_command`)
+- [x] Implement `get_table_details` command (as `get_table_details_command`)
+- [x] Implement `search_schema` command (as `search_schema_command`)
+- [x] Implement `get_relationships` command (as `get_relationships_command`)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/commands/knowledge_commands.rs`
+**Files Created**:
+
+- `src-tauri/src/commands/schema.rs` - All schema commands (409 lines)
+
+**Files Modified**:
+
+- `src-tauri/src/lib.rs` - Command registration in invoke handler
+
+**Documentation**: See [docs/PHASE_4.2_SCHEMA_COMMANDS.md](docs/PHASE_4.2_SCHEMA_COMMANDS.md)
+
+**Commands Implemented**:
+
+- `get_schema_metadata_command` - Get complete schema snapshot (tables, columns, indexes, relationships, stats)
+- `get_table_details_command` - Get detailed table info with incoming/outgoing relationships
+- `get_relationships_command` - Get all relationships (explicit and inferred)
+- `search_schema_command` - Search schema entities with relevance scoring
+
+**Features**:
+
+- Full schema introspection with enriched metadata
+- Table role inference (transactional, config, audit, junction)
+- Column semantic inference (timestamps, soft deletes, status, user tracking)
+- Implicit relationship inference with confidence scoring
+- Advanced search with relevance scoring (exact, starts-with, contains, fuzzy)
+- Fingerprint-based caching for performance
+- Separation of outgoing/incoming relationships
+
+**Search Algorithm**:
+
+- Exact match: 1.0 score
+- Starts with: 0.9 score
+- Contains: 0.5-0.8 score (position-adjusted)
+- Fuzzy match: 0.3 score
+- Results sorted by relevance
+
+---
+
+### 4.3 Explanation Commands ✅
+
+- [x] Implement `explain_table` command
+- [x] Implement `explain_column` command
+- [x] Implement `explain_relationship` command
+- [x] Implement `explain_query` command
+- [x] Implement `compare_queries` command
+
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+
+- `src-tauri/src/commands/explanation.rs` (573 lines) - All explanation commands
+
+**Files Modified**:
+
+- `src-tauri/src/commands/mod.rs` - Added module exports
+- `src-tauri/src/lib.rs` - Registered all commands
+
+**Documentation**: See [docs/PHASE_4.3_EXPLANATION_COMMANDS.md](docs/PHASE_4.3_EXPLANATION_COMMANDS.md)
+
+**Commands Implemented**:
+
+- `explain_table_command` - AI explanation of table purpose and role
+- `explain_column_command` - AI explanation of column meaning
+- `explain_relationship_command` - AI explanation of table relationships
+- `explain_query_command` - SQL query parsing and explanation
+- `compare_queries_command` - Compare two queries with structural and semantic diff
+
+**Features**:
+
+- Multi-stage LLM prompting for comprehensive analysis
+- Evidence extraction and citation
+- Confidence scoring
+- Fingerprint-based caching via KnowledgeStore
+- Read-only query validation
+- SQL parsing with sqlparser-rs
+- Integration with SchemaInterpretationAgent, RelationshipInferenceAgent, and QueryExplanationAgent
+
+---
+
+### 4.4 Onboarding Commands ✅
+
+- [x] Implement `generate_onboarding_summary` command
+
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+
+- `src-tauri/src/commands/onboarding.rs` (99 lines) - Onboarding command implementation
+
+**Files Modified**:
+
+- `src-tauri/src/commands/mod.rs` - Added module exports
+- `src-tauri/src/lib.rs` - Registered command
+
+**Documentation**: See [docs/PHASE_4.4_ONBOARDING_COMMANDS.md](docs/PHASE_4.4_ONBOARDING_COMMANDS.md)
+
+**Command Implemented**:
+
+- `generate_onboarding_summary_command` - Generate comprehensive onboarding documentation
+
+**Features**:
+
+- Database overview generation
+- Key entity identification
+- Common pattern detection (soft deletes, audit timestamps, user tracking)
+- Exploration path suggestions
+- Quick start guide creation
+- Markdown-formatted output
+- Fingerprint-based caching
+- Integration with OnboardingAgent
+
+**Output Includes**:
+
+- Database overview and purpose
+- Key entities with importance scores
+- Common patterns and conventions
+- Recommended exploration paths
+- Quick start guide with example queries
+
+---
+
+### 4.5 Knowledge Commands ✅
+
+- [x] Implement `save_annotation` command
+- [x] Implement `get_annotations` command
+- [x] Implement `clear_cache` command
+- [x] Implement `get_cache_stats` command (bonus)
+
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
+
+- `src-tauri/src/commands/knowledge.rs` (136 lines) - All knowledge commands
+
+**Files Modified**:
+
+- `src-tauri/src/commands/mod.rs` - Added module exports
+- `src-tauri/src/lib.rs` - Registered all commands
+- `src-tauri/src/services/knowledge_store.rs` - Added count methods
+
+**Documentation**: See [docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md](docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
+
+**Commands Implemented**:
+
+- `save_annotation_command` - Save user annotations for schema entities
+- `get_annotations_command` - Retrieve annotations by entity ID
+- `clear_cache_command` - Clear all cached explanations for a workspace
+- `get_cache_stats_command` - Get cache statistics breakdown
+
+**Features**:
+
+- Persistent annotation storage in SQLite
+- Automatic timestamp tracking
+- UUID-based identification
+- Multiple annotations per entity supported
+- Cache management with statistics
+- Workspace-scoped isolation
+- Cascade deletion on workspace removal
+
+**KnowledgeStore Methods Added**:
+
+- `count_explanations()` - Count by entity type
+- `count_annotations()` - Count total annotations
 
 ---
 

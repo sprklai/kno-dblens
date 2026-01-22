@@ -248,6 +248,35 @@ impl KnowledgeStore {
 
         Ok(count)
     }
+
+    /// Count explanations by entity type for a workspace
+    pub fn count_explanations(
+        &self,
+        workspace_id: &str,
+        entity_type: EntityType,
+    ) -> Result<usize, DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        let count = explanations::table
+            .filter(explanations::workspace_id.eq(workspace_id))
+            .filter(explanations::entity_type.eq(entity_type.as_str()))
+            .count()
+            .get_result::<i64>(&mut conn)?;
+
+        Ok(count as usize)
+    }
+
+    /// Count all annotations for a workspace
+    pub fn count_annotations(&self, workspace_id: &str) -> Result<usize, DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        let count = user_annotations::table
+            .filter(user_annotations::workspace_id.eq(workspace_id))
+            .count()
+            .get_result::<i64>(&mut conn)?;
+
+        Ok(count as usize)
+    }
 }
 
 #[cfg(test)]

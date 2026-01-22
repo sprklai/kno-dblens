@@ -9,7 +9,7 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 🚧 **In Active Development** - Phase 4: IPC Commands (Tauri)
 
-**Current Progress**: Phase 3 (Frontend UI) complete! All 8 components implemented. Moving to Phase 4 (IPC Commands).
+**Current Progress**: Phase 4.3-4.5 complete! Explanation, Onboarding, and Knowledge commands implemented. 5 of 7 Phase 4 sub-phases complete.
 
 ### Completed
 
@@ -232,16 +232,59 @@ All frontend UI components are now implemented:
 - State management ✅
 - Routing ✅
 
-### Next: Phase 4 - IPC Commands
+## Phase 4: IPC Commands (In Progress)
 
-Ready to implement Tauri commands to connect frontend with backend:
+### Completed
 
-- Database commands (connect, disconnect, list, delete, test)
-- Schema commands (get metadata, table details, search)
-- Explanation commands (table, column, relationship, query)
-- Onboarding commands (generate summary)
-- Knowledge commands (annotations, cache management)
-- LLM commands (configure provider, test connection)
+- ✅ **Phase 4.1**: Database Commands ([docs](docs/PHASE_4.1_DATABASE_COMMANDS.md))
+  - create_workspace_command - Create workspace and connect to SQLite
+  - list_workspaces_command - List all workspaces
+  - switch_workspace_command - Switch workspace and update timestamp
+  - delete_workspace_command - Delete workspace with cascade cleanup
+  - test_connection_command - Test database connection
+  - disconnect_workspace_command - Disconnect from workspace
+  - Read-only enforcement and connection testing
+
+- ✅ **Phase 4.2**: Schema Commands ([docs](docs/PHASE_4.2_SCHEMA_COMMANDS.md))
+  - get_schema_metadata_command - Complete schema snapshot
+  - get_table_details_command - Detailed table information
+  - get_relationships_command - All relationships (explicit and inferred)
+  - search_schema_command - Search with relevance scoring
+  - Advanced search algorithm (exact, starts-with, contains, fuzzy)
+  - Fingerprint-based caching for performance
+
+- ✅ **Phase 4.3**: Explanation Commands ([docs](docs/PHASE_4.3_EXPLANATION_COMMANDS.md))
+  - explain_table_command - AI explanation of table purpose and role
+  - explain_column_command - AI explanation of column meaning
+  - explain_relationship_command - AI explanation of table relationships
+  - explain_query_command - SQL query parsing and explanation
+  - compare_queries_command - Compare two queries with structural and semantic diff
+  - Multi-stage LLM prompting with evidence extraction
+  - Confidence scoring and fingerprint-based caching
+
+- ✅ **Phase 4.4**: Onboarding Commands ([docs](docs/PHASE_4.4_ONBOARDING_COMMANDS.md))
+  - generate_onboarding_summary_command - Generate comprehensive onboarding documentation
+  - Database overview generation
+  - Key entity identification with importance scores
+  - Common pattern detection (soft deletes, audit timestamps, user tracking)
+  - Exploration path suggestions
+  - Quick start guide with example queries
+  - Markdown-formatted output
+
+- ✅ **Phase 4.5**: Knowledge Commands ([docs](docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md))
+  - save_annotation_command - Save user annotations for schema entities
+  - get_annotations_command - Retrieve annotations by entity ID
+  - clear_cache_command - Clear all cached explanations
+  - get_cache_stats_command - Get cache statistics breakdown
+  - Persistent annotation storage with timestamps
+  - Cache management with workspace isolation
+
+### Next: Phase 4.6-4.7
+
+Remaining IPC commands to implement:
+
+- LLM commands (configure provider, test connection, get config)
+- Command registration finalization
 
 ## Features (Planned)
 
@@ -314,6 +357,13 @@ pnpm run tauri dev
 - [Phase 3.6: Settings](docs/PHASE_3.6_SETTINGS.md)
 - [Phase 3.7: State Management](docs/PHASE_3.7_STATE_MANAGEMENT.md)
 - [Phase 3.8: Routing](docs/PHASE_3.8_ROUTING.md)
+
+#### Phase 4: IPC Commands
+- [Phase 4.1: Database Commands](docs/PHASE_4.1_DATABASE_COMMANDS.md)
+- [Phase 4.2: Schema Commands](docs/PHASE_4.2_SCHEMA_COMMANDS.md)
+- [Phase 4.3: Explanation Commands](docs/PHASE_4.3_EXPLANATION_COMMANDS.md)
+- [Phase 4.4: Onboarding Commands](docs/PHASE_4.4_ONBOARDING_COMMANDS.md)
+- [Phase 4.5: Knowledge Commands](docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
 
 ## Tech Stack
 

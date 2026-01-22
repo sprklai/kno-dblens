@@ -1,6 +1,8 @@
 pub mod explanation;
 pub mod file_browser;
+pub mod knowledge;
 pub mod notifications;
+pub mod onboarding;
 pub mod schema;
 pub mod settings;
 pub mod window;
