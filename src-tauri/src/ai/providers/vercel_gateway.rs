@@ -1,10 +1,8 @@
 use async_trait::async_trait;
-use bytes::Bytes;
 use eventsource_stream::Eventsource;
-use futures::{Stream, StreamExt};
+use futures::StreamExt;
 use reqwest::{Client, Response, StatusCode};
 use serde::{Deserialize, Serialize};
-use std::pin::Pin;
 use std::time::Duration;
 
 use crate::ai::provider::{LLMProvider, Result, StreamResponse};

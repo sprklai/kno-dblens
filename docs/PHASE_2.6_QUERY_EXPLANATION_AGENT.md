@@ -41,6 +41,7 @@ The agent uses `sqlparser-rs` with SQLite dialect to parse SQL queries and extra
 ### 2. Query Validation
 
 **Read-Only Enforcement**: The agent validates that queries are SELECT-only by default:
+
 - ✅ Accepts: SELECT queries (including CTEs, subqueries)
 - ❌ Rejects: INSERT, UPDATE, DELETE, CREATE, ALTER, DROP
 
@@ -58,6 +59,7 @@ The `explain_query()` method:
 6. **Caches result** in KnowledgeStore
 
 **Caching Strategy**:
+
 - Cache key: SHA-256 hash of normalized SQL (first 16 chars)
 - Invalidation: Based on schema fingerprint changes
 - Storage: KnowledgeStore with workspace isolation
@@ -79,6 +81,7 @@ The `compare_queries()` method:
 ### 5. Query Optimization Suggestions
 
 The `suggest_optimizations()` method analyzes queries for:
+
 - Performance bottlenecks
 - Missing indexes
 - Query rewrite opportunities
@@ -175,6 +178,7 @@ println!("Semantic diff: {}", comparison.explanation);
 The implementation handles API changes in sqlparser-rs v0.52:
 
 1. **ORDER BY**: Changed from `Vec<OrderByExpr>` to `Option<OrderBy>`
+
    ```rust
    let has_order_by = query.order_by.as_ref().map_or(false, |o| !o.exprs.is_empty());
    ```
@@ -190,16 +194,19 @@ The implementation handles API changes in sqlparser-rs v0.52:
 ## Integration Points
 
 ### LLM Provider (Phase 2.1/2.2)
+
 - Uses `LLMProvider` trait for completions
 - Supports any provider (Vercel AI Gateway, etc.)
 - Configurable model, temperature, max_tokens
 
 ### Prompt Templates (Phase 2.3)
+
 - `ExplainQueryPrompt` - Query explanation
 - `CompareQueriesPrompt` - Query comparison
 - `OptimizeQueryPrompt` - Optimization suggestions
 
 ### Knowledge Store (Phase 1.6)
+
 - Caches explanations with fingerprint-based invalidation
 - Workspace-isolated storage
 - Confidence scoring
@@ -230,6 +237,7 @@ Potential improvements for future phases:
 ## Documentation
 
 See also:
+
 - [Phase 2.1: LLM Provider Abstraction](PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
 - [Phase 2.2: Vercel AI Gateway Provider](PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
 - [Phase 2.3: Prompt Template System](PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)

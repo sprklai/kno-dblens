@@ -7,179 +7,167 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSchemaStore } from "@/stores/schema-store";
 
 export function TableDetailPanel() {
-    const { selectedTableDetails, isLoading, selectTable } = useSchemaStore();
+  const { selectedTableDetails, isLoading, selectTable } = useSchemaStore();
 
-    if (isLoading) {
-        return (
-            <div className="flex h-full items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-        );
-    }
-
-    if (!selectedTableDetails) {
-        return (
-            <div className="flex h-full items-center justify-center p-8 text-center">
-                <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">
-                        Select a table from the schema tree to view details
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
-    const { table, columns, indexes, outgoing_relationships, incoming_relationships, stats } =
-        selectedTableDetails;
-
+  if (isLoading) {
     return (
-        <div className="flex h-full flex-col">
-            {/* Header */}
-            <div className="border-b border-border p-4">
-                <div className="flex items-start justify-between">
-                    <div>
-                        <h2 className="text-lg font-semibold">{table.name}</h2>
-                        <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                            <span>{table.table_type}</span>
-                            {stats && (
-                                <>
-                                    <span>•</span>
-                                    <span>{stats.row_count.toLocaleString()} rows</span>
-                                </>
-                            )}
-                            {stats?.size_bytes && (
-                                <>
-                                    <span>•</span>
-                                    <span>
-                                        {(stats.size_bytes / 1024).toFixed(2)} KB
-                                    </span>
-                                </>
-                            )}
-                        </div>
-                        {table.comment && (
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                {table.comment}
-                            </p>
-                        )}
-                    </div>
-                    <Button size="sm" variant="default">
-                        <Sparkles className="h-4 w-4" />
-                        Explain Table
-                    </Button>
-                </div>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-hidden">
-                <Tabs className="flex h-full flex-col" defaultValue="columns">
-                    <div className="border-b border-border px-4">
-                        <TabsList>
-                            <TabsTrigger value="columns">
-                                <Columns className="mr-2 h-4 w-4" />
-                                Columns ({columns.length})
-                            </TabsTrigger>
-                            <TabsTrigger value="relationships">
-                                <Link2 className="mr-2 h-4 w-4" />
-                                Relationships (
-                                {outgoing_relationships.length +
-                                    incoming_relationships.length}
-                                )
-                            </TabsTrigger>
-                            <TabsTrigger value="stats">
-                                <BarChart3 className="mr-2 h-4 w-4" />
-                                Statistics
-                            </TabsTrigger>
-                        </TabsList>
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto">
-                        <TabsContent className="p-4" value="columns">
-                            <ColumnList columns={columns} />
-                        </TabsContent>
-
-                        <TabsContent className="p-4" value="relationships">
-                            <RelationshipList
-                                incomingRelationships={incoming_relationships}
-                                outgoingRelationships={outgoing_relationships}
-                                onNavigateToTable={(tableName) =>
-                                    selectTable(tableName)
-                                }
-                            />
-                        </TabsContent>
-
-                        <TabsContent className="p-4" value="stats">
-                            <div className="space-y-4">
-                                <div className="rounded-md border border-border p-4">
-                                    <h3 className="mb-3 text-sm font-semibold">
-                                        Table Statistics
-                                    </h3>
-                                    <dl className="space-y-2 text-sm">
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Row Count
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {stats?.row_count.toLocaleString() || "N/A"}
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Size
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {stats?.size_bytes
-                                                    ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
-                                                    : "N/A"}
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Last Modified
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {stats?.last_modified || "N/A"}
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                </div>
-
-                                <div className="rounded-md border border-border p-4">
-                                    <h3 className="mb-3 text-sm font-semibold">
-                                        Schema Information
-                                    </h3>
-                                    <dl className="space-y-2 text-sm">
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Columns
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {columns.length}
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Indexes
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {indexes.length}
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-muted-foreground">
-                                                Relationships
-                                            </dt>
-                                            <dd className="font-mono font-medium">
-                                                {outgoing_relationships.length +
-                                                    incoming_relationships.length}
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                </div>
-                            </div>
-                        </TabsContent>
-                    </div>
-                </Tabs>
-            </div>
-        </div>
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
     );
+  }
+
+  if (!selectedTableDetails) {
+    return (
+      <div className="flex h-full items-center justify-center p-8 text-center">
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Select a table from the schema tree to view details
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const {
+    table,
+    columns,
+    indexes,
+    outgoing_relationships,
+    incoming_relationships,
+    stats,
+  } = selectedTableDetails;
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="border-b border-border p-4">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">{table.name}</h2>
+            <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+              <span>{table.table_type}</span>
+              {stats && (
+                <>
+                  <span>•</span>
+                  <span>{stats.row_count.toLocaleString()} rows</span>
+                </>
+              )}
+              {stats?.size_bytes && (
+                <>
+                  <span>•</span>
+                  <span>{(stats.size_bytes / 1024).toFixed(2)} KB</span>
+                </>
+              )}
+            </div>
+            {table.comment && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {table.comment}
+              </p>
+            )}
+          </div>
+          <Button size="sm" variant="default">
+            <Sparkles className="h-4 w-4" />
+            Explain Table
+          </Button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-hidden">
+        <Tabs className="flex h-full flex-col" defaultValue="columns">
+          <div className="border-b border-border px-4">
+            <TabsList>
+              <TabsTrigger value="columns">
+                <Columns className="mr-2 h-4 w-4" />
+                Columns ({columns.length})
+              </TabsTrigger>
+              <TabsTrigger value="relationships">
+                <Link2 className="mr-2 h-4 w-4" />
+                Relationships (
+                {outgoing_relationships.length + incoming_relationships.length})
+              </TabsTrigger>
+              <TabsTrigger value="stats">
+                <BarChart3 className="mr-2 h-4 w-4" />
+                Statistics
+              </TabsTrigger>
+            </TabsList>
+          </div>
+
+          <div className="flex-1 overflow-y-auto">
+            <TabsContent className="p-4" value="columns">
+              <ColumnList columns={columns} />
+            </TabsContent>
+
+            <TabsContent className="p-4" value="relationships">
+              <RelationshipList
+                incomingRelationships={incoming_relationships}
+                outgoingRelationships={outgoing_relationships}
+                onNavigateToTable={(tableName) => selectTable(tableName)}
+              />
+            </TabsContent>
+
+            <TabsContent className="p-4" value="stats">
+              <div className="space-y-4">
+                <div className="rounded-md border border-border p-4">
+                  <h3 className="mb-3 text-sm font-semibold">
+                    Table Statistics
+                  </h3>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Row Count</dt>
+                      <dd className="font-mono font-medium">
+                        {stats?.row_count.toLocaleString() || "N/A"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Size</dt>
+                      <dd className="font-mono font-medium">
+                        {stats?.size_bytes
+                          ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
+                          : "N/A"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Last Modified</dt>
+                      <dd className="font-mono font-medium">
+                        {stats?.last_modified || "N/A"}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="rounded-md border border-border p-4">
+                  <h3 className="mb-3 text-sm font-semibold">
+                    Schema Information
+                  </h3>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Columns</dt>
+                      <dd className="font-mono font-medium">
+                        {columns.length}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Indexes</dt>
+                      <dd className="font-mono font-medium">
+                        {indexes.length}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Relationships</dt>
+                      <dd className="font-mono font-medium">
+                        {outgoing_relationships.length +
+                          incoming_relationships.length}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </TabsContent>
+          </div>
+        </Tabs>
+      </div>
+    </div>
+  );
 }

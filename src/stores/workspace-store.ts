@@ -2,203 +2,207 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
 import type {
-    ConnectionTestResult,
-    Workspace,
-    WorkspaceResponse,
+  ConnectionTestResult,
+  Workspace,
+  WorkspaceResponse,
 } from "@/types/workspace";
 
 interface WorkspaceState {
-    workspaces: Workspace[];
-    activeWorkspaceId: string | null;
-    connectionStatus: "connected" | "disconnected" | "connecting";
-    isLoading: boolean;
-    error: string | null;
+  workspaces: Workspace[];
+  activeWorkspaceId: string | null;
+  connectionStatus: "connected" | "disconnected" | "connecting";
+  isLoading: boolean;
+  error: string | null;
 
-    // Actions
-    loadWorkspaces: () => Promise<void>;
-    createWorkspace: (name: string, dbPath: string) => Promise<void>;
-    switchWorkspace: (id: string) => Promise<void>;
-    deleteWorkspace: (id: string) => Promise<void>;
-    testConnection: (dbPath: string) => Promise<ConnectionTestResult>;
-    disconnect: () => Promise<void>;
-    clearError: () => void;
+  // Actions
+  loadWorkspaces: () => Promise<void>;
+  createWorkspace: (name: string, dbPath: string) => Promise<void>;
+  switchWorkspace: (id: string) => Promise<void>;
+  deleteWorkspace: (id: string) => Promise<void>;
+  testConnection: (dbPath: string) => Promise<ConnectionTestResult>;
+  disconnect: () => Promise<void>;
+  clearError: () => void;
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
-    workspaces: [],
-    activeWorkspaceId: null,
-    connectionStatus: "disconnected",
-    isLoading: false,
-    error: null,
+  workspaces: [],
+  activeWorkspaceId: null,
+  connectionStatus: "disconnected",
+  isLoading: false,
+  error: null,
 
-    loadWorkspaces: async () => {
-        set({ isLoading: true, error: null });
-        try {
-            const workspaces =
-                await invoke<WorkspaceResponse[]>("list_workspaces_command");
+  loadWorkspaces: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const workspaces = await invoke<WorkspaceResponse[]>(
+        "list_workspaces_command"
+      );
 
-            // Convert WorkspaceResponse to Workspace
-            const parsedWorkspaces: Workspace[] = workspaces.map((ws) => ({
-                id: ws.id,
-                name: ws.name,
-                database_type: ws.database_type,
-                connection_config: ws.connection_config as Workspace["connection_config"],
-                created_at: ws.created_at,
-                last_accessed: ws.last_accessed,
-            }));
+      // Convert WorkspaceResponse to Workspace
+      const parsedWorkspaces: Workspace[] = workspaces.map((ws) => ({
+        id: ws.id,
+        name: ws.name,
+        database_type: ws.database_type,
+        connection_config:
+          ws.connection_config as Workspace["connection_config"],
+        created_at: ws.created_at,
+        last_accessed: ws.last_accessed,
+      }));
 
-            set({ workspaces: parsedWorkspaces, isLoading: false });
+      set({ workspaces: parsedWorkspaces, isLoading: false });
 
-            // Set active workspace to the most recently accessed one
-            if (parsedWorkspaces.length > 0 && !get().activeWorkspaceId) {
-                set({
-                    activeWorkspaceId: parsedWorkspaces[0].id,
-                    connectionStatus: "connected",
-                });
-            }
-        } catch (error) {
-            set({
-                error: error instanceof Error ? error.message : String(error),
-                isLoading: false,
-            });
+      // Set active workspace to the most recently accessed one
+      if (parsedWorkspaces.length > 0 && !get().activeWorkspaceId) {
+        set({
+          activeWorkspaceId: parsedWorkspaces[0].id,
+          connectionStatus: "connected",
+        });
+      }
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+      });
+    }
+  },
+
+  createWorkspace: async (name: string, dbPath: string) => {
+    set({ isLoading: true, error: null, connectionStatus: "connecting" });
+    try {
+      const workspace = await invoke<WorkspaceResponse>(
+        "create_workspace_command",
+        {
+          name,
+          dbPath,
         }
-    },
+      );
 
-    createWorkspace: async (name: string, dbPath: string) => {
-        set({ isLoading: true, error: null, connectionStatus: "connecting" });
-        try {
-            const workspace = await invoke<WorkspaceResponse>(
-                "create_workspace_command",
-                {
-                    name,
-                    dbPath,
-                }
-            );
+      const newWorkspace: Workspace = {
+        id: workspace.id,
+        name: workspace.name,
+        database_type: workspace.database_type,
+        connection_config:
+          workspace.connection_config as Workspace["connection_config"],
+        created_at: workspace.created_at,
+        last_accessed: workspace.last_accessed,
+      };
 
-            const newWorkspace: Workspace = {
-                id: workspace.id,
-                name: workspace.name,
-                database_type: workspace.database_type,
-                connection_config: workspace.connection_config as Workspace["connection_config"],
-                created_at: workspace.created_at,
-                last_accessed: workspace.last_accessed,
-            };
+      set((state) => ({
+        workspaces: [newWorkspace, ...state.workspaces],
+        activeWorkspaceId: newWorkspace.id,
+        connectionStatus: "connected",
+        isLoading: false,
+      }));
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+        connectionStatus: "disconnected",
+      });
+      throw error;
+    }
+  },
 
-            set((state) => ({
-                workspaces: [newWorkspace, ...state.workspaces],
-                activeWorkspaceId: newWorkspace.id,
-                connectionStatus: "connected",
-                isLoading: false,
-            }));
-        } catch (error) {
-            set({
-                error: error instanceof Error ? error.message : String(error),
-                isLoading: false,
-                connectionStatus: "disconnected",
-            });
-            throw error;
+  switchWorkspace: async (id: string) => {
+    set({ isLoading: true, error: null, connectionStatus: "connecting" });
+    try {
+      const workspace = await invoke<WorkspaceResponse>(
+        "switch_workspace_command",
+        {
+          workspaceId: id,
         }
-    },
+      );
 
-    switchWorkspace: async (id: string) => {
-        set({ isLoading: true, error: null, connectionStatus: "connecting" });
-        try {
-            const workspace = await invoke<WorkspaceResponse>(
-                "switch_workspace_command",
-                {
-                    workspaceId: id,
-                }
-            );
+      const updatedWorkspace: Workspace = {
+        id: workspace.id,
+        name: workspace.name,
+        database_type: workspace.database_type,
+        connection_config:
+          workspace.connection_config as Workspace["connection_config"],
+        created_at: workspace.created_at,
+        last_accessed: workspace.last_accessed,
+      };
 
-            const updatedWorkspace: Workspace = {
-                id: workspace.id,
-                name: workspace.name,
-                database_type: workspace.database_type,
-                connection_config: workspace.connection_config as Workspace["connection_config"],
-                created_at: workspace.created_at,
-                last_accessed: workspace.last_accessed,
-            };
+      set((state) => ({
+        workspaces: state.workspaces.map((ws) =>
+          ws.id === id ? updatedWorkspace : ws
+        ),
+        activeWorkspaceId: id,
+        connectionStatus: "connected",
+        isLoading: false,
+      }));
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+        connectionStatus: "disconnected",
+      });
+      throw error;
+    }
+  },
 
-            set((state) => ({
-                workspaces: state.workspaces.map((ws) =>
-                    ws.id === id ? updatedWorkspace : ws
-                ),
-                activeWorkspaceId: id,
-                connectionStatus: "connected",
-                isLoading: false,
-            }));
-        } catch (error) {
-            set({
-                error: error instanceof Error ? error.message : String(error),
-                isLoading: false,
-                connectionStatus: "disconnected",
-            });
-            throw error;
+  deleteWorkspace: async (id: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      await invoke("delete_workspace_command", {
+        workspaceId: id,
+      });
+
+      const { workspaces, activeWorkspaceId } = get();
+      const newWorkspaces = workspaces.filter((ws) => ws.id !== id);
+
+      set({
+        workspaces: newWorkspaces,
+        activeWorkspaceId:
+          activeWorkspaceId === id
+            ? newWorkspaces[0]?.id || null
+            : activeWorkspaceId,
+        connectionStatus:
+          activeWorkspaceId === id && newWorkspaces.length === 0
+            ? "disconnected"
+            : get().connectionStatus,
+        isLoading: false,
+      });
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+      });
+      throw error;
+    }
+  },
+
+  testConnection: async (dbPath: string) => {
+    try {
+      const result = await invoke<ConnectionTestResult>(
+        "test_connection_command",
+        {
+          dbPath,
         }
-    },
+      );
+      return result;
+    } catch (error) {
+      throw new Error(
+        error instanceof Error ? error.message : "Connection test failed"
+      );
+    }
+  },
 
-    deleteWorkspace: async (id: string) => {
-        set({ isLoading: true, error: null });
-        try {
-            await invoke("delete_workspace_command", {
-                workspaceId: id,
-            });
+  disconnect: async () => {
+    const { activeWorkspaceId } = get();
+    if (activeWorkspaceId) {
+      try {
+        await invoke("disconnect_workspace_command", {
+          workspaceId: activeWorkspaceId,
+        });
+        set({ activeWorkspaceId: null, connectionStatus: "disconnected" });
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+  },
 
-            const { workspaces, activeWorkspaceId } = get();
-            const newWorkspaces = workspaces.filter((ws) => ws.id !== id);
-
-            set({
-                workspaces: newWorkspaces,
-                activeWorkspaceId:
-                    activeWorkspaceId === id
-                        ? newWorkspaces[0]?.id || null
-                        : activeWorkspaceId,
-                connectionStatus:
-                    activeWorkspaceId === id && newWorkspaces.length === 0
-                        ? "disconnected"
-                        : get().connectionStatus,
-                isLoading: false,
-            });
-        } catch (error) {
-            set({
-                error: error instanceof Error ? error.message : String(error),
-                isLoading: false,
-            });
-            throw error;
-        }
-    },
-
-    testConnection: async (dbPath: string) => {
-        try {
-            const result = await invoke<ConnectionTestResult>(
-                "test_connection_command",
-                {
-                    dbPath,
-                }
-            );
-            return result;
-        } catch (error) {
-            throw new Error(
-                error instanceof Error ? error.message : "Connection test failed"
-            );
-        }
-    },
-
-    disconnect: async () => {
-        const { activeWorkspaceId } = get();
-        if (activeWorkspaceId) {
-            try {
-                await invoke("disconnect_workspace_command", {
-                    workspaceId: activeWorkspaceId,
-                });
-                set({ activeWorkspaceId: null, connectionStatus: "disconnected" });
-            } catch (error) {
-                set({
-                    error: error instanceof Error ? error.message : String(error),
-                });
-            }
-        }
-    },
-
-    clearError: () => set({ error: null }),
+  clearError: () => set({ error: null }),
 }));

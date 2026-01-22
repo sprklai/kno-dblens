@@ -11,7 +11,7 @@ use crate::database::DbPool;
 use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
-use crate::services::schema_fingerprint::SchemaFingerprint;
+use crate::services::schema_fingerprint::FingerprintService;
 use crate::services::workspace::WorkspaceManager;
 
 /// Evidence citation linking explanation to schema elements
@@ -27,7 +27,7 @@ pub struct Evidence {
 pub struct TableExplanation {
     pub table_name: String,
     pub explanation: String,
-    pub evidence: Vec\u003cEvidence\u003e,
+    pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
 }
@@ -38,7 +38,7 @@ pub struct ColumnExplanation {
     pub table_name: String,
     pub column_name: String,
     pub explanation: String,
-    pub evidence: Vec\u003cEvidence\u003e,
+    pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
 }
@@ -51,7 +51,7 @@ pub struct RelationshipExplanation {
     pub from_column: String,
     pub to_column: String,
     pub explanation: String,
-    pub evidence: Vec\u003cEvidence\u003e,
+    pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
 }
@@ -61,13 +61,13 @@ pub struct RelationshipExplanation {
 pub async fn explain_table_command(
     workspace_id: String,
     table_name: String,
-    pool: State\u003c'_, DbPool\u003e,
-) -\u003e Result\u003cTableExplanation, String\u003e {
+    pool: State<'_, DbPool>,
+) -> Result<TableExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
     let workspace = workspace_manager
-        .get_workspace(\u0026workspace_id)
+        .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
@@ -78,7 +78,7 @@ pub async fn explain_table_command(
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc\u003cdyn DatabaseProvider\u003e = Arc::new(provider);
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
     let introspection_service = IntrospectionService::new(provider_arc.clone());
 
     // Analyze schema
@@ -88,8 +88,7 @@ pub async fn explain_table_command(
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
     // Generate fingerprint
-    let fingerprint_service = SchemaFingerprint::new();
-    let fingerprint = fingerprint_service.compute(\u0026schema_snapshot);
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
     // Find the requested table
     let enriched_table = schema_snapshot
@@ -107,7 +106,7 @@ pub async fn explain_table_command(
     // Create LLM provider
     let llm_config = VercelAIGatewayConfig::new(api_key)
         .with_default_model("anthropic/claude-sonnet-4.5");
-    
+
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
             .map_err(|e| format!("Failed to create LLM provider: {}", e))?
@@ -126,8 +125,8 @@ pub async fn explain_table_command(
     let result = schema_agent
         .explain_table(
             enriched_table.clone(),
-            \u0026workspace_id,
-            \u0026fingerprint.full_hash,
+            &workspace_id,
+            &fingerprint.overall_hash,
         )
         .await
         .map_err(|e| format!("Failed to explain table: {}", e))?;
@@ -154,13 +153,13 @@ pub async fn explain_column_command(
     workspace_id: String,
     table_name: String,
     column_name: String,
-    pool: State\u003c'_, DbPool\u003e,
-) -\u003e Result\u003cColumnExplanation, String\u003e {
+    pool: State<'_, DbPool>,
+) -> Result<ColumnExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
     let workspace = workspace_manager
-        .get_workspace(\u0026workspace_id)
+        .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
@@ -171,7 +170,7 @@ pub async fn explain_column_command(
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc\u003cdyn DatabaseProvider\u003e = Arc::new(provider);
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
     let introspection_service = IntrospectionService::new(provider_arc.clone());
 
     // Analyze schema
@@ -181,8 +180,7 @@ pub async fn explain_column_command(
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
     // Generate fingerprint
-    let fingerprint_service = SchemaFingerprint::new();
-    let fingerprint = fingerprint_service.compute(\u0026schema_snapshot);
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
     // Find the requested table
     let enriched_table = schema_snapshot
@@ -207,7 +205,7 @@ pub async fn explain_column_command(
     // Create LLM provider
     let llm_config = VercelAIGatewayConfig::new(api_key)
         .with_default_model("anthropic/claude-sonnet-4.5");
-    
+
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
             .map_err(|e| format!("Failed to create LLM provider: {}", e))?
@@ -228,8 +226,8 @@ pub async fn explain_column_command(
             table_name.clone(),
             enriched_column.clone(),
             enriched_table.columns.clone(),
-            \u0026workspace_id,
-            \u0026fingerprint.full_hash,
+            &workspace_id,
+            &fingerprint.overall_hash,
         )
         .await
         .map_err(|e| format!("Failed to explain column: {}", e))?;
@@ -259,13 +257,13 @@ pub async fn explain_relationship_command(
     to_table: String,
     from_column: String,
     to_column: String,
-    pool: State\u003c'_, DbPool\u003e,
-) -\u003e Result\u003cRelationshipExplanation, String\u003e {
+    pool: State<'_, DbPool>,
+) -> Result<RelationshipExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
     let workspace = workspace_manager
-        .get_workspace(\u0026workspace_id)
+        .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
@@ -276,7 +274,7 @@ pub async fn explain_relationship_command(
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc\u003cdyn DatabaseProvider\u003e = Arc::new(provider);
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
     let introspection_service = IntrospectionService::new(provider_arc.clone());
 
     // Analyze schema
@@ -286,8 +284,7 @@ pub async fn explain_relationship_command(
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
     // Generate fingerprint
-    let fingerprint_service = SchemaFingerprint::new();
-    let fingerprint = fingerprint_service.compute(\u0026schema_snapshot);
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
     // Find the relationship
     let relationship = schema_snapshot
@@ -295,16 +292,30 @@ pub async fn explain_relationship_command(
         .iter()
         .find(|r| {
             r.from_table == from_table
-                \u0026\u0026 r.to_table == to_table
-                \u0026\u0026 r.from_column == from_column
-                \u0026\u0026 r.to_column == to_column
+                && r.to_table == to_table
+                && r.from_column == from_column
+                && r.to_column == to_column
         })
         .ok_or_else(|| {
             format!(
                 "Relationship from {}.{} to {}.{} not found",
                 from_table, from_column, to_table, to_column
             )
-        })?;
+        })?
+        .clone();
+
+    // Find the tables for context
+    let from_table_info = schema_snapshot
+        .tables
+        .iter()
+        .find(|t| t.metadata.name == from_table)
+        .cloned();
+
+    let to_table_info = schema_snapshot
+        .tables
+        .iter()
+        .find(|t| t.metadata.name == to_table)
+        .cloned();
 
     // Get API key from credential store
     let credential_store = CredentialStore::new();
@@ -315,7 +326,7 @@ pub async fn explain_relationship_command(
     // Create LLM provider
     let llm_config = VercelAIGatewayConfig::new(api_key)
         .with_default_model("anthropic/claude-sonnet-4.5");
-    
+
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
             .map_err(|e| format!("Failed to create LLM provider: {}", e))?
@@ -333,10 +344,13 @@ pub async fn explain_relationship_command(
     // Explain relationship
     let result = relationship_agent
         .explain_relationship(
+            from_table.clone(),
+            to_table.clone(),
             relationship,
-            \u0026schema_snapshot,
-            \u0026workspace_id,
-            \u0026fingerprint.full_hash,
+            from_table_info,
+            to_table_info,
+            &workspace_id,
+            &fingerprint.overall_hash,
         )
         .await
         .map_err(|e| format!("Failed to explain relationship: {}", e))?;
@@ -362,19 +376,19 @@ pub async fn explain_relationship_command(
 
 /// Parse evidence string into Evidence object
 /// Format: "type:id" (e.g., "table:users", "column:users.id")
-fn parse_evidence(evidence_str: \u0026str) -\u003e Evidence {
-    let parts: Vec\u003c\u0026str\u003e = evidence_str.splitn(2, ':').collect();
+fn parse_evidence(evidence_str: &str) -> Evidence {
+    let parts: Vec<&str> = evidence_str.splitn(2, ':').collect();
     if parts.len() == 2 {
         Evidence {
             entity_type: parts[0].to_string(),
             entity_id: parts[1].to_string(),
-            description: format!("Referenced in explanation"),
+            description: "Referenced in explanation".to_string(),
         }
     } else {
         Evidence {
             entity_type: "unknown".to_string(),
             entity_id: evidence_str.to_string(),
-            description: format!("Referenced in explanation"),
+            description: "Referenced in explanation".to_string(),
         }
     }
 }

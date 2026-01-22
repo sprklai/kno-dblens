@@ -55,6 +55,7 @@ workspace_id:entity_id:fingerprint
 Example: `ws_123:table:users:fp_abc`
 
 This ensures:
+
 - Workspace isolation
 - Entity-specific caching
 - Fingerprint validation
@@ -62,6 +63,7 @@ This ensures:
 ### LRU Cache
 
 Uses the `lru` crate (v0.12) with:
+
 - **Default size**: 1000 entries
 - **Configurable**: Can be set via constructor
 - **Thread-safe**: Wrapped in `Arc<Mutex<...>>`
@@ -70,6 +72,7 @@ Uses the `lru` crate (v0.12) with:
 ### Statistics Tracking
 
 The cache tracks:
+
 - **Hits**: Successful cache retrievals
 - **Misses**: Cache misses requiring generation
 - **Size**: Current number of entries in memory
@@ -168,6 +171,7 @@ println!("Invalidated {} entries", invalidated);
 ### Expected Hit Rates
 
 Based on typical usage patterns:
+
 - **Memory cache**: 80-90% hit rate
 - **Persistent cache**: 95-98% hit rate
 - **Overall**: 99%+ hit rate for stable schemas
@@ -177,6 +181,7 @@ Based on typical usage patterns:
 ### Automatic Invalidation
 
 When schema fingerprint changes:
+
 1. Memory cache entries are removed by fingerprint suffix match
 2. Persistent store entries are marked as invalidated
 3. Future gets with old fingerprint return None
@@ -240,6 +245,7 @@ pub struct SchemaInterpretationAgent<P: LLMProvider> {
 ```
 
 This would provide:
+
 - Faster cache access (memory vs. database)
 - Better cache statistics
 - Same fingerprint-based invalidation
@@ -259,6 +265,7 @@ assert!(stats.size < stats.max_size);  // Not constantly full
 ### Tuning
 
 If hit rate is low:
+
 - Increase `max_size` for more memory capacity
 - Check if schema changes are too frequent
 - Verify fingerprint computation is stable
@@ -266,6 +273,7 @@ If hit rate is low:
 ## Next Steps
 
 Potential enhancements:
+
 1. Add TTL (time-to-live) for cache entries
 2. Implement cache warming on startup
 3. Add metrics export for monitoring dashboards

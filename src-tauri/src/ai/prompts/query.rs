@@ -1,4 +1,4 @@
-use crate::ai::prompts::{PromptHelpers, PromptTemplate};
+use crate::ai::prompts::PromptTemplate;
 use crate::ai::types::Message;
 
 /// System prompt for query explanation

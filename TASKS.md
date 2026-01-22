@@ -633,7 +633,7 @@ lru = "0.12"
 - [x] Add SQLite file picker
 - [x] Add "Browse" button for file selection
 - [x] Add "Test Connection" button
-- [ ] Add "Recent Files" list
+- [x] Add "Recent Files" list
 - [x] Implement connection testing
 - [x] Implement form validation
 - [x] Add error handling and display
@@ -688,7 +688,7 @@ lru = "0.12"
 - [x] Display tables, views, indexes
 - [x] Implement expand/collapse for columns
 - [x] Add search and filtering
-- [ ] Add context menu ("Explain This", "View Details")
+- [x] Add context menu ("Explain This", "View Details")
 - [ ] Implement lazy loading for large schemas
 - [x] Add icons for different entity types
 
@@ -747,24 +747,34 @@ lru = "0.12"
 
 ---
 
-### 3.3 Explanation Interface
+### 3.3 Explanation Interface ✅
 
 #### ExplanationPanel Component
 
-- [ ] Create explanation panel
-- [ ] Display explanation text with markdown support
-- [ ] Display evidence citations (clickable links to schema elements)
-- [ ] Display confidence indicator
-- [ ] Add user annotation input
-- [ ] Add "Export to Markdown" button
-- [ ] Implement loading and error states
+- [x] Create explanation panel
+- [x] Display explanation text with markdown support
+- [x] Display evidence citations (clickable links to schema elements)
+- [x] Display confidence indicator
+- [x] Add user annotation input
+- [x] Add "Export to Markdown" button
+- [x] Implement loading and error states
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/ExplanationPanel.tsx`
 - `src/components/EvidenceCitation.tsx`
 - `src/components/ConfidenceIndicator.tsx`
 - `src/components/AnnotationInput.tsx`
+- `src/components/ui/textarea.tsx`
+- `src/components/ui/context-menu.tsx`
+
+**Dependencies Added**:
+
+```json
+"react-markdown": "^10.1.0"
+```
 
 ---
 

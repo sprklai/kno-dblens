@@ -4,7 +4,6 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use super::config::ConnectionConfig;
-use super::error::DbError;
 use super::metadata::DatabaseType;
 use super::provider::{DatabaseProvider, DbResult};
 

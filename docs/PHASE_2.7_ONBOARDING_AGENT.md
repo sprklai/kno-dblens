@@ -21,6 +21,7 @@ The `OnboardingAgent<P: LLMProvider>` follows the established agent pattern:
 #### 1. `generate_overview()`
 
 Generates a high-level database overview including:
+
 - Database purpose and statistics
 - Core entities breakdown by role
 - Detected patterns (soft deletes, auditing, etc.)
@@ -31,6 +32,7 @@ Generates a high-level database overview including:
 #### 2. `identify_key_entities()`
 
 Identifies the 5-7 most important tables based on:
+
 - Centrality (relationship count)
 - Business importance (transactional vs. auxiliary)
 - Data volume
@@ -41,6 +43,7 @@ Identifies the 5-7 most important tables based on:
 #### 3. `suggest_exploration_paths()`
 
 Creates a guided exploration path with:
+
 - Starter queries for familiarization
 - Recommended exploration sequence
 - Key relationships to understand
@@ -51,6 +54,7 @@ Creates a guided exploration path with:
 #### 4. `generate_quick_start()`
 
 Produces a practical quick start guide including:
+
 - Prerequisites for database access
 - Step-by-step initial exploration
 - Common queries developers need
@@ -61,6 +65,7 @@ Produces a practical quick start guide including:
 #### 5. `generate_full_onboarding()`
 
 Orchestrates all methods to create complete onboarding documentation by:
+
 1. Generating overview
 2. Identifying key entities
 3. Suggesting exploration paths
@@ -146,6 +151,7 @@ cargo test --lib ai::agents::onboarding_agent
 ## Configuration
 
 Default configuration:
+
 ```rust
 OnboardingConfig {
     model: "openai/gpt-4o",
@@ -158,6 +164,7 @@ OnboardingConfig {
 ## Output Format
 
 All documentation is generated in markdown format with:
+
 - Clear headers and structure
 - Scannable bullet points and lists
 - Code examples where helpful
@@ -166,6 +173,7 @@ All documentation is generated in markdown format with:
 ## Next Steps
 
 This agent can be integrated into:
+
 - Tauri commands for frontend access
 - Automated documentation generation pipelines
 - Onboarding dashboard (Phase 3.5)

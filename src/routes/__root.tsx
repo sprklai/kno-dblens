@@ -2,8 +2,8 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { Component, ErrorInfo, ReactNode, useEffect } from "react";
 
 import { ConnectionStatus } from "@/components/ConnectionStatus";
-import { WorkspaceSwitcherSimple } from "@/components/WorkspaceSwitcherSimple";
 import { Sidebar } from "@/components/ui/sidebar";
+import { WorkspaceSwitcherSimple } from "@/components/WorkspaceSwitcherSimple";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const Route = createRootRoute({
@@ -41,19 +41,29 @@ function WorkspaceHeader() {
   const loadWorkspaces = useWorkspaceStore((state) => state.loadWorkspaces);
 
   useEffect(() => {
-    loadWorkspaces().catch((err) => console.error("Failed to load workspaces:", err));
+    loadWorkspaces().catch((err) =>
+      console.error("Failed to load workspaces:", err)
+    );
   }, [loadWorkspaces]);
 
   return (
     <div className="flex items-center gap-4">
       <WorkspaceErrorBoundary
-        fallback={<div className="text-sm text-muted-foreground">Switcher unavailable</div>}
+        fallback={
+          <div className="text-sm text-muted-foreground">
+            Switcher unavailable
+          </div>
+        }
       >
         <WorkspaceSwitcherSimple />
       </WorkspaceErrorBoundary>
 
       <WorkspaceErrorBoundary
-        fallback={<div className="text-sm text-muted-foreground">Status unavailable</div>}
+        fallback={
+          <div className="text-sm text-muted-foreground">
+            Status unavailable
+          </div>
+        }
       >
         <ConnectionStatus />
       </WorkspaceErrorBoundary>
