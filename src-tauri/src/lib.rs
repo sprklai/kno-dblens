@@ -43,6 +43,7 @@ pub fn run() {
             commands::workspace::create_workspace_command,
             commands::workspace::list_workspaces_command,
             commands::workspace::switch_workspace_command,
+            commands::workspace::rename_workspace_command,
             commands::workspace::delete_workspace_command,
             commands::workspace::test_connection_command,
             commands::workspace::disconnect_workspace_command,

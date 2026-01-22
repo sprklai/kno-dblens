@@ -1,4 +1,4 @@
-import { Database, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { Check, Database, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +39,7 @@ export function Sidebar() {
     (state) => state.activeWorkspaceId
   );
   const deleteWorkspace = useWorkspaceStore((state) => state.deleteWorkspace);
+  const renameWorkspace = useWorkspaceStore((state) => state.renameWorkspace);
 
   const [expanded, setExpanded] = useState(true);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
@@ -141,6 +143,11 @@ export function Sidebar() {
                 isActive={workspace.id === activeWorkspaceId}
                 expanded={expanded}
                 onDelete={() => setWorkspaceToDelete(workspace.id)}
+                onRename={(newName) => {
+                  renameWorkspace(workspace.id, newName).catch((error) =>
+                    console.error("Failed to rename workspace:", error)
+                  );
+                }}
               />
             ))}
           </div>
@@ -193,6 +200,7 @@ interface DatabaseItemProps {
   isActive: boolean;
   expanded: boolean;
   onDelete: () => void;
+  onRename: (newName: string) => void;
 }
 
 function DatabaseItem({
@@ -200,8 +208,28 @@ function DatabaseItem({
   isActive,
   expanded,
   onDelete,
+  onRename,
 }: DatabaseItemProps) {
   const switchWorkspace = useWorkspaceStore((state) => state.switchWorkspace);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedName, setEditedName] = useState("");
+
+  const handleStartEdit = () => {
+    setEditedName(workspace.name);
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (editedName.trim() && editedName !== workspace.name) {
+      onRename(editedName.trim());
+    }
+    setIsEditing(false);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedName("");
+  };
 
   return (
     <div
@@ -211,28 +239,66 @@ function DatabaseItem({
         isActive && "ring-1 ring-sidebar-accent/50"
       )}
     >
-      <Button
-        variant="ghost"
-        className={cn(
-          "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-          expanded ? "h-11 px-3" : "h-11 w-11 px-0",
-          isActive &&
-            "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
-        )}
-        onClick={() => switchWorkspace(workspace.id)}
-      >
-        <Database
+      {isEditing && expanded ? (
+        <div className="flex flex-1 items-center gap-2 px-2">
+          <Input
+            value={editedName}
+            onChange={(e) => setEditedName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSaveEdit();
+              if (e.key === "Escape") handleCancelEdit();
+            }}
+            className="h-8 text-sm"
+            autoFocus
+            onClick={(e) => e.stopPropagation()}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 w-7 p-0"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSaveEdit();
+            }}
+          >
+            <Check className="h-3.5 w-3.5 text-green-600" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 w-7 p-0"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCancelEdit();
+            }}
+          >
+            <X className="h-3.5 w-3.5 text-red-600" />
+          </Button>
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
           className={cn(
-            "h-5 w-5 shrink-0 transition-transform duration-200",
-            isActive && "scale-110"
+            "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+            expanded ? "h-11 px-3" : "h-11 w-11 px-0",
+            isActive &&
+              "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
           )}
-        />
-        {expanded && (
-          <span className="truncate text-sm font-medium">{workspace.name}</span>
-        )}
-      </Button>
+          onClick={() => switchWorkspace(workspace.id)}
+        >
+          <Database
+            className={cn(
+              "h-5 w-5 shrink-0 transition-transform duration-200",
+              isActive && "scale-110"
+            )}
+          />
+          {expanded && (
+            <span className="truncate text-sm font-medium">{workspace.name}</span>
+          )}
+        </Button>
+      )}
 
-      {expanded && (
+      {expanded && !isEditing && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -245,6 +311,16 @@ function DatabaseItem({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleStartEdit();
+              }}
+            >
+              <Pencil className="mr-2 h-4 w-4" />
+              Rename
+            </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
               onClick={onDelete}

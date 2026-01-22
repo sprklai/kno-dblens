@@ -25,6 +25,7 @@ interface WorkspaceState {
   loadWorkspaces: () => Promise<void>;
   createWorkspace: (name: string, dbPath: string) => Promise<void>;
   switchWorkspace: (id: string) => Promise<void>;
+  renameWorkspace: (id: string, newName: string) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
   testConnection: (dbPath: string) => Promise<ConnectionTestResult>;
   disconnect: () => Promise<void>;
@@ -157,6 +158,42 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         error: error instanceof Error ? error.message : String(error),
         isLoading: false,
         connectionStatus: "disconnected",
+      });
+      throw error;
+    }
+  },
+
+  renameWorkspace: async (id: string, newName: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const workspace = await invoke<WorkspaceResponse>(
+        "rename_workspace_command",
+        {
+          workspaceId: id,
+          newName,
+        }
+      );
+
+      const updatedWorkspace: Workspace = {
+        id: workspace.id,
+        name: workspace.name,
+        database_type: workspace.database_type,
+        connection_config:
+          workspace.connection_config as Workspace["connection_config"],
+        created_at: workspace.created_at,
+        last_accessed: workspace.last_accessed,
+      };
+
+      set((state) => ({
+        workspaces: state.workspaces.map((ws) =>
+          ws.id === id ? updatedWorkspace : ws
+        ),
+        isLoading: false,
+      }));
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
       });
       throw error;
     }

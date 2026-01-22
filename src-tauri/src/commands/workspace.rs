@@ -110,6 +110,21 @@ pub fn switch_workspace_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))
 }
 
+/// Rename a workspace
+#[tauri::command]
+pub fn rename_workspace_command(
+    workspace_id: String,
+    new_name: String,
+    pool: State<'_, DbPool>,
+) -> Result<WorkspaceResponse, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    workspace_manager
+        .rename_workspace(&workspace_id, new_name)
+        .map(WorkspaceResponse::from)
+        .map_err(|e| format!("Failed to rename workspace: {}", e))
+}
+
 /// Delete a workspace
 #[tauri::command]
 pub fn delete_workspace_command(

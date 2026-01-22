@@ -14,6 +14,7 @@ import ReactMarkdown from "react-markdown";
 
 import { ColumnList } from "@/components/ColumnList";
 import { ContextualHelpPanel } from "@/components/ContextualHelpPanel";
+import { IndexList } from "@/components/IndexList";
 import { RelationshipList } from "@/components/RelationshipList";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,7 +57,7 @@ const markdownComponents: Components = {
   ),
   li: ({ children }) => (
     <li className="flex items-start gap-2 text-foreground/90">
-      <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
       <span>{children}</span>
     </li>
   ),
@@ -236,7 +237,7 @@ export function TableDetailPanel() {
 
                 {/* Explanation content */}
                 {currentExplanation && (
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     {/* Header bar */}
                     <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -280,7 +281,7 @@ export function TableDetailPanel() {
                               </p>
                               <ul className="ml-1 space-y-2">
                                 <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
                                   <span>
                                     <strong className="text-foreground">
                                       Purpose
@@ -289,7 +290,7 @@ export function TableDetailPanel() {
                                   </span>
                                 </li>
                                 <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
                                   <span>
                                     <strong className="text-foreground">
                                       Structure
@@ -298,7 +299,7 @@ export function TableDetailPanel() {
                                   </span>
                                 </li>
                                 <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
                                   <span>
                                     <strong className="text-foreground">
                                       Key Observations
@@ -307,7 +308,7 @@ export function TableDetailPanel() {
                                   </span>
                                 </li>
                                 <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
                                   <span>
                                     <strong className="text-foreground">
                                       Confidence
@@ -352,6 +353,17 @@ export function TableDetailPanel() {
                         {currentExplanation.explanation}
                       </ReactMarkdown>
                     </div>
+
+                    {/* Indexes Section */}
+                    {indexes.length > 0 && (
+                      <div className="space-y-3">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                          <BarChart3 className="h-4 w-4 text-amber-500" />
+                          Indexes ({indexes.length})
+                        </h3>
+                        <IndexList indexes={indexes} />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -360,8 +372,23 @@ export function TableDetailPanel() {
             {/* Columns Tab */}
             <TabsContent className="p-4" value="columns">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                  <ColumnList columns={columns} />
+                <div className="lg:col-span-2 space-y-6">
+                  <div>
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Columns className="h-4 w-4 text-cyan-500" />
+                      Columns ({columns.length})
+                    </h3>
+                    <ColumnList columns={columns} />
+                  </div>
+                  {indexes.length > 0 && (
+                    <div>
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <BarChart3 className="h-4 w-4 text-amber-500" />
+                        Indexes ({indexes.length})
+                      </h3>
+                      <IndexList indexes={indexes} />
+                    </div>
+                  )}
                 </div>
                 <div className="lg:col-span-1">
                   <ContextualHelpPanel
@@ -395,7 +422,7 @@ export function TableDetailPanel() {
 
             <TabsContent className="p-4" value="stats">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 space-y-4">
+                <div className="lg:col-span-2 space-y-6">
                   <div className="rounded-lg border border-border bg-card p-5">
                     <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
                       <BarChart3 className="h-4 w-4 text-purple-500" />
@@ -464,6 +491,16 @@ export function TableDetailPanel() {
                       </div>
                     </dl>
                   </div>
+
+                  {indexes.length > 0 && (
+                    <div>
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <BarChart3 className="h-4 w-4 text-amber-500" />
+                        Indexes ({indexes.length})
+                      </h3>
+                      <IndexList indexes={indexes} />
+                    </div>
+                  )}
                 </div>
                 <div className="lg:col-span-1">
                   <ContextualHelpPanel
