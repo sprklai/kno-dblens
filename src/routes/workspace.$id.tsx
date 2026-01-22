@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { DatabaseChatPanel } from "@/components/DatabaseChatPanel";
-import { SchemaTree } from "@/components/SchemaTree";
 import { TableDetailPanel } from "@/components/TableDetailPanel";
+import { WorkspaceTabs } from "@/components/WorkspaceTabs";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -64,9 +64,12 @@ function WorkspacePage() {
   return (
     <>
       <div className="flex h-full gap-4">
-        <div className="w-80 shrink-0 overflow-auto rounded-lg border border-border bg-card">
-          <SchemaTree />
+        {/* Left Panel: Tabs for Chat History, Schema, Insights */}
+        <div className="w-80 shrink-0 overflow-hidden rounded-lg border border-border">
+          <WorkspaceTabs />
         </div>
+        
+        {/* Main Content */}
         <div className="flex-1 overflow-auto rounded-lg border border-border bg-card">
           {selectedTableName ? (
             <TableDetailPanel />

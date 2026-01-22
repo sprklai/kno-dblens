@@ -1,6 +1,8 @@
 import {
   AlertCircle,
   Bot,
+  ChevronDown,
+  History,
   Loader2,
   MessageSquare,
   Send,
@@ -11,6 +13,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useChatStore, type ChatMessage } from "@/stores/chat-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -37,11 +45,17 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
   const isLoading = useChatStore((state) => state.isLoading);
   const isStreaming = useChatStore((state) => state.isStreaming);
   const error = useChatStore((state) => state.error);
+  const availableModels = useChatStore((state) => state.availableModels);
+  const selectedModel = useChatStore((state) => state.selectedModel);
+  const isSidebarOpen = useChatStore((state) => state.isSidebarOpen);
   const toggleChat = useChatStore((state) => state.toggleChat);
   const closeChat = useChatStore((state) => state.closeChat);
+  const toggleSidebar = useChatStore((state) => state.toggleSidebar);
   const createSession = useChatStore((state) => state.createSession);
   const sendMessage = useChatStore((state) => state.sendMessage);
   const clearError = useChatStore((state) => state.clearError);
+  const setSelectedModel = useChatStore((state) => state.setSelectedModel);
+  const loadAvailableModels = useChatStore((state) => state.loadAvailableModels);
 
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -58,6 +72,11 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
+
+  // Load available models on mount
+  useEffect(() => {
+    loadAvailableModels();
+  }, [loadAvailableModels]);
 
   const handleSend = useCallback(async () => {
     const trimmedInput = input.trim();
@@ -128,6 +147,41 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              title={isSidebarOpen ? "Hide history" : "Show history"}
+              variant="ghost"
+              className="h-8"
+              onClick={toggleSidebar}
+            >
+              <History className="h-4 w-4" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="sm"
+                  title="Select model"
+                  variant="ghost"
+                  className="h-8 text-xs"
+                >
+                  {availableModels.find((m) => m.id === selectedModel)?.name || "Select Model"}
+                  <ChevronDown className="ml-1 h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {availableModels.map((model) => (
+                  <DropdownMenuItem
+                    key={model.id}
+                    onClick={() => setSelectedModel(model.id)}
+                  >
+                    <div className="flex flex-col">
+                      <span className="font-medium">{model.name}</span>
+                      <span className="text-xs text-muted-foreground">{model.provider}</span>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               size="icon"
               title="Close"

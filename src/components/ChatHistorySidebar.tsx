@@ -6,6 +6,8 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  Settings,
+  Tag as TagIcon,
   Trash2,
   X,
 } from "lucide-react";
@@ -19,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { cn } from "@/lib/utils";
 import {
   useChatStore,
@@ -58,6 +61,7 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
   const toggleBookmark = useChatStore((state) => state.toggleBookmark);
 
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
+  const [isTagDialogOpen, setIsTagDialogOpen] = useState(false);
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load sessions and tags on mount
@@ -168,14 +172,24 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border p-3">
         <h3 className="text-sm font-semibold">Chat History</h3>
-        <Button
-          size="sm"
-          title="New chat"
-          variant="ghost"
-          onClick={handleCreateSession}
-        >
-          <Plus className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            size="sm"
+            title="Manage tags"
+            variant="ghost"
+            onClick={() => setIsTagDialogOpen(true)}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+          <Button
+            size="sm"
+            title="New chat"
+            variant="ghost"
+            onClick={handleCreateSession}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Search */}
@@ -262,6 +276,12 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
           </div>
         )}
       </div>
+
+      {/* Tag Management Dialog */}
+      <TagManagementDialog
+        open={isTagDialogOpen}
+        onOpenChange={setIsTagDialogOpen}
+      />
     </div>
   );
 }
@@ -281,6 +301,22 @@ function SessionItem({
   onDelete,
   onToggleBookmark,
 }: SessionItemProps) {
+  const tags = useChatStore((state) => state.tags);
+  const addTagToSession = useChatStore((state) => state.addTagToSession);
+  const removeTagFromSession = useChatStore((state) => state.removeTagFromSession);
+
+  const handleAddTag = async (tagId: string) => {
+    await addTagToSession(session.id, tagId);
+  };
+
+  const handleRemoveTag = async (tagId: string) => {
+    await removeTagFromSession(session.id, tagId);
+  };
+
+  const availableTags = tags.filter(
+    (tag) => !session.tags.some((st) => st.id === tag.id)
+  );
+
   return (
     <div
       className={cn(
@@ -341,6 +377,44 @@ function SessionItem({
             <Bookmark className="mr-2 h-4 w-4" />
             {session.is_bookmarked ? "Remove Bookmark" : "Bookmark"}
           </DropdownMenuItem>
+          
+          {/* Tag management submenu */}
+          {availableTags.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                Add Tag
+              </div>
+              {availableTags.map((tag) => (
+                <DropdownMenuItem
+                  key={tag.id}
+                  onClick={() => handleAddTag(tag.id)}
+                >
+                  <TagIcon className="mr-2 h-4 w-4" style={{ color: tag.color }} />
+                  {tag.name}
+                </DropdownMenuItem>
+              ))}
+            </>
+          )}
+          
+          {session.tags.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                Remove Tag
+              </div>
+              {session.tags.map((tag) => (
+                <DropdownMenuItem
+                  key={tag.id}
+                  onClick={() => handleRemoveTag(tag.id)}
+                >
+                  <TagIcon className="mr-2 h-4 w-4" style={{ color: tag.color }} />
+                  {tag.name}
+                </DropdownMenuItem>
+              ))}
+            </>
+          )}
+          
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-destructive" onClick={onDelete}>
             <Trash2 className="mr-2 h-4 w-4" />
