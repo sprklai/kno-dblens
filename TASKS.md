@@ -947,6 +947,7 @@ lru = "0.12"
 **Features Implemented**:
 
 **Workspace Store**:
+
 - Workspace list management with CRUD operations
 - Active workspace tracking
 - Connection status (connected/disconnected/connecting)
@@ -955,6 +956,7 @@ lru = "0.12"
 - Error handling with user-friendly messages
 
 **Schema Store**:
+
 - Schema snapshot caching
 - Table selection with lazy-loaded details
 - Search query and filter management
@@ -963,6 +965,7 @@ lru = "0.12"
 - Schema refresh capability
 
 **Explanation Store**:
+
 - Multi-level caching (table, column, relationship, query)
 - Cache-first strategy for performance
 - Current explanation tracking
@@ -971,6 +974,7 @@ lru = "0.12"
 - Cache clearing functionality
 
 **Design Patterns**:
+
 - Zustand for state management
 - Immutable state updates
 - Optimistic UI updates
@@ -979,6 +983,7 @@ lru = "0.12"
 - Map/Set for efficient lookups
 
 **Backend Commands Required** (Phase 4):
+
 - Workspace: `list_workspaces_command`, `create_workspace_command`, `switch_workspace_command`, `delete_workspace_command`, `test_connection_command`, `disconnect_workspace_command`
 - Schema: `get_schema_metadata_command`, `get_table_details_command`
 - Explanation: `explain_table_command`, `explain_column_command`, `explain_relationship_command`, `explain_query_command`
@@ -1241,28 +1246,78 @@ lru = "0.12"
 
 ---
 
-### 4.6 LLM Commands
+### 4.6 LLM Commands ✅
 
-- [ ] Implement `configure_llm_provider` command
-- [ ] Implement `test_llm_provider` command
-- [ ] Implement `get_llm_provider_config` command
+- [x] Implement `configure_llm_provider` command
+- [x] Implement `test_llm_provider` command
+- [x] Implement `get_llm_provider_config` command
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/commands/llm_commands.rs`
+**Files Created**:
+
+- `src-tauri/src/commands/llm.rs` - LLM provider configuration commands (157 lines)
+- `src-tauri/migrations/2026-01-21-222700_add_llm_settings/up.sql` - Migration to add LLM settings fields
+- `src-tauri/migrations/2026-01-21-222700_add_llm_settings/down.sql` - Migration rollback
+
+**Files Modified**:
+
+- `src-tauri/src/database/schema.rs` - Added LLM fields to settings table schema
+- `src-tauri/src/database/models/settings.rs` - Extended Settings model with LLM configuration
+- `src-tauri/src/commands/mod.rs` - Added llm module export
+- `src-tauri/src/lib.rs` - Registered LLM commands
+
+**Documentation**: See [docs/PHASE_4.6_LLM_COMMANDS.md](docs/PHASE_4.6_LLM_COMMANDS.md)
+
+**Features Implemented**:
+
+- API key storage in OS keychain via CredentialStore
+- Model preference storage in SQLite database
+- Connection testing with user-friendly error messages
+- Configuration retrieval with graceful handling of missing config
+- Integration with existing SettingsDialog.tsx component
+
+**Database Migration**:
+
+Added three new fields to settings table:
+
+- `llm_model TEXT DEFAULT 'anthropic/claude-sonnet-4.5'`
+- `use_cloud_llm INTEGER DEFAULT 1`
+- `explanation_verbosity TEXT DEFAULT 'balanced'`
+
+**Note**: Migration has been created but not yet run. To apply:
+
+```bash
+cd src-tauri
+diesel migration run
+```
 
 ---
 
-### 4.7 Command Registration
+### 4.7 Command Registration ✅
 
-- [ ] Register all commands in `lib.rs`
-- [ ] Add state management for commands
-- [ ] Implement error handling and serialization
+- [x] Register all commands in `lib.rs`
+- [x] Add state management for commands
+- [x] Implement error handling and serialization
 
-**Files to Modify**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src-tauri/src/lib.rs`
-- `src-tauri/src/commands/mod.rs`
+**Files Modified**:
+
+- `src-tauri/src/lib.rs` - Registered 3 new LLM commands
+- `src-tauri/src/commands/mod.rs` - Added llm module export
+
+**Documentation**: See [docs/PHASE_4.7_COMMAND_REGISTRATION.md](docs/PHASE_4.7_COMMAND_REGISTRATION.md)
+
+**Commands Registered**:
+
+- `configure_llm_provider_command` → `configure_llm_provider` (frontend)
+- `test_llm_provider_command` → `test_llm_provider` (frontend)
+- `get_llm_provider_config_command` → `get_llm_provider_config` (frontend)
+
+**Total Commands**: 31 (3 new LLM commands added)
+
+**Build Status**: ✅ Successful (no errors, only warnings for unused code)
 
 ---
 

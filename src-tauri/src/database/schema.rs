@@ -15,6 +15,9 @@ diesel::table! {
         notify_updates -> Integer,
         notify_alerts -> Integer,
         notify_activity -> Integer,
+        llm_model -> Text,
+        use_cloud_llm -> Integer,
+        explanation_verbosity -> Text,
     }
 }
 

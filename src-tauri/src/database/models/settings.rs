@@ -85,6 +85,9 @@ pub struct SettingsRow {
     pub notify_updates: i32,
     pub notify_alerts: i32,
     pub notify_activity: i32,
+    pub llm_model: String,
+    pub use_cloud_llm: i32,
+    pub explanation_verbosity: String,
 }
 
 /// Application settings with typed enums
@@ -103,6 +106,9 @@ pub struct Settings {
     pub notify_updates: bool,
     pub notify_alerts: bool,
     pub notify_activity: bool,
+    pub llm_model: String,
+    pub use_cloud_llm: bool,
+    pub explanation_verbosity: String,
 }
 
 impl Settings {
@@ -121,6 +127,9 @@ impl Settings {
             notify_updates: int_to_bool(row.notify_updates),
             notify_alerts: int_to_bool(row.notify_alerts),
             notify_activity: int_to_bool(row.notify_activity),
+            llm_model: row.llm_model,
+            use_cloud_llm: int_to_bool(row.use_cloud_llm),
+            explanation_verbosity: row.explanation_verbosity,
         })
     }
 }
@@ -141,6 +150,9 @@ pub struct SettingsUpdate {
     pub notify_updates: Option<bool>,
     pub notify_alerts: Option<bool>,
     pub notify_activity: Option<bool>,
+    pub llm_model: Option<String>,
+    pub use_cloud_llm: Option<bool>,
+    pub explanation_verbosity: Option<String>,
 }
 
 /// Diesel changeset for updating settings
@@ -157,6 +169,9 @@ pub struct SettingsChangeset {
     pub enable_notifications: Option<i32>,
     pub notify_general: Option<i32>,
     pub notify_reminders: Option<i32>,
+    pub llm_model: Option<String>,
+    pub use_cloud_llm: Option<i32>,
+    pub explanation_verbosity: Option<String>,
     pub notify_updates: Option<i32>,
     pub notify_alerts: Option<i32>,
     pub notify_activity: Option<i32>,
@@ -177,6 +192,9 @@ impl From<SettingsUpdate> for SettingsChangeset {
             notify_updates: update.notify_updates.map(bool_to_int),
             notify_alerts: update.notify_alerts.map(bool_to_int),
             notify_activity: update.notify_activity.map(bool_to_int),
+            llm_model: update.llm_model,
+            use_cloud_llm: update.use_cloud_llm.map(bool_to_int),
+            explanation_verbosity: update.explanation_verbosity,
         }
     }
 }

@@ -1,6 +1,7 @@
 pub mod explanation;
 pub mod file_browser;
 pub mod knowledge;
+pub mod llm;
 pub mod notifications;
 pub mod onboarding;
 pub mod schema;

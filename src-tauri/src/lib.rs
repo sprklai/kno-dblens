@@ -63,6 +63,9 @@ pub fn run() {
             commands::file_browser::list_directory,
             commands::file_browser::get_home_directory,
             commands::file_browser::get_common_directories,
+            commands::llm::configure_llm_provider_command,
+            commands::llm::test_llm_provider_command,
+            commands::llm::get_llm_provider_config_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]
