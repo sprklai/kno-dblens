@@ -323,6 +323,33 @@ pnpm run tauri dev
 - [Rust](https://www.rust-lang.org/tools/install)
 - [pnpm](https://pnpm.io/) (recommended)
 
+## Testing
+
+### Backend Unit Tests
+
+The project has **120 comprehensive unit tests** covering all backend components.
+
+```bash
+# Run all unit tests
+cd src-tauri
+cargo test --lib
+
+# Run specific test module
+cargo test --lib database::providers::sqlite::tests
+
+# Run with output
+cargo test --lib -- --nocapture
+```
+
+**Test Coverage**:
+
+- Database providers (SQLite) - 17 tests
+- Services (workspace, knowledge, credentials, introspection) - 15 tests
+- AI agents and prompts - 86 tests
+- Commands - 2 tests
+
+See [Phase 5.1 Documentation](docs/PHASE_5.1_BACKEND_UNIT_TESTS.md) for detailed test information.
+
 ## Documentation
 
 - [Implementation Plan](PLAN.md) - Complete architecture and design
@@ -331,6 +358,7 @@ pnpm run tauri dev
 ### Phase Documentation
 
 #### Phase 1: Backend Infrastructure
+
 - [Phase 1.1: Database Provider Abstraction](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
 - [Phase 1.2: SQLite Provider](docs/PHASE_1.2_SQLITE_PROVIDER.md)
 - [Phase 1.3: Schema Introspection Engine](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
@@ -341,6 +369,7 @@ pnpm run tauri dev
 - [Phase 1.8: Database Migrations](docs/PHASE_1.8_DATABASE_MIGRATIONS.md)
 
 #### Phase 2: AI Integration
+
 - [Phase 2.1: LLM Provider Abstraction](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
 - [Phase 2.2: Vercel AI Gateway Provider](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
 - [Phase 2.3: Prompt Template System](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
@@ -351,6 +380,7 @@ pnpm run tauri dev
 - [Phase 2.8: Explanation Cache](docs/PHASE_2.8_EXPLANATION_CACHE.md)
 
 #### Phase 3: Frontend UI
+
 - [Phase 3.2: Schema Explorer](docs/PHASE_3.2_SCHEMA_EXPLORER.md)
 - [Phase 3.4: Query Understanding](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
 - [Phase 3.5: Onboarding Dashboard](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md)
@@ -359,6 +389,7 @@ pnpm run tauri dev
 - [Phase 3.8: Routing](docs/PHASE_3.8_ROUTING.md)
 
 #### Phase 4: IPC Commands
+
 - [Phase 4.1: Database Commands](docs/PHASE_4.1_DATABASE_COMMANDS.md)
 - [Phase 4.2: Schema Commands](docs/PHASE_4.2_SCHEMA_COMMANDS.md)
 - [Phase 4.3: Explanation Commands](docs/PHASE_4.3_EXPLANATION_COMMANDS.md)

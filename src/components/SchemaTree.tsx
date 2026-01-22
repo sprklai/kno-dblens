@@ -75,7 +75,9 @@ export function SchemaTree() {
   }, [schema, filter]);
 
   const handleTableClick = (tableName: string) => {
-    selectTable(tableName);
+    if (activeWorkspaceId) {
+      selectTable(tableName, activeWorkspaceId);
+    }
   };
 
   const handleTableToggle = (tableName: string) => {

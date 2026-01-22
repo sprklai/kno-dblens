@@ -14,12 +14,14 @@ import "reactflow/dist/style.css";
 import type { RelationshipMetadata } from "@/types/schema";
 
 import { useSchemaStore } from "@/stores/schema-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 const nodeWidth = 200;
 const nodeHeight = 60;
 
 export function RelationshipGraph() {
   const { schema, selectedTableName, selectTable } = useSchemaStore();
+  const { activeWorkspaceId } = useWorkspaceStore();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
@@ -135,9 +137,11 @@ export function RelationshipGraph() {
 
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, node: Node) => {
-      selectTable(node.id);
+      if (activeWorkspaceId) {
+        selectTable(node.id, activeWorkspaceId);
+      }
     },
-    [selectTable]
+    [selectTable, activeWorkspaceId]
   );
 
   if (!schema) {

@@ -52,3 +52,4 @@ tauri-plugin-autostart = "2.5.1"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
+tempfile = "3.13"

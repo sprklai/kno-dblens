@@ -28,7 +28,7 @@ function TableDetailPage() {
 
     if (connectionStatus === "connected") {
       loadSchema(id)
-        .then(() => selectTable(table))
+        .then(() => selectTable(table, id))
         .catch((err) => console.error("Failed to load schema:", err));
     }
   }, [

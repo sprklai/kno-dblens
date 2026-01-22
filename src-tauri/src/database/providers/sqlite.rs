@@ -488,3 +488,414 @@ impl DatabaseProvider for SQLiteProvider {
         Ok(version)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::path::PathBuf;
+    use tempfile::TempDir;
+
+    // Helper to create a test database with sample schema
+    fn create_test_db() -> (TempDir, PathBuf) {
+        let temp_dir = TempDir::new().unwrap();
+        let db_path = temp_dir.path().join("test.db");
+        
+        let mut conn = SqliteConnection::establish(db_path.to_str().unwrap()).unwrap();
+        
+        // Create test schema
+        diesel::sql_query(
+            "CREATE TABLE users (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT UNIQUE,
+                created_at TEXT,
+                deleted_at TEXT
+            )"
+        ).execute(&mut conn).unwrap();
+        
+        diesel::sql_query(
+            "CREATE TABLE posts (
+                id INTEGER PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                status TEXT DEFAULT 'draft',
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )"
+        ).execute(&mut conn).unwrap();
+        
+        diesel::sql_query(
+            "CREATE INDEX idx_posts_user_id ON posts(user_id)"
+        ).execute(&mut conn).unwrap();
+        
+        // Insert test data
+        diesel::sql_query(
+            "INSERT INTO users (name, email, created_at) VALUES 
+             ('Alice', 'alice@example.com', '2024-01-01'),
+             ('Bob', 'bob@example.com', '2024-01-02')"
+        ).execute(&mut conn).unwrap();
+        
+        diesel::sql_query(
+            "INSERT INTO posts (user_id, title, status) VALUES 
+             (1, 'First Post', 'published'),
+             (1, 'Second Post', 'draft'),
+             (2, 'Bob Post', 'published')"
+        ).execute(&mut conn).unwrap();
+        
+        (temp_dir, db_path)
+    }
+
+    #[tokio::test]
+    async fn test_connect_to_file() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path.clone(),
+            read_only: false,
+        });
+        
+        let result = provider.connect(config).await;
+        assert!(result.is_ok(), "Failed to connect: {:?}", result.err());
+        assert!(provider.pool.is_some());
+        assert!(provider.config.is_some());
+    }
+
+    #[tokio::test]
+    async fn test_disconnect() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        assert!(provider.pool.is_some());
+        
+        provider.disconnect().await.unwrap();
+        assert!(provider.pool.is_none());
+        assert!(provider.config.is_none());
+    }
+
+    #[tokio::test]
+    async fn test_reconnect() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path.clone(),
+            read_only: false,
+        });
+        
+        // First connection
+        provider.connect(config.clone()).await.unwrap();
+        assert!(provider.test_connection().await.unwrap());
+        
+        // Disconnect
+        provider.disconnect().await.unwrap();
+        assert!(!provider.test_connection().await.unwrap());
+        
+        // Reconnect
+        provider.connect(config).await.unwrap();
+        assert!(provider.test_connection().await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn test_get_tables() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let tables = provider.get_tables().await.unwrap();
+        
+        assert_eq!(tables.len(), 2);
+        assert!(tables.iter().any(|t| t.name == "users"));
+        assert!(tables.iter().any(|t| t.name == "posts"));
+        
+        // Verify row counts
+        let users_table = tables.iter().find(|t| t.name == "users").unwrap();
+        assert_eq!(users_table.row_count, Some(2));
+    }
+
+    #[tokio::test]
+    async fn test_get_columns_with_types() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let columns = provider.get_columns("users").await.unwrap();
+        
+        assert_eq!(columns.len(), 5);
+        
+        // Verify id column (SQLite PRIMARY KEY columns are nullable unless explicitly NOT NULL)
+        let id_col = columns.iter().find(|c| c.name == "id").unwrap();
+        assert_eq!(id_col.data_type, "INTEGER");
+        assert!(id_col.is_primary_key);
+        
+        // Verify name column
+        let name_col = columns.iter().find(|c| c.name == "name").unwrap();
+        assert_eq!(name_col.data_type, "TEXT");
+        assert!(!name_col.is_primary_key);
+        assert!(!name_col.is_nullable);
+        
+        // Verify email column
+        let email_col = columns.iter().find(|c| c.name == "email").unwrap();
+        assert_eq!(email_col.data_type, "TEXT");
+        assert!(email_col.is_nullable);
+    }
+
+    #[tokio::test]
+    async fn test_get_constraints() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        
+        // Test primary key constraint
+        let user_constraints = provider.get_constraints("users").await.unwrap();
+        assert!(user_constraints.iter().any(|c| c.constraint_type == ConstraintType::PrimaryKey));
+        
+        // Test foreign key constraint
+        let post_constraints = provider.get_constraints("posts").await.unwrap();
+        let fk = post_constraints.iter()
+            .find(|c| c.constraint_type == ConstraintType::ForeignKey)
+            .unwrap();
+        assert_eq!(fk.columns, vec!["user_id"]);
+        assert_eq!(fk.referenced_table, Some("users".to_string()));
+    }
+
+    #[tokio::test]
+    async fn test_get_indexes() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let indexes = provider.get_indexes("posts").await.unwrap();
+        
+        // Should have our custom index
+        assert!(indexes.iter().any(|i| i.name == "idx_posts_user_id"));
+        
+        let idx = indexes.iter().find(|i| i.name == "idx_posts_user_id").unwrap();
+        assert_eq!(idx.columns, vec!["user_id"]);
+        assert!(!idx.is_unique);
+    }
+
+    #[tokio::test]
+    async fn test_get_relationships_foreign_keys() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let relationships = provider.get_relationships().await.unwrap();
+        
+        assert_eq!(relationships.len(), 1);
+        
+        let rel = &relationships[0];
+        assert_eq!(rel.from_table, "posts");
+        assert_eq!(rel.from_column, "user_id");
+        assert_eq!(rel.to_table, "users");
+        assert_eq!(rel.to_column, "id");
+        assert!(rel.is_explicit);
+        assert_eq!(rel.confidence, Some(1.0));
+    }
+
+    #[tokio::test]
+    async fn test_read_only_mode_enforcement() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: true,
+        });
+        
+        provider.connect(config).await.unwrap();
+        
+        // Verify read-only mode is set
+        assert!(provider.is_read_only().await.unwrap());
+        
+        // Try to insert (should fail in read-only mode)
+        let mut conn = provider.get_connection().unwrap();
+        let result = diesel::sql_query(
+            "INSERT INTO users (name, email) VALUES ('Charlie', 'charlie@example.com')"
+        ).execute(&mut conn);
+        
+        assert!(result.is_err(), "Insert should fail in read-only mode");
+    }
+
+    #[tokio::test]
+    async fn test_read_only_detection() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        // Test with read_only = false
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path.clone(),
+            read_only: false,
+        });
+        provider.connect(config).await.unwrap();
+        assert!(!provider.is_read_only().await.unwrap());
+        
+        provider.disconnect().await.unwrap();
+        
+        // Test with read_only = true
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: true,
+        });
+        provider.connect(config).await.unwrap();
+        assert!(provider.is_read_only().await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn test_file_not_found() {
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: PathBuf::from("/nonexistent/path/database.db"),
+            read_only: false,
+        });
+        
+        let result = provider.connect(config).await;
+        assert!(result.is_err());
+        
+        match result.err().unwrap() {
+            DbError::Config(msg) => assert!(msg.contains("does not exist")),
+            _ => panic!("Expected Config error"),
+        }
+    }
+
+    // Note: SQLite is very permissive and will accept almost any file.
+    // The test_file_not_found test covers the error case we can reliably test.
+
+    #[tokio::test]
+    async fn test_get_table_stats() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let stats = provider.get_table_stats("posts").await.unwrap();
+        
+        assert_eq!(stats.table_name, "posts");
+        assert_eq!(stats.row_count, 3);
+    }
+
+    #[tokio::test]
+    async fn test_get_column_stats() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let stats = provider.get_column_stats("posts", "status").await.unwrap();
+        
+        assert_eq!(stats.column_name, "status");
+        assert_eq!(stats.null_count, 0);
+        assert_eq!(stats.distinct_count, Some(2)); // 'published' and 'draft'
+    }
+
+    #[tokio::test]
+    async fn test_version() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        
+        provider.connect(config).await.unwrap();
+        let version = provider.version().await.unwrap();
+        
+        assert!(!version.is_empty());
+        assert!(version.contains('.'), "Version should contain dots: {}", version);
+    }
+
+    #[tokio::test]
+    async fn test_provider_type() {
+        let provider = SQLiteProvider::new();
+        assert_eq!(provider.provider_type(), DatabaseType::SQLite);
+    }
+
+    #[tokio::test]
+    async fn test_test_connection() {
+        let (_temp_dir, db_path) = create_test_db();
+        let mut provider = SQLiteProvider::new();
+        
+        // Before connection
+        assert!(!provider.test_connection().await.unwrap());
+        
+        // After connection
+        let config = ConnectionConfig::SQLite(SQLiteConfig {
+            path: db_path,
+            read_only: false,
+        });
+        provider.connect(config).await.unwrap();
+        assert!(provider.test_connection().await.unwrap());
+        
+        // After disconnection
+        provider.disconnect().await.unwrap();
+        assert!(!provider.test_connection().await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn test_wrong_config_type() {
+        let mut provider = SQLiteProvider::new();
+        
+        // Try to connect with PostgreSQL config (wrong type)
+        use crate::database::config::PostgreSQLConfig;
+        let config = ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+            host: "localhost".to_string(),
+            port: 5432,
+            database: "test".to_string(),
+            username: "user".to_string(),
+            password: None,
+            use_ssl: false,
+        });
+        
+        let result = provider.connect(config).await;
+        assert!(result.is_err());
+        
+        match result.err().unwrap() {
+            DbError::Config(msg) => assert!(msg.contains("Invalid configuration type")),
+            _ => panic!("Expected Config error"),
+        }
+    }
+}
+

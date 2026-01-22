@@ -22,7 +22,7 @@ interface SchemaState {
 
   // Actions
   loadSchema: (workspaceId: string) => Promise<void>;
-  selectTable: (tableName: string) => Promise<void>;
+  selectTable: (tableName: string, workspaceId: string) => Promise<void>;
   clearSelection: () => void;
   setSearchQuery: (query: string) => void;
   setFilter: (filter: Partial<SchemaFilter>) => void;
@@ -75,7 +75,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   },
 
   // Select a table and load its details
-  selectTable: async (tableName: string) => {
+  selectTable: async (tableName: string, workspaceId: string) => {
     const { schema } = get();
     if (!schema) return;
 
@@ -84,6 +84,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       const tableDetails = await invoke<TableDetails>(
         "get_table_details_command",
         {
+          workspaceId,
           tableName,
         }
       );

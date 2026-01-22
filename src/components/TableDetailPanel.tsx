@@ -5,9 +5,11 @@ import { RelationshipList } from "@/components/RelationshipList";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSchemaStore } from "@/stores/schema-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function TableDetailPanel() {
   const { selectedTableDetails, isLoading, selectTable } = useSchemaStore();
+  const { activeWorkspaceId } = useWorkspaceStore();
 
   if (isLoading) {
     return (
@@ -103,7 +105,9 @@ export function TableDetailPanel() {
               <RelationshipList
                 incomingRelationships={incoming_relationships}
                 outgoingRelationships={outgoing_relationships}
-                onNavigateToTable={(tableName) => selectTable(tableName)}
+                onNavigateToTable={(tableName) =>
+                  activeWorkspaceId && selectTable(tableName, activeWorkspaceId)
+                }
               />
             </TabsContent>
 
