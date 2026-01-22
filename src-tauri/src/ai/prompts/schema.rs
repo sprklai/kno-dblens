@@ -55,7 +55,12 @@ impl ExplainTablePrompt {
                 vec![
                     PromptHelpers::escape_markdown(&col.metadata.name),
                     PromptHelpers::escape_markdown(&col.metadata.data_type),
-                    if col.metadata.is_nullable { "Yes" } else { "No" }.to_string(),
+                    if col.metadata.is_nullable {
+                        "Yes"
+                    } else {
+                        "No"
+                    }
+                    .to_string(),
                     format!("{:?}", col.semantic_type),
                 ]
             })
@@ -277,7 +282,9 @@ impl IdentifyPatternsPrompt {
                         || col.is_foreign_key
                         || matches!(
                             col.semantic_type,
-                            ColumnSemanticType::CreatedTimestamp | ColumnSemanticType::UpdatedTimestamp | ColumnSemanticType::UserTracking
+                            ColumnSemanticType::CreatedTimestamp
+                                | ColumnSemanticType::UpdatedTimestamp
+                                | ColumnSemanticType::UserTracking
                         )
                 })
                 .take(5)
@@ -285,10 +292,7 @@ impl IdentifyPatternsPrompt {
                 .collect();
 
             if !key_columns.is_empty() {
-                context.push_str(&format!(
-                    "- **Key Columns**: {}\n",
-                    key_columns.join(", ")
-                ));
+                context.push_str(&format!("- **Key Columns**: {}\n", key_columns.join(", ")));
             }
 
             context.push('\n');

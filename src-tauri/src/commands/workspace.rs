@@ -2,9 +2,9 @@ use serde::Serialize;
 use std::path::PathBuf;
 use tauri::State;
 
+use crate::database::DbPool;
 use crate::database::config::{ConnectionConfig, SQLiteConfig};
 use crate::database::metadata::DatabaseType;
-use crate::database::DbPool;
 use crate::services::workspace::{Workspace, WorkspaceManager};
 
 /// Response for workspace creation
@@ -26,8 +26,8 @@ impl From<Workspace> for WorkspaceResponse {
             DatabaseType::MySQL => "MySQL".to_string(),
         };
 
-        let connection_config_json = serde_json::to_value(&workspace.connection_config)
-            .unwrap_or(serde_json::Value::Null);
+        let connection_config_json =
+            serde_json::to_value(&workspace.connection_config).unwrap_or(serde_json::Value::Null);
 
         Self {
             id: workspace.id,
@@ -76,14 +76,17 @@ pub fn create_workspace_command(
 
 /// List all workspaces
 #[tauri::command]
-pub fn list_workspaces_command(
-    pool: State<'_, DbPool>,
-) -> Result<Vec<WorkspaceResponse>, String> {
+pub fn list_workspaces_command(pool: State<'_, DbPool>) -> Result<Vec<WorkspaceResponse>, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     workspace_manager
         .list_workspaces()
-        .map(|workspaces| workspaces.into_iter().map(WorkspaceResponse::from).collect())
+        .map(|workspaces| {
+            workspaces
+                .into_iter()
+                .map(WorkspaceResponse::from)
+                .collect()
+        })
         .map_err(|e| format!("Failed to list workspaces: {}", e))
 }
 
@@ -123,8 +126,8 @@ pub fn delete_workspace_command(
 /// Test SQLite database connection without creating a workspace
 #[tauri::command]
 pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestResult, String> {
-    use crate::database::providers::sqlite::SQLiteProvider;
     use crate::database::provider::DatabaseProvider;
+    use crate::database::providers::sqlite::SQLiteProvider;
     use std::path::Path;
 
     // Check if file exists
@@ -137,9 +140,7 @@ pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestRe
     }
 
     // Get file size
-    let file_size = std::fs::metadata(&db_path)
-        .map(|m| m.len())
-        .unwrap_or(0);
+    let file_size = std::fs::metadata(&db_path).map(|m| m.len()).unwrap_or(0);
 
     // Try to connect and get table count
     let config = ConnectionConfig::SQLite(SQLiteConfig {
@@ -149,23 +150,21 @@ pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestRe
 
     let mut provider = SQLiteProvider::new();
     match provider.connect(config).await {
-        Ok(_) => {
-            match provider.get_tables().await {
-                Ok(tables) => Ok(ConnectionTestResult {
-                    success: true,
-                    error: None,
-                    metadata: Some(ConnectionMetadata {
-                        table_count: tables.len(),
-                        file_size,
-                    }),
+        Ok(_) => match provider.get_tables().await {
+            Ok(tables) => Ok(ConnectionTestResult {
+                success: true,
+                error: None,
+                metadata: Some(ConnectionMetadata {
+                    table_count: tables.len(),
+                    file_size,
                 }),
-                Err(e) => Ok(ConnectionTestResult {
-                    success: false,
-                    error: Some(format!("Failed to read database schema: {}", e)),
-                    metadata: None,
-                }),
-            }
-        }
+            }),
+            Err(e) => Ok(ConnectionTestResult {
+                success: false,
+                error: Some(format!("Failed to read database schema: {}", e)),
+                metadata: None,
+            }),
+        },
         Err(e) => Ok(ConnectionTestResult {
             success: false,
             error: Some(format!("Failed to connect: {}", e)),
@@ -176,9 +175,7 @@ pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestRe
 
 /// Disconnect from a workspace (currently a no-op, but included for future use)
 #[tauri::command]
-pub fn disconnect_workspace_command(
-    _workspace_id: String,
-) -> Result<(), String> {
+pub fn disconnect_workspace_command(_workspace_id: String) -> Result<(), String> {
     // In the current architecture, we don't maintain persistent connections
     // This command is included for API completeness and future enhancements
     Ok(())

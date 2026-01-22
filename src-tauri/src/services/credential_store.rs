@@ -107,12 +107,13 @@ impl CredentialStore {
     ) -> Result<String, CredentialError> {
         let service = credential_type.to_service_id();
         let entry = Entry::new(&service, username)?;
-        
+
         match entry.get_password() {
             Ok(password) => Ok(password),
-            Err(KeyringError::NoEntry) => {
-                Err(CredentialError::NotFound(credential_type, username.to_string()))
-            }
+            Err(KeyringError::NoEntry) => Err(CredentialError::NotFound(
+                credential_type,
+                username.to_string(),
+            )),
             Err(e) => Err(CredentialError::KeyringError(e)),
         }
     }
@@ -140,12 +141,13 @@ impl CredentialStore {
     ) -> Result<(), CredentialError> {
         let service = credential_type.to_service_id();
         let entry = Entry::new(&service, username)?;
-        
+
         match entry.delete_password() {
             Ok(_) => Ok(()),
-            Err(KeyringError::NoEntry) => {
-                Err(CredentialError::NotFound(credential_type, username.to_string()))
-            }
+            Err(KeyringError::NoEntry) => Err(CredentialError::NotFound(
+                credential_type,
+                username.to_string(),
+            )),
             Err(e) => Err(CredentialError::KeyringError(e)),
         }
     }
@@ -168,11 +170,7 @@ impl CredentialStore {
     ///     println!("API key is configured");
     /// }
     /// ```
-    pub fn credential_exists(
-        &self,
-        credential_type: CredentialType,
-        username: &str,
-    ) -> bool {
+    pub fn credential_exists(&self, credential_type: CredentialType, username: &str) -> bool {
         let service = credential_type.to_service_id();
         if let Ok(entry) = Entry::new(&service, username) {
             entry.get_password().is_ok()

@@ -165,11 +165,7 @@ impl ExplanationCache {
     ///
     /// * `workspace_id` - Workspace ID
     /// * `explanation` - Explanation data to store
-    pub fn put(
-        &self,
-        workspace_id: &str,
-        explanation: ExplanationData,
-    ) -> Result<(), DbError> {
+    pub fn put(&self, workspace_id: &str, explanation: ExplanationData) -> Result<(), DbError> {
         let key = Self::cache_key(
             workspace_id,
             &explanation.entity_id,
@@ -206,11 +202,7 @@ impl ExplanationCache {
     /// # Returns
     ///
     /// Number of entries invalidated in persistent store
-    pub fn invalidate(
-        &self,
-        workspace_id: &str,
-        old_fingerprint: &str,
-    ) -> Result<usize, DbError> {
+    pub fn invalidate(&self, workspace_id: &str, old_fingerprint: &str) -> Result<usize, DbError> {
         // Clear from memory cache
         {
             let mut cache = self.memory_cache.lock().unwrap();
@@ -284,9 +276,9 @@ impl ExplanationCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::database::DbPool;
     use crate::database::models::workspace::NewWorkspace;
     use crate::database::schema::workspaces;
-    use crate::database::DbPool;
     use crate::services::knowledge_store::EntityType;
     use chrono::Utc;
     use diesel::prelude::*;
@@ -294,8 +286,7 @@ mod tests {
     use uuid::Uuid;
 
     fn setup_test_pool() -> DbPool {
-        let manager =
-            diesel::r2d2::ConnectionManager::<diesel::SqliteConnection>::new(":memory:");
+        let manager = diesel::r2d2::ConnectionManager::<diesel::SqliteConnection>::new(":memory:");
         let pool = diesel::r2d2::Pool::builder()
             .max_size(1)
             .build(manager)
@@ -374,7 +365,9 @@ mod tests {
         let cache = ExplanationCache::new(knowledge_store, Some(100));
 
         // Get non-existent entry
-        let result = cache.get(&workspace_id, "table:nonexistent", "fp1").unwrap();
+        let result = cache
+            .get(&workspace_id, "table:nonexistent", "fp1")
+            .unwrap();
         assert!(result.is_none());
 
         // Check stats
@@ -478,7 +471,9 @@ mod tests {
         // 2 hits, 1 miss
         cache.get(&workspace_id, "table:users", "fp1").unwrap();
         cache.get(&workspace_id, "table:users", "fp1").unwrap();
-        cache.get(&workspace_id, "table:nonexistent", "fp1").unwrap();
+        cache
+            .get(&workspace_id, "table:nonexistent", "fp1")
+            .unwrap();
 
         let stats = cache.stats();
         assert_eq!(stats.hits, 2);

@@ -15,6 +15,7 @@ Phase 3.6 implements comprehensive settings management for the DBLens applicatio
 **Purpose**: Configure Vercel AI Gateway integration for AI-powered explanations.
 
 **Features**:
+
 - API key input with secure storage (OS keychain)
 - Model selector with 9 pre-configured models:
   - OpenAI: GPT-4o, GPT-4, GPT-3.5 Turbo
@@ -26,6 +27,7 @@ Phase 3.6 implements comprehensive settings management for the DBLens applicatio
 - Success/failure indicators with icons
 
 **Key Props**:
+
 ```typescript
 interface VercelAISettingsProps {
   apiKey: string;
@@ -36,6 +38,7 @@ interface VercelAISettingsProps {
 ```
 
 **Backend Integration**:
+
 - `test_llm_provider` - Tests API key and model configuration
 - `configure_llm_provider` - Saves API key and model selection
 
@@ -48,6 +51,7 @@ interface VercelAISettingsProps {
 **Purpose**: Control privacy preferences and explanation verbosity.
 
 **Features**:
+
 - Cloud AI toggle switch (enable/disable cloud-based AI)
 - Explanation verbosity selector:
   - Concise: Brief explanations
@@ -61,16 +65,20 @@ interface VercelAISettingsProps {
   - Database data privacy guarantee
 
 **Key Props**:
+
 ```typescript
 interface PrivacySettingsProps {
   useCloudLLM: boolean;
   explanationVerbosity: "concise" | "balanced" | "detailed";
   onUseCloudLLMChange: (enabled: boolean) => void;
-  onExplanationVerbosityChange: (verbosity: "concise" | "balanced" | "detailed") => void;
+  onExplanationVerbosityChange: (
+    verbosity: "concise" | "balanced" | "detailed"
+  ) => void;
 }
 ```
 
 **Backend Integration**:
+
 - `get_app_settings` - Retrieves current privacy settings
 - `update_app_settings` - Saves privacy preferences
 
@@ -83,6 +91,7 @@ interface PrivacySettingsProps {
 **Purpose**: Manage cached explanations and schema data.
 
 **Features**:
+
 - Clear cache button with loading state
 - Success feedback with auto-dismiss (3 seconds)
 - Workspace-aware (disabled when no workspace connected)
@@ -93,6 +102,7 @@ interface PrivacySettingsProps {
   - Regeneration requirements
 
 **Key Props**:
+
 ```typescript
 interface CacheManagementProps {
   workspaceId: string | null;
@@ -100,6 +110,7 @@ interface CacheManagementProps {
 ```
 
 **Backend Integration**:
+
 - `clear_cache` - Clears all cached explanations for the workspace
 
 ---
@@ -111,6 +122,7 @@ interface CacheManagementProps {
 **Purpose**: Main settings dialog that orchestrates all settings sections.
 
 **Features**:
+
 - Tabbed interface with three tabs:
   - AI Provider
   - Privacy
@@ -122,6 +134,7 @@ interface CacheManagementProps {
 - Integration with all settings subsections
 
 **Key Props**:
+
 ```typescript
 interface SettingsDialogProps {
   open: boolean;
@@ -131,12 +144,14 @@ interface SettingsDialogProps {
 ```
 
 **State Management**:
+
 - API key (string)
 - Selected model (string)
 - Use cloud LLM (boolean)
 - Explanation verbosity (enum)
 
 **Backend Integration**:
+
 - `get_llm_provider_config` - Loads LLM configuration
 - `configure_llm_provider` - Saves LLM configuration
 - `get_app_settings` - Loads application settings
@@ -147,6 +162,7 @@ interface SettingsDialogProps {
 ## UI Components Used
 
 ### Existing Components
+
 - `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription` - Dialog structure
 - `Tabs`, `TabsContent`, `TabsList`, `TabsTrigger` - Tabbed interface
 - `Button` - Action buttons
@@ -157,6 +173,7 @@ interface SettingsDialogProps {
 - `SettingsSection` - Section grouping with title and description
 
 ### Icons (Lucide React)
+
 - `Loader2` - Loading spinner
 - `CheckCircle2` - Success indicator
 - `XCircle` - Error indicator
@@ -167,22 +184,27 @@ interface SettingsDialogProps {
 ## Design Patterns
 
 ### 1. Consistent Layout
+
 All settings use the `SettingRow` component for uniform layout:
+
 - Label and description on the left
 - Control element on the right
 - Responsive flex layout (column on mobile, row on desktop)
 
 ### 2. Immediate Feedback
+
 - Loading states during async operations
 - Success/error indicators with icons and colors
 - Auto-dismissing success messages (3 seconds)
 
 ### 3. Progressive Disclosure
+
 - Settings organized into logical tabs
 - Additional information in muted info boxes
 - Disabled states with explanatory text
 
 ### 4. Error Handling
+
 - Try-catch blocks for all async operations
 - Console error logging for debugging
 - User-friendly error messages
@@ -195,6 +217,7 @@ All settings use the `SettingRow` component for uniform layout:
 The following Tauri commands need to be implemented in Phase 4.6:
 
 ### LLM Configuration
+
 ```rust
 #[tauri::command]
 async fn configure_llm_provider(config: LLMProviderConfig) -> Result<()>
@@ -207,6 +230,7 @@ async fn get_llm_provider_config() -> Result<LLMProviderConfig>
 ```
 
 ### Application Settings
+
 ```rust
 #[tauri::command]
 async fn get_app_settings() -> Result<AppSettings>
@@ -216,6 +240,7 @@ async fn update_app_settings(settings: AppSettings) -> Result<()>
 ```
 
 ### Cache Management
+
 ```rust
 #[tauri::command]
 async fn clear_cache(workspace_id: String) -> Result<()>
@@ -226,6 +251,7 @@ async fn clear_cache(workspace_id: String) -> Result<()>
 ## Data Structures
 
 ### LLMProviderConfig
+
 ```typescript
 interface LLMProviderConfig {
   api_key: string;
@@ -234,6 +260,7 @@ interface LLMProviderConfig {
 ```
 
 ### AppSettings
+
 ```typescript
 interface AppSettings {
   use_cloud_llm: boolean;
@@ -242,6 +269,7 @@ interface AppSettings {
 ```
 
 ### TestResult
+
 ```typescript
 interface TestResult {
   success: boolean;
@@ -254,12 +282,14 @@ interface TestResult {
 ## Security Considerations
 
 ### API Key Storage
+
 - API keys are stored in OS keychain (not in plain text)
 - Input type="password" for API key field
 - Keys are never logged or exposed in UI
 - Secure transmission to backend via Tauri IPC
 
 ### Privacy Controls
+
 - Clear notice about cloud AI data transmission
 - Toggle to disable cloud AI entirely
 - Local-first architecture emphasized
@@ -280,6 +310,7 @@ interface TestResult {
 ## Future Enhancements
 
 ### Potential Additions (Post-MVP)
+
 - Local LLM configuration section
 - Custom model endpoints
 - Advanced cache settings (size limits, TTL)
@@ -294,6 +325,7 @@ interface TestResult {
 ## Testing Checklist
 
 ### Manual Testing
+
 - [ ] Open settings dialog
 - [ ] Enter API key and verify save
 - [ ] Select different models
@@ -306,6 +338,7 @@ interface TestResult {
 - [ ] Verify tab navigation
 
 ### Integration Testing
+
 - [ ] Settings load correctly on dialog open
 - [ ] Settings save correctly to backend
 - [ ] Cache clear triggers backend command
@@ -317,9 +350,11 @@ interface TestResult {
 ## Dependencies
 
 ### New Dependencies
+
 None - all components use existing dependencies.
 
 ### Existing Dependencies Used
+
 - `@tauri-apps/api` - IPC communication
 - `lucide-react` - Icons
 - `@base-ui/react` - Base UI components

@@ -1,10 +1,10 @@
 use serde::Serialize;
 use tauri::State;
 
+use crate::database::DbPool;
 use crate::database::metadata::{
     ColumnMetadata, IndexMetadata, RelationshipMetadata, TableMetadata, TableStats,
 };
-use crate::database::DbPool;
 use crate::services::introspection::IntrospectionService;
 use crate::services::workspace::WorkspaceManager;
 
@@ -307,7 +307,11 @@ pub async fn search_schema_command(
                     name: index.name.clone(),
                     description: format!(
                         "{} index on {} ({})",
-                        if index.is_unique { "Unique" } else { "Non-unique" },
+                        if index.is_unique {
+                            "Unique"
+                        } else {
+                            "Non-unique"
+                        },
                         table.metadata.name,
                         index.columns.join(", ")
                     ),

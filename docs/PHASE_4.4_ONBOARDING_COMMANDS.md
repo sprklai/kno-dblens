@@ -13,9 +13,11 @@ This phase implements Tauri commands for generating AI-powered onboarding docume
 Generates complete onboarding documentation for a database workspace.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 
 **Returns**: `OnboardingSummary`
+
 ```rust
 pub struct OnboardingSummary {
     pub documentation: String,
@@ -24,6 +26,7 @@ pub struct OnboardingSummary {
 ```
 
 **Features**:
+
 - Database overview generation
 - Key entity identification
 - Common pattern detection
@@ -39,9 +42,11 @@ pub struct OnboardingSummary {
 ### File Structure
 
 **Files Created**:
+
 - `src-tauri/src/commands/onboarding.rs` (99 lines) - Onboarding command implementation
 
 **Files Modified**:
+
 - `src-tauri/src/commands/mod.rs` - Module exports
 - `src-tauri/src/lib.rs` - Command registration
 
@@ -82,18 +87,21 @@ The command uses the `OnboardingAgent::generate_full_onboarding()` method which 
 The generated markdown documentation includes:
 
 ### 1. Database Overview
+
 - Database name and type
 - Total table count
 - High-level purpose and domain
 - Architecture patterns detected
 
 ### 2. Key Entities
+
 - Most important tables
 - Relationship counts
 - Business importance scores
 - Brief descriptions
 
 ### 3. Common Patterns
+
 - Soft delete patterns (`deleted_at`, `is_deleted`)
 - Audit timestamps (`created_at`, `updated_at`)
 - User tracking (`created_by`, `updated_by`)
@@ -101,12 +109,14 @@ The generated markdown documentation includes:
 - Junction tables for many-to-many relationships
 
 ### 4. Exploration Paths
+
 - Recommended starting points
 - Query examples
 - Relationship traversal guides
 - Common use cases
 
 ### 5. Quick Start Guide
+
 - Prerequisites
 - Initial exploration steps
 - Common queries
@@ -119,40 +129,42 @@ The generated markdown documentation includes:
 ### Frontend TypeScript
 
 ```typescript
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
 
 // Generate onboarding documentation
-const onboarding = await invoke('generate_onboarding_summary_command', {
-  workspaceId: 'workspace-123'
+const onboarding = await invoke("generate_onboarding_summary_command", {
+  workspaceId: "workspace-123",
 });
 
-console.log('Documentation:', onboarding.documentation);
-console.log('From cache:', onboarding.cached);
+console.log("Documentation:", onboarding.documentation);
+console.log("From cache:", onboarding.cached);
 
 // Display in markdown viewer
-const markdownViewer = document.getElementById('markdown-viewer');
+const markdownViewer = document.getElementById("markdown-viewer");
 markdownViewer.innerHTML = renderMarkdown(onboarding.documentation);
 ```
 
 ### Export to File
 
 ```typescript
-import { save } from '@tauri-apps/plugin-dialog';
-import { writeTextFile } from '@tauri-apps/plugin-fs';
+import { save } from "@tauri-apps/plugin-dialog";
+import { writeTextFile } from "@tauri-apps/plugin-fs";
 
 async function exportOnboarding(workspaceId: string) {
-  const onboarding = await invoke('generate_onboarding_summary_command', {
-    workspaceId
+  const onboarding = await invoke("generate_onboarding_summary_command", {
+    workspaceId,
   });
-  
+
   const filePath = await save({
-    defaultPath: 'database-onboarding.md',
-    filters: [{
-      name: 'Markdown',
-      extensions: ['md']
-    }]
+    defaultPath: "database-onboarding.md",
+    filters: [
+      {
+        name: "Markdown",
+        extensions: ["md"],
+      },
+    ],
   });
-  
+
   if (filePath) {
     await writeTextFile(filePath, onboarding.documentation);
   }
@@ -163,7 +175,7 @@ async function exportOnboarding(workspaceId: string) {
 
 ## Example Output
 
-```markdown
+````markdown
 # Database Onboarding: E-Commerce Platform
 
 ## Overview
@@ -173,12 +185,15 @@ This SQLite database powers an e-commerce platform with 23 tables managing produ
 ## Key Entities
 
 ### 1. **products** (Importance: 0.95)
+
 Central table storing product catalog with 8 relationships. Links to categories, inventory, orders, and reviews.
 
 ### 2. **orders** (Importance: 0.92)
+
 Transactional table tracking customer orders. Connected to customers, order_items, payments, and shipments.
 
 ### 3. **customers** (Importance: 0.88)
+
 User accounts and profiles. Central to orders, reviews, wishlists, and addresses.
 
 ## Common Patterns
@@ -191,6 +206,7 @@ User accounts and profiles. Central to orders, reviews, wishlists, and addresses
 ## Exploration Paths
 
 ### Path 1: Order Flow
+
 1. Start with `customers` table
 2. Follow to `orders` via `customer_id`
 3. Explore `order_items` for line items
@@ -198,6 +214,7 @@ User accounts and profiles. Central to orders, reviews, wishlists, and addresses
 5. Track `shipments` for delivery
 
 ### Path 2: Product Catalog
+
 1. Browse `products` table
 2. Check `categories` for organization
 3. View `inventory` for stock levels
@@ -206,6 +223,7 @@ User accounts and profiles. Central to orders, reviews, wishlists, and addresses
 ## Quick Start
 
 ### Prerequisites
+
 - SQLite 3.x
 - Read-only access recommended
 
@@ -213,7 +231,7 @@ User accounts and profiles. Central to orders, reviews, wishlists, and addresses
 
 ```sql
 -- View recent orders
-SELECT * FROM orders 
+SELECT * FROM orders
 WHERE created_at > date('now', '-7 days')
 ORDER BY created_at DESC;
 
@@ -223,12 +241,15 @@ FROM products p
 JOIN inventory i ON p.id = i.product_id
 WHERE i.quantity < 10;
 ```
+````
 
 ### Important Notes
+
 - All timestamps are in UTC
 - Soft-deleted records have non-null `deleted_at`
 - Order status: pending → processing → shipped → delivered
-```
+
+````
 
 ---
 
@@ -271,18 +292,18 @@ The command handles various error scenarios:
 async fn test_generate_onboarding_summary() {
     let pool = setup_test_pool();
     let workspace_id = create_test_workspace(&pool);
-    
+
     let result = generate_onboarding_summary_command(
         workspace_id,
         State::from(pool)
     ).await;
-    
+
     assert!(result.is_ok());
     let summary = result.unwrap();
     assert!(!summary.documentation.is_empty());
     assert!(summary.documentation.contains("# "));
 }
-```
+````
 
 ---
 

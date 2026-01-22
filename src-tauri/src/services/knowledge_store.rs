@@ -3,10 +3,10 @@ use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::database::DbPool;
 use crate::database::error::DbError;
 use crate::database::models::knowledge::{NewExplanation, NewUserAnnotation, UserAnnotation};
 use crate::database::schema::{explanations, user_annotations};
-use crate::database::DbPool;
 
 /// Entity type for explanations
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -134,7 +134,9 @@ impl KnowledgeStore {
                     .as_ref()
                     .map(|e| serde_json::from_str(e))
                     .transpose()
-                    .map_err(|e| DbError::Serialization(format!("Failed to deserialize evidence: {}", e)))?;
+                    .map_err(|e| {
+                        DbError::Serialization(format!("Failed to deserialize evidence: {}", e))
+                    })?;
 
                 Ok(Some(ExplanationData {
                     id: record.id,
@@ -230,8 +232,7 @@ impl KnowledgeStore {
     pub fn delete_annotation(&self, annotation_id: &str) -> Result<(), DbError> {
         let mut conn = self.db_pool.get()?;
 
-        diesel::delete(user_annotations::table.find(annotation_id))
-            .execute(&mut conn)?;
+        diesel::delete(user_annotations::table.find(annotation_id)).execute(&mut conn)?;
 
         Ok(())
     }
@@ -241,10 +242,9 @@ impl KnowledgeStore {
     pub fn clear_workspace_cache(&self, workspace_id: &str) -> Result<usize, DbError> {
         let mut conn = self.db_pool.get()?;
 
-        let count = diesel::delete(
-            explanations::table.filter(explanations::workspace_id.eq(workspace_id)),
-        )
-        .execute(&mut conn)?;
+        let count =
+            diesel::delete(explanations::table.filter(explanations::workspace_id.eq(workspace_id)))
+                .execute(&mut conn)?;
 
         Ok(count)
     }
@@ -420,7 +420,11 @@ mod tests {
         let store = KnowledgeStore::new(pool);
 
         let annotation1 = store
-            .save_annotation(&workspace_id, "users", "This is the main user table".to_string())
+            .save_annotation(
+                &workspace_id,
+                "users",
+                "This is the main user table".to_string(),
+            )
             .expect("Failed to save annotation");
 
         let annotation2 = store

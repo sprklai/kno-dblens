@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import CodeMirror from '@uiw/react-codemirror';
-import { sql, SQLite } from '@codemirror/lang-sql';
-import { EditorView } from '@codemirror/view';
-import { Button } from '@/components/ui/button';
-import { GitCompare, Loader2, ArrowRight } from 'lucide-react';
+import { sql, SQLite } from "@codemirror/lang-sql";
+import { EditorView } from "@codemirror/view";
+import CodeMirror from "@uiw/react-codemirror";
+import { GitCompare, Loader2, ArrowRight } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
 
 interface QueryComparison {
   query1: string;
@@ -51,15 +52,20 @@ export function QueryComparisonView({
   error = null,
   schema,
 }: QueryComparisonViewProps) {
-  const [activeView, setActiveView] = useState<'structural' | 'semantic'>('structural');
+  const [activeView, setActiveView] = useState<"structural" | "semantic">(
+    "structural"
+  );
 
   const extensions = [
     sql({
       dialect: SQLite,
-      schema: schema?.tables.reduce((acc, table) => {
-        acc[table.name] = table.columns.map(col => col.name);
-        return acc;
-      }, {} as Record<string, string[]>),
+      schema: schema?.tables.reduce(
+        (acc, table) => {
+          acc[table.name] = table.columns.map((col) => col.name);
+          return acc;
+        },
+        {} as Record<string, string[]>
+      ),
     }),
     EditorView.lineWrapping,
   ];
@@ -146,49 +152,59 @@ export function QueryComparisonView({
         <div className="space-y-4">
           <div className="flex gap-2">
             <Button
-              variant={activeView === 'structural' ? 'default' : 'outline'}
+              variant={activeView === "structural" ? "default" : "outline"}
               size="sm"
-              onClick={() => setActiveView('structural')}
+              onClick={() => setActiveView("structural")}
             >
               Structural Differences
             </Button>
             <Button
-              variant={activeView === 'semantic' ? 'default' : 'outline'}
+              variant={activeView === "semantic" ? "default" : "outline"}
               size="sm"
-              onClick={() => setActiveView('semantic')}
+              onClick={() => setActiveView("semantic")}
             >
               Semantic Differences
             </Button>
           </div>
 
           <div className="border rounded-lg p-6 bg-white">
-            {activeView === 'structural' && (
+            {activeView === "structural" && (
               <div className="space-y-6">
-                <h3 className="text-lg font-semibold">Structural Differences</h3>
+                <h3 className="text-lg font-semibold">
+                  Structural Differences
+                </h3>
 
                 {(comparison.structuralDiff.tablesAdded.length > 0 ||
                   comparison.structuralDiff.tablesRemoved.length > 0) && (
                   <div>
                     <h4 className="text-sm font-medium mb-2">Tables</h4>
                     <div className="space-y-2">
-                      {comparison.structuralDiff.tablesRemoved.map((table, index) => (
-                        <div
-                          key={`removed-${index}`}
-                          className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
-                        >
-                          <span className="text-red-600 font-semibold">−</span>
-                          <span className="font-mono">{table}</span>
-                        </div>
-                      ))}
-                      {comparison.structuralDiff.tablesAdded.map((table, index) => (
-                        <div
-                          key={`added-${index}`}
-                          className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
-                        >
-                          <span className="text-green-600 font-semibold">+</span>
-                          <span className="font-mono">{table}</span>
-                        </div>
-                      ))}
+                      {comparison.structuralDiff.tablesRemoved.map(
+                        (table, index) => (
+                          <div
+                            key={`removed-${index}`}
+                            className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
+                          >
+                            <span className="text-red-600 font-semibold">
+                              −
+                            </span>
+                            <span className="font-mono">{table}</span>
+                          </div>
+                        )
+                      )}
+                      {comparison.structuralDiff.tablesAdded.map(
+                        (table, index) => (
+                          <div
+                            key={`added-${index}`}
+                            className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
+                          >
+                            <span className="text-green-600 font-semibold">
+                              +
+                            </span>
+                            <span className="font-mono">{table}</span>
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )}
@@ -198,24 +214,32 @@ export function QueryComparisonView({
                   <div>
                     <h4 className="text-sm font-medium mb-2">Joins</h4>
                     <div className="space-y-2">
-                      {comparison.structuralDiff.joinsRemoved.map((join, index) => (
-                        <div
-                          key={`removed-${index}`}
-                          className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
-                        >
-                          <span className="text-red-600 font-semibold">−</span>
-                          <span className="font-mono text-xs">{join}</span>
-                        </div>
-                      ))}
-                      {comparison.structuralDiff.joinsAdded.map((join, index) => (
-                        <div
-                          key={`added-${index}`}
-                          className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
-                        >
-                          <span className="text-green-600 font-semibold">+</span>
-                          <span className="font-mono text-xs">{join}</span>
-                        </div>
-                      ))}
+                      {comparison.structuralDiff.joinsRemoved.map(
+                        (join, index) => (
+                          <div
+                            key={`removed-${index}`}
+                            className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
+                          >
+                            <span className="text-red-600 font-semibold">
+                              −
+                            </span>
+                            <span className="font-mono text-xs">{join}</span>
+                          </div>
+                        )
+                      )}
+                      {comparison.structuralDiff.joinsAdded.map(
+                        (join, index) => (
+                          <div
+                            key={`added-${index}`}
+                            className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
+                          >
+                            <span className="text-green-600 font-semibold">
+                              +
+                            </span>
+                            <span className="font-mono text-xs">{join}</span>
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )}
@@ -225,31 +249,40 @@ export function QueryComparisonView({
                   <div>
                     <h4 className="text-sm font-medium mb-2">Filters</h4>
                     <div className="space-y-2">
-                      {comparison.structuralDiff.filtersRemoved.map((filter, index) => (
-                        <div
-                          key={`removed-${index}`}
-                          className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
-                        >
-                          <span className="text-red-600 font-semibold">−</span>
-                          <span className="font-mono text-xs">{filter}</span>
-                        </div>
-                      ))}
-                      {comparison.structuralDiff.filtersAdded.map((filter, index) => (
-                        <div
-                          key={`added-${index}`}
-                          className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
-                        >
-                          <span className="text-green-600 font-semibold">+</span>
-                          <span className="font-mono text-xs">{filter}</span>
-                        </div>
-                      ))}
+                      {comparison.structuralDiff.filtersRemoved.map(
+                        (filter, index) => (
+                          <div
+                            key={`removed-${index}`}
+                            className="flex items-center gap-2 p-2 bg-red-50 border border-red-200 rounded text-sm"
+                          >
+                            <span className="text-red-600 font-semibold">
+                              −
+                            </span>
+                            <span className="font-mono text-xs">{filter}</span>
+                          </div>
+                        )
+                      )}
+                      {comparison.structuralDiff.filtersAdded.map(
+                        (filter, index) => (
+                          <div
+                            key={`added-${index}`}
+                            className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded text-sm"
+                          >
+                            <span className="text-green-600 font-semibold">
+                              +
+                            </span>
+                            <span className="font-mono text-xs">{filter}</span>
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )}
 
                 {comparison.structuralDiff.aggregationsChanged && (
                   <div className="p-3 bg-yellow-50 border border-yellow-200 rounded text-sm">
-                    <span className="font-medium">⚠</span> Aggregations have changed
+                    <span className="font-medium">⚠</span> Aggregations have
+                    changed
                   </div>
                 )}
 
@@ -261,10 +294,12 @@ export function QueryComparisonView({
               </div>
             )}
 
-            {activeView === 'semantic' && (
+            {activeView === "semantic" && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Semantic Differences</h3>
+                  <h3 className="text-lg font-semibold mb-3">
+                    Semantic Differences
+                  </h3>
                   <div className="prose prose-sm max-w-none">
                     <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
                       <p className="text-sm text-gray-700 whitespace-pre-wrap">
@@ -276,7 +311,9 @@ export function QueryComparisonView({
 
                 {comparison.behaviorDifferences.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-medium mb-3">Behavior Differences</h4>
+                    <h4 className="text-sm font-medium mb-3">
+                      Behavior Differences
+                    </h4>
                     <div className="space-y-2">
                       {comparison.behaviorDifferences.map((diff, index) => (
                         <div
@@ -291,22 +328,27 @@ export function QueryComparisonView({
                   </div>
                 )}
 
-                {comparison.recommendations && comparison.recommendations.length > 0 && (
-                  <div>
-                    <h4 className="text-sm font-medium mb-3">Recommendations</h4>
-                    <div className="space-y-2">
-                      {comparison.recommendations.map((rec, index) => (
-                        <div
-                          key={index}
-                          className="flex items-start gap-2 p-3 bg-green-50 border border-green-200 rounded text-sm"
-                        >
-                          <span className="text-green-600 font-semibold">✓</span>
-                          <span className="text-gray-700">{rec}</span>
-                        </div>
-                      ))}
+                {comparison.recommendations &&
+                  comparison.recommendations.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium mb-3">
+                        Recommendations
+                      </h4>
+                      <div className="space-y-2">
+                        {comparison.recommendations.map((rec, index) => (
+                          <div
+                            key={index}
+                            className="flex items-start gap-2 p-3 bg-green-50 border border-green-200 rounded text-sm"
+                          >
+                            <span className="text-green-600 font-semibold">
+                              ✓
+                            </span>
+                            <span className="text-gray-700">{rec}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             )}
           </div>

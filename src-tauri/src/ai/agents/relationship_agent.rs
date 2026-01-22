@@ -8,10 +8,10 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
+use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::relationship::{
     ExplainRelationshipNetworkPrompt, ExplainRelationshipPrompt, InferImplicitRelationshipsPrompt,
 };
-use crate::ai::prompts::PromptTemplate;
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
 use crate::database::error::DbError;
@@ -172,7 +172,8 @@ impl<P: LLMProvider> RelationshipInferenceAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     let confidence = cached.confidence.unwrap_or(0.5);
                     let cardinality = Self::extract_cardinality(&cached.explanation);
@@ -212,7 +213,10 @@ impl<P: LLMProvider> RelationshipInferenceAgent<P> {
         let cardinality = Self::extract_cardinality(&response.content);
         let lifecycle = Self::extract_lifecycle(&response.content);
         let evidence = vec![
-            format!("relationship:{}:{}:{}", from_table, relationship.from_column, to_table),
+            format!(
+                "relationship:{}:{}:{}",
+                from_table, relationship.from_column, to_table
+            ),
             format!("table:{}", from_table),
             format!("table:{}", to_table),
         ];
@@ -270,7 +274,8 @@ impl<P: LLMProvider> RelationshipInferenceAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     let relationships = Self::parse_implicit_relationships(&cached.explanation);
                     return Ok(relationships
@@ -343,7 +348,8 @@ impl<P: LLMProvider> RelationshipInferenceAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     let confidence = cached.confidence.unwrap_or(0.5);
                     return Ok(RelationshipInterpretation {
@@ -845,7 +851,11 @@ mod tests {
         let agent = RelationshipInferenceAgent::new(provider);
 
         let table = create_test_table("posts");
-        let all_tables = vec!["users".to_string(), "posts".to_string(), "categories".to_string()];
+        let all_tables = vec![
+            "users".to_string(),
+            "posts".to_string(),
+            "categories".to_string(),
+        ];
 
         let result = agent
             .infer_implicit_relationships(table, all_tables, "test_workspace", "fingerprint123")
@@ -869,12 +879,25 @@ It has one-to-many relationships with both `posts` and `comments`.
         let agent = RelationshipInferenceAgent::new(provider);
 
         let related = vec![
-            ("posts".to_string(), RelationshipType::OneToMany, "user_id".to_string()),
-            ("comments".to_string(), RelationshipType::OneToMany, "user_id".to_string()),
+            (
+                "posts".to_string(),
+                RelationshipType::OneToMany,
+                "user_id".to_string(),
+            ),
+            (
+                "comments".to_string(),
+                RelationshipType::OneToMany,
+                "user_id".to_string(),
+            ),
         ];
 
         let result = agent
-            .explain_relationship_network("users".to_string(), related, "test_workspace", "fingerprint123")
+            .explain_relationship_network(
+                "users".to_string(),
+                related,
+                "test_workspace",
+                "fingerprint123",
+            )
             .await
             .unwrap();
 

@@ -23,7 +23,8 @@ export function QuickStartGuide({
   onPathClick,
   className,
 }: QuickStartGuideProps) {
-  const hasContent = content || (explorationPaths && explorationPaths.length > 0);
+  const hasContent =
+    content || (explorationPaths && explorationPaths.length > 0);
 
   if (!hasContent) {
     return (

@@ -1,3 +1,4 @@
+pub mod chat;
 pub mod onboarding;
 pub mod query;
 pub mod relationship;
@@ -32,7 +33,11 @@ impl PromptHelpers {
         let header_line = format!("| {} |", headers.join(" | "));
         let separator_line = format!(
             "| {} |",
-            headers.iter().map(|_| "---").collect::<Vec<_>>().join(" | ")
+            headers
+                .iter()
+                .map(|_| "---")
+                .collect::<Vec<_>>()
+                .join(" | ")
         );
 
         let row_lines: Vec<String> = rows

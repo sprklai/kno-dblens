@@ -56,15 +56,15 @@ pub fn get_annotations_command(
         .get_annotations(&workspace_id, &entity_id)
         .map_err(|e| format!("Failed to get annotations: {}", e))?;
 
-    Ok(annotations.into_iter().map(AnnotationResponse::from).collect())
+    Ok(annotations
+        .into_iter()
+        .map(AnnotationResponse::from)
+        .collect())
 }
 
 /// Clear all cached explanations for a workspace
 #[tauri::command]
-pub fn clear_cache_command(
-    workspace_id: String,
-    pool: State<'_, DbPool>,
-) -> Result<usize, String> {
+pub fn clear_cache_command(workspace_id: String, pool: State<'_, DbPool>) -> Result<usize, String> {
     let knowledge_store = KnowledgeStore::new(pool.inner().clone());
 
     // Clear cache

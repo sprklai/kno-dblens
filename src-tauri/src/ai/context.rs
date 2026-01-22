@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn test_estimate_tokens() {
         let manager = ContextManager::new(4096);
-        
+
         // Rough estimate: ~4 chars per token
         let text = "Hello, world!"; // 13 chars -> ~3-4 tokens
         let tokens = manager.estimate_tokens(text);
@@ -107,10 +107,7 @@ mod tests {
     #[test]
     fn test_estimate_message_tokens() {
         let manager = ContextManager::new(4096);
-        let messages = vec![
-            Message::system("You are helpful"),
-            Message::user("Hello"),
-        ];
+        let messages = vec![Message::system("You are helpful"), Message::user("Hello")];
 
         let tokens = manager.estimate_message_tokens(&messages);
         // Should include content tokens + overhead
@@ -120,7 +117,7 @@ mod tests {
     #[test]
     fn test_fits_in_context() {
         let manager = ContextManager::new(100);
-        
+
         // Small messages should fit
         let messages = vec![Message::user("Hi")];
         assert!(manager.fits_in_context(&messages, 50));
@@ -132,7 +129,7 @@ mod tests {
     #[test]
     fn test_truncate_to_fit() {
         let manager = ContextManager::new(100);
-        
+
         let messages = vec![
             Message::system("System prompt"),
             Message::user("Message 1"),
@@ -143,13 +140,17 @@ mod tests {
         ];
 
         let truncated = manager.truncate_to_fit(messages.clone(), 50);
-        
+
         // Should keep system message
-        assert!(truncated.iter().any(|m| matches!(m.role, crate::ai::MessageRole::System)));
-        
+        assert!(
+            truncated
+                .iter()
+                .any(|m| matches!(m.role, crate::ai::MessageRole::System))
+        );
+
         // Should be shorter than original
         assert!(truncated.len() <= messages.len());
-        
+
         // Should fit in context
         assert!(manager.fits_in_context(&truncated, 50));
     }

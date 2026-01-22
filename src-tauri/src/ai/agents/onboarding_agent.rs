@@ -8,11 +8,11 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
+use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::onboarding::{
     GenerateOverviewPrompt, GenerateQuickStartPrompt, IdentifyKeyEntitiesPrompt,
     SuggestExplorationPathsPrompt,
 };
-use crate::ai::prompts::PromptTemplate;
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
 use crate::database::error::DbError;
@@ -134,7 +134,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(OnboardingResult {
                         documentation: cached.explanation,
@@ -147,12 +148,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
 
         // Generate new overview
         let table_count = tables.len();
-        let prompt = GenerateOverviewPrompt::new(
-            database_name.clone(),
-            table_count,
-            tables,
-            patterns,
-        );
+        let prompt =
+            GenerateOverviewPrompt::new(database_name.clone(), table_count, tables, patterns);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)
@@ -210,7 +207,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(OnboardingResult {
                         documentation: cached.explanation,
@@ -282,7 +280,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(OnboardingResult {
                         documentation: cached.explanation,
@@ -356,7 +355,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(OnboardingResult {
                         documentation: cached.explanation,
@@ -434,7 +434,8 @@ impl<P: LLMProvider> OnboardingAgent<P> {
         // Check cache for full documentation
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(OnboardingResult {
                         documentation: cached.explanation,
@@ -469,12 +470,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
             .collect();
 
         let exploration = self
-            .suggest_exploration_paths(
-                database_name.clone(),
-                key_tables,
-                workspace_id,
-                fingerprint,
-            )
+            .suggest_exploration_paths(database_name.clone(), key_tables, workspace_id, fingerprint)
             .await?;
 
         let quick_start = self
@@ -548,10 +544,7 @@ mod tests {
 
     #[async_trait]
     impl LLMProvider for MockProvider {
-        async fn complete(
-            &self,
-            _request: CompletionRequest,
-        ) -> Result<CompletionResponse> {
+        async fn complete(&self, _request: CompletionRequest) -> Result<CompletionResponse> {
             Ok(CompletionResponse {
                 content: self.response.clone(),
                 model: "mock".to_string(),
@@ -560,10 +553,7 @@ mod tests {
             })
         }
 
-        async fn stream(
-            &self,
-            _request: CompletionRequest,
-        ) -> Result<StreamResponse> {
+        async fn stream(&self, _request: CompletionRequest) -> Result<StreamResponse> {
             let chunk = StreamChunk {
                 delta: self.response.clone(),
                 is_final: true,

@@ -15,6 +15,7 @@ Phase 3.5 implements the Onboarding Dashboard UI components that provide users w
 **Purpose**: Main dashboard component that orchestrates the onboarding experience.
 
 **Features**:
+
 - Tabbed interface for organized information display
 - Automatic data fetching on mount
 - Export documentation to Markdown
@@ -23,12 +24,14 @@ Phase 3.5 implements the Onboarding Dashboard UI components that provide users w
 - Integration with Tauri backend via `generate_onboarding_summary` command
 
 **Tabs**:
+
 1. **Overview**: Database summary and high-level description
 2. **Key Entities**: List of important tables and views
 3. **Patterns**: Detected schema patterns and conventions
 4. **Quick Start**: Guided onboarding with exploration paths
 
 **Props**:
+
 ```typescript
 interface OnboardingDashboardProps {
   workspaceId: string;
@@ -38,6 +41,7 @@ interface OnboardingDashboardProps {
 ```
 
 **Data Structure**:
+
 ```typescript
 interface OnboardingData {
   overview: string;
@@ -58,6 +62,7 @@ interface OnboardingData {
 **Purpose**: Display a list of the most important database entities (tables/views).
 
 **Features**:
+
 - Entity cards with name, role, and statistics
 - Relationship count display
 - Row count display (when available)
@@ -65,6 +70,7 @@ interface OnboardingData {
 - Empty state handling
 
 **Props**:
+
 ```typescript
 interface KeyEntitiesListProps {
   entities: KeyEntity[];
@@ -83,6 +89,7 @@ interface KeyEntity {
 ```
 
 **Visual Design**:
+
 - Card-based layout with hover effects
 - Database icon for visual identification
 - Role badges (e.g., "transactional", "junction")
@@ -98,6 +105,7 @@ interface KeyEntity {
 **Purpose**: Display detected schema patterns and conventions.
 
 **Features**:
+
 - Pattern cards with descriptions
 - Occurrence count badges
 - Confidence indicators (high/medium/low)
@@ -105,6 +113,7 @@ interface KeyEntity {
 - Empty state handling
 
 **Props**:
+
 ```typescript
 interface PatternsListProps {
   patterns: Pattern[];
@@ -121,12 +130,14 @@ interface Pattern {
 ```
 
 **Visual Design**:
+
 - Card-based layout with check icons
 - Color-coded confidence badges
 - Inline code examples
 - Truncated example lists with "+N more" indicator
 
 **Pattern Types Detected**:
+
 - Soft delete patterns (`deleted_at`, `is_deleted`)
 - Audit patterns (`created_at`, `updated_at`, `created_by`, `updated_by`)
 - Versioning patterns
@@ -142,12 +153,14 @@ interface Pattern {
 **Purpose**: Display quick start documentation and exploration paths.
 
 **Features**:
+
 - Markdown rendering for guide content
 - Exploration path cards with step-by-step instructions
 - Click handlers for interactive exploration
 - Empty state handling
 
 **Props**:
+
 ```typescript
 interface QuickStartGuideProps {
   content?: string;
@@ -164,12 +177,14 @@ interface ExplorationPath {
 ```
 
 **Visual Design**:
+
 - Prose-styled markdown content
 - Numbered step lists
 - Path cards with descriptions
 - Chevron buttons for navigation
 
 **Exploration Path Examples**:
+
 - "Understanding User Management" → steps to explore user-related tables
 - "Tracking Orders and Payments" → steps to explore e-commerce flow
 - "Audit Trail Analysis" → steps to explore audit patterns
@@ -194,12 +209,14 @@ async fn generate_onboarding_summary(
 ### State Management
 
 Currently uses local component state. Future integration with Zustand stores (Phase 3.7):
+
 - `workspaceStore` for workspace context
 - `explanationStore` for caching onboarding data
 
 ### Navigation
 
 The `onEntityClick` callback enables navigation to table details:
+
 ```typescript
 onEntityClick={(entityName) => {
   // Navigate to /workspace/:id/table/:table
@@ -214,6 +231,7 @@ onEntityClick={(entityName) => {
 ### New Dependencies
 
 None. All dependencies were already present from previous phases:
+
 - `react-markdown` (from Phase 3.3)
 - `lucide-react` (existing)
 - `@tauri-apps/api` (existing)
@@ -349,6 +367,7 @@ src/components/
 ## Next Steps
 
 **Phase 3.6**: Settings UI
+
 - Add AI Provider settings section
 - Add Vercel AI Gateway API key input
 - Add model selector
@@ -356,6 +375,7 @@ src/components/
 - Add cache management
 
 **Phase 4.4**: Onboarding Commands (Backend)
+
 - Implement `generate_onboarding_summary` command
 - Integrate with OnboardingAgent (Phase 2.7)
 - Add caching and fingerprint validation

@@ -4,10 +4,10 @@ use tauri::State;
 
 use crate::ai::agents::onboarding_agent::OnboardingAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
+use crate::database::DbPool;
 use crate::database::metadata::DatabaseType;
 use crate::database::provider::DatabaseProvider;
 use crate::database::providers::sqlite::SQLiteProvider;
-use crate::database::DbPool;
 use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
@@ -61,22 +61,19 @@ pub async fn generate_onboarding_summary_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create onboarding agent with knowledge store
-    let onboarding_agent = OnboardingAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let onboarding_agent = OnboardingAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Generate full onboarding documentation
     let result = onboarding_agent

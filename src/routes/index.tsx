@@ -12,7 +12,9 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
   const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
 

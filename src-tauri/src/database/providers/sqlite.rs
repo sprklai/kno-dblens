@@ -28,7 +28,9 @@ impl SQLiteProvider {
     }
 
     /// Get a connection from the pool.
-    fn get_connection(&self) -> DbResult<r2d2::PooledConnection<ConnectionManager<SqliteConnection>>> {
+    fn get_connection(
+        &self,
+    ) -> DbResult<r2d2::PooledConnection<ConnectionManager<SqliteConnection>>> {
         self.pool
             .as_ref()
             .ok_or(DbError::NotConnected)?
@@ -51,7 +53,7 @@ impl DatabaseProvider for SQLiteProvider {
             _ => {
                 return Err(DbError::Config(
                     "Invalid configuration type for SQLite provider".to_string(),
-                ))
+                ));
             }
         };
 
@@ -80,7 +82,9 @@ impl DatabaseProvider for SQLiteProvider {
         if sqlite_config.read_only {
             diesel::sql_query("PRAGMA query_only = ON")
                 .execute(&mut conn)
-                .map_err(|e| DbError::Provider(format!("Failed to enable read-only mode: {}", e)))?;
+                .map_err(|e| {
+                    DbError::Provider(format!("Failed to enable read-only mode: {}", e))
+                })?;
         }
 
         self.pool = Some(pool);
@@ -106,8 +110,7 @@ impl DatabaseProvider for SQLiteProvider {
         match self.get_connection() {
             Ok(mut conn) => {
                 // Simple query to test connection
-                let result = diesel::sql_query("SELECT 1")
-                    .execute(&mut conn);
+                let result = diesel::sql_query("SELECT 1").execute(&mut conn);
                 Ok(result.is_ok())
             }
             Err(_) => Ok(false),
@@ -136,7 +139,7 @@ impl DatabaseProvider for SQLiteProvider {
             "SELECT name, type FROM sqlite_master 
              WHERE type IN ('table', 'view') 
              AND name NOT LIKE 'sqlite_%'
-             ORDER BY name"
+             ORDER BY name",
         )
         .load(&mut conn)
         .map_err(|e| DbError::Introspection(format!("Failed to query tables: {}", e)))?;
@@ -179,7 +182,7 @@ impl DatabaseProvider for SQLiteProvider {
     }
 
     async fn get_columns(&self, table: &str) -> DbResult<Vec<ColumnMetadata>> {
-        use diesel::sql_types::{Integer, Text, Bool, Nullable};
+        use diesel::sql_types::{Bool, Integer, Nullable, Text};
 
         #[derive(QueryableByName)]
         struct ColumnRow {
@@ -223,7 +226,7 @@ impl DatabaseProvider for SQLiteProvider {
     }
 
     async fn get_constraints(&self, table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-        use diesel::sql_types::{Integer, Text, Bool, Nullable};
+        use diesel::sql_types::{Bool, Integer, Nullable, Text};
 
         #[derive(QueryableByName)]
         struct TableInfoRow {
@@ -305,7 +308,7 @@ impl DatabaseProvider for SQLiteProvider {
     }
 
     async fn get_indexes(&self, table: &str) -> DbResult<Vec<IndexMetadata>> {
-        use diesel::sql_types::{Integer, Text, Bool};
+        use diesel::sql_types::{Bool, Integer, Text};
 
         #[derive(QueryableByName)]
         struct IndexListRow {
@@ -372,13 +375,14 @@ impl DatabaseProvider for SQLiteProvider {
             }
 
             let constraints = self.get_constraints(&table.name).await?;
-            
+
             for constraint in constraints {
                 if constraint.constraint_type == ConstraintType::ForeignKey {
-                    if let (Some(ref_table), Some(ref_columns)) = 
-                        (constraint.referenced_table, constraint.referenced_columns) 
+                    if let (Some(ref_table), Some(ref_columns)) =
+                        (constraint.referenced_table, constraint.referenced_columns)
                     {
-                        for (from_col, to_col) in constraint.columns.iter().zip(ref_columns.iter()) {
+                        for (from_col, to_col) in constraint.columns.iter().zip(ref_columns.iter())
+                        {
                             relationships.push(RelationshipMetadata {
                                 id: format!("{}_{}_{}_{}", table.name, from_col, ref_table, to_col),
                                 from_table: table.name.clone(),
@@ -479,7 +483,7 @@ impl DatabaseProvider for SQLiteProvider {
         }
 
         let mut conn = self.get_connection()?;
-        
+
         let version: String = diesel::sql_query("SELECT sqlite_version() as version")
             .get_result::<VersionRow>(&mut conn)
             .map(|r| r.version)
@@ -500,9 +504,9 @@ mod tests {
     fn create_test_db() -> (TempDir, PathBuf) {
         let temp_dir = TempDir::new().unwrap();
         let db_path = temp_dir.path().join("test.db");
-        
+
         let mut conn = SqliteConnection::establish(db_path.to_str().unwrap()).unwrap();
-        
+
         // Create test schema
         diesel::sql_query(
             "CREATE TABLE users (
@@ -511,9 +515,11 @@ mod tests {
                 email TEXT UNIQUE,
                 created_at TEXT,
                 deleted_at TEXT
-            )"
-        ).execute(&mut conn).unwrap();
-        
+            )",
+        )
+        .execute(&mut conn)
+        .unwrap();
+
         diesel::sql_query(
             "CREATE TABLE posts (
                 id INTEGER PRIMARY KEY,
@@ -521,27 +527,33 @@ mod tests {
                 title TEXT NOT NULL,
                 status TEXT DEFAULT 'draft',
                 FOREIGN KEY (user_id) REFERENCES users(id)
-            )"
-        ).execute(&mut conn).unwrap();
-        
-        diesel::sql_query(
-            "CREATE INDEX idx_posts_user_id ON posts(user_id)"
-        ).execute(&mut conn).unwrap();
-        
+            )",
+        )
+        .execute(&mut conn)
+        .unwrap();
+
+        diesel::sql_query("CREATE INDEX idx_posts_user_id ON posts(user_id)")
+            .execute(&mut conn)
+            .unwrap();
+
         // Insert test data
         diesel::sql_query(
             "INSERT INTO users (name, email, created_at) VALUES 
              ('Alice', 'alice@example.com', '2024-01-01'),
-             ('Bob', 'bob@example.com', '2024-01-02')"
-        ).execute(&mut conn).unwrap();
-        
+             ('Bob', 'bob@example.com', '2024-01-02')",
+        )
+        .execute(&mut conn)
+        .unwrap();
+
         diesel::sql_query(
             "INSERT INTO posts (user_id, title, status) VALUES 
              (1, 'First Post', 'published'),
              (1, 'Second Post', 'draft'),
-             (2, 'Bob Post', 'published')"
-        ).execute(&mut conn).unwrap();
-        
+             (2, 'Bob Post', 'published')",
+        )
+        .execute(&mut conn)
+        .unwrap();
+
         (temp_dir, db_path)
     }
 
@@ -549,12 +561,12 @@ mod tests {
     async fn test_connect_to_file() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path.clone(),
             read_only: false,
         });
-        
+
         let result = provider.connect(config).await;
         assert!(result.is_ok(), "Failed to connect: {:?}", result.err());
         assert!(provider.pool.is_some());
@@ -565,15 +577,15 @@ mod tests {
     async fn test_disconnect() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         assert!(provider.pool.is_some());
-        
+
         provider.disconnect().await.unwrap();
         assert!(provider.pool.is_none());
         assert!(provider.config.is_none());
@@ -583,20 +595,20 @@ mod tests {
     async fn test_reconnect() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path.clone(),
             read_only: false,
         });
-        
+
         // First connection
         provider.connect(config.clone()).await.unwrap();
         assert!(provider.test_connection().await.unwrap());
-        
+
         // Disconnect
         provider.disconnect().await.unwrap();
         assert!(!provider.test_connection().await.unwrap());
-        
+
         // Reconnect
         provider.connect(config).await.unwrap();
         assert!(provider.test_connection().await.unwrap());
@@ -606,19 +618,19 @@ mod tests {
     async fn test_get_tables() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let tables = provider.get_tables().await.unwrap();
-        
+
         assert_eq!(tables.len(), 2);
         assert!(tables.iter().any(|t| t.name == "users"));
         assert!(tables.iter().any(|t| t.name == "posts"));
-        
+
         // Verify row counts
         let users_table = tables.iter().find(|t| t.name == "users").unwrap();
         assert_eq!(users_table.row_count, Some(2));
@@ -628,28 +640,28 @@ mod tests {
     async fn test_get_columns_with_types() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let columns = provider.get_columns("users").await.unwrap();
-        
+
         assert_eq!(columns.len(), 5);
-        
+
         // Verify id column (SQLite PRIMARY KEY columns are nullable unless explicitly NOT NULL)
         let id_col = columns.iter().find(|c| c.name == "id").unwrap();
         assert_eq!(id_col.data_type, "INTEGER");
         assert!(id_col.is_primary_key);
-        
+
         // Verify name column
         let name_col = columns.iter().find(|c| c.name == "name").unwrap();
         assert_eq!(name_col.data_type, "TEXT");
         assert!(!name_col.is_primary_key);
         assert!(!name_col.is_nullable);
-        
+
         // Verify email column
         let email_col = columns.iter().find(|c| c.name == "email").unwrap();
         assert_eq!(email_col.data_type, "TEXT");
@@ -660,21 +672,26 @@ mod tests {
     async fn test_get_constraints() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
-        
+
         // Test primary key constraint
         let user_constraints = provider.get_constraints("users").await.unwrap();
-        assert!(user_constraints.iter().any(|c| c.constraint_type == ConstraintType::PrimaryKey));
-        
+        assert!(
+            user_constraints
+                .iter()
+                .any(|c| c.constraint_type == ConstraintType::PrimaryKey)
+        );
+
         // Test foreign key constraint
         let post_constraints = provider.get_constraints("posts").await.unwrap();
-        let fk = post_constraints.iter()
+        let fk = post_constraints
+            .iter()
             .find(|c| c.constraint_type == ConstraintType::ForeignKey)
             .unwrap();
         assert_eq!(fk.columns, vec!["user_id"]);
@@ -685,19 +702,22 @@ mod tests {
     async fn test_get_indexes() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let indexes = provider.get_indexes("posts").await.unwrap();
-        
+
         // Should have our custom index
         assert!(indexes.iter().any(|i| i.name == "idx_posts_user_id"));
-        
-        let idx = indexes.iter().find(|i| i.name == "idx_posts_user_id").unwrap();
+
+        let idx = indexes
+            .iter()
+            .find(|i| i.name == "idx_posts_user_id")
+            .unwrap();
         assert_eq!(idx.columns, vec!["user_id"]);
         assert!(!idx.is_unique);
     }
@@ -706,17 +726,17 @@ mod tests {
     async fn test_get_relationships_foreign_keys() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let relationships = provider.get_relationships().await.unwrap();
-        
+
         assert_eq!(relationships.len(), 1);
-        
+
         let rel = &relationships[0];
         assert_eq!(rel.from_table, "posts");
         assert_eq!(rel.from_column, "user_id");
@@ -730,23 +750,24 @@ mod tests {
     async fn test_read_only_mode_enforcement() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: true,
         });
-        
+
         provider.connect(config).await.unwrap();
-        
+
         // Verify read-only mode is set
         assert!(provider.is_read_only().await.unwrap());
-        
+
         // Try to insert (should fail in read-only mode)
         let mut conn = provider.get_connection().unwrap();
         let result = diesel::sql_query(
-            "INSERT INTO users (name, email) VALUES ('Charlie', 'charlie@example.com')"
-        ).execute(&mut conn);
-        
+            "INSERT INTO users (name, email) VALUES ('Charlie', 'charlie@example.com')",
+        )
+        .execute(&mut conn);
+
         assert!(result.is_err(), "Insert should fail in read-only mode");
     }
 
@@ -754,7 +775,7 @@ mod tests {
     async fn test_read_only_detection() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         // Test with read_only = false
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path.clone(),
@@ -762,9 +783,9 @@ mod tests {
         });
         provider.connect(config).await.unwrap();
         assert!(!provider.is_read_only().await.unwrap());
-        
+
         provider.disconnect().await.unwrap();
-        
+
         // Test with read_only = true
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
@@ -777,15 +798,15 @@ mod tests {
     #[tokio::test]
     async fn test_file_not_found() {
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: PathBuf::from("/nonexistent/path/database.db"),
             read_only: false,
         });
-        
+
         let result = provider.connect(config).await;
         assert!(result.is_err());
-        
+
         match result.err().unwrap() {
             DbError::Config(msg) => assert!(msg.contains("does not exist")),
             _ => panic!("Expected Config error"),
@@ -799,15 +820,15 @@ mod tests {
     async fn test_get_table_stats() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let stats = provider.get_table_stats("posts").await.unwrap();
-        
+
         assert_eq!(stats.table_name, "posts");
         assert_eq!(stats.row_count, 3);
     }
@@ -816,15 +837,15 @@ mod tests {
     async fn test_get_column_stats() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let stats = provider.get_column_stats("posts", "status").await.unwrap();
-        
+
         assert_eq!(stats.column_name, "status");
         assert_eq!(stats.null_count, 0);
         assert_eq!(stats.distinct_count, Some(2)); // 'published' and 'draft'
@@ -834,17 +855,21 @@ mod tests {
     async fn test_version() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
             read_only: false,
         });
-        
+
         provider.connect(config).await.unwrap();
         let version = provider.version().await.unwrap();
-        
+
         assert!(!version.is_empty());
-        assert!(version.contains('.'), "Version should contain dots: {}", version);
+        assert!(
+            version.contains('.'),
+            "Version should contain dots: {}",
+            version
+        );
     }
 
     #[tokio::test]
@@ -857,10 +882,10 @@ mod tests {
     async fn test_test_connection() {
         let (_temp_dir, db_path) = create_test_db();
         let mut provider = SQLiteProvider::new();
-        
+
         // Before connection
         assert!(!provider.test_connection().await.unwrap());
-        
+
         // After connection
         let config = ConnectionConfig::SQLite(SQLiteConfig {
             path: db_path,
@@ -868,7 +893,7 @@ mod tests {
         });
         provider.connect(config).await.unwrap();
         assert!(provider.test_connection().await.unwrap());
-        
+
         // After disconnection
         provider.disconnect().await.unwrap();
         assert!(!provider.test_connection().await.unwrap());
@@ -877,7 +902,7 @@ mod tests {
     #[tokio::test]
     async fn test_wrong_config_type() {
         let mut provider = SQLiteProvider::new();
-        
+
         // Try to connect with PostgreSQL config (wrong type)
         use crate::database::config::PostgreSQLConfig;
         let config = ConnectionConfig::PostgreSQL(PostgreSQLConfig {
@@ -888,14 +913,13 @@ mod tests {
             password: None,
             use_ssl: false,
         });
-        
+
         let result = provider.connect(config).await;
         assert!(result.is_err());
-        
+
         match result.err().unwrap() {
             DbError::Config(msg) => assert!(msg.contains("Invalid configuration type")),
             _ => panic!("Expected Config error"),
         }
     }
 }
-

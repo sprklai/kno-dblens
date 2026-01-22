@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 use crate::database::metadata::*;
-use crate::services::schema_snapshot::{SchemaSnapshot, EnrichedTableMetadata};
+use crate::services::schema_snapshot::{EnrichedTableMetadata, SchemaSnapshot};
 
 /// Detailed difference between two schema snapshots.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -248,10 +248,7 @@ impl DiffService {
     }
 
     /// Compute changes for a single column.
-    fn compute_column_change(
-        old: &ColumnMetadata,
-        new: &ColumnMetadata,
-    ) -> Option<ColumnChange> {
+    fn compute_column_change(old: &ColumnMetadata, new: &ColumnMetadata) -> Option<ColumnChange> {
         let type_changed = old.data_type != new.data_type;
         let nullability_changed = old.is_nullable != new.is_nullable;
         let default_changed = old.default_value != new.default_value;

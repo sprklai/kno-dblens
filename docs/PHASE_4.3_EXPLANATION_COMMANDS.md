@@ -13,10 +13,12 @@ This phase implements Tauri commands for AI-powered explanations of database sch
 Generates an AI explanation of a table's purpose and role.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `table_name: String` - Name of the table to explain
 
 **Returns**: `TableExplanation`
+
 ```rust
 pub struct TableExplanation {
     pub table_name: String,
@@ -28,6 +30,7 @@ pub struct TableExplanation {
 ```
 
 **Features**:
+
 - Multi-stage LLM prompting for comprehensive analysis
 - Evidence extraction and citation
 - Confidence scoring
@@ -40,11 +43,13 @@ pub struct TableExplanation {
 Generates an AI explanation of a column's meaning and purpose.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `table_name: String` - Name of the table containing the column
 - `column_name: String` - Name of the column to explain
 
 **Returns**: `ColumnExplanation`
+
 ```rust
 pub struct ColumnExplanation {
     pub table_name: String,
@@ -57,6 +62,7 @@ pub struct ColumnExplanation {
 ```
 
 **Features**:
+
 - Context-aware analysis using table structure
 - Semantic inference (timestamps, flags, enums, etc.)
 - Evidence linking to schema elements
@@ -68,6 +74,7 @@ pub struct ColumnExplanation {
 Generates an AI explanation of a relationship between tables.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `from_table: String` - Source table name
 - `to_table: String` - Target table name
@@ -75,6 +82,7 @@ Generates an AI explanation of a relationship between tables.
 - `to_column: String` - Target column name
 
 **Returns**: `RelationshipExplanation`
+
 ```rust
 pub struct RelationshipExplanation {
     pub from_table: String,
@@ -89,6 +97,7 @@ pub struct RelationshipExplanation {
 ```
 
 **Features**:
+
 - Cardinality explanation (one-to-one, one-to-many, many-to-many)
 - Lifecycle description (cascade, restrict, set null)
 - Business meaning inference
@@ -101,10 +110,12 @@ pub struct RelationshipExplanation {
 Generates an AI explanation of a SQL query.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `sql: String` - The SQL query to explain
 
 **Returns**: `QueryExplanationResponse`
+
 ```rust
 pub struct QueryExplanationResponse {
     pub sql: String,
@@ -116,6 +127,7 @@ pub struct QueryExplanationResponse {
 ```
 
 **Features**:
+
 - SQL parsing with sqlparser-rs
 - Read-only validation (SELECT only)
 - Query structure extraction (tables, joins, filters, aggregations)
@@ -129,11 +141,13 @@ pub struct QueryExplanationResponse {
 Compares two SQL queries and explains their differences.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `sql1: String` - First query
 - `sql2: String` - Second query
 
 **Returns**: `QueryComparisonResponse`
+
 ```rust
 pub struct QueryComparisonResponse {
     pub query1: String,
@@ -146,6 +160,7 @@ pub struct QueryComparisonResponse {
 ```
 
 **Features**:
+
 - Structural diff computation (tables, joins, clauses)
 - Semantic diff via LLM
 - Human-readable difference list
@@ -158,15 +173,18 @@ pub struct QueryComparisonResponse {
 ### File Structure
 
 **Files Created**:
+
 - `src-tauri/src/commands/explanation.rs` (573 lines) - All explanation commands
 
 **Files Modified**:
+
 - `src-tauri/src/commands/mod.rs` - Module exports
 - `src-tauri/src/lib.rs` - Command registration
 
 ### Dependencies
 
 All commands depend on:
+
 - **SchemaInterpretationAgent** - For table and column explanations
 - **RelationshipInferenceAgent** - For relationship explanations
 - **QueryExplanationAgent** - For query explanations and comparisons
@@ -206,41 +224,41 @@ All commands return `Result<T, String>` with user-friendly error messages:
 ### Frontend TypeScript
 
 ```typescript
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
 
 // Explain a table
-const tableExplanation = await invoke('explain_table_command', {
-  workspaceId: 'workspace-123',
-  tableName: 'users'
+const tableExplanation = await invoke("explain_table_command", {
+  workspaceId: "workspace-123",
+  tableName: "users",
 });
 
 // Explain a column
-const columnExplanation = await invoke('explain_column_command', {
-  workspaceId: 'workspace-123',
-  tableName: 'users',
-  columnName: 'email'
+const columnExplanation = await invoke("explain_column_command", {
+  workspaceId: "workspace-123",
+  tableName: "users",
+  columnName: "email",
 });
 
 // Explain a relationship
-const relationshipExplanation = await invoke('explain_relationship_command', {
-  workspaceId: 'workspace-123',
-  fromTable: 'posts',
-  toTable: 'users',
-  fromColumn: 'author_id',
-  toColumn: 'id'
+const relationshipExplanation = await invoke("explain_relationship_command", {
+  workspaceId: "workspace-123",
+  fromTable: "posts",
+  toTable: "users",
+  fromColumn: "author_id",
+  toColumn: "id",
 });
 
 // Explain a query
-const queryExplanation = await invoke('explain_query_command', {
-  workspaceId: 'workspace-123',
-  sql: 'SELECT * FROM users WHERE created_at > date("now", "-30 days")'
+const queryExplanation = await invoke("explain_query_command", {
+  workspaceId: "workspace-123",
+  sql: 'SELECT * FROM users WHERE created_at > date("now", "-30 days")',
 });
 
 // Compare two queries
-const comparison = await invoke('compare_queries_command', {
-  workspaceId: 'workspace-123',
-  sql1: 'SELECT * FROM users',
-  sql2: 'SELECT id, email FROM users WHERE active = 1'
+const comparison = await invoke("compare_queries_command", {
+  workspaceId: "workspace-123",
+  sql1: "SELECT * FROM users",
+  sql2: "SELECT id, email FROM users WHERE active = 1",
 });
 ```
 
@@ -264,13 +282,13 @@ const comparison = await invoke('compare_queries_command', {
 async fn test_explain_table_command() {
     let pool = setup_test_pool();
     let workspace_id = create_test_workspace(&pool);
-    
+
     let result = explain_table_command(
         workspace_id,
         "users".to_string(),
         State::from(pool)
     ).await;
-    
+
     assert!(result.is_ok());
     let explanation = result.unwrap();
     assert_eq!(explanation.table_name, "users");

@@ -94,14 +94,8 @@ impl CompareQueriesPrompt {
 
 impl PromptTemplate for CompareQueriesPrompt {
     fn render(&self) -> Vec<Message> {
-        let label1 = self
-            .label1
-            .as_deref()
-            .unwrap_or("Query 1");
-        let label2 = self
-            .label2
-            .as_deref()
-            .unwrap_or("Query 2");
+        let label1 = self.label1.as_deref().unwrap_or("Query 1");
+        let label2 = self.label2.as_deref().unwrap_or("Query 2");
 
         let user_prompt = format!(
             r#"## {} (Original):
@@ -147,7 +141,10 @@ pub struct OptimizeQueryPrompt {
 
 impl OptimizeQueryPrompt {
     pub fn new(sql: String, schema_context: Option<String>) -> Self {
-        Self { sql, schema_context }
+        Self {
+            sql,
+            schema_context,
+        }
     }
 }
 

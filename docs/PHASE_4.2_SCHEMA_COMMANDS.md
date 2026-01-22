@@ -13,6 +13,7 @@ Phase 4.2 implements the Tauri IPC commands for schema introspection and queryin
 Retrieves complete schema metadata for a workspace.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub async fn get_schema_metadata_command(
@@ -22,10 +23,12 @@ pub async fn get_schema_metadata_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of the workspace
 - `pool`: Application database pool (managed state)
 
 **Returns**: `SchemaSnapshot` containing:
+
 - `tables`: Array of `TableMetadata` objects
 - `columns`: Array of `ColumnMetadata` objects (flattened from all tables)
 - `indexes`: Array of `IndexMetadata` objects
@@ -33,6 +36,7 @@ pub async fn get_schema_metadata_command(
 - `table_stats`: Array of `TableStats` objects (row counts, sizes)
 
 **Behavior**:
+
 1. Retrieves workspace from app database
 2. Connects to target SQLite database
 3. Creates `IntrospectionService` with database provider
@@ -43,6 +47,7 @@ pub async fn get_schema_metadata_command(
 **Performance**: Cached at the introspection service level. Subsequent calls use fingerprint-based cache invalidation.
 
 **Use Cases**:
+
 - Initial schema tree population
 - Relationship graph visualization
 - Schema overview dashboard
@@ -54,6 +59,7 @@ pub async fn get_schema_metadata_command(
 Retrieves detailed information for a specific table.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub async fn get_table_details_command(
@@ -64,10 +70,12 @@ pub async fn get_table_details_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of the workspace
 - `table_name`: Name of the table to retrieve
 
 **Returns**: `TableDetails` containing:
+
 - `table`: `TableMetadata` for the requested table
 - `columns`: Array of `ColumnMetadata` for all columns in the table
 - `indexes`: Array of `IndexMetadata` for all indexes on the table
@@ -76,17 +84,20 @@ pub async fn get_table_details_command(
 - `stats`: Optional `TableStats` (row count, size, last modified)
 
 **Behavior**:
+
 1. Performs full schema analysis
 2. Filters for requested table
 3. Separates outgoing and incoming relationships
 4. Returns enriched table details
 
 **Use Cases**:
+
 - Table detail panel
 - Column list display
 - Relationship visualization for specific table
 
 **Error Cases**:
+
 - Table not found → Returns error with table name
 
 ---
@@ -96,6 +107,7 @@ pub async fn get_table_details_command(
 Retrieves all relationships in the schema.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub async fn get_relationships_command(
@@ -105,9 +117,11 @@ pub async fn get_relationships_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of the workspace
 
 **Returns**: Array of `RelationshipMetadata` containing:
+
 - `from_table`: Source table name
 - `from_column`: Source column name
 - `to_table`: Target table name
@@ -119,11 +133,13 @@ pub async fn get_relationships_command(
 - `confidence`: Confidence score for inferred relationships (0.0-1.0)
 
 **Behavior**:
+
 - Returns both explicit (foreign key) and inferred relationships
 - Inferred relationships detected via naming patterns (e.g., `user_id` → `users.id`)
 - Confidence scores provided for inferred relationships
 
 **Use Cases**:
+
 - Relationship graph visualization
 - Entity relationship diagram (ERD) generation
 - Data lineage analysis
@@ -135,6 +151,7 @@ pub async fn get_relationships_command(
 Searches schema for tables, columns, indexes, and relationships matching a query.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub async fn search_schema_command(
@@ -145,10 +162,12 @@ pub async fn search_schema_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of the workspace
 - `query`: Search query string (case-insensitive)
 
 **Returns**: Array of `SearchResult` containing:
+
 - `entity_type`: "table", "column", "index", or "relationship"
 - `entity_id`: Unique identifier for the entity
 - `name`: Display name
@@ -171,17 +190,20 @@ pub async fn search_schema_command(
    - All query characters present in order (e.g., "usr" matches "users")
 
 **Behavior**:
+
 - Searches across all entity types
 - Case-insensitive matching
 - Results sorted by relevance score (descending)
 - Returns top matches across all categories
 
 **Use Cases**:
+
 - Schema tree search/filter
 - Quick navigation to entities
 - Autocomplete for entity names
 
 **Example Results**:
+
 ```json
 [
   {
@@ -256,28 +278,31 @@ pub struct SearchResult {
 ### TypeScript Usage Example
 
 ```typescript
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
 
 // Get complete schema
-const schema = await invoke<SchemaSnapshot>('get_schema_metadata_command', {
-  workspaceId: 'uuid-here',
+const schema = await invoke<SchemaSnapshot>("get_schema_metadata_command", {
+  workspaceId: "uuid-here",
 });
 
 // Get table details
-const tableDetails = await invoke<TableDetails>('get_table_details_command', {
-  workspaceId: 'uuid-here',
-  tableName: 'users',
+const tableDetails = await invoke<TableDetails>("get_table_details_command", {
+  workspaceId: "uuid-here",
+  tableName: "users",
 });
 
 // Get all relationships
-const relationships = await invoke<RelationshipMetadata[]>('get_relationships_command', {
-  workspaceId: 'uuid-here',
-});
+const relationships = await invoke<RelationshipMetadata[]>(
+  "get_relationships_command",
+  {
+    workspaceId: "uuid-here",
+  }
+);
 
 // Search schema
-const results = await invoke<SearchResult[]>('search_schema_command', {
-  workspaceId: 'uuid-here',
-  query: 'user',
+const results = await invoke<SearchResult[]>("search_schema_command", {
+  workspaceId: "uuid-here",
+  query: "user",
 });
 ```
 
@@ -351,9 +376,11 @@ All commands return `Result<T, String>` with descriptive errors:
 ## File Structure
 
 **Files Created**:
+
 - `src-tauri/src/commands/schema.rs` - All schema commands (409 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/lib.rs` - Command registration in invoke handler
 
 ---
@@ -363,6 +390,7 @@ All commands return `Result<T, String>` with descriptive errors:
 ### Unit Tests
 
 Test coverage for search algorithm:
+
 - Exact match scoring
 - Starts with scoring
 - Contains scoring with position adjustment
@@ -397,6 +425,7 @@ Test coverage for search algorithm:
 ## Dependencies
 
 Uses existing dependencies:
+
 - `tauri` - IPC command framework
 - `serde` - Serialization
 - `diesel` - App database access

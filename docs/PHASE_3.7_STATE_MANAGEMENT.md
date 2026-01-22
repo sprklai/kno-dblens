@@ -15,6 +15,7 @@ Phase 3.7 implements centralized state management for the DBLens application usi
 **Purpose**: Manage workspace lifecycle, connection status, and workspace CRUD operations.
 
 **State**:
+
 ```typescript
 interface WorkspaceState {
   workspaces: Workspace[];
@@ -26,6 +27,7 @@ interface WorkspaceState {
 ```
 
 **Actions**:
+
 - `loadWorkspaces()` - Load all workspaces from backend
 - `createWorkspace(name, dbPath)` - Create new workspace and connect
 - `switchWorkspace(id)` - Switch to different workspace
@@ -35,6 +37,7 @@ interface WorkspaceState {
 - `clearError()` - Clear error state
 
 **Features**:
+
 - Automatic active workspace selection (most recently accessed)
 - Connection status tracking (connected/disconnected/connecting)
 - Workspace list management with automatic updates
@@ -42,6 +45,7 @@ interface WorkspaceState {
 - Optimistic updates with rollback on error
 
 **Backend Commands Used**:
+
 - `list_workspaces_command` - Get all workspaces
 - `create_workspace_command` - Create new workspace
 - `switch_workspace_command` - Switch active workspace
@@ -58,6 +62,7 @@ interface WorkspaceState {
 **Purpose**: Manage schema metadata, table selection, search, and filtering.
 
 **State**:
+
 ```typescript
 interface SchemaState {
   // Schema data
@@ -75,6 +80,7 @@ interface SchemaState {
 ```
 
 **Actions**:
+
 - `loadSchema(workspaceId)` - Load schema metadata for workspace
 - `selectTable(tableName)` - Select table and load details
 - `clearSelection()` - Clear table selection
@@ -87,6 +93,7 @@ interface SchemaState {
 - `clearError()` - Clear error state
 
 **Features**:
+
 - Schema snapshot caching
 - Table details lazy loading
 - Search and filter state management
@@ -95,6 +102,7 @@ interface SchemaState {
 - Filter synchronization with search query
 
 **Backend Commands Used**:
+
 - `get_schema_metadata_command` - Get schema snapshot
 - `get_table_details_command` - Get detailed table information
 
@@ -107,6 +115,7 @@ interface SchemaState {
 **Purpose**: Manage AI-generated explanations, annotations, and explanation cache.
 
 **State**:
+
 ```typescript
 interface ExplanationState {
   // Cached explanations
@@ -116,7 +125,12 @@ interface ExplanationState {
   queryExplanations: Map<string, QueryExplanation>;
 
   // Current explanation being viewed
-  currentExplanation: TableExplanation | ColumnExplanation | RelationshipExplanation | QueryExplanation | null;
+  currentExplanation:
+    | TableExplanation
+    | ColumnExplanation
+    | RelationshipExplanation
+    | QueryExplanation
+    | null;
   currentExplanationType: "table" | "column" | "relationship" | "query" | null;
 
   // Annotations
@@ -129,6 +143,7 @@ interface ExplanationState {
 ```
 
 **Actions**:
+
 - `explainTable(workspaceId, tableName)` - Get/generate table explanation
 - `explainColumn(workspaceId, tableName, columnName)` - Get/generate column explanation
 - `explainRelationship(workspaceId, relationshipId)` - Get/generate relationship explanation
@@ -140,6 +155,7 @@ interface ExplanationState {
 - `clearError()` - Clear error state
 
 **Features**:
+
 - Multi-level explanation caching (table, column, relationship, query)
 - Cache-first strategy (check cache before backend call)
 - Current explanation tracking for UI display
@@ -150,6 +166,7 @@ interface ExplanationState {
 - Normalized query cache keys (trimmed, lowercase)
 
 **Backend Commands Used**:
+
 - `explain_table_command` - Generate table explanation
 - `explain_column_command` - Generate column explanation
 - `explain_relationship_command` - Generate relationship explanation
@@ -163,7 +180,9 @@ interface ExplanationState {
 ## Design Patterns
 
 ### 1. Zustand Store Pattern
+
 All stores follow the same structure:
+
 ```typescript
 export const useStore = create<State>((set, get) => ({
   // Initial state
@@ -176,9 +195,9 @@ export const useStore = create<State>((set, get) => ({
       const result = await invoke("command");
       set({ data: result, isLoading: false });
     } catch (error) {
-      set({ 
+      set({
         error: error instanceof Error ? error.message : String(error),
-        isLoading: false 
+        isLoading: false,
       });
       throw error;
     }
@@ -187,7 +206,9 @@ export const useStore = create<State>((set, get) => ({
 ```
 
 ### 2. Cache-First Strategy
+
 Explanation store checks cache before making backend calls:
+
 ```typescript
 const cached = get().cache.get(key);
 if (cached) {
@@ -198,7 +219,9 @@ if (cached) {
 ```
 
 ### 3. Optimistic Updates
+
 Workspace store updates UI immediately, then syncs with backend:
+
 ```typescript
 set((state) => ({
   workspaces: [newWorkspace, ...state.workspaces],
@@ -207,7 +230,9 @@ set((state) => ({
 ```
 
 ### 4. Error Handling
+
 Consistent error handling across all stores:
+
 - Set loading state before async operations
 - Clear error state on new operations
 - Convert errors to user-friendly strings
@@ -215,7 +240,9 @@ Consistent error handling across all stores:
 - Provide `clearError()` action for dismissing errors
 
 ### 5. Immutable Updates
+
 All state updates use immutable patterns:
+
 ```typescript
 // Map updates
 const newCache = new Map(state.cache);
@@ -228,8 +255,8 @@ newSet.add(item);
 return { set: newSet };
 
 // Array updates
-return { 
-  items: [...state.items, newItem] 
+return {
+  items: [...state.items, newItem],
 };
 ```
 
@@ -238,6 +265,7 @@ return {
 ## State Flow Examples
 
 ### Workspace Creation Flow
+
 ```
 User clicks "Create Workspace"
   ↓
@@ -257,6 +285,7 @@ UI updates automatically (Zustand subscription)
 ```
 
 ### Explanation Request Flow
+
 ```
 User clicks "Explain Table"
   ↓
@@ -276,6 +305,7 @@ UI displays explanation
 ```
 
 ### Schema Search Flow
+
 ```
 User types in search box
   ↓
@@ -293,31 +323,39 @@ UI re-renders with filtered results
 ## Performance Optimizations
 
 ### 1. Map-Based Caching
+
 Using `Map` instead of objects for O(1) lookups:
+
 ```typescript
-tableExplanations: Map<string, TableExplanation>
+tableExplanations: Map<string, TableExplanation>;
 ```
 
 ### 2. Set for Expansion State
+
 Using `Set` for efficient expansion tracking:
+
 ```typescript
-expandedTables: Set<string>
+expandedTables: Set<string>;
 ```
 
 ### 3. Selective Re-renders
+
 Zustand only re-renders components that use changed state:
+
 ```typescript
-const workspaces = useWorkspaceStore(state => state.workspaces);
+const workspaces = useWorkspaceStore((state) => state.workspaces);
 // Only re-renders when workspaces change
 ```
 
 ### 4. Lazy Loading
+
 Table details loaded only when selected:
+
 ```typescript
 selectTable: async (tableName) => {
   const details = await invoke("get_table_details_command", { tableName });
   set({ selectedTableDetails: details });
-}
+};
 ```
 
 ---
@@ -325,12 +363,14 @@ selectTable: async (tableName) => {
 ## Type Safety
 
 All stores use TypeScript interfaces for:
+
 - State shape
 - Action parameters
 - Backend response types
 - Error types
 
 Example:
+
 ```typescript
 interface WorkspaceState {
   workspaces: Workspace[];
@@ -345,12 +385,14 @@ interface WorkspaceState {
 ## Integration with Components
 
 ### Using Workspace Store
+
 ```typescript
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 function Component() {
-  const { workspaces, activeWorkspaceId, createWorkspace } = useWorkspaceStore();
-  
+  const { workspaces, activeWorkspaceId, createWorkspace } =
+    useWorkspaceStore();
+
   const handleCreate = async () => {
     await createWorkspace("My DB", "/path/to/db.sqlite");
   };
@@ -358,12 +400,13 @@ function Component() {
 ```
 
 ### Using Schema Store
+
 ```typescript
 import { useSchemaStore } from "@/stores/schema-store";
 
 function Component() {
   const { schema, selectTable, setSearchQuery } = useSchemaStore();
-  
+
   const handleSearch = (query: string) => {
     setSearchQuery(query);
   };
@@ -371,12 +414,13 @@ function Component() {
 ```
 
 ### Using Explanation Store
+
 ```typescript
 import { useExplanationStore } from "@/stores/explanationStore";
 
 function Component() {
   const { currentExplanation, explainTable } = useExplanationStore();
-  
+
   const handleExplain = async (tableName: string) => {
     await explainTable(workspaceId, tableName);
   };
@@ -390,6 +434,7 @@ function Component() {
 The following Tauri commands must be implemented in Phase 4:
 
 ### Workspace Commands (Phase 4.1)
+
 - `list_workspaces_command`
 - `create_workspace_command`
 - `switch_workspace_command`
@@ -398,16 +443,19 @@ The following Tauri commands must be implemented in Phase 4:
 - `disconnect_workspace_command`
 
 ### Schema Commands (Phase 4.2)
+
 - `get_schema_metadata_command`
 - `get_table_details_command`
 
 ### Explanation Commands (Phase 4.3)
+
 - `explain_table_command`
 - `explain_column_command`
 - `explain_relationship_command`
 - `explain_query_command`
 
 ### Knowledge Commands (Phase 4.5)
+
 - `save_annotation_command`
 - `get_annotations_command`
 - `clear_cache_command`
@@ -417,6 +465,7 @@ The following Tauri commands must be implemented in Phase 4:
 ## Testing Considerations
 
 ### Unit Tests (Future)
+
 - Test state updates for each action
 - Test cache hit/miss scenarios
 - Test error handling
@@ -424,6 +473,7 @@ The following Tauri commands must be implemented in Phase 4:
 - Test Map/Set operations
 
 ### Integration Tests (Future)
+
 - Test store interactions with backend
 - Test store interactions with components
 - Test concurrent operations
@@ -434,6 +484,7 @@ The following Tauri commands must be implemented in Phase 4:
 ## Future Enhancements
 
 ### Potential Improvements (Post-MVP)
+
 - Persist state to localStorage
 - Add undo/redo functionality
 - Implement optimistic UI updates with rollback

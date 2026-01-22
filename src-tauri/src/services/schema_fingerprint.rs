@@ -3,11 +3,11 @@
 //! This module provides cryptographic fingerprinting of database schemas
 //! for change detection and cache invalidation.
 
-use std::collections::HashMap;
-use sha2::{Sha256, Digest};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 
-use crate::services::schema_snapshot::{SchemaSnapshot, EnrichedTableMetadata};
+use crate::services::schema_snapshot::{EnrichedTableMetadata, SchemaSnapshot};
 
 /// A cryptographic fingerprint of a database schema.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -123,10 +123,7 @@ impl FingerprintService {
     }
 
     /// Get list of tables that have changed between two fingerprints.
-    pub fn get_changed_tables(
-        old: &SchemaFingerprint,
-        new: &SchemaFingerprint,
-    ) -> Vec<String> {
+    pub fn get_changed_tables(old: &SchemaFingerprint, new: &SchemaFingerprint) -> Vec<String> {
         let mut changed = Vec::new();
 
         // Check for modified tables
@@ -153,10 +150,7 @@ impl FingerprintService {
     }
 
     /// Get list of added tables.
-    pub fn get_added_tables(
-        old: &SchemaFingerprint,
-        new: &SchemaFingerprint,
-    ) -> Vec<String> {
+    pub fn get_added_tables(old: &SchemaFingerprint, new: &SchemaFingerprint) -> Vec<String> {
         let mut added = Vec::new();
 
         for table_name in new.table_hashes.keys() {
@@ -170,10 +164,7 @@ impl FingerprintService {
     }
 
     /// Get list of removed tables.
-    pub fn get_removed_tables(
-        old: &SchemaFingerprint,
-        new: &SchemaFingerprint,
-    ) -> Vec<String> {
+    pub fn get_removed_tables(old: &SchemaFingerprint, new: &SchemaFingerprint) -> Vec<String> {
         let mut removed = Vec::new();
 
         for table_name in old.table_hashes.keys() {
@@ -187,10 +178,7 @@ impl FingerprintService {
     }
 
     /// Get list of modified tables (excluding added/removed).
-    pub fn get_modified_tables(
-        old: &SchemaFingerprint,
-        new: &SchemaFingerprint,
-    ) -> Vec<String> {
+    pub fn get_modified_tables(old: &SchemaFingerprint, new: &SchemaFingerprint) -> Vec<String> {
         let mut modified = Vec::new();
 
         for (table_name, new_hash) in &new.table_hashes {
@@ -292,6 +280,9 @@ mod tests {
         // Note: This will be different because ordinal_position changes
         // In a real scenario, we might want to ignore ordinal position
         // For now, this test documents the current behavior
-        assert_ne!(hash1, hash2, "Column order affects fingerprint (includes ordinal position)");
+        assert_ne!(
+            hash1, hash2,
+            "Column order affects fingerprint (includes ordinal position)"
+        );
     }
 }

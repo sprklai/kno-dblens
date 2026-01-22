@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::ai::prompts::schema::{ExplainColumnPrompt, ExplainTablePrompt, IdentifyPatternsPrompt};
 use crate::ai::prompts::PromptTemplate;
+use crate::ai::prompts::schema::{ExplainColumnPrompt, ExplainTablePrompt, IdentifyPatternsPrompt};
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
 use crate::database::error::DbError;
@@ -145,7 +145,8 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
         // Stage 1: Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(InterpretationResult {
                         explanation: cached.explanation,
@@ -223,7 +224,8 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(InterpretationResult {
                         explanation: cached.explanation,
@@ -298,7 +300,8 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(InterpretationResult {
                         explanation: cached.explanation,

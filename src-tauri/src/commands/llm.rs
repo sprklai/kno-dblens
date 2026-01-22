@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
-use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::ai::provider::LLMProvider;
+use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::settings::SettingsUpdate;
 use crate::database::{DbError, DbPool};
@@ -52,9 +52,9 @@ pub fn configure_llm_provider_command(
 #[tauri::command]
 pub async fn test_llm_provider_command(config: LLMProviderConfig) -> Result<TestResult, String> {
     // Create a temporary provider instance
-    let provider_config = VercelAIGatewayConfig::new(&config.api_key)
-        .with_default_model(&config.model);
-    
+    let provider_config =
+        VercelAIGatewayConfig::new(&config.api_key).with_default_model(&config.model);
+
     let provider = VercelAIGatewayProvider::new(provider_config)
         .map_err(|e| format!("Failed to create provider: {}", e))?;
 
@@ -78,13 +78,11 @@ pub async fn test_llm_provider_command(config: LLMProviderConfig) -> Result<Test
                 model: None,
             })
         }
-        Err(DbError::Provider(msg)) if msg.contains("404") => {
-            Ok(TestResult {
-                success: false,
-                message: format!("Model '{}' not found or not accessible.", config.model),
-                model: None,
-            })
-        }
+        Err(DbError::Provider(msg)) if msg.contains("404") => Ok(TestResult {
+            success: false,
+            message: format!("Model '{}' not found or not accessible.", config.model),
+            model: None,
+        }),
         Err(e) => Ok(TestResult {
             success: false,
             message: format!("Connection failed: {}", e),

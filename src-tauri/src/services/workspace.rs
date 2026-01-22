@@ -3,12 +3,14 @@ use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::database::DbPool;
 use crate::database::config::ConnectionConfig;
 use crate::database::error::DbError;
 use crate::database::metadata::DatabaseType;
-use crate::database::models::workspace::{NewSchemaSnapshotRecord, NewWorkspace, SchemaSnapshotRecord};
+use crate::database::models::workspace::{
+    NewSchemaSnapshotRecord, NewWorkspace, SchemaSnapshotRecord,
+};
 use crate::database::schema::{schema_snapshots, workspaces};
-use crate::database::DbPool;
 use crate::services::schema_fingerprint::SchemaFingerprint;
 use crate::services::schema_snapshot::SchemaSnapshot;
 
@@ -90,8 +92,10 @@ impl WorkspaceManager {
                 let database_type = DatabaseType::from_str(&record.database_type)
                     .map_err(|e| DbError::Serialization(format!("Invalid database type: {}", e)))?;
 
-                let connection_config: ConnectionConfig = serde_json::from_str(&record.connection_config)
-                    .map_err(|e| DbError::Serialization(format!("Failed to deserialize config: {}", e)))?;
+                let connection_config: ConnectionConfig =
+                    serde_json::from_str(&record.connection_config).map_err(|e| {
+                        DbError::Serialization(format!("Failed to deserialize config: {}", e))
+                    })?;
 
                 Ok(Workspace {
                     id: record.id,
@@ -109,15 +113,16 @@ impl WorkspaceManager {
     pub fn get_workspace(&self, workspace_id: &str) -> Result<Workspace, DbError> {
         let mut conn = self.db_pool.get()?;
 
-        let record: crate::database::models::workspace::Workspace = workspaces::table
-            .find(workspace_id)
-            .first(&mut conn)?;
+        let record: crate::database::models::workspace::Workspace =
+            workspaces::table.find(workspace_id).first(&mut conn)?;
 
         let database_type = DatabaseType::from_str(&record.database_type)
             .map_err(|e| DbError::Serialization(format!("Invalid database type: {}", e)))?;
 
         let connection_config: ConnectionConfig = serde_json::from_str(&record.connection_config)
-            .map_err(|e| DbError::Serialization(format!("Failed to deserialize config: {}", e)))?;
+            .map_err(|e| {
+            DbError::Serialization(format!("Failed to deserialize config: {}", e))
+        })?;
 
         Ok(Workspace {
             id: record.id,
@@ -145,8 +150,7 @@ impl WorkspaceManager {
     pub fn delete_workspace(&self, workspace_id: &str) -> Result<(), DbError> {
         let mut conn = self.db_pool.get()?;
 
-        diesel::delete(workspaces::table.find(workspace_id))
-            .execute(&mut conn)?;
+        diesel::delete(workspaces::table.find(workspace_id)).execute(&mut conn)?;
 
         Ok(())
     }
@@ -196,10 +200,15 @@ impl WorkspaceManager {
         match record {
             Some(record) => {
                 let snapshot: SchemaSnapshot = serde_json::from_str(&record.snapshot_data)
-                    .map_err(|e| DbError::Serialization(format!("Failed to deserialize snapshot: {}", e)))?;
+                    .map_err(|e| {
+                        DbError::Serialization(format!("Failed to deserialize snapshot: {}", e))
+                    })?;
 
                 // Reconstruct fingerprint from snapshot
-                let fingerprint = crate::services::schema_fingerprint::FingerprintService::compute_fingerprint(&snapshot);
+                let fingerprint =
+                    crate::services::schema_fingerprint::FingerprintService::compute_fingerprint(
+                        &snapshot,
+                    );
 
                 Ok(Some((snapshot, fingerprint)))
             }
@@ -272,7 +281,9 @@ mod tests {
             .create_workspace("Workspace 2".to_string(), config2)
             .expect("Failed to create workspace 2");
 
-        let workspaces = manager.list_workspaces().expect("Failed to list workspaces");
+        let workspaces = manager
+            .list_workspaces()
+            .expect("Failed to list workspaces");
         assert_eq!(workspaces.len(), 2);
     }
 
@@ -294,7 +305,9 @@ mod tests {
             .delete_workspace(&workspace.id)
             .expect("Failed to delete workspace");
 
-        let workspaces = manager.list_workspaces().expect("Failed to list workspaces");
+        let workspaces = manager
+            .list_workspaces()
+            .expect("Failed to list workspaces");
         assert_eq!(workspaces.len(), 0);
     }
 }

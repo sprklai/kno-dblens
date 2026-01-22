@@ -1,15 +1,16 @@
-import { useState, useCallback, useEffect } from 'react';
-import CodeMirror from '@uiw/react-codemirror';
-import { sql, SQLite } from '@codemirror/lang-sql';
-import { EditorView } from '@codemirror/view';
-import { Button } from '@/components/ui/button';
-import { Play, History, AlertCircle } from 'lucide-react';
+import { sql, SQLite } from "@codemirror/lang-sql";
+import { EditorView } from "@codemirror/view";
+import CodeMirror from "@uiw/react-codemirror";
+import { Play, History, AlertCircle } from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
+
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu";
 
 interface QueryInputProps {
   value: string;
@@ -41,19 +42,27 @@ export function QueryInput({
 
   const validateQuery = useCallback((query: string): boolean => {
     if (!query.trim()) {
-      setValidationError('Query cannot be empty');
+      setValidationError("Query cannot be empty");
       return false;
     }
 
     const trimmedQuery = query.trim().toLowerCase();
-    
-    const writeOperations = ['insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate'];
-    const hasWriteOperation = writeOperations.some(op => 
-      trimmedQuery.startsWith(op) || trimmedQuery.includes(` ${op} `)
+
+    const writeOperations = [
+      "insert",
+      "update",
+      "delete",
+      "drop",
+      "create",
+      "alter",
+      "truncate",
+    ];
+    const hasWriteOperation = writeOperations.some(
+      (op) => trimmedQuery.startsWith(op) || trimmedQuery.includes(` ${op} `)
     );
 
     if (hasWriteOperation) {
-      setValidationError('Only SELECT queries are allowed (read-only mode)');
+      setValidationError("Only SELECT queries are allowed (read-only mode)");
       return false;
     }
 
@@ -81,10 +90,13 @@ export function QueryInput({
   const extensions = [
     sql({
       dialect: SQLite,
-      schema: schema?.tables.reduce((acc, table) => {
-        acc[table.name] = table.columns.map(col => col.name);
-        return acc;
-      }, {} as Record<string, string[]>),
+      schema: schema?.tables.reduce(
+        (acc, table) => {
+          acc[table.name] = table.columns.map((col) => col.name);
+          return acc;
+        },
+        {} as Record<string, string[]>
+      ),
     }),
     EditorView.lineWrapping,
   ];
@@ -102,14 +114,19 @@ export function QueryInput({
                   History
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-96 max-h-96 overflow-y-auto">
+              <DropdownMenuContent
+                align="end"
+                className="w-96 max-h-96 overflow-y-auto"
+              >
                 {queryHistory.map((query, index) => (
                   <DropdownMenuItem
                     key={index}
                     onClick={() => handleHistorySelect(query)}
                     className="font-mono text-xs whitespace-pre-wrap"
                   >
-                    {query.length > 100 ? `${query.substring(0, 100)}...` : query}
+                    {query.length > 100
+                      ? `${query.substring(0, 100)}...`
+                      : query}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -166,8 +183,16 @@ export function QueryInput({
       )}
 
       <div className="text-xs text-gray-500">
-        <p>Enter a SELECT query to analyze. Write operations are not allowed.</p>
-        <p className="mt-1">Press <kbd className="px-1 py-0.5 bg-gray-100 border rounded">Ctrl+Space</kbd> for autocomplete.</p>
+        <p>
+          Enter a SELECT query to analyze. Write operations are not allowed.
+        </p>
+        <p className="mt-1">
+          Press{" "}
+          <kbd className="px-1 py-0.5 bg-gray-100 border rounded">
+            Ctrl+Space
+          </kbd>{" "}
+          for autocomplete.
+        </p>
       </div>
     </div>
   );

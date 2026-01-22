@@ -269,9 +269,13 @@ impl VercelAIGatewayProvider {
 
         match provider {
             "anthropic" => {
-                if model_name.contains("claude-3-5-sonnet") || model_name.contains("claude-sonnet-4.5") {
+                if model_name.contains("claude-3-5-sonnet")
+                    || model_name.contains("claude-sonnet-4.5")
+                {
                     200_000
-                } else if model_name.contains("claude-3-5-haiku") || model_name.contains("claude-haiku-4.5") {
+                } else if model_name.contains("claude-3-5-haiku")
+                    || model_name.contains("claude-haiku-4.5")
+                {
                     200_000
                 } else if model_name.contains("claude-opus") {
                     200_000
@@ -293,7 +297,10 @@ impl VercelAIGatewayProvider {
                 }
             }
             "google" => {
-                if model_name.contains("gemini-1.5") || model_name.contains("gemini-2") || model_name.contains("gemini-3") {
+                if model_name.contains("gemini-1.5")
+                    || model_name.contains("gemini-2")
+                    || model_name.contains("gemini-3")
+                {
                     1_000_000 // Gemini 1.5+ has massive context
                 } else {
                     32_768
@@ -320,9 +327,10 @@ impl LLMProvider for VercelAIGatewayProvider {
             })
             .await?;
 
-        let api_response: ChatCompletionResponse = response.json().await.map_err(|e| {
-            DbError::Provider(format!("Failed to parse API response: {}", e))
-        })?;
+        let api_response: ChatCompletionResponse = response
+            .json()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to parse API response: {}", e)))?;
 
         // Extract the first choice
         let choice = api_response

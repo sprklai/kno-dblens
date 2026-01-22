@@ -15,8 +15,8 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::ai::prompts::query::{CompareQueriesPrompt, ExplainQueryPrompt, OptimizeQueryPrompt};
 use crate::ai::prompts::PromptTemplate;
+use crate::ai::prompts::query::{CompareQueriesPrompt, ExplainQueryPrompt, OptimizeQueryPrompt};
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
 use crate::database::error::DbError;
@@ -306,7 +306,8 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
         // Check cache
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
-                if let Some(cached) = store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
                 {
                     return Ok(QueryExplanation {
                         sql: sql.to_string(),
@@ -386,12 +387,8 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
         let structural_diff = self.compute_structural_diff(&structure1, &structure2);
 
         // Generate comparison using LLM
-        let prompt = CompareQueriesPrompt::new(
-            query1.to_string(),
-            query2.to_string(),
-            label1,
-            label2,
-        );
+        let prompt =
+            CompareQueriesPrompt::new(query1.to_string(), query2.to_string(), label1, label2);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)
@@ -545,7 +542,10 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
         let mut has_aggregations = false;
         let mut has_subqueries = false;
 
-        let has_order_by = query.order_by.as_ref().map_or(false, |o| !o.exprs.is_empty());
+        let has_order_by = query
+            .order_by
+            .as_ref()
+            .map_or(false, |o| !o.exprs.is_empty());
         let has_limit = query.limit.is_some();
 
         if let SetExpr::Select(select) = query.body.as_ref() {
@@ -643,7 +643,9 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
             TableFactor::Derived { .. } => {
                 *has_subqueries = true;
             }
-            TableFactor::NestedJoin { table_with_joins, .. } => {
+            TableFactor::NestedJoin {
+                table_with_joins, ..
+            } => {
                 let mut nested_joins = Vec::new();
                 self.extract_tables_from_table_with_joins(
                     table_with_joins,
@@ -682,7 +684,11 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
         match constraint {
             JoinConstraint::On(expr) => Some(format!("{}", expr)),
             JoinConstraint::Using(cols) => {
-                let cols_str = cols.iter().map(|c| c.value.clone()).collect::<Vec<_>>().join(", ");
+                let cols_str = cols
+                    .iter()
+                    .map(|c| c.value.clone())
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 Some(format!("USING ({})", cols_str))
             }
             _ => None,
@@ -917,7 +923,8 @@ mod tests {
         let provider = Arc::new(MockLLMProvider::new(vec![]));
         let agent = QueryExplanationAgent::new(provider);
 
-        let sql = "SELECT COUNT(*) as total, status FROM orders GROUP BY status ORDER BY total DESC";
+        let sql =
+            "SELECT COUNT(*) as total, status FROM orders GROUP BY status ORDER BY total DESC";
         let structure = agent.parse_query(sql).unwrap();
 
         assert_eq!(structure.query_type, QueryType::Select);
@@ -942,8 +949,7 @@ mod tests {
         let provider = Arc::new(MockLLMProvider::new(vec![]));
         let agent = QueryExplanationAgent::new(provider);
 
-        let sql =
-            "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 100)";
+        let sql = "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 100)";
         let structure = agent.parse_query(sql).unwrap();
 
         assert!(structure.has_subqueries);
@@ -1052,7 +1058,12 @@ mod tests {
         let agent = QueryExplanationAgent::new(provider);
 
         let result = agent
-            .explain_query("SELECT * FROM users", None, "test_workspace", "fingerprint123")
+            .explain_query(
+                "SELECT * FROM users",
+                None,
+                "test_workspace",
+                "fingerprint123",
+            )
             .await
             .unwrap();
 
@@ -1100,10 +1111,7 @@ mod tests {
         let agent = QueryExplanationAgent::new(provider);
 
         let result = agent
-            .suggest_optimizations(
-                "SELECT * FROM users WHERE email LIKE '%@example.com'",
-                None,
-            )
+            .suggest_optimizations("SELECT * FROM users WHERE email LIKE '%@example.com'", None)
             .await
             .unwrap();
 

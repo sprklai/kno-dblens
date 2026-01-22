@@ -1,6 +1,6 @@
 import { Outlet, createRootRoute } from "@tanstack/react-router";
-import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 import { Settings } from "lucide-react";
+import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 
 import { ConnectionStatus } from "@/components/ConnectionStatus";
 import { SettingsDialog } from "@/components/SettingsDialog";
@@ -76,7 +76,9 @@ function WorkspaceHeader() {
 
 function RootLayout() {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
 
   return (
     <div className="flex h-screen overflow-hidden">

@@ -1,5 +1,9 @@
-import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useState, useEffect } from "react";
+
+import { CacheManagement } from "@/components/settings/CacheManagement";
+import { PrivacySettings } from "@/components/settings/PrivacySettings";
+import { VercelAISettings } from "@/components/settings/VercelAISettings";
 import {
   Dialog,
   DialogContent,
@@ -8,9 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VercelAISettings } from "@/components/settings/VercelAISettings";
-import { PrivacySettings } from "@/components/settings/PrivacySettings";
-import { CacheManagement } from "@/components/settings/CacheManagement";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -63,7 +64,9 @@ export function SettingsDialog({
       const appSettings = await invoke<AppSettings>("get_app_settings");
       if (appSettings) {
         setUseCloudLLM(appSettings.use_cloud_llm ?? true);
-        setExplanationVerbosity(appSettings.explanation_verbosity || "balanced");
+        setExplanationVerbosity(
+          appSettings.explanation_verbosity || "balanced"
+        );
       }
     } catch (error) {
       console.error("Failed to load app settings:", error);

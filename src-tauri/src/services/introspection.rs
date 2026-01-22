@@ -54,7 +54,7 @@ impl IntrospectionService {
     /// Analyze the entire schema and produce an enriched snapshot.
     pub async fn analyze_schema(&self) -> DbResult<SchemaSnapshot> {
         let database_type = self.provider.provider_type();
-        
+
         // Get base metadata
         let tables = self.provider.get_tables().await?;
         let mut all_relationships = self.provider.get_relationships().await?;
@@ -111,7 +111,7 @@ impl IntrospectionService {
         for column in columns {
             let semantic_type = self.infer_column_semantic_type(&column, &fk_columns);
             let is_foreign_key = fk_columns.contains(&column.name);
-            
+
             let column_stats = self
                 .provider
                 .get_column_stats(&table.name, &column.name)
@@ -161,7 +161,11 @@ impl IntrospectionService {
         if name_lower == "created_at" || name_lower == "createdat" || name_lower == "created_date" {
             return ColumnSemanticType::CreatedTimestamp;
         }
-        if name_lower == "updated_at" || name_lower == "updatedat" || name_lower == "updated_date" || name_lower == "modified_at" {
+        if name_lower == "updated_at"
+            || name_lower == "updatedat"
+            || name_lower == "updated_date"
+            || name_lower == "modified_at"
+        {
             return ColumnSemanticType::UpdatedTimestamp;
         }
         if name_lower == "deleted_at" || name_lower == "deletedat" || name_lower == "deleted_date" {
@@ -178,7 +182,10 @@ impl IntrospectionService {
 
         // User tracking
         if name_lower.ends_with("_by") || name_lower.ends_with("_user_id") {
-            if name_lower.contains("created") || name_lower.contains("updated") || name_lower.contains("deleted") {
+            if name_lower.contains("created")
+                || name_lower.contains("updated")
+                || name_lower.contains("deleted")
+            {
                 return ColumnSemanticType::UserTracking;
             }
         }
@@ -235,8 +242,12 @@ impl IntrospectionService {
                     return TableRole::Configuration;
                 }
                 // Check for key/value pattern
-                let has_key_column = columns.iter().any(|c| c.metadata.name.to_lowercase() == "key");
-                let has_value_column = columns.iter().any(|c| c.metadata.name.to_lowercase() == "value");
+                let has_key_column = columns
+                    .iter()
+                    .any(|c| c.metadata.name.to_lowercase() == "key");
+                let has_value_column = columns
+                    .iter()
+                    .any(|c| c.metadata.name.to_lowercase() == "value");
                 if has_key_column && has_value_column {
                     return TableRole::Configuration;
                 }
@@ -275,14 +286,15 @@ impl IntrospectionService {
                 let col_name = &column.metadata.name;
                 if col_name.ends_with("_id") {
                     let potential_table_name = &col_name[..col_name.len() - 3]; // Remove "_id"
-                    
+
                     // Try to find matching table (try both singular and plural forms)
                     let target_table = self.find_matching_table(&table_map, potential_table_name);
 
                     if let Some(target) = target_table {
                         // Verify target has a primary key column named "id"
                         let has_id_pk = target.columns.iter().any(|c| {
-                            c.metadata.name == "id" && c.semantic_type == ColumnSemanticType::PrimaryKey
+                            c.metadata.name == "id"
+                                && c.semantic_type == ColumnSemanticType::PrimaryKey
                         });
 
                         if has_id_pk {

@@ -15,6 +15,7 @@ Phase 3.4 implements the Query Understanding interface, providing users with too
 **Purpose**: SQL query editor with syntax highlighting, autocomplete, and validation.
 
 **Features**:
+
 - CodeMirror integration for SQL editing
 - SQLite syntax highlighting
 - Autocomplete for table and column names
@@ -24,6 +25,7 @@ Phase 3.4 implements the Query Understanding interface, providing users with too
 - Real-time validation feedback
 
 **Props**:
+
 ```typescript
 interface QueryInputProps {
   value: string;
@@ -43,6 +45,7 @@ interface QueryInputProps {
 ```
 
 **Key Implementation Details**:
+
 - Uses `@uiw/react-codemirror` wrapper for CodeMirror 6
 - SQLite dialect configuration for accurate syntax highlighting
 - Schema-aware autocomplete using table and column metadata
@@ -50,6 +53,7 @@ interface QueryInputProps {
 - Keyboard shortcut support (Ctrl+Space for autocomplete)
 
 **Validation Rules**:
+
 - Query cannot be empty
 - Only SELECT queries allowed
 - Rejects: INSERT, UPDATE, DELETE, DROP, CREATE, ALTER, TRUNCATE
@@ -63,6 +67,7 @@ interface QueryInputProps {
 **Purpose**: Visual breakdown of query structure components.
 
 **Features**:
+
 - Tables list with visual highlighting
 - Joins display with type and conditions
 - Filters (WHERE clauses) breakdown
@@ -72,6 +77,7 @@ interface QueryInputProps {
 - LIMIT/OFFSET pagination info
 
 **Props**:
+
 ```typescript
 interface QueryStructureProps {
   structure: {
@@ -94,7 +100,7 @@ interface QueryStructureProps {
     groupBy?: string[];
     orderBy?: Array<{
       column: string;
-      direction: 'ASC' | 'DESC';
+      direction: "ASC" | "DESC";
     }>;
     limit?: number;
     offset?: number;
@@ -103,6 +109,7 @@ interface QueryStructureProps {
 ```
 
 **Visual Design**:
+
 - Color-coded sections for different query components
 - Tables: Blue background
 - Joins: Purple background
@@ -120,6 +127,7 @@ interface QueryStructureProps {
 **Purpose**: Display comprehensive query analysis with structure and semantic explanation.
 
 **Features**:
+
 - Tabbed interface (Query Structure / Explanation)
 - Query structure visualization
 - Semantic explanation with markdown support
@@ -130,6 +138,7 @@ interface QueryStructureProps {
 - Loading and error states
 
 **Props**:
+
 ```typescript
 interface QueryExplanationViewProps {
   explanation: QueryExplanation | null;
@@ -140,7 +149,9 @@ interface QueryExplanationViewProps {
 
 interface QueryExplanation {
   query: string;
-  structure: { /* QueryStructure props */ };
+  structure: {
+    /* QueryStructure props */
+  };
   semanticExplanation: string;
   expectedBehavior: string;
   evidence?: Array<{
@@ -153,12 +164,14 @@ interface QueryExplanation {
 ```
 
 **UI States**:
+
 1. **Empty State**: Prompt to enter query and explain
 2. **Loading State**: Spinner with "Analyzing query..." message
 3. **Error State**: Error message with retry option
 4. **Success State**: Tabbed view with structure and explanation
 
 **Tabs**:
+
 - **Query Structure**: Uses QueryStructure component
 - **Explanation**: Shows semantic explanation, confidence, evidence, and expected behavior
 
@@ -171,6 +184,7 @@ interface QueryExplanation {
 **Purpose**: Side-by-side query comparison with structural and semantic diffs.
 
 **Features**:
+
 - Dual CodeMirror editors for two queries
 - "Compare Queries" action button
 - Structural diff visualization
@@ -180,6 +194,7 @@ interface QueryExplanation {
 - Color-coded additions/removals
 
 **Props**:
+
 ```typescript
 interface QueryComparisonViewProps {
   query1: string;
@@ -190,7 +205,9 @@ interface QueryComparisonViewProps {
   comparison: QueryComparison | null;
   isLoading?: boolean;
   error?: string | null;
-  schema?: { /* Schema metadata */ };
+  schema?: {
+    /* Schema metadata */
+  };
 }
 
 interface QueryComparison {
@@ -213,11 +230,13 @@ interface QueryComparison {
 ```
 
 **Diff Visualization**:
+
 - **Removed items**: Red background with "−" indicator
 - **Added items**: Green background with "+" indicator
 - **Changed items**: Yellow background with "⚠" indicator
 
 **Comparison Views**:
+
 - **Structural Differences**: Tables, joins, filters, aggregations, ordering
 - **Semantic Differences**: AI-generated explanation of intent changes
 
@@ -283,15 +302,15 @@ This should be fetched from the workspace's schema snapshot.
 ### QueryInput
 
 ```tsx
-import { QueryInput } from '@/components/QueryInput';
+import { QueryInput } from "@/components/QueryInput";
 
 function MyComponent() {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [history, setHistory] = useState<string[]>([]);
 
   const handleExplain = async (sql: string) => {
     // Call backend to explain query
-    const result = await invoke('explain_query_command', {
+    const result = await invoke("explain_query_command", {
       workspaceId: currentWorkspace.id,
       sql,
     });
@@ -314,7 +333,7 @@ function MyComponent() {
 ### QueryExplanationView
 
 ```tsx
-import { QueryExplanationView } from '@/components/QueryExplanationView';
+import { QueryExplanationView } from "@/components/QueryExplanationView";
 
 function MyComponent() {
   const [explanation, setExplanation] = useState<QueryExplanation | null>(null);
@@ -323,7 +342,7 @@ function MyComponent() {
   const handleExport = () => {
     // Export explanation to markdown
     const markdown = generateMarkdown(explanation);
-    downloadFile(markdown, 'query-explanation.md');
+    downloadFile(markdown, "query-explanation.md");
   };
 
   return (
@@ -339,15 +358,15 @@ function MyComponent() {
 ### QueryComparisonView
 
 ```tsx
-import { QueryComparisonView } from '@/components/QueryComparisonView';
+import { QueryComparisonView } from "@/components/QueryComparisonView";
 
 function MyComponent() {
-  const [query1, setQuery1] = useState('');
-  const [query2, setQuery2] = useState('');
+  const [query1, setQuery1] = useState("");
+  const [query2, setQuery2] = useState("");
   const [comparison, setComparison] = useState<QueryComparison | null>(null);
 
   const handleCompare = async () => {
-    const result = await invoke('compare_queries_command', {
+    const result = await invoke("compare_queries_command", {
       workspaceId: currentWorkspace.id,
       sql1: query1,
       sql2: query2,
@@ -378,6 +397,7 @@ function MyComponent() {
 **Decision**: Use CodeMirror 6 via `@uiw/react-codemirror`
 
 **Rationale**:
+
 - Lightweight (smaller bundle size than Monaco)
 - Better React integration
 - Excellent SQL language support
@@ -389,6 +409,7 @@ function MyComponent() {
 **Decision**: Validate read-only mode on client before sending to backend
 
 **Rationale**:
+
 - Immediate feedback to user
 - Reduces unnecessary backend calls
 - Defense-in-depth (backend still validates)
@@ -399,6 +420,7 @@ function MyComponent() {
 **Decision**: Use tabs for Structure vs Explanation views
 
 **Rationale**:
+
 - Reduces cognitive load
 - Progressive disclosure
 - Allows users to focus on one aspect at a time
@@ -409,6 +431,7 @@ function MyComponent() {
 **Decision**: Use red/green/yellow color coding for diffs
 
 **Rationale**:
+
 - Industry standard (git diff, code review tools)
 - Instantly recognizable
 - Accessible with clear symbols (−/+/⚠) in addition to color

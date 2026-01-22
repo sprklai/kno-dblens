@@ -14,7 +14,9 @@ function QueryPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
   const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
   const [query, setQuery] = useState("");
   const [query1, setQuery1] = useState("");

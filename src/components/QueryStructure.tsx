@@ -1,4 +1,4 @@
-import { Table, Filter, Link, Group, ArrowUpDown } from 'lucide-react';
+import { Table, Filter, Link, Group, ArrowUpDown } from "lucide-react";
 
 interface QueryStructureProps {
   structure: {
@@ -21,7 +21,7 @@ interface QueryStructureProps {
     groupBy?: string[];
     orderBy?: Array<{
       column: string;
-      direction: 'ASC' | 'DESC';
+      direction: "ASC" | "DESC";
     }>;
     limit?: number;
     offset?: number;
@@ -75,7 +75,9 @@ export function QueryStructure({ structure }: QueryStructureProps) {
                   {join.type}
                 </div>
                 <div className="text-sm font-mono">{join.table}</div>
-                <div className="text-xs text-gray-600 mt-1">ON {join.condition}</div>
+                <div className="text-xs text-gray-600 mt-1">
+                  ON {join.condition}
+                </div>
               </div>
             ))}
           </div>
@@ -115,7 +117,9 @@ export function QueryStructure({ structure }: QueryStructureProps) {
                 key={index}
                 className="px-3 py-2 bg-orange-50 border border-orange-200 rounded text-sm"
               >
-                <span className="font-semibold text-orange-700">{agg.function}</span>
+                <span className="font-semibold text-orange-700">
+                  {agg.function}
+                </span>
                 <span className="mx-1">(</span>
                 <span className="font-mono">{agg.column}</span>
                 <span>)</span>

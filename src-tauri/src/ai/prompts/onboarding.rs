@@ -69,12 +69,7 @@ impl GenerateOverviewPrompt {
         let key_tables: Vec<String> = self
             .tables
             .iter()
-            .filter(|t| {
-                matches!(
-                    t.role,
-                    TableRole::Transactional | TableRole::Configuration
-                )
-            })
+            .filter(|t| matches!(t.role, TableRole::Transactional | TableRole::Configuration))
             .take(10)
             .map(|t| {
                 format!(
@@ -92,11 +87,8 @@ impl GenerateOverviewPrompt {
         // Patterns
         if !self.patterns.is_empty() {
             context.push_str("\n### Detected Patterns:\n");
-            let pattern_list: Vec<String> = self
-                .patterns
-                .iter()
-                .map(|p| format!("{:?}", p))
-                .collect();
+            let pattern_list: Vec<String> =
+                self.patterns.iter().map(|p| format!("{:?}", p)).collect();
             context.push_str(&PromptHelpers::format_list(&pattern_list));
             context.push('\n');
         }
@@ -167,10 +159,7 @@ impl IdentifyKeyEntitiesPrompt {
             let rel_count = 0; // Relationships would be counted from a service method
             let col_count = table.columns.len();
 
-            context.push_str(&format!(
-                "### `{}`\n",
-                table.metadata.name
-            ));
+            context.push_str(&format!("### `{}`\n", table.metadata.name));
             context.push_str(&format!("- **Columns**: {}\n", col_count));
             context.push_str(&format!("- **Relationships**: {}\n", rel_count));
             context.push_str(&format!("- **Role**: {:?}\n", table.role));
@@ -337,12 +326,7 @@ mod tests {
         let tables = vec![create_test_table("users"), create_test_table("posts")];
         let patterns = vec![SchemaPattern::SoftDeletes];
 
-        let prompt = GenerateOverviewPrompt::new(
-            "test_db".to_string(),
-            2,
-            tables,
-            patterns,
-        );
+        let prompt = GenerateOverviewPrompt::new("test_db".to_string(), 2, tables, patterns);
 
         let messages = prompt.render();
 

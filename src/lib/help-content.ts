@@ -3,7 +3,7 @@
  */
 
 export const HELP_CONTENT = {
-    columns: `
+  columns: `
 ### Understanding Columns
 
 **Columns** define the structure of your table data. Each column has:
@@ -20,7 +20,7 @@ export const HELP_CONTENT = {
 - Indexed columns improve query performance
   `,
 
-    relationships: `
+  relationships: `
 ### Understanding Relationships
 
 **Relationships** connect tables through foreign keys, enabling:
@@ -37,7 +37,7 @@ export const HELP_CONTENT = {
 Click on a related table to explore its structure and connections.
   `,
 
-    statistics: `
+  statistics: `
 ### Understanding Statistics
 
 **Table Statistics** provide insights into your data:
@@ -55,7 +55,7 @@ Click on a related table to explore its structure and connections.
 Use these metrics to monitor data growth and optimize queries.
   `,
 
-    tableExplanation: `
+  tableExplanation: `
 ### AI-Generated Table Explanation
 
 This explanation is generated using AI to help you understand:
@@ -71,8 +71,8 @@ This explanation is generated using AI to help you understand:
 - Common database patterns
   `,
 
-    onboarding: {
-        welcome: `
+  onboarding: {
+    welcome: `
 # Welcome to DBLens! 👋
 
 **DBLens** is your intelligent database exploration companion.
@@ -94,7 +94,7 @@ This explanation is generated using AI to help you understand:
 **Tip**: Click "Explain Table" on any table to get AI-powered insights!
     `,
 
-        schemaExplorer: `
+    schemaExplorer: `
 ### Schema Explorer Guide
 
 The **Schema Explorer** helps you navigate your database structure:
@@ -114,7 +114,7 @@ The **Schema Explorer** helps you navigate your database structure:
 - Request AI explanations for complex tables
     `,
 
-        firstConnection: `
+    firstConnection: `
 ### Your First Connection
 
 To connect to a database:
@@ -133,5 +133,5 @@ To connect to a database:
 
 **Security**: Connection details are stored locally and encrypted.
     `,
-    },
+  },
 };

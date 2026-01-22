@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Button } from "@/components/ui/button";
+import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
-import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface CacheManagementProps {
   workspaceId: string | null;
@@ -77,8 +78,14 @@ export function CacheManagement({ workspaceId }: CacheManagementProps) {
       <div className="rounded-lg border border-border bg-muted/50 p-4">
         <h3 className="mb-2 text-sm font-medium">About Caching</h3>
         <ul className="space-y-1 text-sm text-muted-foreground">
-          <li>• Explanations are cached to improve performance and reduce API costs</li>
-          <li>• Cache is automatically invalidated when schema changes are detected</li>
+          <li>
+            • Explanations are cached to improve performance and reduce API
+            costs
+          </li>
+          <li>
+            • Cache is automatically invalidated when schema changes are
+            detected
+          </li>
           <li>• Clearing cache will require regenerating all explanations</li>
           <li>• Cache is stored locally in your application database</li>
         </ul>

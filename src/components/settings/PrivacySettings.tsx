@@ -1,19 +1,24 @@
-import { Switch } from "@/components/ui/switch";
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
 import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 interface PrivacySettingsProps {
   useCloudLLM: boolean;
   explanationVerbosity: "concise" | "balanced" | "detailed";
   onUseCloudLLMChange: (enabled: boolean) => void;
-  onExplanationVerbosityChange: (verbosity: "concise" | "balanced" | "detailed") => void;
+  onExplanationVerbosityChange: (
+    verbosity: "concise" | "balanced" | "detailed"
+  ) => void;
 }
 
 const VERBOSITY_OPTIONS = [
   { value: "concise" as const, label: "Concise - Brief explanations" },
   { value: "balanced" as const, label: "Balanced - Standard detail" },
-  { value: "detailed" as const, label: "Detailed - Comprehensive explanations" },
+  {
+    value: "detailed" as const,
+    label: "Detailed - Comprehensive explanations",
+  },
 ];
 
 export function PrivacySettings({
@@ -57,9 +62,16 @@ export function PrivacySettings({
         <h3 className="mb-2 text-sm font-medium">Privacy Notice</h3>
         <ul className="space-y-1 text-sm text-muted-foreground">
           <li>• All schema metadata is stored locally on your device</li>
-          <li>• Database credentials are stored securely in your OS keychain</li>
-          <li>• When cloud AI is enabled, schema metadata is sent to the AI provider</li>
-          <li>• No telemetry or usage data is collected without your consent</li>
+          <li>
+            • Database credentials are stored securely in your OS keychain
+          </li>
+          <li>
+            • When cloud AI is enabled, schema metadata is sent to the AI
+            provider
+          </li>
+          <li>
+            • No telemetry or usage data is collected without your consent
+          </li>
           <li>• Your actual database data is never sent to external servers</li>
         </ul>
       </div>

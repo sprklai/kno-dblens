@@ -69,7 +69,11 @@ impl ExplainRelationshipPrompt {
         ));
         context.push_str(&format!(
             "- **Explicit**: {}\n",
-            if self.relationship.is_explicit { "Yes" } else { "No (Inferred)" }
+            if self.relationship.is_explicit {
+                "Yes"
+            } else {
+                "No (Inferred)"
+            }
         ));
 
         context.push('\n');

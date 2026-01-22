@@ -13,6 +13,7 @@ Phase 4.1 implements the Tauri IPC commands for database connection and workspac
 Creates a new workspace and connects to a SQLite database.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub fn create_workspace_command(
@@ -23,11 +24,13 @@ pub fn create_workspace_command(
 ```
 
 **Parameters**:
+
 - `name`: Human-readable workspace name
 - `db_path`: Absolute path to SQLite database file
 - `pool`: Application database pool (managed state)
 
 **Returns**: `WorkspaceResponse` containing:
+
 - `id`: Unique workspace identifier (UUID)
 - `name`: Workspace name
 - `database_type`: "SQLite"
@@ -36,6 +39,7 @@ pub fn create_workspace_command(
 - `last_accessed`: ISO 8601 timestamp
 
 **Behavior**:
+
 - Creates workspace record in app database
 - Configures SQLite connection with read-only mode enforced
 - Validates database file exists and is accessible
@@ -43,6 +47,7 @@ pub fn create_workspace_command(
 - Stores schema snapshot with fingerprint
 
 **Error Cases**:
+
 - Database file not found
 - Invalid SQLite database
 - Permission denied
@@ -55,6 +60,7 @@ pub fn create_workspace_command(
 Lists all available workspaces.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub fn list_workspaces_command(
@@ -65,6 +71,7 @@ pub fn list_workspaces_command(
 **Returns**: Array of `WorkspaceResponse` objects sorted by `last_accessed` (most recent first)
 
 **Use Cases**:
+
 - Populate workspace switcher dropdown
 - Display recent connections
 - Workspace selection on app startup
@@ -76,6 +83,7 @@ pub fn list_workspaces_command(
 Switches to a different workspace and updates last accessed timestamp.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub fn switch_workspace_command(
@@ -85,11 +93,13 @@ pub fn switch_workspace_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of workspace to switch to
 
 **Returns**: `WorkspaceResponse` for the selected workspace
 
 **Behavior**:
+
 - Updates `last_accessed` timestamp
 - Returns workspace details for frontend state update
 - Does not maintain persistent database connection (connections are created on-demand)
@@ -101,6 +111,7 @@ pub fn switch_workspace_command(
 Deletes a workspace and all associated data.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub fn delete_workspace_command(
@@ -110,9 +121,11 @@ pub fn delete_workspace_command(
 ```
 
 **Parameters**:
+
 - `workspace_id`: UUID of workspace to delete
 
 **Behavior**:
+
 - Deletes workspace record
 - Cascades to delete schema snapshots, explanations, and annotations
 - Does not delete the actual SQLite database file (read-only operation)
@@ -126,6 +139,7 @@ pub fn delete_workspace_command(
 Tests SQLite database connection without creating a workspace.
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub async fn test_connection_command(
@@ -134,9 +148,11 @@ pub async fn test_connection_command(
 ```
 
 **Parameters**:
+
 - `db_path`: Absolute path to SQLite database file
 
 **Returns**: `ConnectionTestResult` containing:
+
 - `success`: Boolean indicating connection success
 - `error`: Optional error message if connection failed
 - `metadata`: Optional connection metadata if successful
@@ -144,11 +160,13 @@ pub async fn test_connection_command(
   - `file_size`: Database file size in bytes
 
 **Use Cases**:
+
 - Validate database before workspace creation
 - Display database info in connection dialog
 - Pre-flight check for database accessibility
 
 **Behavior**:
+
 - Checks file existence
 - Attempts SQLite connection
 - Reads table count via schema introspection
@@ -161,6 +179,7 @@ pub async fn test_connection_command(
 Disconnects from a workspace (currently a no-op).
 
 **Signature**:
+
 ```rust
 #[tauri::command]
 pub fn disconnect_workspace_command(
@@ -209,30 +228,36 @@ pub struct ConnectionMetadata {
 ### TypeScript Usage Example
 
 ```typescript
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
 
 // Create workspace
-const workspace = await invoke<WorkspaceResponse>('create_workspace_command', {
-  name: 'My Database',
-  dbPath: '/path/to/database.db',
+const workspace = await invoke<WorkspaceResponse>("create_workspace_command", {
+  name: "My Database",
+  dbPath: "/path/to/database.db",
 });
 
 // List workspaces
-const workspaces = await invoke<WorkspaceResponse[]>('list_workspaces_command');
+const workspaces = await invoke<WorkspaceResponse[]>("list_workspaces_command");
 
 // Switch workspace
-const activeWorkspace = await invoke<WorkspaceResponse>('switch_workspace_command', {
-  workspaceId: 'uuid-here',
-});
+const activeWorkspace = await invoke<WorkspaceResponse>(
+  "switch_workspace_command",
+  {
+    workspaceId: "uuid-here",
+  }
+);
 
 // Test connection
-const testResult = await invoke<ConnectionTestResult>('test_connection_command', {
-  dbPath: '/path/to/database.db',
-});
+const testResult = await invoke<ConnectionTestResult>(
+  "test_connection_command",
+  {
+    dbPath: "/path/to/database.db",
+  }
+);
 
 // Delete workspace
-await invoke('delete_workspace_command', {
-  workspaceId: 'uuid-here',
+await invoke("delete_workspace_command", {
+  workspaceId: "uuid-here",
 });
 ```
 
@@ -260,6 +285,7 @@ Database paths are stored in the app database, but sensitive credentials (if nee
 ### Error Handling
 
 All commands return `Result<T, String>` with user-friendly error messages:
+
 - File system errors (not found, permission denied)
 - Database errors (invalid format, corruption)
 - Workspace errors (not found, already exists)
@@ -269,9 +295,11 @@ All commands return `Result<T, String>` with user-friendly error messages:
 ## File Structure
 
 **Files Created**:
+
 - `src-tauri/src/commands/workspace.rs` - All workspace commands (186 lines)
 
 **Files Modified**:
+
 - `src-tauri/src/lib.rs` - Command registration in invoke handler
 
 ---
@@ -304,6 +332,7 @@ All commands return `Result<T, String>` with user-friendly error messages:
 ### Integration with Frontend
 
 All commands are integrated with the Zustand workspace store:
+
 - `src/stores/workspace-store.ts`
 
 ---
@@ -311,6 +340,7 @@ All commands are integrated with the Zustand workspace store:
 ## Dependencies
 
 No new dependencies required. Uses existing:
+
 - `tauri` - IPC command framework
 - `serde` - Serialization
 - `diesel` - App database access

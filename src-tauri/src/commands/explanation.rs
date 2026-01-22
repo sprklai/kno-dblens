@@ -6,9 +6,9 @@ use crate::ai::agents::query_agent::{QueryExplanationAgent, QueryExplanationConf
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
+use crate::database::DbPool;
 use crate::database::provider::DatabaseProvider;
 use crate::database::providers::sqlite::SQLiteProvider;
-use crate::database::DbPool;
 use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
@@ -105,22 +105,20 @@ pub async fn explain_table_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create schema agent with knowledge store
-    let schema_agent = SchemaInterpretationAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let schema_agent =
+        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Explain table
     let result = schema_agent
@@ -133,11 +131,7 @@ pub async fn explain_table_command(
         .map_err(|e| format!("Failed to explain table: {}", e))?;
 
     // Convert evidence strings to Evidence objects
-    let evidence = result
-        .evidence
-        .iter()
-        .map(|e| parse_evidence(e))
-        .collect();
+    let evidence = result.evidence.iter().map(|e| parse_evidence(e)).collect();
 
     Ok(TableExplanation {
         table_name: table_name.clone(),
@@ -204,22 +198,20 @@ pub async fn explain_column_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create schema agent with knowledge store
-    let schema_agent = SchemaInterpretationAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let schema_agent =
+        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Explain column
     let result = schema_agent
@@ -234,11 +226,7 @@ pub async fn explain_column_command(
         .map_err(|e| format!("Failed to explain column: {}", e))?;
 
     // Convert evidence strings to Evidence objects
-    let evidence = result
-        .evidence
-        .iter()
-        .map(|e| parse_evidence(e))
-        .collect();
+    let evidence = result.evidence.iter().map(|e| parse_evidence(e)).collect();
 
     Ok(ColumnExplanation {
         table_name: table_name.clone(),
@@ -325,22 +313,20 @@ pub async fn explain_relationship_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create relationship agent with knowledge store
-    let relationship_agent = RelationshipInferenceAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let relationship_agent =
+        RelationshipInferenceAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Explain relationship
     let result = relationship_agent
@@ -357,11 +343,7 @@ pub async fn explain_relationship_command(
         .map_err(|e| format!("Failed to explain relationship: {}", e))?;
 
     // Convert evidence strings to Evidence objects
-    let evidence = result
-        .evidence
-        .iter()
-        .map(|e| parse_evidence(e))
-        .collect();
+    let evidence = result.evidence.iter().map(|e| parse_evidence(e)).collect();
 
     Ok(RelationshipExplanation {
         from_table: from_table.clone(),
@@ -437,36 +419,28 @@ pub async fn explain_query_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create query agent with knowledge store
-    let query_agent = QueryExplanationAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let query_agent = QueryExplanationAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Explain query (with optional context about schema)
     let context = Some(format!(
         "Database has {} tables",
         schema_snapshot.tables.len()
     ));
-    
+
     let result = query_agent
-        .explain_query(
-            &sql,
-            context,
-            &workspace_id,
-            &fingerprint.overall_hash,
-        )
+        .explain_query(&sql, context, &workspace_id, &fingerprint.overall_hash)
         .await
         .map_err(|e| format!("Failed to explain query: {}", e))?;
 
@@ -525,22 +499,19 @@ pub async fn compare_queries_command(
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("anthropic/claude-sonnet-4.5");
+    let llm_config =
+        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?
+            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
     );
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create query agent with knowledge store
-    let query_agent = QueryExplanationAgent::with_knowledge_store(
-        llm_provider,
-        knowledge_store,
-    );
+    let query_agent = QueryExplanationAgent::with_knowledge_store(llm_provider, knowledge_store);
 
     // Compare queries
     let result = query_agent
@@ -560,10 +531,16 @@ pub async fn compare_queries_command(
     // Extract key differences from structural diff
     let mut differences = Vec::new();
     if !result.structural_diff.tables_added.is_empty() {
-        differences.push(format!("Tables added: {}", result.structural_diff.tables_added.join(", ")));
+        differences.push(format!(
+            "Tables added: {}",
+            result.structural_diff.tables_added.join(", ")
+        ));
     }
     if !result.structural_diff.tables_removed.is_empty() {
-        differences.push(format!("Tables removed: {}", result.structural_diff.tables_removed.join(", ")));
+        differences.push(format!(
+            "Tables removed: {}",
+            result.structural_diff.tables_removed.join(", ")
+        ));
     }
     if result.structural_diff.joins_changed {
         differences.push("Joins changed".to_string());

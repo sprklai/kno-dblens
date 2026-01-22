@@ -1,9 +1,9 @@
-pub mod settings;
-pub mod introspection;
-pub mod schema_snapshot;
-pub mod schema_fingerprint;
-pub mod schema_diff;
-pub mod workspace;
-pub mod knowledge_store;
+pub mod chat_store;
 pub mod credential_store;
-
+pub mod introspection;
+pub mod knowledge_store;
+pub mod schema_diff;
+pub mod schema_fingerprint;
+pub mod schema_snapshot;
+pub mod settings;
+pub mod workspace;

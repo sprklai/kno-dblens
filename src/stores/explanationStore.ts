@@ -62,7 +62,12 @@ interface ExplanationState {
   queryExplanations: Map<string, QueryExplanation>;
 
   // Current explanation being viewed
-  currentExplanation: TableExplanation | ColumnExplanation | RelationshipExplanation | QueryExplanation | null;
+  currentExplanation:
+    | TableExplanation
+    | ColumnExplanation
+    | RelationshipExplanation
+    | QueryExplanation
+    | null;
   currentExplanationType: "table" | "column" | "relationship" | "query" | null;
 
   // Annotations
@@ -74,13 +79,24 @@ interface ExplanationState {
 
   // Actions
   explainTable: (workspaceId: string, tableName: string) => Promise<void>;
-  explainColumn: (workspaceId: string, tableName: string, columnName: string) => Promise<void>;
-  explainRelationship: (workspaceId: string, relationshipId: string) => Promise<void>;
+  explainColumn: (
+    workspaceId: string,
+    tableName: string,
+    columnName: string
+  ) => Promise<void>;
+  explainRelationship: (
+    workspaceId: string,
+    relationshipId: string
+  ) => Promise<void>;
   explainQuery: (workspaceId: string, query: string) => Promise<void>;
-  
-  saveAnnotation: (workspaceId: string, entityId: string, annotation: string) => Promise<void>;
+
+  saveAnnotation: (
+    workspaceId: string,
+    entityId: string,
+    annotation: string
+  ) => Promise<void>;
   loadAnnotations: (workspaceId: string, entityId: string) => Promise<void>;
-  
+
   clearCurrentExplanation: () => void;
   clearCache: (workspaceId: string) => Promise<void>;
   clearError: () => void;
@@ -101,7 +117,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   // Explain a table
   explainTable: async (workspaceId: string, tableName: string) => {
     set({ isLoading: true, error: null });
-    
+
     // Check cache first
     const cached = get().tableExplanations.get(tableName);
     if (cached) {
@@ -114,10 +130,13 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      const explanation = await invoke<TableExplanation>("explain_table_command", {
-        workspaceId,
-        tableName,
-      });
+      const explanation = await invoke<TableExplanation>(
+        "explain_table_command",
+        {
+          workspaceId,
+          tableName,
+        }
+      );
 
       set((state) => {
         const newCache = new Map(state.tableExplanations);
@@ -139,9 +158,13 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   },
 
   // Explain a column
-  explainColumn: async (workspaceId: string, tableName: string, columnName: string) => {
+  explainColumn: async (
+    workspaceId: string,
+    tableName: string,
+    columnName: string
+  ) => {
     set({ isLoading: true, error: null });
-    
+
     const cacheKey = `${tableName}.${columnName}`;
     const cached = get().columnExplanations.get(cacheKey);
     if (cached) {
@@ -154,11 +177,14 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      const explanation = await invoke<ColumnExplanation>("explain_column_command", {
-        workspaceId,
-        tableName,
-        columnName,
-      });
+      const explanation = await invoke<ColumnExplanation>(
+        "explain_column_command",
+        {
+          workspaceId,
+          tableName,
+          columnName,
+        }
+      );
 
       set((state) => {
         const newCache = new Map(state.columnExplanations);
@@ -182,7 +208,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   // Explain a relationship
   explainRelationship: async (workspaceId: string, relationshipId: string) => {
     set({ isLoading: true, error: null });
-    
+
     const cached = get().relationshipExplanations.get(relationshipId);
     if (cached) {
       set({
@@ -224,7 +250,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   // Explain a query
   explainQuery: async (workspaceId: string, query: string) => {
     set({ isLoading: true, error: null });
-    
+
     const cacheKey = query.trim().toLowerCase();
     const cached = get().queryExplanations.get(cacheKey);
     if (cached) {
@@ -237,10 +263,13 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      const explanation = await invoke<QueryExplanation>("explain_query_command", {
-        workspaceId,
-        query,
-      });
+      const explanation = await invoke<QueryExplanation>(
+        "explain_query_command",
+        {
+          workspaceId,
+          query,
+        }
+      );
 
       set((state) => {
         const newCache = new Map(state.queryExplanations);
@@ -262,7 +291,11 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   },
 
   // Save an annotation
-  saveAnnotation: async (workspaceId: string, entityId: string, annotation: string) => {
+  saveAnnotation: async (
+    workspaceId: string,
+    entityId: string,
+    annotation: string
+  ) => {
     set({ isLoading: true, error: null });
     try {
       await invoke("save_annotation_command", {
@@ -273,7 +306,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
 
       // Reload annotations for this entity
       await get().loadAnnotations(workspaceId, entityId);
-      
+
       set({ isLoading: false });
     } catch (error) {
       set({
@@ -287,10 +320,13 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   // Load annotations for an entity
   loadAnnotations: async (workspaceId: string, entityId: string) => {
     try {
-      const annotations = await invoke<Annotation[]>("get_annotations_command", {
-        workspaceId,
-        entityId,
-      });
+      const annotations = await invoke<Annotation[]>(
+        "get_annotations_command",
+        {
+          workspaceId,
+          entityId,
+        }
+      );
 
       set((state) => {
         const newAnnotations = new Map(state.annotations);

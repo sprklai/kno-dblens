@@ -327,7 +327,10 @@ export function FileBrowserDialog({
           {selectedFile && (
             <div className="flex items-center gap-2 p-2 bg-accent rounded-md">
               <Database className="h-4 w-4 text-blue-500 shrink-0" />
-              <span className="text-sm font-medium truncate" title={selectedFile}>
+              <span
+                className="text-sm font-medium truncate"
+                title={selectedFile}
+              >
                 {selectedFile}
               </span>
             </div>

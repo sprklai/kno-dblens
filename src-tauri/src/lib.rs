@@ -66,6 +66,19 @@ pub fn run() {
             commands::llm::configure_llm_provider_command,
             commands::llm::test_llm_provider_command,
             commands::llm::get_llm_provider_config_command,
+            commands::chat::database_chat_command,
+            commands::chat::get_available_models_command,
+            commands::chat::create_chat_session_command,
+            commands::chat::get_chat_session_command,
+            commands::chat::list_chat_sessions_command,
+            commands::chat::delete_chat_session_command,
+            commands::chat::toggle_chat_bookmark_command,
+            commands::chat::update_chat_title_command,
+            commands::chat::create_chat_tag_command,
+            commands::chat::list_chat_tags_command,
+            commands::chat::delete_chat_tag_command,
+            commands::chat::add_tag_to_session_command,
+            commands::chat::remove_tag_from_session_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

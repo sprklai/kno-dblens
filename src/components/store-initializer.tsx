@@ -40,7 +40,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
     };
 
     init();
-  }, [initializeSettings, initializeTheme]);
+  }, []);
 
   const handleRetry = async () => {
     setError(null);

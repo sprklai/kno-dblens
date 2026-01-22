@@ -13,7 +13,9 @@ function TableDetailPage() {
   const { id, table } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
   const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
   const selectTable = useSchemaStore((state) => state.selectTable);
   const loadSchema = useSchemaStore((state) => state.loadSchema);

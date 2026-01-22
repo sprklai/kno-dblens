@@ -1,3 +1,4 @@
+pub mod chat;
 pub mod explanation;
 pub mod file_browser;
 pub mod knowledge;

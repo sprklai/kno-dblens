@@ -1,0 +1,423 @@
+use futures::StreamExt;
+use serde::{Deserialize, Serialize};
+use std::sync::Arc;
+use tauri::{AppHandle, Emitter, State};
+
+use crate::ai::prompts::chat::{ChatHistoryMessage, DatabaseChatPrompt};
+use crate::ai::prompts::PromptTemplate;
+use crate::ai::provider::LLMProvider;
+use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
+use crate::ai::types::{CompletionRequest, Message};
+use crate::database::models::chat::ChatTag;
+use crate::database::provider::DatabaseProvider;
+use crate::database::providers::sqlite::SQLiteProvider;
+use crate::database::DbPool;
+use crate::services::chat_store::{ChatSessionSummary, ChatSessionWithDetails, ChatStore};
+use crate::services::credential_store::{CredentialStore, CredentialType};
+use crate::services::introspection::IntrospectionService;
+use crate::services::workspace::WorkspaceManager;
+
+/// Chat history message from frontend
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ChatMessageInput {
+    pub role: String,
+    pub content: String,
+}
+
+/// Streaming chunk payload sent to frontend
+#[derive(Clone, Serialize)]
+pub struct ChatStreamChunk {
+    pub content: String,
+    pub is_final: bool,
+}
+
+/// Available LLM models for chat
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AvailableModel {
+    pub id: String,
+    pub name: String,
+    pub provider: String,
+}
+
+/// Get available LLM models
+#[tauri::command]
+pub fn get_available_models_command() -> Vec<AvailableModel> {
+    vec![
+        AvailableModel {
+            id: "anthropic/claude-sonnet-4.5".to_string(),
+            name: "Claude Sonnet 4.5".to_string(),
+            provider: "Anthropic".to_string(),
+        },
+        AvailableModel {
+            id: "anthropic/claude-haiku-4.5".to_string(),
+            name: "Claude Haiku 4.5".to_string(),
+            provider: "Anthropic".to_string(),
+        },
+        AvailableModel {
+            id: "openai/gpt-4o".to_string(),
+            name: "GPT-4o".to_string(),
+            provider: "OpenAI".to_string(),
+        },
+        AvailableModel {
+            id: "openai/gpt-4-turbo".to_string(),
+            name: "GPT-4 Turbo".to_string(),
+            provider: "OpenAI".to_string(),
+        },
+        AvailableModel {
+            id: "google/gemini-2-flash".to_string(),
+            name: "Gemini 2 Flash".to_string(),
+            provider: "Google".to_string(),
+        },
+    ]
+}
+
+/// Create a new chat session
+#[tauri::command]
+pub fn create_chat_session_command(
+    workspace_id: String,
+    model: String,
+    pool: State<'_, DbPool>,
+) -> Result<ChatSessionWithDetails, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    let session = chat_store
+        .create_session(&workspace_id, "New Chat", &model)
+        .map_err(|e| format!("Failed to create session: {}", e))?;
+
+    chat_store
+        .get_session_with_details(&session.id)
+        .map_err(|e| format!("Failed to get session details: {}", e))
+}
+
+/// Get a chat session with details
+#[tauri::command]
+pub fn get_chat_session_command(
+    session_id: String,
+    pool: State<'_, DbPool>,
+) -> Result<ChatSessionWithDetails, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .get_session_with_details(&session_id)
+        .map_err(|e| format!("Failed to get session: {}", e))
+}
+
+/// List chat sessions for a workspace
+#[tauri::command]
+pub fn list_chat_sessions_command(
+    workspace_id: String,
+    search_query: Option<String>,
+    bookmarked_only: bool,
+    tag_ids: Option<Vec<String>>,
+    pool: State<'_, DbPool>,
+) -> Result<Vec<ChatSessionSummary>, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .list_sessions(
+            &workspace_id,
+            search_query.as_deref(),
+            bookmarked_only,
+            tag_ids,
+        )
+        .map_err(|e| format!("Failed to list sessions: {}", e))
+}
+
+/// Delete a chat session
+#[tauri::command]
+pub fn delete_chat_session_command(
+    session_id: String,
+    pool: State<'_, DbPool>,
+) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .delete_session(&session_id)
+        .map_err(|e| format!("Failed to delete session: {}", e))
+}
+
+/// Toggle bookmark status
+#[tauri::command]
+pub fn toggle_chat_bookmark_command(
+    session_id: String,
+    pool: State<'_, DbPool>,
+) -> Result<bool, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .toggle_bookmark(&session_id)
+        .map_err(|e| format!("Failed to toggle bookmark: {}", e))
+}
+
+/// Update chat session title
+#[tauri::command]
+pub fn update_chat_title_command(
+    session_id: String,
+    title: String,
+    pool: State<'_, DbPool>,
+) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .update_session_title(&session_id, &title)
+        .map_err(|e| format!("Failed to update title: {}", e))
+}
+
+// ===== Tags Management =====
+
+/// Create a new tag
+#[tauri::command]
+pub fn create_chat_tag_command(
+    name: String,
+    color: String,
+    pool: State<'_, DbPool>,
+) -> Result<ChatTag, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .create_tag(&name, &color)
+        .map_err(|e| format!("Failed to create tag: {}", e))
+}
+
+/// List all tags
+#[tauri::command]
+pub fn list_chat_tags_command(pool: State<'_, DbPool>) -> Result<Vec<ChatTag>, String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .list_tags()
+        .map_err(|e| format!("Failed to list tags: {}", e))
+}
+
+/// Delete a tag
+#[tauri::command]
+pub fn delete_chat_tag_command(tag_id: String, pool: State<'_, DbPool>) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .delete_tag(&tag_id)
+        .map_err(|e| format!("Failed to delete tag: {}", e))
+}
+
+/// Add a tag to a session
+#[tauri::command]
+pub fn add_tag_to_session_command(
+    session_id: String,
+    tag_id: String,
+    pool: State<'_, DbPool>,
+) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .add_tag_to_session(&session_id, &tag_id)
+        .map_err(|e| format!("Failed to add tag: {}", e))
+}
+
+/// Remove a tag from a session
+#[tauri::command]
+pub fn remove_tag_from_session_command(
+    session_id: String,
+    tag_id: String,
+    pool: State<'_, DbPool>,
+) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+
+    chat_store
+        .remove_tag_from_session(&session_id, &tag_id)
+        .map_err(|e| format!("Failed to remove tag: {}", e))
+}
+
+// ===== Chat with Streaming =====
+
+/// Database chat command with streaming response
+#[tauri::command]
+pub async fn database_chat_command(
+    app_handle: AppHandle,
+    workspace_id: String,
+    session_id: String,
+    message: String,
+    model: String,
+    pool: State<'_, DbPool>,
+) -> Result<(), String> {
+    let chat_store = ChatStore::new(pool.inner().clone());
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Save user message
+    chat_store
+        .add_message(&session_id, "user", &message)
+        .map_err(|e| format!("Failed to save user message: {}", e))?;
+
+    // Get workspace
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Connect to the database
+    let mut provider = SQLiteProvider::new();
+    provider
+        .connect(workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to connect to database: {}", e))?;
+
+    // Create introspection service
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
+    let introspection_service = IntrospectionService::new(provider_arc.clone());
+
+    // Analyze schema to get enriched metadata
+    let schema_snapshot = introspection_service
+        .analyze_schema()
+        .await
+        .map_err(|e| format!("Failed to analyze schema: {}", e))?;
+
+    // Get API key from credential store
+    let credential_store = CredentialStore::new();
+    let api_key = credential_store
+        .get_credentials(CredentialType::VercelAIGateway, "default")
+        .map_err(|e| {
+            format!(
+                "Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.",
+                e
+            )
+        })?;
+
+    // Create LLM provider
+    let llm_config = VercelAIGatewayConfig::new(api_key).with_default_model(&model);
+
+    let llm_provider = VercelAIGatewayProvider::new(llm_config)
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
+
+    // Get existing messages for context
+    let session = chat_store
+        .get_session_with_details(&session_id)
+        .map_err(|e| format!("Failed to get session: {}", e))?;
+
+    // Convert history to internal format (exclude the message we just added)
+    let chat_history: Vec<ChatHistoryMessage> = session
+        .messages
+        .iter()
+        .filter(|m| m.content != message || m.role != "user")
+        .map(|m| ChatHistoryMessage {
+            role: m.role.clone(),
+            content: m.content.clone(),
+        })
+        .collect();
+
+    // Create the chat prompt with schema context
+    let chat_prompt = DatabaseChatPrompt::new(
+        schema_snapshot.tables.clone(),
+        schema_snapshot.relationships.clone(),
+        chat_history,
+        message.clone(),
+    );
+
+    // Render prompt messages
+    let messages = chat_prompt.render();
+
+    // Create completion request with streaming
+    let request = CompletionRequest::new(&model, messages)
+        .with_temperature(0.7)
+        .with_max_tokens(2048)
+        .with_stream(true);
+
+    // Stream the response
+    let mut stream = llm_provider
+        .stream(request)
+        .await
+        .map_err(|e| format!("Failed to start streaming: {}", e))?;
+
+    // Collect the full response
+    let mut full_response = String::new();
+
+    // Process stream chunks and emit events to frontend
+    while let Some(chunk_result) = stream.next().await {
+        match chunk_result {
+            Ok(chunk) => {
+                full_response.push_str(&chunk.delta);
+
+                let event_payload = ChatStreamChunk {
+                    content: chunk.delta,
+                    is_final: chunk.is_final,
+                };
+
+                // Emit event to frontend
+                app_handle
+                    .emit("chat-stream-chunk", event_payload)
+                    .map_err(|e| format!("Failed to emit event: {}", e))?;
+            }
+            Err(e) => {
+                // Emit error as final chunk
+                let error_payload = ChatStreamChunk {
+                    content: format!("\n\n*Error: {}*", e),
+                    is_final: true,
+                };
+                app_handle
+                    .emit("chat-stream-chunk", error_payload)
+                    .map_err(|e| format!("Failed to emit error event: {}", e))?;
+                break;
+            }
+        }
+    }
+
+    // Save assistant message
+    chat_store
+        .add_message(&session_id, "assistant", &full_response)
+        .map_err(|e| format!("Failed to save assistant message: {}", e))?;
+
+    // Generate title if this is the first exchange (2 messages: user + assistant)
+    let updated_session = chat_store
+        .get_session_with_details(&session_id)
+        .map_err(|e| format!("Failed to get updated session: {}", e))?;
+
+    if updated_session.messages.len() == 2 && updated_session.title == "New Chat" {
+        // Generate title in background - don't block
+        let pool_clone = pool.inner().clone();
+        let session_id_clone = session_id.clone();
+        let message_clone = message.clone();
+        let api_key = credential_store
+            .get_credentials(CredentialType::VercelAIGateway, "default")
+            .ok();
+
+        if let Some(api_key) = api_key {
+            tokio::spawn(async move {
+                if let Ok(title) = generate_chat_title(&api_key, &message_clone).await {
+                    let chat_store = ChatStore::new(pool_clone);
+                    let _ = chat_store.update_session_title(&session_id_clone, &title);
+                }
+            });
+        }
+    }
+
+    Ok(())
+}
+
+/// Generate a short title for a chat based on the first message
+async fn generate_chat_title(api_key: &str, first_message: &str) -> Result<String, String> {
+    let llm_config = VercelAIGatewayConfig::new(api_key)
+        .with_default_model("anthropic/claude-haiku-4.5");
+
+    let llm_provider = VercelAIGatewayProvider::new(llm_config)
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
+
+    let messages = vec![
+        Message::system("Generate a very short (3-5 words) title for a database chat conversation. The title should capture the main topic. Return ONLY the title, no quotes or punctuation."),
+        Message::user(format!("First message: {}", first_message)),
+    ];
+
+    let request = CompletionRequest::new("anthropic/claude-haiku-4.5", messages)
+        .with_temperature(0.3)
+        .with_max_tokens(20);
+
+    let response = llm_provider
+        .complete(request)
+        .await
+        .map_err(|e| format!("Failed to generate title: {}", e))?;
+
+    let title = response.content.trim().to_string();
+
+    // Ensure title is reasonable
+    if title.is_empty() || title.len() > 50 {
+        return Ok("Database Chat".to_string());
+    }
+
+    Ok(title)
+}

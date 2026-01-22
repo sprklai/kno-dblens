@@ -13,11 +13,13 @@ This phase implements Tauri commands for managing user annotations and explanati
 Saves a user annotation for a schema entity.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `entity_id: String` - Entity identifier (e.g., "users", "users.email", "users->posts")
 - `annotation: String` - User's annotation text
 
 **Returns**: `AnnotationResponse`
+
 ```rust
 pub struct AnnotationResponse {
     pub id: String,
@@ -28,6 +30,7 @@ pub struct AnnotationResponse {
 ```
 
 **Features**:
+
 - Persistent storage in SQLite
 - Automatic timestamp tracking
 - UUID-based identification
@@ -40,12 +43,14 @@ pub struct AnnotationResponse {
 Retrieves all annotations for a specific schema entity.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 - `entity_id: String` - Entity identifier
 
 **Returns**: `Vec<AnnotationResponse>`
 
 **Features**:
+
 - Ordered by creation date (newest first)
 - Multiple annotations per entity supported
 - Fast lookup with indexed queries
@@ -57,11 +62,13 @@ Retrieves all annotations for a specific schema entity.
 Clears all cached explanations for a workspace.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 
 **Returns**: `usize` - Number of explanations cleared
 
 **Features**:
+
 - Removes all cached explanations
 - Preserves user annotations
 - Returns count of cleared items
@@ -74,9 +81,11 @@ Clears all cached explanations for a workspace.
 Retrieves cache statistics for a workspace.
 
 **Parameters**:
+
 - `workspace_id: String` - The workspace identifier
 
 **Returns**: `CacheStats`
+
 ```rust
 pub struct CacheStats {
     pub workspace_id: String,
@@ -90,6 +99,7 @@ pub struct CacheStats {
 ```
 
 **Features**:
+
 - Breakdown by entity type
 - Total explanation count
 - Annotation count
@@ -102,9 +112,11 @@ pub struct CacheStats {
 ### File Structure
 
 **Files Created**:
+
 - `src-tauri/src/commands/knowledge.rs` (136 lines) - All knowledge commands
 
 **Files Modified**:
+
 - `src-tauri/src/commands/mod.rs` - Module exports
 - `src-tauri/src/lib.rs` - Command registration
 - `src-tauri/src/services/knowledge_store.rs` - Added count methods
@@ -122,6 +134,7 @@ All commands use the `KnowledgeStore` service which provides:
 ### Database Schema
 
 **user_annotations table**:
+
 ```sql
 CREATE TABLE user_annotations (
     id TEXT PRIMARY KEY,
@@ -132,11 +145,12 @@ CREATE TABLE user_annotations (
     FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_annotations_workspace_entity 
+CREATE INDEX idx_annotations_workspace_entity
 ON user_annotations(workspace_id, entity_id);
 ```
 
 **explanations table** (for cache):
+
 ```sql
 CREATE TABLE explanations (
     id TEXT PRIMARY KEY,
@@ -151,10 +165,10 @@ CREATE TABLE explanations (
     FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_explanations_workspace_entity 
+CREATE INDEX idx_explanations_workspace_entity
 ON explanations(workspace_id, entity_id);
 
-CREATE INDEX idx_explanations_fingerprint 
+CREATE INDEX idx_explanations_fingerprint
 ON explanations(fingerprint);
 ```
 
@@ -165,96 +179,96 @@ ON explanations(fingerprint);
 ### Frontend TypeScript
 
 ```typescript
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
 
 // Save an annotation
-const annotation = await invoke('save_annotation_command', {
-  workspaceId: 'workspace-123',
-  entityId: 'users',
-  annotation: 'This is the main user table. Updated weekly via ETL.'
+const annotation = await invoke("save_annotation_command", {
+  workspaceId: "workspace-123",
+  entityId: "users",
+  annotation: "This is the main user table. Updated weekly via ETL.",
 });
 
-console.log('Annotation saved:', annotation.id);
+console.log("Annotation saved:", annotation.id);
 
 // Get all annotations for an entity
-const annotations = await invoke('get_annotations_command', {
-  workspaceId: 'workspace-123',
-  entityId: 'users'
+const annotations = await invoke("get_annotations_command", {
+  workspaceId: "workspace-123",
+  entityId: "users",
 });
 
 console.log(`Found ${annotations.length} annotations`);
 
 // Clear cache
-const clearedCount = await invoke('clear_cache_command', {
-  workspaceId: 'workspace-123'
+const clearedCount = await invoke("clear_cache_command", {
+  workspaceId: "workspace-123",
 });
 
 console.log(`Cleared ${clearedCount} cached explanations`);
 
 // Get cache statistics
-const stats = await invoke('get_cache_stats_command', {
-  workspaceId: 'workspace-123'
+const stats = await invoke("get_cache_stats_command", {
+  workspaceId: "workspace-123",
 });
 
-console.log('Cache stats:', {
+console.log("Cache stats:", {
   tables: stats.table_explanations,
   columns: stats.column_explanations,
   relationships: stats.relationship_explanations,
   queries: stats.query_explanations,
   annotations: stats.annotations,
-  total: stats.total_explanations
+  total: stats.total_explanations,
 });
 ```
 
 ### React Component Example
 
 ```tsx
-import { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { useState, useEffect } from "react";
+import { invoke } from "@tauri-apps/api/core";
 
 function AnnotationPanel({ workspaceId, entityId }) {
   const [annotations, setAnnotations] = useState([]);
-  const [newAnnotation, setNewAnnotation] = useState('');
+  const [newAnnotation, setNewAnnotation] = useState("");
 
   useEffect(() => {
     loadAnnotations();
   }, [workspaceId, entityId]);
 
   const loadAnnotations = async () => {
-    const data = await invoke('get_annotations_command', {
+    const data = await invoke("get_annotations_command", {
       workspaceId,
-      entityId
+      entityId,
     });
     setAnnotations(data);
   };
 
   const handleSave = async () => {
     if (!newAnnotation.trim()) return;
-    
-    await invoke('save_annotation_command', {
+
+    await invoke("save_annotation_command", {
       workspaceId,
       entityId,
-      annotation: newAnnotation
+      annotation: newAnnotation,
     });
-    
-    setNewAnnotation('');
+
+    setNewAnnotation("");
     loadAnnotations();
   };
 
   return (
     <div>
       <h3>User Annotations</h3>
-      
-      {annotations.map(ann => (
+
+      {annotations.map((ann) => (
         <div key={ann.id} className="annotation">
           <p>{ann.annotation}</p>
           <small>{new Date(ann.created_at).toLocaleString()}</small>
         </div>
       ))}
-      
+
       <textarea
         value={newAnnotation}
-        onChange={e => setNewAnnotation(e.target.value)}
+        onChange={(e) => setNewAnnotation(e.target.value)}
         placeholder="Add your notes..."
       />
       <button onClick={handleSave}>Save Annotation</button>
@@ -271,15 +285,15 @@ function CacheManagement({ workspaceId }) {
   const [clearing, setClearing] = useState(false);
 
   const loadStats = async () => {
-    const data = await invoke('get_cache_stats_command', { workspaceId });
+    const data = await invoke("get_cache_stats_command", { workspaceId });
     setStats(data);
   };
 
   const handleClear = async () => {
-    if (!confirm('Clear all cached explanations?')) return;
-    
+    if (!confirm("Clear all cached explanations?")) return;
+
     setClearing(true);
-    const count = await invoke('clear_cache_command', { workspaceId });
+    const count = await invoke("clear_cache_command", { workspaceId });
     alert(`Cleared ${count} cached explanations`);
     setClearing(false);
     loadStats();
@@ -300,11 +314,13 @@ function CacheManagement({ workspaceId }) {
         <li>Relationship explanations: {stats.relationship_explanations}</li>
         <li>Query explanations: {stats.query_explanations}</li>
         <li>User annotations: {stats.annotations}</li>
-        <li><strong>Total: {stats.total_explanations}</strong></li>
+        <li>
+          <strong>Total: {stats.total_explanations}</strong>
+        </li>
       </ul>
-      
+
       <button onClick={handleClear} disabled={clearing}>
-        {clearing ? 'Clearing...' : 'Clear Cache'}
+        {clearing ? "Clearing..." : "Clear Cache"}
       </button>
     </div>
   );
@@ -318,6 +334,7 @@ function CacheManagement({ workspaceId }) {
 ### 1. Team Knowledge Sharing
 
 Users can add annotations to document:
+
 - Business rules and constraints
 - Data quality issues
 - Migration notes
@@ -327,6 +344,7 @@ Users can add annotations to document:
 ### 2. Cache Management
 
 Administrators can:
+
 - View cache utilization
 - Clear stale explanations
 - Force regeneration after schema changes
@@ -335,6 +353,7 @@ Administrators can:
 ### 3. Onboarding Enhancement
 
 New team members can:
+
 - Read existing annotations from experienced developers
 - Add their own learnings
 - Build institutional knowledge over time
@@ -379,7 +398,7 @@ All commands return `Result<T, String>` with clear error messages:
 fn test_save_and_get_annotations() {
     let pool = setup_test_pool();
     let workspace_id = create_test_workspace(&pool);
-    
+
     // Save annotation
     let result = save_annotation_command(
         workspace_id.clone(),
@@ -387,16 +406,16 @@ fn test_save_and_get_annotations() {
         "Main user table".to_string(),
         State::from(pool.clone())
     );
-    
+
     assert!(result.is_ok());
-    
+
     // Get annotations
     let annotations = get_annotations_command(
         workspace_id,
         "users".to_string(),
         State::from(pool)
     ).unwrap();
-    
+
     assert_eq!(annotations.len(), 1);
     assert_eq!(annotations[0].annotation, "Main user table");
 }
@@ -405,16 +424,16 @@ fn test_save_and_get_annotations() {
 fn test_clear_cache() {
     let pool = setup_test_pool();
     let workspace_id = create_test_workspace(&pool);
-    
+
     // Generate some explanations first
     // ... (explanation generation code)
-    
+
     // Clear cache
     let count = clear_cache_command(
         workspace_id,
         State::from(pool)
     ).unwrap();
-    
+
     assert!(count > 0);
 }
 ```

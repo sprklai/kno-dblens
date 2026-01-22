@@ -40,8 +40,8 @@ pub async fn list_directory(
 
     let mut entries = Vec::new();
 
-    let read_dir = std::fs::read_dir(&dir_path)
-        .map_err(|e| format!("Failed to read directory: {}", e))?;
+    let read_dir =
+        std::fs::read_dir(&dir_path).map_err(|e| format!("Failed to read directory: {}", e))?;
 
     for entry in read_dir.flatten() {
         let metadata = match entry.metadata() {
@@ -63,7 +63,8 @@ pub async fn list_directory(
         if !is_directory {
             if let Some(ref exts) = extensions {
                 let has_matching_ext = exts.iter().any(|ext| {
-                    name.to_lowercase().ends_with(&format!(".{}", ext.to_lowercase()))
+                    name.to_lowercase()
+                        .ends_with(&format!(".{}", ext.to_lowercase()))
                 });
                 if !has_matching_ext {
                     continue;
@@ -92,12 +93,10 @@ pub async fn list_directory(
     }
 
     // Sort: directories first, then files, both alphabetically
-    entries.sort_by(|a, b| {
-        match (a.is_directory, b.is_directory) {
-            (true, false) => std::cmp::Ordering::Less,
-            (false, true) => std::cmp::Ordering::Greater,
-            _ => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
-        }
+    entries.sort_by(|a, b| match (a.is_directory, b.is_directory) {
+        (true, false) => std::cmp::Ordering::Less,
+        (false, true) => std::cmp::Ordering::Greater,
+        _ => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
     });
 
     Ok(DirectoryContents {
@@ -125,11 +124,17 @@ pub fn get_common_directories() -> Vec<(String, String)> {
     }
 
     if let Some(documents) = dirs::document_dir() {
-        dirs_list.push(("Documents".to_string(), documents.to_string_lossy().to_string()));
+        dirs_list.push((
+            "Documents".to_string(),
+            documents.to_string_lossy().to_string(),
+        ));
     }
 
     if let Some(downloads) = dirs::download_dir() {
-        dirs_list.push(("Downloads".to_string(), downloads.to_string_lossy().to_string()));
+        dirs_list.push((
+            "Downloads".to_string(),
+            downloads.to_string_lossy().to_string(),
+        ));
     }
 
     if let Some(desktop) = dirs::desktop_dir() {

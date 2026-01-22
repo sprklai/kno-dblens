@@ -13,12 +13,14 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Layout wrapper for all routes
 
 **Features**:
+
 - Sidebar navigation
 - Header with workspace switcher and connection status
 - Error boundary for workspace components
 - Outlet for child routes
 
 **Components Used**:
+
 - `Sidebar` - Main navigation
 - `WorkspaceSwitcherSimple` - Workspace selection dropdown
 - `ConnectionStatus` - Connection indicator with disconnect/new connection actions
@@ -30,17 +32,20 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Landing page and connection entry point
 
 **Features**:
+
 - Auto-navigation to active workspace if connected
 - Welcome screen with connection prompt
 - New connection button
 - Workspace count display
 
 **Behavior**:
+
 - If no workspaces exist: Shows "Connect Database" button
 - If workspaces exist but none active: Shows workspace count and "New Connection" button
 - If workspace is active and connected: Auto-navigates to `/workspace/:id`
 
 **Components Used**:
+
 - `ConnectionDialogSimple` - Database connection dialog
 
 ---
@@ -50,6 +55,7 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Main workspace view with schema explorer
 
 **Features**:
+
 - Schema tree navigation (left panel)
 - Table detail panel (right panel)
 - Auto-loads schema on mount
@@ -57,12 +63,14 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 - Workspace validation
 
 **Behavior**:
+
 - Redirects to `/` if workspace not found
 - Shows loading state while connecting
 - Shows disconnected state if connection lost
 - Displays "Select a table" message when no table selected
 
 **Components Used**:
+
 - `SchemaTree` - Hierarchical schema navigation
 - `TableDetailPanel` - Detailed table information
 
@@ -73,16 +81,19 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Dedicated view for a specific table
 
 **Features**:
+
 - Deep-linkable table views
 - Auto-loads schema and selects table
 - Connection validation
 
 **Behavior**:
+
 - Redirects to `/` if workspace not found
 - Loads schema and selects specified table on mount
 - Shows error if table not found
 
 **Components Used**:
+
 - `TableDetailPanel` - Full-screen table details
 
 ---
@@ -92,17 +103,20 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: SQL query analysis and explanation
 
 **Features**:
+
 - SQL query input with syntax highlighting
 - Query explanation view
 - Query comparison view
 - Toggle between explanation and comparison modes
 
 **Behavior**:
+
 - Validates workspace connection
 - Maintains separate state for query explanation and comparison
 - Supports query history (via QueryInput component)
 
 **Components Used**:
+
 - `QueryInput` - SQL editor with validation
 - `QueryExplanationView` - Query structure and semantic explanation
 - `QueryComparisonView` - Side-by-side query comparison
@@ -114,6 +128,7 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Database onboarding documentation
 
 **Features**:
+
 - Auto-generated database overview
 - Key entities identification
 - Pattern detection
@@ -121,11 +136,13 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 - Export to markdown
 
 **Behavior**:
+
 - Validates workspace connection
 - Fetches onboarding data on mount
 - Supports regeneration
 
 **Components Used**:
+
 - `OnboardingDashboard` - Full onboarding interface with tabs
 
 ---
@@ -135,6 +152,7 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 **Purpose**: Application settings and configuration
 
 **Features**:
+
 - Theme selection
 - Sidebar preferences
 - System tray settings
@@ -142,6 +160,7 @@ Implemented TanStack Router-based routing system for the DBLens application, pro
 - Logging preferences
 
 **Components Used**:
+
 - `SettingsSection` - Grouped settings
 - `SettingRow` - Individual setting items
 
@@ -155,24 +174,26 @@ graph TD
     B -->|Yes| C[/workspace/:id]
     B -->|No| D[Show Connection Dialog]
     D --> C
-    
+
     C --> E[/workspace/:id/table/:table]
     C --> F[/workspace/:id/query]
     C --> G[/workspace/:id/onboarding]
-    
+
     H[/settings] --> A
-    
+
     I[Disconnect] --> A
 ```
 
 ## State Management Integration
 
 ### Workspace Store
+
 - `workspaces` - List of all workspaces
 - `activeWorkspaceId` - Currently active workspace ID
 - `connectionStatus` - Connection state (connected/disconnected/connecting)
 
 ### Schema Store
+
 - `selectedTableName` - Currently selected table
 - `loadSchema()` - Loads schema for workspace
 - `selectTable()` - Selects a specific table
@@ -180,6 +201,7 @@ graph TD
 ### Navigation Guards
 
 All workspace routes validate:
+
 1. Workspace exists
 2. Workspace ID matches active workspace
 3. Connection status is "connected"
@@ -200,6 +222,7 @@ If validation fails, routes redirect to `/` (home).
 ## Connection Status Integration
 
 The `ConnectionStatus` component now includes:
+
 - **Disconnected State**: Shows "New Connection" button
 - **Connected State**: Shows disconnect button with workspace info
 - **Dialog Integration**: Opens `ConnectionDialogSimple` for new connections
@@ -207,19 +230,23 @@ The `ConnectionStatus` component now includes:
 ## Key Features
 
 ### Auto-Navigation
+
 - Home route auto-navigates to active workspace when connected
 - Workspace routes redirect to home when disconnected
 
 ### Deep Linking
+
 - All routes support direct URL access
 - Table-specific URLs enable sharing and bookmarking
 
 ### Error Handling
+
 - Workspace not found → Redirect to home
 - Connection lost → Show disconnected state
 - Invalid table → Show error message
 
 ### Loading States
+
 - Connecting → Show loading indicator
 - Loading schema → Show loading message
 - Fetching data → Component-level loading states
@@ -258,6 +285,7 @@ The `ConnectionStatus` component now includes:
 ## Next Steps (Phase 4)
 
 Phase 4 will implement the Tauri IPC commands that these routes depend on:
+
 - `list_workspaces_command`
 - `create_workspace_command`
 - `switch_workspace_command`

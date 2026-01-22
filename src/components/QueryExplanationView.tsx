@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { QueryStructure } from './QueryStructure';
-import { ConfidenceIndicator } from './ConfidenceIndicator';
-import { EvidenceList } from './EvidenceCitation';
-import { Loader2, FileText, Code } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import ReactMarkdown from 'react-markdown';
+import { Loader2, FileText, Code } from "lucide-react";
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+
+import { Button } from "@/components/ui/button";
+
+import { ConfidenceIndicator } from "./ConfidenceIndicator";
+import { EvidenceList } from "./EvidenceCitation";
+import { QueryStructure } from "./QueryStructure";
 
 interface QueryExplanation {
   query: string;
@@ -28,7 +30,7 @@ interface QueryExplanation {
     groupBy?: string[];
     orderBy?: Array<{
       column: string;
-      direction: 'ASC' | 'DESC';
+      direction: "ASC" | "DESC";
     }>;
     limit?: number;
     offset?: number;
@@ -56,7 +58,9 @@ export function QueryExplanationView({
   error = null,
   onExport,
 }: QueryExplanationViewProps) {
-  const [activeTab, setActiveTab] = useState<'structure' | 'explanation'>('structure');
+  const [activeTab, setActiveTab] = useState<"structure" | "explanation">(
+    "structure"
+  );
 
   if (isLoading) {
     return (
@@ -83,7 +87,9 @@ export function QueryExplanationView({
       <div className="flex items-center justify-center py-12 text-gray-500">
         <div className="text-center">
           <Code className="h-12 w-12 mx-auto mb-3 text-gray-400" />
-          <p className="text-sm">Enter a query and click "Explain Query" to see the analysis</p>
+          <p className="text-sm">
+            Enter a query and click "Explain Query" to see the analysis
+          </p>
         </div>
       </div>
     );
@@ -94,17 +100,17 @@ export function QueryExplanationView({
       <div className="flex items-center justify-between">
         <div className="flex gap-2">
           <Button
-            variant={activeTab === 'structure' ? 'default' : 'outline'}
+            variant={activeTab === "structure" ? "default" : "outline"}
             size="sm"
-            onClick={() => setActiveTab('structure')}
+            onClick={() => setActiveTab("structure")}
           >
             <Code className="h-4 w-4 mr-2" />
             Query Structure
           </Button>
           <Button
-            variant={activeTab === 'explanation' ? 'default' : 'outline'}
+            variant={activeTab === "explanation" ? "default" : "outline"}
             size="sm"
-            onClick={() => setActiveTab('explanation')}
+            onClick={() => setActiveTab("explanation")}
           >
             <FileText className="h-4 w-4 mr-2" />
             Explanation
@@ -118,18 +124,20 @@ export function QueryExplanationView({
       </div>
 
       <div className="border rounded-lg p-4 bg-white">
-        {activeTab === 'structure' && (
+        {activeTab === "structure" && (
           <div>
             <h3 className="text-lg font-semibold mb-4">Query Structure</h3>
             <QueryStructure structure={explanation.structure} />
           </div>
         )}
 
-        {activeTab === 'explanation' && (
+        {activeTab === "explanation" && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-3">Semantic Explanation</h3>
-              
+              <h3 className="text-lg font-semibold mb-3">
+                Semantic Explanation
+              </h3>
+
               {explanation.confidence !== undefined && (
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm text-gray-600">Confidence</span>
@@ -139,13 +147,17 @@ export function QueryExplanationView({
 
               <div className="prose prose-sm max-w-none mb-4">
                 <div className="p-4 bg-white border border-gray-200 rounded-lg">
-                  <ReactMarkdown>{explanation.semanticExplanation}</ReactMarkdown>
+                  <ReactMarkdown>
+                    {explanation.semanticExplanation}
+                  </ReactMarkdown>
                 </div>
               </div>
 
               {explanation.evidence && explanation.evidence.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-gray-600">Supporting Evidence</p>
+                  <p className="text-sm font-medium text-gray-600">
+                    Supporting Evidence
+                  </p>
                   <EvidenceList evidence={explanation.evidence} />
                 </div>
               )}
