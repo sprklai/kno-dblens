@@ -9,6 +9,8 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 🚧 **In Active Development** - Phase 3: Frontend UI (React + TypeScript)
 
+**Current Progress**: 4/8 Phase 3 components complete (Connection Management, Schema Explorer, Explanation Interface, Query Understanding)
+
 ### Completed
 
 - ✅ **Phase 1.1**: Database Provider Abstraction ([docs](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md))
@@ -146,27 +148,49 @@ All AI integration components are now implemented:
 ### Completed
 
 - ✅ **Phase 3.1**: Connection Management
-  - ConnectionDialog component
-  - SQLiteFilePicker component
-  - WorkspaceSwitcher component
-  - ConnectionStatus component
+  - ConnectionDialog component with SQLite file picker
+  - SQLiteFilePicker with browse and recent files
+  - WorkspaceSwitcher dropdown for workspace management
+  - ConnectionStatus indicator with read-only mode display
+  - Connection testing and validation
+  - Form validation and error handling
 
 - ✅ **Phase 3.2**: Schema Explorer ([docs](docs/PHASE_3.2_SCHEMA_EXPLORER.md))
   - SchemaTree component with search and filtering
+  - SchemaTreeNode with expand/collapse and context menu
   - TableDetailPanel with tabs for columns, relationships, and stats
   - RelationshipGraph visualization with reactflow
+  - ColumnList and RelationshipList components
   - Schema store for state management
   - Backend Tauri commands for schema metadata
 
-### Next: Phase 3.3 - Explanation Interface
+- ✅ **Phase 3.3**: Explanation Interface
+  - ExplanationPanel component with markdown support
+  - EvidenceCitation and EvidenceList components
+  - ConfidenceIndicator with visual feedback
+  - AnnotationInput for user notes
+  - Export to markdown functionality
+  - Loading, error, and cached states
+  - Integration with backend explanation commands
+
+- ✅ **Phase 3.4**: Query Understanding ([docs](docs/PHASE_3.4_QUERY_UNDERSTANDING.md))
+  - QueryInput with CodeMirror SQL editor
+  - SQL syntax highlighting and autocomplete
+  - QueryStructure component for visual query breakdown
+  - QueryExplanationView with tabbed interface
+  - QueryComparisonView for side-by-side query analysis
+  - Read-only validation and query history
+  - Structural and semantic diff visualization
+
+### Next: Phase 3.5 - Onboarding Dashboard
 
 Ready to implement:
 
-- ExplanationPanel component with markdown support
-- Evidence citation display
-- Confidence indicators
-- User annotation input
-- Export to markdown functionality
+- OnboardingDashboard component
+- KeyEntitiesList display
+- PatternsList for detected patterns
+- QuickStartGuide generation
+- Export documentation functionality
 
 ## Features (Planned)
 
@@ -212,6 +236,7 @@ pnpm run tauri dev
 
 ### Phase Documentation
 
+#### Phase 1: Backend Infrastructure
 - [Phase 1.1: Database Provider Abstraction](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
 - [Phase 1.2: SQLite Provider](docs/PHASE_1.2_SQLITE_PROVIDER.md)
 - [Phase 1.3: Schema Introspection Engine](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
@@ -220,15 +245,25 @@ pnpm run tauri dev
 - [Phase 1.6: Knowledge Store](docs/PHASE_1.6_KNOWLEDGE_STORE.md)
 - [Phase 1.7: Credential Store](docs/PHASE_1.7_CREDENTIAL_STORE.md)
 - [Phase 1.8: Database Migrations](docs/PHASE_1.8_DATABASE_MIGRATIONS.md)
+
+#### Phase 2: AI Integration
 - [Phase 2.1: LLM Provider Abstraction](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
 - [Phase 2.2: Vercel AI Gateway Provider](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
 - [Phase 2.3: Prompt Template System](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
 - [Phase 2.4: Schema Interpretation Agent](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md)
 - [Phase 2.5: Relationship Inference Agent](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md)
+- [Phase 2.6: Query Explanation Agent](docs/PHASE_2.6_QUERY_EXPLANATION_AGENT.md)
+- [Phase 2.7: Onboarding Documentation Agent](docs/PHASE_2.7_ONBOARDING_AGENT.md)
+- [Phase 2.8: Explanation Cache](docs/PHASE_2.8_EXPLANATION_CACHE.md)
+
+#### Phase 3: Frontend UI
+- [Phase 3.2: Schema Explorer](docs/PHASE_3.2_SCHEMA_EXPLORER.md)
+- [Phase 3.4: Query Understanding](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
 
 ## Tech Stack
 
-- **Frontend** — React 19, TypeScript, TanStack Router, Tailwind CSS 4
+- **Frontend** — React 19, TypeScript, TanStack Router, Tailwind CSS 4, Zustand
+- **UI Components** — Base UI, Lucide React, ReactFlow, CodeMirror 6
 - **Desktop** — Tauri v2 (macOS, Windows, Linux, iOS, Android)
 - **Backend** — Rust with Diesel ORM, async-trait, tokio
 - **Database** — SQLite (app metadata + user databases)

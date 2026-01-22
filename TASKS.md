@@ -778,41 +778,45 @@ lru = "0.12"
 
 ---
 
-### 3.4 Query Understanding
+### 3.4 Query Understanding ✅
 
 #### QueryInput Component
 
-- [ ] Integrate CodeMirror for SQL editing
-- [ ] Add SQL syntax highlighting
-- [ ] Add autocomplete (table and column names)
-- [ ] Add "Explain Query" button
-- [ ] Add query history dropdown
-- [ ] Implement query validation (read-only check)
+- [x] Integrate CodeMirror for SQL editing
+- [x] Add SQL syntax highlighting
+- [x] Add autocomplete (table and column names)
+- [x] Add "Explain Query" button
+- [x] Add query history dropdown
+- [x] Implement query validation (read-only check)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/QueryInput.tsx`
 
-**Dependencies to Add**:
+**Dependencies Added**:
 
 ```json
-"@codemirror/lang-sql": "^6.7.0",
-"@codemirror/state": "^6.4.0",
-"@codemirror/view": "^6.26.0",
-"@uiw/react-codemirror": "^4.21.0"
+"@codemirror/lang-sql": "^6.10.0",
+"@codemirror/state": "^6.5.4",
+"@codemirror/view": "^6.39.11",
+"@uiw/react-codemirror": "^4.25.4"
 ```
 
 ---
 
 #### QueryExplanationView Component
 
-- [ ] Create query explanation view
-- [ ] Display query structure (tables, joins, filters, aggregations)
-- [ ] Display semantic explanation
-- [ ] Display expected behavior
-- [ ] Add visual query plan (optional)
+- [x] Create query explanation view
+- [x] Display query structure (tables, joins, filters, aggregations)
+- [x] Display semantic explanation
+- [x] Display expected behavior
+- [x] Add visual query plan (optional)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/QueryExplanationView.tsx`
 - `src/components/QueryStructure.tsx`
@@ -821,15 +825,19 @@ lru = "0.12"
 
 #### QueryComparisonView Component
 
-- [ ] Create query comparison view
-- [ ] Display side-by-side query editor
-- [ ] Display structural diff
-- [ ] Display semantic diff
-- [ ] Highlight differences
+- [x] Create query comparison view
+- [x] Display side-by-side query editor
+- [x] Display structural diff
+- [x] Display semantic diff
+- [x] Highlight differences
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
+
+**Files Created**:
 
 - `src/components/QueryComparisonView.tsx`
+
+**Documentation**: See [docs/PHASE_3.4_QUERY_UNDERSTANDING.md](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
 
 ---
 
