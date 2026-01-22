@@ -52,6 +52,9 @@ pub fn run() {
             commands::explanation::explain_table_command,
             commands::explanation::explain_column_command,
             commands::explanation::explain_relationship_command,
+            commands::file_browser::list_directory,
+            commands::file_browser::get_home_directory,
+            commands::file_browser::get_common_directories,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { SQLiteFilePicker } from "@/components/SQLiteFilePicker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,6 +44,7 @@ export function ConnectionDialogSimple({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
+    setValue,
     watch,
     reset,
     setError,
@@ -144,20 +146,12 @@ export function ConnectionDialogSimple({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dbPath">Database File Path</Label>
-            <Input
-              id="dbPath"
-              placeholder="/path/to/database.db"
-              {...register("dbPath")}
+            <Label htmlFor="dbPath">Database File</Label>
+            <SQLiteFilePicker
+              error={errors.dbPath?.message}
+              value={dbPath}
+              onChange={(value) => setValue("dbPath", value)}
             />
-            {errors.dbPath && (
-              <p className="text-sm text-destructive">
-                {errors.dbPath.message}
-              </p>
-            )}
-            <p className="text-xs text-muted-foreground">
-              Enter the full path to your SQLite database file
-            </p>
           </div>
 
           {/* Test Connection Button */}
