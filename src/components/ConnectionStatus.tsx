@@ -1,5 +1,7 @@
-import { Database, Power, Shield } from "lucide-react";
+import { Database, Plus, Power, Shield } from "lucide-react";
+import { useState } from "react";
 
+import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -8,15 +10,34 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 export function ConnectionStatus() {
   const { workspaces, activeWorkspaceId, connectionStatus, disconnect } =
     useWorkspaceStore();
+  const [showConnectionDialog, setShowConnectionDialog] = useState(false);
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
 
   if (connectionStatus === "disconnected" || !activeWorkspace) {
     return (
-      <Badge variant="outline">
-        <Database className="mr-1 h-3 w-3" />
-        Disconnected
-      </Badge>
+      <>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline">
+            <Database className="mr-1 h-3 w-3" />
+            Disconnected
+          </Badge>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setShowConnectionDialog(true)}
+          >
+            <Plus className="mr-1 h-4 w-4" />
+            New Connection
+          </Button>
+        </div>
+        {showConnectionDialog && (
+          <ConnectionDialogSimple
+            open={showConnectionDialog}
+            onOpenChange={setShowConnectionDialog}
+          />
+        )}
+      </>
     );
   }
 

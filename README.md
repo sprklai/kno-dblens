@@ -7,9 +7,9 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 ## Project Status
 
-🚧 **In Active Development** - Phase 3: Frontend UI (React + TypeScript)
+🚧 **In Active Development** - Phase 4: IPC Commands (Tauri)
 
-**Current Progress**: 6/8 Phase 3 components complete (Connection Management, Schema Explorer, Explanation Interface, Query Understanding, Onboarding Dashboard, Settings)
+**Current Progress**: Phase 3 (Frontend UI) complete! All 8 components implemented. Moving to Phase 4 (IPC Commands).
 
 ### Completed
 
@@ -200,13 +200,48 @@ All AI integration components are now implemented:
   - 9 pre-configured AI models (OpenAI, Anthropic, Google, xAI)
   - Privacy notice and cache information sections
 
-### Next: Phase 3.7 - State Management
+- ✅ **Phase 3.7**: State Management ([docs](docs/PHASE_3.7_STATE_MANAGEMENT.md))
+  - Workspace Store for workspace CRUD and connection management
+  - Schema Store for schema metadata, search, and filtering
+  - Explanation Store for AI-generated explanations and annotations
+  - Zustand-based state management with TypeScript
+  - Cache-first strategy for explanations
+  - Map/Set-based efficient lookups
+  - Consistent error handling and loading states
 
-Ready to implement:
+- ✅ **Phase 3.8**: Routing ([docs](docs/PHASE_3.8_ROUTING.md))
+  - TanStack Router file-based routing
+  - Home route with connection dialog and auto-navigation
+  - Workspace routes (schema explorer, table details, query, onboarding)
+  - Settings route for application configuration
+  - Connection status integration with "New Connection" button
+  - Workspace validation and connection guards
+  - Deep-linking support for tables
+  - Type-safe route parameters
 
-- Zustand stores for workspace, schema, and explanation state
-- Centralized state management across components
-- Action creators and selectors
+## Phase 3 Complete! 🎉
+
+All frontend UI components are now implemented:
+
+- Connection management ✅
+- Schema explorer ✅
+- Explanation interface ✅
+- Query understanding ✅
+- Onboarding dashboard ✅
+- Settings ✅
+- State management ✅
+- Routing ✅
+
+### Next: Phase 4 - IPC Commands
+
+Ready to implement Tauri commands to connect frontend with backend:
+
+- Database commands (connect, disconnect, list, delete, test)
+- Schema commands (get metadata, table details, search)
+- Explanation commands (table, column, relationship, query)
+- Onboarding commands (generate summary)
+- Knowledge commands (annotations, cache management)
+- LLM commands (configure provider, test connection)
 
 ## Features (Planned)
 
@@ -277,6 +312,8 @@ pnpm run tauri dev
 - [Phase 3.4: Query Understanding](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
 - [Phase 3.5: Onboarding Dashboard](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md)
 - [Phase 3.6: Settings](docs/PHASE_3.6_SETTINGS.md)
+- [Phase 3.7: State Management](docs/PHASE_3.7_STATE_MANAGEMENT.md)
+- [Phase 3.8: Routing](docs/PHASE_3.8_ROUTING.md)
 
 ## Tech Stack
 

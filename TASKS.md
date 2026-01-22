@@ -924,68 +924,104 @@ lru = "0.12"
 
 ---
 
-### 3.7 State Management
+### 3.7 State Management ✅
 
 #### Workspace Store
 
-- [ ] Create Zustand store for workspace state
-- [ ] Add workspace list state
-- [ ] Add active workspace state
-- [ ] Add workspace switching actions
-- [ ] Add workspace creation/deletion actions
+- [x] Create Zustand store for workspace state
+- [x] Add workspace list state
+- [x] Add active workspace state
+- [x] Add workspace switching actions
+- [x] Add workspace creation/deletion actions
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src/stores/workspaceStore.ts`
+**Files Created**:
+
+- `src/stores/workspace-store.ts` - Workspace state management (209 lines)
+- `src/stores/schema-store.ts` - Schema state management (188 lines)
+- `src/stores/explanationStore.ts` - Explanation state management (340 lines)
+
+**Documentation**: See [docs/PHASE_3.7_STATE_MANAGEMENT.md](docs/PHASE_3.7_STATE_MANAGEMENT.md)
+
+**Features Implemented**:
+
+**Workspace Store**:
+- Workspace list management with CRUD operations
+- Active workspace tracking
+- Connection status (connected/disconnected/connecting)
+- Connection testing before workspace creation
+- Automatic workspace selection (most recently accessed)
+- Error handling with user-friendly messages
+
+**Schema Store**:
+- Schema snapshot caching
+- Table selection with lazy-loaded details
+- Search query and filter management
+- Tree view expansion state (Set-based for efficiency)
+- Expand/collapse all functionality
+- Schema refresh capability
+
+**Explanation Store**:
+- Multi-level caching (table, column, relationship, query)
+- Cache-first strategy for performance
+- Current explanation tracking
+- Annotation management per entity
+- Map-based caching for O(1) lookups
+- Cache clearing functionality
+
+**Design Patterns**:
+- Zustand for state management
+- Immutable state updates
+- Optimistic UI updates
+- Consistent error handling
+- Type-safe actions and state
+- Map/Set for efficient lookups
+
+**Backend Commands Required** (Phase 4):
+- Workspace: `list_workspaces_command`, `create_workspace_command`, `switch_workspace_command`, `delete_workspace_command`, `test_connection_command`, `disconnect_workspace_command`
+- Schema: `get_schema_metadata_command`, `get_table_details_command`
+- Explanation: `explain_table_command`, `explain_column_command`, `explain_relationship_command`, `explain_query_command`
+- Knowledge: `save_annotation_command`, `get_annotations_command`, `clear_cache_command`
 
 ---
 
-#### Schema Store
-
-- [ ] Create Zustand store for schema state
-- [ ] Add schema snapshot state
-- [ ] Add selected table state
-- [ ] Add search query state
-- [ ] Add schema loading state
-
-**Files to Create**:
-
-- `src/stores/schemaStore.ts`
-
----
-
-#### Explanation Store
-
-- [ ] Create Zustand store for explanation state
-- [ ] Add explanation cache state
-- [ ] Add loading state
-- [ ] Add error state
-- [ ] Add annotation state
-
-**Files to Create**:
-
-- `src/stores/explanationStore.ts`
-
----
-
-### 3.8 Routing
+### 3.8 Routing ✅
 
 #### Routes
 
-- [ ] Create `/` route (onboarding dashboard or connection dialog)
-- [ ] Create `/workspace/:id` route (schema explorer)
-- [ ] Create `/workspace/:id/table/:table` route (table details)
-- [ ] Create `/workspace/:id/query` route (query understanding)
-- [ ] Create `/workspace/:id/onboarding` route (onboarding dashboard)
-- [ ] Create `/settings` route (settings dialog)
+- [x] Create `/` route (onboarding dashboard or connection dialog)
+- [x] Create `/workspace/:id` route (schema explorer)
+- [x] Create `/workspace/:id/table/:table` route (table details)
+- [x] Create `/workspace/:id/query` route (query understanding)
+- [x] Create `/workspace/:id/onboarding` route (onboarding dashboard)
+- [x] Create `/settings` route (settings dialog)
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src/routes/index.tsx`
-- `src/routes/workspace.$id.tsx`
-- `src/routes/workspace.$id.table.$table.tsx`
-- `src/routes/workspace.$id.query.tsx`
-- `src/routes/workspace.$id.onboarding.tsx`
+**Files Created**:
+
+- `src/routes/workspace.$id.tsx` - Workspace schema explorer (80 lines)
+- `src/routes/workspace.$id.table.$table.tsx` - Table detail view (55 lines)
+- `src/routes/workspace.$id.query.tsx` - Query understanding (107 lines)
+- `src/routes/workspace.$id.onboarding.tsx` - Onboarding dashboard (45 lines)
+
+**Files Modified**:
+
+- `src/routes/index.tsx` - Updated with connection dialog and auto-navigation
+- `src/components/ConnectionStatus.tsx` - Added "New Connection" button for disconnected state
+
+**Documentation**: See [docs/PHASE_3.8_ROUTING.md](docs/PHASE_3.8_ROUTING.md)
+
+**Features Implemented**:
+
+- TanStack Router file-based routing
+- Auto-navigation from home to active workspace
+- Workspace validation and connection guards
+- Deep-linking support for tables
+- Connection status integration with "New Connection" button
+- Loading and error states for all routes
+- Type-safe route parameters
 
 ---
 
