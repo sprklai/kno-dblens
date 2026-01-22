@@ -13,6 +13,7 @@ pub struct Workspace {
     pub connection_config: String,
     pub created_at: String,
     pub last_accessed: String,
+    pub database_summary: Option<String>,
 }
 
 /// New workspace for insertion (Insertable)
@@ -25,6 +26,7 @@ pub struct NewWorkspace {
     pub connection_config: String,
     pub created_at: String,
     pub last_accessed: String,
+    pub database_summary: Option<String>,
 }
 
 /// Schema snapshot database model (Queryable)

@@ -29,6 +29,7 @@ diesel::table! {
         connection_config -> Text,
         created_at -> Text,
         last_accessed -> Text,
+        database_summary -> Nullable<Text>,
     }
 }
 

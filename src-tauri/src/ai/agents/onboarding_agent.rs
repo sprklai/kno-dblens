@@ -14,7 +14,7 @@ use crate::ai::prompts::onboarding::{
     SuggestExplorationPathsPrompt,
 };
 use crate::ai::provider::LLMProvider;
-use crate::ai::types::CompletionRequest;
+use crate::ai::types::{CompletionRequest, Message};
 use crate::database::error::DbError;
 use crate::database::metadata::DatabaseType;
 use crate::services::knowledge_store::{EntityType, ExplanationData, KnowledgeStore};
@@ -164,6 +164,127 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                 let explanation_data = ExplanationData {
                     id: Uuid::new_v4().to_string(),
                     entity_type: EntityType::Table, // Using Table as closest match
+                    entity_id: entity_id.clone(),
+                    explanation: response.content.clone(),
+                    evidence: None,
+                    confidence: Some(0.8),
+                    fingerprint: fingerprint.to_string(),
+                    created_at: Utc::now().to_rfc3339(),
+                };
+
+                store.save_explanation(workspace_id, explanation_data)?;
+            }
+        }
+
+        Ok(OnboardingResult {
+            documentation: response.content,
+            from_cache: false,
+            fingerprint: Some(fingerprint.to_string()),
+        })
+    }
+
+    /// Generate high-level database overview (insights only, no statistics)
+    ///
+    /// This method creates a concise overview explaining what the database represents
+    /// and its purpose, without including statistics or detailed metrics.
+    ///
+    /// # Arguments
+    ///
+    /// * `database_name` - Name of the database
+    /// * `tables` - List of enriched table metadata
+    /// * `patterns` - Detected schema patterns
+    /// * `workspace_id` - Workspace ID for caching
+    /// * `fingerprint` - Schema fingerprint for cache invalidation
+    pub async fn generate_database_overview(
+        &self,
+        database_name: String,
+        tables: Vec<EnrichedTableMetadata>,
+        patterns: Vec<SchemaPattern>,
+        workspace_id: &str,
+        fingerprint: &str,
+    ) -> Result<OnboardingResult, DbError> {
+        let entity_id = format!("onboarding:database_overview:{}", database_name);
+
+        // Check cache
+        if self.config.enable_caching {
+            if let Some(ref store) = self.knowledge_store {
+                if let Some(cached) =
+                    store.get_explanation(workspace_id, &entity_id, fingerprint)?
+                {
+                    return Ok(OnboardingResult {
+                        documentation: cached.explanation,
+                        from_cache: true,
+                        fingerprint: Some(fingerprint.to_string()),
+                    });
+                }
+            }
+        }
+
+        // Create a simplified prompt focusing only on high-level insights
+        let system_prompt = r#"You are an expert at creating clear, concise database overviews. Your role is to:
+
+1. Explain what the database represents and its primary purpose
+2. Identify the core domain or business area
+3. Describe common patterns and conventions
+4. Provide high-level context for new developers
+
+Guidelines:
+- Focus on WHAT the database represents, not statistics
+- Be concise (2-3 paragraphs maximum)
+- Avoid mentioning table counts or row counts
+- Write in clear, welcoming language
+- Help developers quickly understand the database's purpose"#;
+
+        let user_prompt = format!(
+            r#"Database: `{}`
+
+Based on the table names and patterns, provide a high-level overview of what this database represents and its purpose.
+
+Tables present: {}
+
+Detected patterns: {}
+
+Create a brief overview (2-3 paragraphs) explaining:
+1. What this database represents
+2. The primary purpose or business domain
+3. Key characteristics or patterns
+
+Do NOT include statistics like table counts or row counts. Focus only on high-level insights."#,
+            database_name,
+            tables
+                .iter()
+                .take(10)
+                .map(|t| format!("`{}`", t.metadata.name))
+                .collect::<Vec<_>>()
+                .join(", "),
+            if patterns.is_empty() {
+                "None detected".to_string()
+            } else {
+                patterns
+                    .iter()
+                    .map(|p| format!("{:?}", p))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            }
+        );
+
+        let messages = vec![
+            Message::system(system_prompt),
+            Message::user(user_prompt),
+        ];
+
+        let request = CompletionRequest::new(&self.config.model, messages)
+            .with_temperature(self.config.temperature)
+            .with_max_tokens(1000); // Shorter response for overview
+
+        let response = self.provider.complete(request).await?;
+
+        // Cache the result
+        if self.config.enable_caching {
+            if let Some(ref store) = self.knowledge_store {
+                let explanation_data = ExplanationData {
+                    id: Uuid::new_v4().to_string(),
+                    entity_type: EntityType::Table,
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,

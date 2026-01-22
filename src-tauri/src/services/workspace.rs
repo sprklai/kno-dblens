@@ -23,6 +23,7 @@ pub struct Workspace {
     pub connection_config: ConnectionConfig,
     pub created_at: String,
     pub last_accessed: String,
+    pub database_summary: Option<String>,
 }
 
 /// Workspace manager service
@@ -62,6 +63,7 @@ impl WorkspaceManager {
             connection_config: config_json,
             created_at: now.clone(),
             last_accessed: now.clone(),
+            database_summary: None,
         };
 
         diesel::insert_into(workspaces::table)
@@ -75,6 +77,7 @@ impl WorkspaceManager {
             connection_config: config,
             created_at: now.clone(),
             last_accessed: now,
+            database_summary: None,
         })
     }
 
@@ -104,6 +107,7 @@ impl WorkspaceManager {
                     connection_config,
                     created_at: record.created_at,
                     last_accessed: record.last_accessed,
+                    database_summary: record.database_summary,
                 })
             })
             .collect()
@@ -131,6 +135,7 @@ impl WorkspaceManager {
             connection_config,
             created_at: record.created_at,
             last_accessed: record.last_accessed,
+            database_summary: record.database_summary,
         })
     }
 
@@ -214,6 +219,27 @@ impl WorkspaceManager {
             }
             None => Ok(None),
         }
+    }
+
+    /// Save database summary for a workspace
+    pub fn save_database_summary(
+        &self,
+        workspace_id: &str,
+        summary: &str,
+    ) -> Result<(), DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        diesel::update(workspaces::table.find(workspace_id))
+            .set(workspaces::database_summary.eq(summary))
+            .execute(&mut conn)?;
+
+        Ok(())
+    }
+
+    /// Get database summary for a workspace
+    pub fn get_database_summary(&self, workspace_id: &str) -> Result<Option<String>, DbError> {
+        let workspace = self.get_workspace(workspace_id)?;
+        Ok(workspace.database_summary)
     }
 }
 
