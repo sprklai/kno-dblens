@@ -9,7 +9,7 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 🚧 **In Active Development** - Phase 3: Frontend UI (React + TypeScript)
 
-**Current Progress**: 4/8 Phase 3 components complete (Connection Management, Schema Explorer, Explanation Interface, Query Understanding)
+**Current Progress**: 6/8 Phase 3 components complete (Connection Management, Schema Explorer, Explanation Interface, Query Understanding, Onboarding Dashboard, Settings)
 
 ### Completed
 
@@ -182,15 +182,31 @@ All AI integration components are now implemented:
   - Read-only validation and query history
   - Structural and semantic diff visualization
 
-### Next: Phase 3.5 - Onboarding Dashboard
+- ✅ **Phase 3.5**: Onboarding Dashboard ([docs](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md))
+  - OnboardingDashboard component with tabbed interface
+  - KeyEntitiesList for displaying important entities
+  - PatternsList for detected schema patterns
+  - QuickStartGuide with exploration paths
+  - Export documentation to Markdown
+  - Automatic data fetching and regeneration
+  - Loading, error, and success states
+
+- ✅ **Phase 3.6**: Settings ([docs](docs/PHASE_3.6_SETTINGS.md))
+  - SettingsDialog with tabbed interface (AI Provider, Privacy, Cache)
+  - VercelAISettings for API key and model configuration
+  - PrivacySettings for cloud AI toggle and verbosity control
+  - CacheManagement for clearing cached explanations
+  - Test connection functionality with visual feedback
+  - 9 pre-configured AI models (OpenAI, Anthropic, Google, xAI)
+  - Privacy notice and cache information sections
+
+### Next: Phase 3.7 - State Management
 
 Ready to implement:
 
-- OnboardingDashboard component
-- KeyEntitiesList display
-- PatternsList for detected patterns
-- QuickStartGuide generation
-- Export documentation functionality
+- Zustand stores for workspace, schema, and explanation state
+- Centralized state management across components
+- Action creators and selectors
 
 ## Features (Planned)
 
@@ -259,6 +275,8 @@ pnpm run tauri dev
 #### Phase 3: Frontend UI
 - [Phase 3.2: Schema Explorer](docs/PHASE_3.2_SCHEMA_EXPLORER.md)
 - [Phase 3.4: Query Understanding](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
+- [Phase 3.5: Onboarding Dashboard](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md)
+- [Phase 3.6: Settings](docs/PHASE_3.6_SETTINGS.md)
 
 ## Tech Stack
 

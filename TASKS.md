@@ -841,47 +841,86 @@ lru = "0.12"
 
 ---
 
-### 3.5 Onboarding Dashboard
+### 3.5 Onboarding Dashboard ✅
 
 #### OnboardingDashboard Component
 
-- [ ] Create onboarding dashboard
-- [ ] Display database overview summary
-- [ ] Display key entities list
-- [ ] Display common patterns detected
-- [ ] Display quick start guide
-- [ ] Add "Export Documentation" button
-- [ ] Add "Regenerate" button
+- [x] Create onboarding dashboard
+- [x] Display database overview summary
+- [x] Display key entities list
+- [x] Display common patterns detected
+- [x] Display quick start guide
+- [x] Add "Export Documentation" button
+- [x] Add "Regenerate" button
 
-**Files to Create**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src/components/OnboardingDashboard.tsx`
-- `src/components/KeyEntitiesList.tsx`
-- `src/components/PatternsList.tsx`
-- `src/components/QuickStartGuide.tsx`
+**Files Created**:
+
+- `src/components/OnboardingDashboard.tsx` (262 lines)
+- `src/components/KeyEntitiesList.tsx` (89 lines)
+- `src/components/PatternsList.tsx` (93 lines)
+- `src/components/QuickStartGuide.tsx` (97 lines)
+
+**Documentation**: See [docs/PHASE_3.5_ONBOARDING_DASHBOARD.md](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md)
+
+**Features**:
+
+- Tabbed interface (Overview, Key Entities, Patterns, Quick Start)
+- Automatic data fetching on mount
+- Export to Markdown functionality
+- Regenerate onboarding data
+- Loading, error, and success states
+- Integration with backend via `generate_onboarding_summary` command
+
+**Dependencies**: None (uses existing react-markdown, lucide-react)
 
 ---
 
-### 3.6 Settings
+### 3.6 Settings ✅
 
-#### SettingsDialog Component (Extend Existing)
+#### SettingsDialog Component
 
-- [ ] Add "AI Provider" section
-- [ ] Add Vercel AI Gateway API key input
-- [ ] Add model selector (fetch available models from Vercel AI Gateway)
-- [ ] Add "Test Connection" button
-- [ ] Add explanation verbosity slider
-- [ ] Add privacy controls
-- [ ] Add cache management section
+- [x] Add "AI Provider" section
+- [x] Add Vercel AI Gateway API key input
+- [x] Add model selector (9 available models from Vercel AI Gateway)
+- [x] Add "Test Connection" button
+- [x] Add explanation verbosity selector
+- [x] Add privacy controls
+- [x] Add cache management section
 
-**Files to Modify**:
+**Status**: ✅ **COMPLETE** (2026-01-21)
 
-- `src/components/SettingsDialog.tsx`
+**Files Created**:
 
-**Files to Create**:
+- `src/components/SettingsDialog.tsx` - Main settings dialog with tabbed interface (182 lines)
+- `src/components/settings/VercelAISettings.tsx` - AI provider configuration (157 lines)
+- `src/components/settings/PrivacySettings.tsx` - Privacy controls (69 lines)
+- `src/components/settings/CacheManagement.tsx` - Cache management (88 lines)
 
-- `src/components/settings/VercelAISettings.tsx`
-- `src/components/settings/PrivacySettings.tsx`
+**Documentation**: See [docs/PHASE_3.6_SETTINGS.md](docs/PHASE_3.6_SETTINGS.md)
+
+**Features Implemented**:
+
+- Tabbed interface (AI Provider, Privacy, Cache)
+- API key input with secure storage (OS keychain)
+- Model selector with 9 pre-configured models (OpenAI, Anthropic, Google, xAI)
+- Test connection functionality with visual feedback
+- Cloud AI toggle switch
+- Explanation verbosity selector (Concise, Balanced, Detailed)
+- Clear cache functionality with loading states
+- Privacy notice with key points
+- Responsive design with scrollable content
+- Automatic settings loading and persistence
+
+**Backend Commands Required** (Phase 4.6):
+
+- `configure_llm_provider` - Save LLM configuration
+- `test_llm_provider` - Test API key and model
+- `get_llm_provider_config` - Load LLM configuration
+- `get_app_settings` - Load application settings
+- `update_app_settings` - Save application settings
+- `clear_cache` - Clear explanation cache
 
 ---
 
