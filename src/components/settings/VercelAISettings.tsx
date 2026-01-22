@@ -7,6 +7,7 @@ import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { AVAILABLE_MODELS } from "@/lib/models";
 
 interface VercelAISettingsProps {
   apiKey: string;
@@ -19,24 +20,6 @@ interface TestResult {
   success: boolean;
   message: string;
 }
-
-const AVAILABLE_MODELS = [
-  { value: "openai/gpt-4o", label: "GPT-4o (OpenAI)" },
-  { value: "openai/gpt-4", label: "GPT-4 (OpenAI)" },
-  { value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo (OpenAI)" },
-  {
-    value: "anthropic/claude-sonnet-4.5",
-    label: "Claude Sonnet 4.5 (Anthropic)",
-  },
-  {
-    value: "anthropic/claude-haiku-4.5",
-    label: "Claude Haiku 4.5 (Anthropic)",
-  },
-  { value: "anthropic/claude-opus-4.5", label: "Claude Opus 4.5 (Anthropic)" },
-  { value: "google/gemini-2-flash", label: "Gemini 2 Flash (Google)" },
-  { value: "google/gemini-3-flash", label: "Gemini 3 Flash (Google)" },
-  { value: "xai/grok-code-fast-1", label: "Grok Code Fast (xAI)" },
-];
 
 export function VercelAISettings({
   apiKey,
@@ -113,9 +96,8 @@ export function VercelAISettings({
           </div>
           {testResult && (
             <div
-              className={`flex items-center gap-2 text-sm ${
-                testResult.success ? "text-green-600" : "text-red-600"
-              }`}
+              className={`flex items-center gap-2 text-sm ${testResult.success ? "text-green-600" : "text-red-600"
+                }`}
             >
               {testResult.success ? (
                 <CheckCircle2 className="h-4 w-4" />

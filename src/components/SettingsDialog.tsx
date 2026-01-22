@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DEFAULT_MODEL } from "@/lib/models";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -35,7 +36,7 @@ export function SettingsDialog({
   workspaceId,
 }: SettingsDialogProps) {
   const [apiKey, setApiKey] = useState("");
-  const [selectedModel, setSelectedModel] = useState("openai/gpt-4o");
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
   const [useCloudLLM, setUseCloudLLM] = useState(true);
   const [explanationVerbosity, setExplanationVerbosity] = useState<
     "concise" | "balanced" | "detailed"
@@ -54,7 +55,7 @@ export function SettingsDialog({
       );
       if (llmConfig) {
         setApiKey(llmConfig.api_key || "");
-        setSelectedModel(llmConfig.model || "openai/gpt-4o");
+        setSelectedModel(llmConfig.model || DEFAULT_MODEL);
       }
     } catch (error) {
       console.error("Failed to load LLM config:", error);

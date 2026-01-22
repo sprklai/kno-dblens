@@ -100,7 +100,7 @@ interface ChatState {
   removeTagFromSession: (sessionId: string, tagId: string) => Promise<void>;
 }
 
-const DEFAULT_MODEL = "anthropic/claude-sonnet-4.5";
+const DEFAULT_MODEL = "google/gemini-3-flash";
 
 export const useChatStore = create<ChatState>((set, get) => ({
   // Initial state
@@ -311,13 +311,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set((state) => ({
       activeSession: state.activeSession
         ? {
-            ...state.activeSession,
-            messages: [
-              ...state.activeSession.messages,
-              userMessage,
-              assistantMessage,
-            ],
-          }
+          ...state.activeSession,
+          messages: [
+            ...state.activeSession.messages,
+            userMessage,
+            assistantMessage,
+          ],
+        }
         : null,
       isStreaming: true,
       error: null,
@@ -368,11 +368,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
         // Remove the empty assistant message on error
         activeSession: state.activeSession
           ? {
-              ...state.activeSession,
-              messages: state.activeSession.messages.filter(
-                (msg) => msg.id !== assistantMessageId
-              ),
-            }
+            ...state.activeSession,
+            messages: state.activeSession.messages.filter(
+              (msg) => msg.id !== assistantMessageId
+            ),
+          }
           : null,
       }));
     }
@@ -455,9 +455,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         activeSession:
           state.activeSession?.id === sessionId
             ? {
-                ...state.activeSession,
-                tags: state.activeSession.tags.filter((t) => t.id !== tagId),
-              }
+              ...state.activeSession,
+              tags: state.activeSession.tags.filter((t) => t.id !== tagId),
+            }
             : state.activeSession,
       }));
     } catch (error) {

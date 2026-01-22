@@ -44,6 +44,21 @@ pub struct AvailableModel {
 pub fn get_available_models_command() -> Vec<AvailableModel> {
     vec![
         AvailableModel {
+            id: "openai/gpt-4o".to_string(),
+            name: "GPT-4o".to_string(),
+            provider: "OpenAI".to_string(),
+        },
+        AvailableModel {
+            id: "openai/gpt-4".to_string(),
+            name: "GPT-4".to_string(),
+            provider: "OpenAI".to_string(),
+        },
+        AvailableModel {
+            id: "openai/gpt-3.5-turbo".to_string(),
+            name: "GPT-3.5 Turbo".to_string(),
+            provider: "OpenAI".to_string(),
+        },
+        AvailableModel {
             id: "anthropic/claude-sonnet-4.5".to_string(),
             name: "Claude Sonnet 4.5".to_string(),
             provider: "Anthropic".to_string(),
@@ -54,19 +69,24 @@ pub fn get_available_models_command() -> Vec<AvailableModel> {
             provider: "Anthropic".to_string(),
         },
         AvailableModel {
-            id: "openai/gpt-4o".to_string(),
-            name: "GPT-4o".to_string(),
-            provider: "OpenAI".to_string(),
-        },
-        AvailableModel {
-            id: "openai/gpt-4-turbo".to_string(),
-            name: "GPT-4 Turbo".to_string(),
-            provider: "OpenAI".to_string(),
+            id: "anthropic/claude-opus-4.5".to_string(),
+            name: "Claude Opus 4.5".to_string(),
+            provider: "Anthropic".to_string(),
         },
         AvailableModel {
             id: "google/gemini-2-flash".to_string(),
             name: "Gemini 2 Flash".to_string(),
             provider: "Google".to_string(),
+        },
+        AvailableModel {
+            id: "google/gemini-3-flash".to_string(),
+            name: "Gemini 3 Flash".to_string(),
+            provider: "Google".to_string(),
+        },
+        AvailableModel {
+            id: "xai/grok-code-fast-1".to_string(),
+            name: "Grok Code Fast".to_string(),
+            provider: "xAI".to_string(),
         },
     ]
 }

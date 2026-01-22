@@ -92,24 +92,25 @@ export function Sidebar() {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden h-screen flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300 md:flex",
+          "hidden h-screen flex-col border-r border-sidebar-border bg-sidebar shadow-sm transition-all duration-300 md:flex",
           expanded ? "md:w-64" : "md:w-16"
         )}
       >
         <SidebarHeader expanded={expanded} onToggle={toggleExpanded} />
+        <div className="border-b border-sidebar-border/50" />
         <SidebarNav items={SIDEBAR_TOP_ITEMS} expanded={expanded} />
         
         {/* Databases Section */}
-        <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pb-2">
+        <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-4">
           {expanded && (
-            <div className="mb-1 flex items-center justify-between px-3">
-              <span className="text-xs font-semibold text-muted-foreground">
+            <div className="mb-2 flex items-center justify-between px-3 py-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
                 Databases
               </span>
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-5 w-5 p-0"
+                className="h-6 w-6 rounded-md p-0 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 onClick={() => setShowConnectionDialog(true)}
                 title="Add database"
               >
@@ -117,17 +118,20 @@ export function Sidebar() {
               </Button>
             </div>
           )}
-          {workspaces.map((workspace) => (
-            <DatabaseItem
-              key={workspace.id}
-              workspace={workspace}
-              isActive={workspace.id === activeWorkspaceId}
-              expanded={expanded}
-              onDelete={() => setWorkspaceToDelete(workspace.id)}
-            />
-          ))}
+          <div className="space-y-1">
+            {workspaces.map((workspace) => (
+              <DatabaseItem
+                key={workspace.id}
+                workspace={workspace}
+                isActive={workspace.id === activeWorkspaceId}
+                expanded={expanded}
+                onDelete={() => setWorkspaceToDelete(workspace.id)}
+              />
+            ))}
+          </div>
         </div>
         
+        <div className="border-t border-sidebar-border/50" />
         <SidebarNav
           items={SIDEBAR_BOTTOM_ITEMS}
           expanded={expanded}
@@ -182,21 +186,29 @@ function DatabaseItem({ workspace, isActive, expanded, onDelete }: DatabaseItemP
   return (
     <div
       className={cn(
-        "group flex items-center gap-2 rounded-md transition-colors",
-        expanded ? "justify-between" : "justify-center"
+        "group relative flex items-center gap-2 rounded-lg transition-all duration-200",
+        expanded ? "justify-between" : "justify-center",
+        isActive && "ring-1 ring-sidebar-accent/50"
       )}
     >
       <Button
         variant="ghost"
         className={cn(
-          "flex-1 justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-          expanded ? "h-10 px-3" : "h-10 w-10 px-0",
-          isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
+          "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          expanded ? "h-11 px-3" : "h-11 w-11 px-0",
+          isActive && "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
         )}
         onClick={() => switchWorkspace(workspace.id)}
       >
-        <Database className="h-5 w-5 shrink-0" />
-        {expanded && <span className="truncate text-sm">{workspace.name}</span>}
+        <Database className={cn(
+          "h-5 w-5 shrink-0 transition-transform duration-200",
+          isActive && "scale-110"
+        )} />
+        {expanded && (
+          <span className="truncate text-sm font-medium">
+            {workspace.name}
+          </span>
+        )}
       </Button>
       
       {expanded && (
@@ -205,15 +217,15 @@ function DatabaseItem({ workspace, isActive, expanded, onDelete }: DatabaseItemP
             <Button
               size="sm"
               variant="ghost"
-              className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100"
+              className="h-8 w-8 rounded-md p-0 opacity-0 transition-all duration-200 hover:bg-sidebar-accent/50 group-hover:opacity-100"
               onClick={(e) => e.stopPropagation()}
             >
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-40">
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
               onClick={onDelete}
             >
               <Trash2 className="mr-2 h-4 w-4" />

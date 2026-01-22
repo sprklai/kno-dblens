@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { cn } from "@/lib/utils";
+import { getModelShortName } from "@/lib/models";
 import {
   useChatStore,
   type ChatSessionSummary,
@@ -377,7 +378,7 @@ function SessionItem({
             <Bookmark className="mr-2 h-4 w-4" />
             {session.is_bookmarked ? "Remove Bookmark" : "Bookmark"}
           </DropdownMenuItem>
-          
+
           {/* Tag management submenu */}
           {availableTags.length > 0 && (
             <>
@@ -396,7 +397,7 @@ function SessionItem({
               ))}
             </>
           )}
-          
+
           {session.tags.length > 0 && (
             <>
               <DropdownMenuSeparator />
@@ -414,7 +415,7 @@ function SessionItem({
               ))}
             </>
           )}
-          
+
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-destructive" onClick={onDelete}>
             <Trash2 className="mr-2 h-4 w-4" />
@@ -455,13 +456,4 @@ function TagFilterButton({ tag, isSelected, onToggle }: TagFilterButtonProps) {
   );
 }
 
-function getModelShortName(modelId: string): string {
-  const modelMap: Record<string, string> = {
-    "anthropic/claude-sonnet-4.5": "Claude Sonnet",
-    "anthropic/claude-haiku-4.5": "Claude Haiku",
-    "openai/gpt-4o": "GPT-4o",
-    "openai/gpt-4-turbo": "GPT-4 Turbo",
-    "google/gemini-2-flash": "Gemini Flash",
-  };
-  return modelMap[modelId] || modelId.split("/").pop() || modelId;
-}
+
