@@ -1,0 +1,294 @@
+import type { Components } from "react-markdown";
+
+import { invoke } from "@tauri-apps/api/core";
+import { Database, Loader2, RefreshCw, Sparkles, Table2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+
+import { Button } from "@/components/ui/button";
+import { useSchemaStore } from "@/stores/schema-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+
+interface DatabaseOverview {
+  overview: string;
+  from_cache: boolean;
+}
+
+const markdownComponents: Components = {
+  code: ({ children, className }) => {
+    const isInline = !className;
+    if (isInline) {
+      return (
+        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+          {children}
+        </code>
+      );
+    }
+    return <code className={className}>{children}</code>;
+  },
+  strong: ({ children }) => (
+    <strong className="font-semibold text-amber-700 dark:text-amber-400">
+      {children}
+    </strong>
+  ),
+  p: ({ children }) => (
+    <p className="mb-4 text-base leading-relaxed text-foreground/90">
+      {children}
+    </p>
+  ),
+  ul: ({ children }) => (
+    <ul className="mb-4 ml-1 list-none space-y-3">{children}</ul>
+  ),
+  li: ({ children }) => (
+    <li className="flex items-start gap-3 text-foreground/90">
+      <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+      <span className="text-base leading-relaxed">{children}</span>
+    </li>
+  ),
+  h1: ({ children }) => (
+    <h1 className="mb-4 text-xl font-bold text-foreground">{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mb-3 mt-6 text-lg font-bold text-foreground">{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mb-2 mt-4 text-base font-bold text-foreground">
+      {children}
+    </h3>
+  ),
+};
+
+export function DatabaseOverviewPanel() {
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
+  const workspaces = useWorkspaceStore((state) => state.workspaces);
+  const schema = useSchemaStore((state) => state.schema);
+
+  const [overview, setOverview] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+
+  const loadOverview = useCallback(async () => {
+    if (!activeWorkspaceId) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // First try to get cached overview
+      const cached = await invoke<string | null>(
+        "get_database_overview_command",
+        {
+          workspaceId: activeWorkspaceId,
+        }
+      );
+
+      if (cached) {
+        setOverview(cached);
+        setIsLoading(false);
+        return;
+      }
+
+      // Generate new overview
+      const result = await invoke<DatabaseOverview>(
+        "generate_database_overview_command",
+        {
+          workspaceId: activeWorkspaceId,
+        }
+      );
+
+      setOverview(result.overview);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [activeWorkspaceId]);
+
+  useEffect(() => {
+    loadOverview();
+  }, [loadOverview]);
+
+  const handleRefresh = async () => {
+    if (!activeWorkspaceId) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await invoke<DatabaseOverview>(
+        "generate_database_overview_command",
+        {
+          workspaceId: activeWorkspaceId,
+        }
+      );
+      setOverview(result.overview);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const tableCount = schema?.tables.filter((t) => t.table_type === "Table").length ?? 0;
+  const viewCount = schema?.tables.filter((t) => t.table_type === "View").length ?? 0;
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="border-b border-border px-6 py-5">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+              <Database className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight">
+                {activeWorkspace?.name || "Database"}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Database Overview
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Regenerate
+          </Button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-6">
+        {/* Quick Stats */}
+        <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                <Table2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{tableCount}</p>
+                <p className="text-sm text-muted-foreground">Tables</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                <Database className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{viewCount}</p>
+                <p className="text-sm text-muted-foreground">Views</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
+                <Sparkles className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">
+                  {schema?.relationships?.length ?? 0}
+                </p>
+                <p className="text-sm text-muted-foreground">Relationships</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
+                <Database className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">
+                  {activeWorkspace?.database_type || "SQLite"}
+                </p>
+                <p className="text-sm text-muted-foreground">Type</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* AI Overview */}
+        <div className="rounded-xl border border-border bg-card">
+          <div className="flex items-center gap-3 border-b border-border px-6 py-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+              <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+            </div>
+            <div>
+              <h2 className="font-semibold">AI-Generated Overview</h2>
+              <p className="text-xs text-muted-foreground">
+                Understanding your database structure
+              </p>
+            </div>
+          </div>
+
+          <div className="p-6">
+            {isLoading && !overview && (
+              <div className="flex flex-col items-center justify-center py-12">
+                <Loader2 className="h-10 w-10 animate-spin text-purple-500" />
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Analyzing your database structure...
+                </p>
+              </div>
+            )}
+
+            {error && !overview && (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+                <p className="text-sm text-destructive">{error}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={handleRefresh}
+                >
+                  Try Again
+                </Button>
+              </div>
+            )}
+
+            {overview && (
+              <div className="prose-base">
+                <ReactMarkdown components={markdownComponents}>
+                  {overview}
+                </ReactMarkdown>
+              </div>
+            )}
+
+            {!isLoading && !error && !overview && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <Database className="h-12 w-12 text-muted-foreground/50" />
+                <p className="mt-4 text-sm text-muted-foreground">
+                  No overview available yet.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={handleRefresh}
+                >
+                  Generate Overview
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

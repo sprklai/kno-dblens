@@ -39,7 +39,7 @@ export function WorkspaceTabs({ className }: WorkspaceTabsProps) {
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
-          
+
           return (
             <button
               key={tab.id}
@@ -69,13 +69,13 @@ export function WorkspaceTabs({ className }: WorkspaceTabsProps) {
             <ChatHistorySidebar />
           </div>
         )}
-        
+
         {activeTab === "schema" && (
           <div className="h-full overflow-auto bg-card">
             <SchemaTree />
           </div>
         )}
-        
+
         {activeTab === "insights" && (
           <div className="flex h-full items-center justify-center p-6">
             <div className="text-center">

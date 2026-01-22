@@ -90,7 +90,11 @@ interface ChatState {
   deleteSession: (sessionId: string) => Promise<void>;
   toggleBookmark: (sessionId: string) => Promise<void>;
   updateTitle: (sessionId: string, title: string) => Promise<void>;
-  sendMessage: (workspaceId: string, message: string) => Promise<void>;
+  sendMessage: (
+    workspaceId: string,
+    message: string,
+    model?: string
+  ) => Promise<void>;
 
   // Actions - Tags
   loadTags: () => Promise<void>;
@@ -124,7 +128,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   openChat: () => set({ isOpen: true }),
   closeChat: () => set({ isOpen: false }),
   toggleChat: () => set((state) => ({ isOpen: !state.isOpen })),
-  toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+  toggleSidebar: () =>
+    set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setBookmarkedOnly: (value) => set({ bookmarkedOnly: value }),
   setSelectedTagIds: (tagIds) => set({ selectedTagIds: tagIds }),
@@ -134,7 +139,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // Load available models
   loadAvailableModels: async () => {
     try {
-      const models = await invoke<AvailableModel[]>("get_available_models_command");
+      const models = await invoke<AvailableModel[]>(
+        "get_available_models_command"
+      );
       set({ availableModels: models });
     } catch (error) {
       set({
@@ -234,9 +241,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // Toggle bookmark
   toggleBookmark: async (sessionId) => {
     try {
-      const isBookmarked = await invoke<boolean>("toggle_chat_bookmark_command", {
-        sessionId,
-      });
+      const isBookmarked = await invoke<boolean>(
+        "toggle_chat_bookmark_command",
+        {
+          sessionId,
+        }
+      );
 
       // Update local state
       set((state) => ({
@@ -278,8 +288,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   // Send a message
-  sendMessage: async (workspaceId, message) => {
+  sendMessage: async (workspaceId, message, model) => {
     const { activeSession, selectedModel, streamUnlisten } = get();
+    // Use provided model or fall back to store's selected model
+    const modelToUse = model || selectedModel;
 
     if (!activeSession) {
       set({ error: "No active session" });
@@ -311,13 +323,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set((state) => ({
       activeSession: state.activeSession
         ? {
-          ...state.activeSession,
-          messages: [
-            ...state.activeSession.messages,
-            userMessage,
-            assistantMessage,
-          ],
-        }
+            ...state.activeSession,
+            messages: [
+              ...state.activeSession.messages,
+              userMessage,
+              assistantMessage,
+            ],
+          }
         : null,
       isStreaming: true,
       error: null,
@@ -359,7 +371,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         workspaceId,
         sessionId: activeSession.id,
         message,
-        model: selectedModel,
+        model: modelToUse,
       });
     } catch (error) {
       set((state) => ({
@@ -368,11 +380,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
         // Remove the empty assistant message on error
         activeSession: state.activeSession
           ? {
-            ...state.activeSession,
-            messages: state.activeSession.messages.filter(
-              (msg) => msg.id !== assistantMessageId
-            ),
-          }
+              ...state.activeSession,
+              messages: state.activeSession.messages.filter(
+                (msg) => msg.id !== assistantMessageId
+              ),
+            }
           : null,
       }));
     }
@@ -432,7 +444,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
         ),
         activeSession:
           state.activeSession?.id === sessionId
-            ? { ...state.activeSession, tags: [...state.activeSession.tags, tag] }
+            ? {
+                ...state.activeSession,
+                tags: [...state.activeSession.tags, tag],
+              }
             : state.activeSession,
       }));
     } catch (error) {
@@ -455,9 +470,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         activeSession:
           state.activeSession?.id === sessionId
             ? {
-              ...state.activeSession,
-              tags: state.activeSession.tags.filter((t) => t.id !== tagId),
-            }
+                ...state.activeSession,
+                tags: state.activeSession.tags.filter((t) => t.id !== tagId),
+              }
             : state.activeSession,
       }));
     } catch (error) {

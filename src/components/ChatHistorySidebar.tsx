@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,9 +22,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TagManagementDialog } from "@/components/TagManagementDialog";
-import { cn } from "@/lib/utils";
 import { getModelShortName } from "@/lib/models";
+import { cn } from "@/lib/utils";
 import {
   useChatStore,
   type ChatSessionSummary,
@@ -164,12 +164,7 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
   }, [sessions]);
 
   return (
-    <div
-      className={cn(
-        "flex h-full w-64 flex-col border-r border-border bg-card",
-        className
-      )}
-    >
+    <div className={cn("flex h-full w-full flex-col bg-card", className)}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border p-3">
         <h3 className="text-sm font-semibold">Chat History</h3>
@@ -304,7 +299,9 @@ function SessionItem({
 }: SessionItemProps) {
   const tags = useChatStore((state) => state.tags);
   const addTagToSession = useChatStore((state) => state.addTagToSession);
-  const removeTagFromSession = useChatStore((state) => state.removeTagFromSession);
+  const removeTagFromSession = useChatStore(
+    (state) => state.removeTagFromSession
+  );
 
   const handleAddTag = async (tagId: string) => {
     await addTagToSession(session.id, tagId);
@@ -391,7 +388,10 @@ function SessionItem({
                   key={tag.id}
                   onClick={() => handleAddTag(tag.id)}
                 >
-                  <TagIcon className="mr-2 h-4 w-4" style={{ color: tag.color }} />
+                  <TagIcon
+                    className="mr-2 h-4 w-4"
+                    style={{ color: tag.color }}
+                  />
                   {tag.name}
                 </DropdownMenuItem>
               ))}
@@ -409,7 +409,10 @@ function SessionItem({
                   key={tag.id}
                   onClick={() => handleRemoveTag(tag.id)}
                 >
-                  <TagIcon className="mr-2 h-4 w-4" style={{ color: tag.color }} />
+                  <TagIcon
+                    className="mr-2 h-4 w-4"
+                    style={{ color: tag.color }}
+                  />
                   {tag.name}
                 </DropdownMenuItem>
               ))}
@@ -455,5 +458,3 @@ function TagFilterButton({ tag, isSelected, onToggle }: TagFilterButtonProps) {
     </button>
   );
 }
-
-

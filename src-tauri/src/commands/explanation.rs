@@ -62,6 +62,7 @@ pub struct RelationshipExplanation {
 pub async fn explain_table_command(
     workspace_id: String,
     table_name: String,
+    model: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -104,9 +105,9 @@ pub async fn explain_table_command(
         .get_credentials(CredentialType::VercelAIGateway, "default")
         .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
 
-    // Create LLM provider
-    let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+    // Create LLM provider with workspace-level model selection
+    let default_model = model.unwrap_or_else(|| "google/gemini-3-flash".to_string());
+    let llm_config = VercelAIGatewayConfig::new(api_key).with_default_model(&default_model);
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -140,6 +141,76 @@ pub async fn explain_table_command(
         confidence: result.confidence,
         cached: result.from_cache,
     })
+}
+
+/// Get a cached table explanation without generating a new one
+#[tauri::command]
+pub async fn get_table_explanation_command(
+    workspace_id: String,
+    table_name: String,
+    pool: State<'_, DbPool>,
+) -> Result<Option<TableExplanation>, String> {
+    use crate::services::knowledge_store::EntityType;
+
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Connect to the database
+    let mut provider = SQLiteProvider::new();
+    provider
+        .connect(workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to connect to database: {}", e))?;
+
+    // Create introspection service
+    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
+    let introspection_service = IntrospectionService::new(provider_arc.clone());
+
+    // Analyze schema to get fingerprint
+    let schema_snapshot = introspection_service
+        .analyze_schema()
+        .await
+        .map_err(|e| format!("Failed to analyze schema: {}", e))?;
+
+    // Generate fingerprint
+    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
+
+    // Create knowledge store
+    let knowledge_store = KnowledgeStore::new(pool.inner().clone());
+
+    // Entity ID for table explanations is "table:{table_name}"
+    let entity_id = format!("table:{}", table_name);
+
+    // Try to get cached explanation
+    match knowledge_store.get_explanation(&workspace_id, &entity_id, &fingerprint.overall_hash) {
+        Ok(Some(data)) => {
+            // Only return if it's a table explanation
+            if data.entity_type == EntityType::Table {
+                let evidence = data
+                    .evidence
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|e| parse_evidence(e))
+                    .collect();
+
+                Ok(Some(TableExplanation {
+                    table_name,
+                    explanation: data.explanation,
+                    evidence,
+                    confidence: data.confidence.unwrap_or(0.8),
+                    cached: true,
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Ok(None) => Ok(None),
+        Err(e) => Err(format!("Failed to get explanation: {}", e)),
+    }
 }
 
 /// Explain a column's meaning and purpose

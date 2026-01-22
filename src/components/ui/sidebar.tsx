@@ -23,7 +23,7 @@ import { SidebarHeader } from "@/components/ui/sidebar/sidebar-header";
 import { SidebarMobile } from "@/components/ui/sidebar/sidebar-mobile";
 import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
 import { SidebarSkeleton } from "@/components/ui/sidebar/sidebar-skeleton";
-import { SIDEBAR_BOTTOM_ITEMS, SIDEBAR_TOP_ITEMS } from "@/constants/sidebar";
+import { SIDEBAR_BOTTOM_ITEMS } from "@/constants/sidebar";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { updateSettings } from "@/lib/tauri/settings";
 import { cn } from "@/lib/utils";
@@ -34,12 +34,16 @@ export function Sidebar() {
   const settings = useSettings((state) => state.settings);
   const isLoading = useSettings((state) => state.isLoading);
   const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
   const deleteWorkspace = useWorkspaceStore((state) => state.deleteWorkspace);
 
   const [expanded, setExpanded] = useState(true);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(null);
+  const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
+    null
+  );
   const [withSaving] = useAsyncAction();
 
   useEffect(() => {
@@ -85,7 +89,7 @@ export function Sidebar() {
       <SidebarMobile
         expanded={expanded}
         onToggle={toggleExpanded}
-        topItems={SIDEBAR_TOP_ITEMS}
+        topItems={[]}
         bottomItems={SIDEBAR_BOTTOM_ITEMS}
       />
 
@@ -97,13 +101,11 @@ export function Sidebar() {
         )}
       >
         <SidebarHeader expanded={expanded} onToggle={toggleExpanded} />
-        <div className="border-b border-sidebar-border/50" />
-        <SidebarNav items={SIDEBAR_TOP_ITEMS} expanded={expanded} />
-        
-        {/* Databases Section */}
+
+        {/* Databases Section - at the top */}
         <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-4">
           {expanded && (
-            <div className="mb-2 flex items-center justify-between px-3 py-1">
+            <div className="mb-3 flex items-center justify-between px-3 py-1">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
                 Databases
               </span>
@@ -118,7 +120,20 @@ export function Sidebar() {
               </Button>
             </div>
           )}
-          <div className="space-y-1">
+          {!expanded && (
+            <div className="mb-2 flex justify-center">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 w-8 rounded-md p-0 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                onClick={() => setShowConnectionDialog(true)}
+                title="Add database"
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          <div className="space-y-1.5">
             {workspaces.map((workspace) => (
               <DatabaseItem
                 key={workspace.id}
@@ -130,7 +145,7 @@ export function Sidebar() {
             ))}
           </div>
         </div>
-        
+
         <div className="border-t border-sidebar-border/50" />
         <SidebarNav
           items={SIDEBAR_BOTTOM_ITEMS}
@@ -154,8 +169,8 @@ export function Sidebar() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Database?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this database connection and all associated
-              data. This action cannot be undone.
+              This will permanently delete this database connection and all
+              associated data. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -180,7 +195,12 @@ interface DatabaseItemProps {
   onDelete: () => void;
 }
 
-function DatabaseItem({ workspace, isActive, expanded, onDelete }: DatabaseItemProps) {
+function DatabaseItem({
+  workspace,
+  isActive,
+  expanded,
+  onDelete,
+}: DatabaseItemProps) {
   const switchWorkspace = useWorkspaceStore((state) => state.switchWorkspace);
 
   return (
@@ -196,21 +216,22 @@ function DatabaseItem({ workspace, isActive, expanded, onDelete }: DatabaseItemP
         className={cn(
           "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
           expanded ? "h-11 px-3" : "h-11 w-11 px-0",
-          isActive && "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
+          isActive &&
+            "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
         )}
         onClick={() => switchWorkspace(workspace.id)}
       >
-        <Database className={cn(
-          "h-5 w-5 shrink-0 transition-transform duration-200",
-          isActive && "scale-110"
-        )} />
+        <Database
+          className={cn(
+            "h-5 w-5 shrink-0 transition-transform duration-200",
+            isActive && "scale-110"
+          )}
+        />
         {expanded && (
-          <span className="truncate text-sm font-medium">
-            {workspace.name}
-          </span>
+          <span className="truncate text-sm font-medium">{workspace.name}</span>
         )}
       </Button>
-      
+
       {expanded && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

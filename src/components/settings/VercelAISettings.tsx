@@ -96,8 +96,9 @@ export function VercelAISettings({
           </div>
           {testResult && (
             <div
-              className={`flex items-center gap-2 text-sm ${testResult.success ? "text-green-600" : "text-red-600"
-                }`}
+              className={`flex items-center gap-2 text-sm ${
+                testResult.success ? "text-green-600" : "text-red-600"
+              }`}
             >
               {testResult.success ? (
                 <CheckCircle2 className="h-4 w-4" />

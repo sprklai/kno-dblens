@@ -41,7 +41,9 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
 
   const isOpen = useChatStore((state) => state.isOpen);
   const activeSession = useChatStore((state) => state.activeSession);
-  const messages = useChatStore((state) => state.activeSession?.messages ?? EMPTY_MESSAGES);
+  const messages = useChatStore(
+    (state) => state.activeSession?.messages ?? EMPTY_MESSAGES
+  );
   const isLoading = useChatStore((state) => state.isLoading);
   const isStreaming = useChatStore((state) => state.isStreaming);
   const error = useChatStore((state) => state.error);
@@ -55,7 +57,9 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
   const sendMessage = useChatStore((state) => state.sendMessage);
   const clearError = useChatStore((state) => state.clearError);
   const setSelectedModel = useChatStore((state) => state.setSelectedModel);
-  const loadAvailableModels = useChatStore((state) => state.loadAvailableModels);
+  const loadAvailableModels = useChatStore(
+    (state) => state.loadAvailableModels
+  );
 
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -83,14 +87,21 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
     if (!trimmedInput || isLoading || !activeWorkspaceId) return;
 
     setInput("");
-    
+
     // Auto-create session if none exists
     if (!activeSession) {
       await createSession(activeWorkspaceId);
     }
-    
+
     await sendMessage(activeWorkspaceId, trimmedInput);
-  }, [input, isLoading, activeWorkspaceId, activeSession, createSession, sendMessage]);
+  }, [
+    input,
+    isLoading,
+    activeWorkspaceId,
+    activeSession,
+    createSession,
+    sendMessage,
+  ]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -164,7 +175,8 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                   variant="ghost"
                   className="h-8 text-xs"
                 >
-                  {availableModels.find((m) => m.id === selectedModel)?.name || "Select Model"}
+                  {availableModels.find((m) => m.id === selectedModel)?.name ||
+                    "Select Model"}
                   <ChevronDown className="ml-1 h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
@@ -176,7 +188,9 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                   >
                     <div className="flex flex-col">
                       <span className="font-medium">{model.name}</span>
-                      <span className="text-xs text-muted-foreground">{model.provider}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {model.provider}
+                      </span>
                     </div>
                   </DropdownMenuItem>
                 ))}
@@ -224,9 +238,9 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
           ) : (
             <div className="space-y-4">
               {messages.map((message, index) => (
-                <ChatMessageBubble 
-                  key={message.id} 
-                  message={message} 
+                <ChatMessageBubble
+                  key={message.id}
+                  message={message}
                   isLastMessage={index === messages.length - 1}
                   isStreaming={isStreaming}
                 />
@@ -293,14 +307,14 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
 /**
  * Individual chat message bubble component.
  */
-function ChatMessageBubble({ 
-  message, 
-  isLastMessage, 
-  isStreaming 
-}: { 
-  message: ChatMessage; 
-  isLastMessage: boolean; 
-  isStreaming: boolean; 
+function ChatMessageBubble({
+  message,
+  isLastMessage,
+  isStreaming,
+}: {
+  message: ChatMessage;
+  isLastMessage: boolean;
+  isStreaming: boolean;
 }) {
   const isUser = message.role === "user";
 

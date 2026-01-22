@@ -151,6 +151,17 @@ impl WorkspaceManager {
         Ok(())
     }
 
+    /// Rename a workspace
+    pub fn rename_workspace(&self, workspace_id: &str, new_name: String) -> Result<Workspace, DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        diesel::update(workspaces::table.find(workspace_id))
+            .set(workspaces::name.eq(&new_name))
+            .execute(&mut conn)?;
+
+        self.get_workspace(workspace_id)
+    }
+
     /// Delete a workspace (cascades to snapshots, explanations, annotations)
     pub fn delete_workspace(&self, workspace_id: &str) -> Result<(), DbError> {
         let mut conn = self.db_pool.get()?;
