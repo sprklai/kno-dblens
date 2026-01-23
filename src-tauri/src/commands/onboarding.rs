@@ -6,8 +6,7 @@ use crate::ai::agents::onboarding_agent::OnboardingAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::database::DbPool;
 use crate::database::metadata::DatabaseType;
-use crate::database::provider::DatabaseProvider;
-use crate::database::providers::sqlite::SQLiteProvider;
+use crate::database::providers::ProviderFactory;
 use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
@@ -35,15 +34,12 @@ pub async fn generate_onboarding_summary_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -122,15 +118,12 @@ pub async fn generate_database_overview_command(
     };
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -211,15 +204,12 @@ pub async fn generate_all_table_explanations_command(
     };
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -249,7 +239,7 @@ pub async fn generate_all_table_explanations_command(
     let total_tables = schema_snapshot.tables.len();
 
     // Generate explanations for all tables
-    for (index, table) in schema_snapshot.tables.iter().enumerate() {
+    for (_index, table) in schema_snapshot.tables.iter().enumerate() {
         let _ = schema_agent
             .explain_table(
                 table.clone(),

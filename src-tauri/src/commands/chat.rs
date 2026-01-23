@@ -1,6 +1,5 @@
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 use tauri::{AppHandle, Emitter, State};
 
 use crate::ai::prompts::chat::{ChatHistoryMessage, DatabaseChatPrompt};
@@ -9,8 +8,7 @@ use crate::ai::provider::LLMProvider;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::chat::ChatTag;
-use crate::database::provider::DatabaseProvider;
-use crate::database::providers::sqlite::SQLiteProvider;
+use crate::database::providers::ProviderFactory;
 use crate::database::DbPool;
 use crate::services::chat_store::{ChatSessionSummary, ChatSessionWithDetails, ChatStore};
 use crate::services::credential_store::{CredentialStore, CredentialType};
@@ -273,15 +271,12 @@ pub async fn database_chat_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema to get enriched metadata
     let schema_snapshot = introspection_service

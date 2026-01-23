@@ -141,8 +141,7 @@ pub fn delete_workspace_command(
 /// Test SQLite database connection without creating a workspace
 #[tauri::command]
 pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestResult, String> {
-    use crate::database::provider::DatabaseProvider;
-    use crate::database::providers::sqlite::SQLiteProvider;
+    use crate::database::providers::ProviderFactory;
     use std::path::Path;
 
     // Check if file exists
@@ -163,9 +162,8 @@ pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestRe
         read_only: true,
     });
 
-    let mut provider = SQLiteProvider::new();
-    match provider.connect(config).await {
-        Ok(_) => match provider.get_tables().await {
+    match ProviderFactory::create(config).await {
+        Ok(provider) => match provider.get_tables().await {
             Ok(tables) => Ok(ConnectionTestResult {
                 success: true,
                 error: None,

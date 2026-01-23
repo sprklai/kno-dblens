@@ -1,7 +1,7 @@
 use crate::ai::prompts::{PromptHelpers, PromptTemplate};
 use crate::ai::types::Message;
 use crate::services::schema_snapshot::{
-    ColumnSemanticType, EnrichedColumnMetadata, EnrichedTableMetadata, TableRole,
+    ColumnSemanticType, EnrichedColumnMetadata, EnrichedTableMetadata,
 };
 
 /// System prompt for schema interpretation tasks

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres-test:
+    image: postgres:17-alpine
+    container_name: dblens-postgres-test
+    environment:
+      POSTGRES_DB: test_introspection
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5433:5432"  # Use 5433 to avoid conflicts with local PostgreSQL
+    volumes:
+      - ./postgres/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres-test-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d test_introspection"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dblens-test
+
+volumes:
+  postgres-test-data:
+    driver: local
+
+networks:
+  dblens-test:
+    driver: bridge

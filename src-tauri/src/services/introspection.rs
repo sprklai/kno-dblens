@@ -10,6 +10,9 @@ use crate::database::metadata::*;
 use crate::database::provider::{DatabaseProvider, DbResult};
 use crate::services::schema_snapshot::*;
 
+#[cfg(test)]
+use crate::database::config::ConnectionConfig;
+
 /// Configuration for the introspection service.
 #[derive(Debug, Clone)]
 pub struct IntrospectionConfig {
@@ -533,7 +536,6 @@ impl IntrospectionService {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use crate::database::config::ConnectionConfig;
     use crate::database::metadata::*;
 
     fn create_test_column(
@@ -582,7 +584,7 @@ mod tests {
 
     #[test]
     fn test_column_semantic_type_inference_primary_key() {
-        let config = IntrospectionConfig::default();
+        let _config = IntrospectionConfig::default();
         let fk_columns: HashSet<String> = HashSet::new();
 
         // Mock provider for testing
@@ -656,7 +658,7 @@ mod tests {
 
     #[test]
     fn test_column_semantic_type_inference_timestamps() {
-        let config = IntrospectionConfig::default();
+        let _config = IntrospectionConfig::default();
         let fk_columns: HashSet<String> = HashSet::new();
 
         struct MockProvider;
@@ -975,7 +977,7 @@ mod tests {
 
     #[test]
     fn test_table_role_inference_junction() {
-        let fk_columns: HashSet<String> = HashSet::new();
+        let _fk_columns: HashSet<String> = HashSet::new();
 
         struct MockProvider;
         #[async_trait]
@@ -1093,7 +1095,7 @@ mod tests {
 
     #[test]
     fn test_table_role_inference_transactional() {
-        let fk_columns: HashSet<String> = HashSet::new();
+        let _fk_columns: HashSet<String> = HashSet::new();
 
         struct MockProvider;
         #[async_trait]
@@ -1213,7 +1215,7 @@ mod tests {
 
     #[test]
     fn test_table_role_inference_configuration() {
-        let fk_columns: HashSet<String> = HashSet::new();
+        let _fk_columns: HashSet<String> = HashSet::new();
 
         struct MockProvider;
         #[async_trait]

@@ -10,8 +10,7 @@ use serde::{Deserialize, Serialize};
 pub enum DatabaseType {
     /// SQLite database
     SQLite,
-    /// PostgreSQL database (future)
-    #[allow(dead_code)]
+    /// PostgreSQL database
     PostgreSQL,
     /// MySQL database (future)
     #[allow(dead_code)]

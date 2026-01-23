@@ -1,0 +1,489 @@
+//! PostgreSQL database provider implementation.
+
+use async_trait::async_trait;
+use deadpool_postgres::{Config, ManagerConfig, Pool, RecyclingMethod, Runtime};
+use native_tls::TlsConnector;
+use postgres_native_tls::MakeTlsConnector;
+use tokio_postgres::NoTls;
+
+use crate::database::config::{ConnectionConfig, PostgreSQLConfig};
+use crate::database::error::DbError;
+use crate::database::metadata::*;
+use crate::database::provider::{DatabaseProvider, DbResult};
+
+/// PostgreSQL database provider.
+pub struct PostgreSQLProvider {
+    /// Connection pool
+    pool: Option<Pool>,
+    /// Configuration
+    config: Option<PostgreSQLConfig>,
+    /// Read-only mode flag
+    read_only: bool,
+}
+
+impl PostgreSQLProvider {
+    /// Create a new PostgreSQL provider (not yet connected).
+    pub fn new() -> Self {
+        Self {
+            pool: None,
+            config: None,
+            read_only: false,
+        }
+    }
+}
+
+impl Default for PostgreSQLProvider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[async_trait]
+impl DatabaseProvider for PostgreSQLProvider {
+    async fn connect(&mut self, config: ConnectionConfig) -> DbResult<()> {
+        let pg_config = match config {
+            ConnectionConfig::PostgreSQL(cfg) => cfg,
+            _ => {
+                return Err(DbError::Config(
+                    "Invalid configuration type for PostgreSQL provider".to_string(),
+                ));
+            }
+        };
+
+        // Build connection config
+        let mut db_config = Config::new();
+        db_config.host = Some(pg_config.host.clone());
+        db_config.port = Some(pg_config.port);
+        db_config.dbname = Some(pg_config.database.clone());
+        db_config.user = Some(pg_config.username.clone());
+        db_config.password = pg_config.password.clone();
+        db_config.manager = Some(ManagerConfig {
+            recycling_method: RecyclingMethod::Fast,
+        });
+
+        // Create pool with or without TLS
+        let pool = if pg_config.use_ssl {
+            let connector = TlsConnector::builder()
+                .danger_accept_invalid_certs(false)
+                .build()
+                .map_err(|e| DbError::Provider(format!("Failed to create TLS connector: {}", e)))?;
+            let tls = MakeTlsConnector::new(connector);
+
+            db_config.create_pool(Some(Runtime::Tokio1), tls)
+                .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?
+        } else {
+            db_config.create_pool(Some(Runtime::Tokio1), NoTls)
+                .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?
+        };
+
+        // Test the connection
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get test connection: {}", e)))?;
+
+        // Check if we can query
+        client
+            .query("SELECT 1", &[])
+            .await
+            .map_err(|e| DbError::Provider(format!("Connection test failed: {}", e)))?;
+
+        self.pool = Some(pool);
+        self.config = Some(pg_config.clone());
+        self.read_only = false;
+
+        log::info!(
+            "Connected to PostgreSQL database at {}:{}/{}",
+            pg_config.host,
+            pg_config.port,
+            pg_config.database
+        );
+
+        Ok(())
+    }
+
+    async fn disconnect(&mut self) -> DbResult<()> {
+        self.pool = None;
+        self.config = None;
+        self.read_only = false;
+        log::info!("Disconnected from PostgreSQL database");
+        Ok(())
+    }
+
+    async fn test_connection(&self) -> DbResult<bool> {
+        if self.pool.is_none() {
+            return Ok(false);
+        }
+
+        match self.pool.as_ref().unwrap().get().await {
+            Ok(client) => {
+                let result = client.query("SELECT 1", &[]).await;
+                Ok(result.is_ok())
+            }
+            Err(_) => Ok(false),
+        }
+    }
+
+    async fn is_read_only(&self) -> DbResult<bool> {
+        Ok(self.read_only)
+    }
+
+    async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = r#"
+            SELECT
+                t.table_name,
+                t.table_schema,
+                t.table_type,
+                obj_description((t.table_schema || '.' || t.table_name)::regclass) as comment,
+                CASE
+                    WHEN t.table_type = 'BASE TABLE' THEN (
+                        SELECT reltuples::bigint
+                        FROM pg_class
+                        WHERE oid = (t.table_schema || '.' || t.table_name)::regclass
+                    )
+                    ELSE NULL
+                END as row_count
+            FROM information_schema.tables t
+            WHERE t.table_schema NOT IN ('pg_catalog', 'information_schema')
+            ORDER BY t.table_schema, t.table_name
+        "#;
+
+        let rows = client
+            .query(query, &[])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to query tables: {}", e)))?;
+
+        let mut tables = Vec::new();
+        for row in rows {
+            let table_type_str: String = row.get("table_type");
+            let table_type = match table_type_str.as_str() {
+                "BASE TABLE" => TableType::Table,
+                "VIEW" => TableType::View,
+                "MATERIALIZED VIEW" => TableType::MaterializedView,
+                _ => TableType::Table,
+            };
+
+            tables.push(TableMetadata {
+                name: row.get("table_name"),
+                schema: Some(row.get("table_schema")),
+                table_type,
+                comment: row.get("comment"),
+                row_count: row.get("row_count"),
+            });
+        }
+
+        Ok(tables)
+    }
+
+    async fn get_columns(&self, table: &str) -> DbResult<Vec<ColumnMetadata>> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = r#"
+            SELECT
+                c.column_name,
+                c.table_name,
+                c.data_type,
+                c.is_nullable,
+                c.column_default,
+                c.ordinal_position,
+                col_description((c.table_schema || '.' || c.table_name)::regclass, c.ordinal_position) as comment,
+                CASE
+                    WHEN pk.column_name IS NOT NULL THEN true
+                    ELSE false
+                END as is_primary_key
+            FROM information_schema.columns c
+            LEFT JOIN (
+                SELECT ku.table_schema, ku.table_name, ku.column_name
+                FROM information_schema.table_constraints tc
+                JOIN information_schema.key_column_usage ku
+                    ON tc.constraint_name = ku.constraint_name
+                    AND tc.table_schema = ku.table_schema
+                WHERE tc.constraint_type = 'PRIMARY KEY'
+            ) pk ON c.table_schema = pk.table_schema
+                AND c.table_name = pk.table_name
+                AND c.column_name = pk.column_name
+            WHERE c.table_name = $1
+            ORDER BY c.ordinal_position
+        "#;
+
+        let rows = client
+            .query(query, &[&table])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to query columns: {}", e)))?;
+
+        let mut columns = Vec::new();
+        for row in rows {
+            let is_nullable: String = row.get("is_nullable");
+
+            columns.push(ColumnMetadata {
+                name: row.get("column_name"),
+                table_name: row.get("table_name"),
+                data_type: row.get("data_type"),
+                is_nullable: is_nullable == "YES",
+                is_primary_key: row.get("is_primary_key"),
+                default_value: row.get("column_default"),
+                comment: row.get("comment"),
+                ordinal_position: row.get::<_, i32>("ordinal_position"),
+            });
+        }
+
+        Ok(columns)
+    }
+
+    async fn get_constraints(&self, table: &str) -> DbResult<Vec<ConstraintMetadata>> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = r#"
+            SELECT
+                tc.constraint_name,
+                tc.table_name,
+                tc.constraint_type,
+                array_agg(DISTINCT kcu.column_name ORDER BY kcu.column_name) as columns,
+                ccu.table_name as referenced_table,
+                array_agg(DISTINCT ccu.column_name ORDER BY ccu.column_name) as referenced_columns
+            FROM information_schema.table_constraints tc
+            LEFT JOIN information_schema.key_column_usage kcu
+                ON tc.constraint_name = kcu.constraint_name
+                AND tc.table_schema = kcu.table_schema
+            LEFT JOIN information_schema.constraint_column_usage ccu
+                ON tc.constraint_name = ccu.constraint_name
+                AND tc.table_schema = ccu.table_schema
+                AND tc.constraint_type = 'FOREIGN KEY'
+            WHERE tc.table_name = $1
+            GROUP BY tc.constraint_name, tc.table_name, tc.constraint_type, ccu.table_name
+            ORDER BY tc.constraint_name
+        "#;
+
+        let rows = client
+            .query(query, &[&table])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to query constraints: {}", e)))?;
+
+        let mut constraints = Vec::new();
+        for row in rows {
+            let constraint_type_str: String = row.get("constraint_type");
+            let constraint_type = match constraint_type_str.as_str() {
+                "PRIMARY KEY" => ConstraintType::PrimaryKey,
+                "FOREIGN KEY" => ConstraintType::ForeignKey,
+                "UNIQUE" => ConstraintType::Unique,
+                "CHECK" => ConstraintType::Check,
+                _ => continue,
+            };
+
+            let columns: Vec<String> = row.get("columns");
+            let referenced_table: Option<String> = row.get("referenced_table");
+            let referenced_columns: Option<Vec<String>> = if referenced_table.is_some() {
+                Some(row.get("referenced_columns"))
+            } else {
+                None
+            };
+
+            constraints.push(ConstraintMetadata {
+                name: row.get("constraint_name"),
+                table_name: row.get("table_name"),
+                constraint_type,
+                columns,
+                referenced_table,
+                referenced_columns,
+            });
+        }
+
+        Ok(constraints)
+    }
+
+    async fn get_indexes(&self, table: &str) -> DbResult<Vec<IndexMetadata>> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = r#"
+            SELECT
+                i.indexname as index_name,
+                i.tablename as table_name,
+                idx.indisunique as is_unique,
+                idx.indisprimary as is_primary,
+                array_agg(a.attname ORDER BY a.attnum) as columns
+            FROM pg_indexes i
+            JOIN pg_class c ON c.relname = i.indexname
+            JOIN pg_index idx ON idx.indexrelid = c.oid
+            JOIN pg_attribute a ON a.attrelid = idx.indrelid AND a.attnum = ANY(idx.indkey)
+            WHERE i.tablename = $1
+            GROUP BY i.indexname, i.tablename, idx.indisunique, idx.indisprimary
+            ORDER BY i.indexname
+        "#;
+
+        let rows = client
+            .query(query, &[&table])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to query indexes: {}", e)))?;
+
+        let mut indexes = Vec::new();
+        for row in rows {
+            indexes.push(IndexMetadata {
+                name: row.get("index_name"),
+                table_name: row.get("table_name"),
+                is_unique: row.get("is_unique"),
+                columns: row.get("columns"),
+                is_primary: row.get("is_primary"),
+            });
+        }
+
+        Ok(indexes)
+    }
+
+    async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = r#"
+            SELECT
+                tc.constraint_name,
+                kcu.table_name as from_table,
+                kcu.column_name as from_column,
+                ccu.table_name as to_table,
+                ccu.column_name as to_column
+            FROM information_schema.table_constraints tc
+            JOIN information_schema.key_column_usage kcu
+                ON tc.constraint_name = kcu.constraint_name
+                AND tc.table_schema = kcu.table_schema
+            JOIN information_schema.constraint_column_usage ccu
+                ON tc.constraint_name = ccu.constraint_name
+                AND tc.table_schema = ccu.table_schema
+            WHERE tc.constraint_type = 'FOREIGN KEY'
+            ORDER BY tc.constraint_name
+        "#;
+
+        let rows = client
+            .query(query, &[])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to query relationships: {}", e)))?;
+
+        let mut relationships = Vec::new();
+        for row in rows {
+            let from_table: String = row.get("from_table");
+            let from_column: String = row.get("from_column");
+            let to_table: String = row.get("to_table");
+            let to_column: String = row.get("to_column");
+
+            let id = format!("{}_{}_{}_{}", from_table, from_column, to_table, to_column);
+
+            relationships.push(RelationshipMetadata {
+                id,
+                from_table,
+                from_column,
+                to_table,
+                to_column,
+                is_explicit: true,
+                relationship_type: RelationshipType::ManyToOne,
+                confidence: Some(1.0),
+            });
+        }
+
+        Ok(relationships)
+    }
+
+    async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        // Get row count
+        let count_query = format!("SELECT COUNT(*) as count FROM \"{}\"", table);
+        let count_row = client
+            .query_one(&count_query, &[])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to get row count: {}", e)))?;
+        let row_count: i64 = count_row.get("count");
+
+        // Get table size
+        let size_query = r#"
+            SELECT pg_total_relation_size($1) as size_bytes
+        "#;
+        let size_row = client
+            .query_one(size_query, &[&table])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to get table size: {}", e)))?;
+        let size_bytes: i64 = size_row.get("size_bytes");
+
+        Ok(TableStats {
+            table_name: table.to_string(),
+            row_count,
+            size_bytes: Some(size_bytes),
+            last_modified: None, // PostgreSQL doesn't track this by default
+        })
+    }
+
+    async fn get_column_stats(&self, table: &str, column: &str) -> DbResult<ColumnStats> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let query = format!(
+            r#"
+            SELECT
+                COUNT(*) FILTER (WHERE "{}" IS NULL) as null_count,
+                COUNT(DISTINCT "{}") as distinct_count,
+                MIN("{}")::text as min_value,
+                MAX("{}")::text as max_value
+            FROM "{}"
+            "#,
+            column, column, column, column, table
+        );
+
+        let row = client
+            .query_one(&query, &[])
+            .await
+            .map_err(|e| DbError::Introspection(format!("Failed to get column stats: {}", e)))?;
+
+        Ok(ColumnStats {
+            table_name: table.to_string(),
+            column_name: column.to_string(),
+            null_count: row.get("null_count"),
+            distinct_count: Some(row.get("distinct_count")),
+            min_value: row.get("min_value"),
+            max_value: row.get("max_value"),
+        })
+    }
+
+    fn provider_type(&self) -> DatabaseType {
+        DatabaseType::PostgreSQL
+    }
+
+    async fn version(&self) -> DbResult<String> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let row = client
+            .query_one("SELECT version()", &[])
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get version: {}", e)))?;
+
+        Ok(row.get(0))
+    }
+}

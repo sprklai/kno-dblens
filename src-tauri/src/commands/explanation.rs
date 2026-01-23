@@ -2,13 +2,12 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tauri::State;
 
-use crate::ai::agents::query_agent::{QueryExplanationAgent, QueryExplanationConfig};
+use crate::ai::agents::query_agent::QueryExplanationAgent;
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::database::DbPool;
-use crate::database::provider::DatabaseProvider;
-use crate::database::providers::sqlite::SQLiteProvider;
+use crate::database::providers::ProviderFactory;
 use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
@@ -73,15 +72,12 @@ pub async fn explain_table_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -160,15 +156,12 @@ pub async fn get_table_explanation_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema to get fingerprint
     let schema_snapshot = introspection_service
@@ -229,15 +222,12 @@ pub async fn explain_column_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -327,15 +317,12 @@ pub async fn explain_relationship_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -464,15 +451,12 @@ pub async fn explain_query_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -544,15 +528,12 @@ pub async fn compare_queries_command(
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
     // Connect to the database
-    let mut provider = SQLiteProvider::new();
-    provider
-        .connect(workspace.connection_config.clone())
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
     // Create introspection service
-    let provider_arc: Arc<dyn DatabaseProvider> = Arc::new(provider);
-    let introspection_service = IntrospectionService::new(provider_arc.clone());
+    let introspection_service = IntrospectionService::new(provider.clone());
 
     // Analyze schema
     let schema_snapshot = introspection_service
@@ -561,7 +542,7 @@ pub async fn compare_queries_command(
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
     // Generate fingerprint
-    let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
+    let _fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
     // Get API key from credential store
     let credential_store = CredentialStore::new();

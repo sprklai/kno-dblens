@@ -11,8 +11,7 @@ use super::metadata::DatabaseType;
 pub enum ConnectionConfig {
     /// SQLite connection configuration
     SQLite(SQLiteConfig),
-    /// PostgreSQL connection configuration (future)
-    #[allow(dead_code)]
+    /// PostgreSQL connection configuration
     PostgreSQL(PostgreSQLConfig),
     /// MySQL connection configuration (future)
     #[allow(dead_code)]
@@ -40,9 +39,8 @@ pub struct SQLiteConfig {
     pub read_only: bool,
 }
 
-/// PostgreSQL connection configuration (future).
+/// PostgreSQL connection configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[allow(dead_code)]
 pub struct PostgreSQLConfig {
     /// Host address
     pub host: String,

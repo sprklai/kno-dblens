@@ -285,7 +285,6 @@ impl DiffService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::services::schema_snapshot::*;
 
     fn create_test_column(name: &str, data_type: &str, nullable: bool) -> ColumnMetadata {
         ColumnMetadata {

@@ -496,7 +496,6 @@ impl DatabaseProvider for SQLiteProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
     use std::path::PathBuf;
     use tempfile::TempDir;
 

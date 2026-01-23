@@ -123,7 +123,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
     pub async fn generate_overview(
         &self,
         database_name: String,
-        database_type: DatabaseType,
+        _database_type: DatabaseType,
         tables: Vec<EnrichedTableMetadata>,
         patterns: Vec<SchemaPattern>,
         workspace_id: &str,
