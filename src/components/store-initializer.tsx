@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 
 import { isTauri } from "@/lib/platform";
+import { useLLMStore } from "@/stores/llm";
 import { useSettings } from "@/stores/settings";
 import { useTheme } from "@/stores/theme";
 
@@ -14,6 +15,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
   const [error, setError] = useState<Error | null>(null);
   const initializeSettings = useSettings((state) => state.initialize);
   const initializeTheme = useTheme((state) => state.initialize);
+  const initializeLLM = useLLMStore((state) => state.initialize);
 
   // Check if running in browser (not Tauri)
   if (!isTauri()) {
@@ -25,6 +27,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
       try {
         await initializeSettings();
         initializeTheme();
+        await initializeLLM();
 
         setIsInitialized(true);
 
@@ -49,6 +52,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
     try {
       await initializeSettings();
       initializeTheme();
+      await initializeLLM();
       setIsInitialized(true);
     } catch (err) {
       console.error("Retry failed:", err);

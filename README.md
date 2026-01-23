@@ -199,11 +199,13 @@ All AI integration components are now implemented:
   - Test connection functionality with visual feedback
   - 9 pre-configured AI models (OpenAI, Anthropic, Google, xAI)
   - Privacy notice and cache information sections
+  - API key persistence on app restart via LLM store initialization
 
 - ✅ **Phase 3.7**: State Management ([docs](docs/PHASE_3.7_STATE_MANAGEMENT.md))
   - Workspace Store for workspace CRUD and connection management
   - Schema Store for schema metadata, search, and filtering
   - Explanation Store for AI-generated explanations and annotations
+  - LLM Store for API key and model configuration with app initialization
   - Zustand-based state management with TypeScript
   - Cache-first strategy for explanations
   - Map/Set-based efficient lookups

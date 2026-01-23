@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Loader2, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
@@ -31,6 +31,11 @@ export function VercelAISettings({
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [localApiKey, setLocalApiKey] = useState(apiKey);
   const [showApiKey, setShowApiKey] = useState(false);
+
+  // Sync localApiKey with apiKey prop when dialog reopens
+  useEffect(() => {
+    setLocalApiKey(apiKey);
+  }, [apiKey]);
 
   const handleTestConnection = async () => {
     if (!localApiKey.trim()) {

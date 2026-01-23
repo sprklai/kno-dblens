@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { CacheManagement } from "@/components/settings/CacheManagement";
 import { PrivacySettings } from "@/components/settings/PrivacySettings";
@@ -13,16 +13,12 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEFAULT_MODEL } from "@/lib/models";
+import { useLLMStore } from "@/stores/llm";
 
 interface SettingsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string | null;
-}
-
-interface LLMProviderConfig {
-  api_key: string;
-  model: string;
 }
 
 interface AppSettings {
@@ -35,47 +31,19 @@ export function SettingsDialog({
   onOpenChange,
   workspaceId,
 }: SettingsDialogProps) {
-  const [apiKey, setApiKey] = useState("");
-  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
+  const llmConfig = useLLMStore((state) => state.config);
+  const setLLMConfig = useLLMStore((state) => state.setConfig);
+  const [selectedModel, setSelectedModel] = useState(
+    llmConfig?.model ?? DEFAULT_MODEL
+  );
   const [useCloudLLM, setUseCloudLLM] = useState(true);
   const [explanationVerbosity, setExplanationVerbosity] = useState<
     "concise" | "balanced" | "detailed"
   >("balanced");
 
-  useEffect(() => {
-    if (open) {
-      loadSettings();
-    }
-  }, [open]);
-
-  const loadSettings = async () => {
-    try {
-      const llmConfig = await invoke<LLMProviderConfig>(
-        "get_llm_provider_config"
-      );
-      if (llmConfig) {
-        setApiKey(llmConfig.api_key || "");
-        setSelectedModel(llmConfig.model || DEFAULT_MODEL);
-      }
-    } catch (error) {
-      console.error("Failed to load LLM config:", error);
-    }
-
-    try {
-      const appSettings = await invoke<AppSettings>("get_app_settings");
-      if (appSettings) {
-        setUseCloudLLM(appSettings.use_cloud_llm ?? true);
-        setExplanationVerbosity(
-          appSettings.explanation_verbosity || "balanced"
-        );
-      }
-    } catch (error) {
-      console.error("Failed to load app settings:", error);
-    }
-  };
+  const apiKey = llmConfig?.api_key ?? "";
 
   const handleApiKeyChange = async (newApiKey: string) => {
-    setApiKey(newApiKey);
     try {
       await invoke("configure_llm_provider_command", {
         config: {
@@ -83,6 +51,8 @@ export function SettingsDialog({
           model: selectedModel,
         },
       });
+      // Update store after successful save
+      setLLMConfig({ api_key: newApiKey, model: selectedModel });
     } catch (error) {
       console.error("Failed to save API key:", error);
     }
@@ -97,6 +67,8 @@ export function SettingsDialog({
           model: newModel,
         },
       });
+      // Update store after successful save
+      setLLMConfig({ api_key: apiKey, model: newModel });
     } catch (error) {
       console.error("Failed to save model:", error);
     }
