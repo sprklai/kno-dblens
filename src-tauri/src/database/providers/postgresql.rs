@@ -220,15 +220,7 @@ impl DatabaseProvider for PostgreSQLProvider {
                 t.table_name,
                 t.table_schema,
                 t.table_type,
-                obj_description((t.table_schema || '.' || t.table_name)::regclass) as comment,
-                CASE
-                    WHEN t.table_type = 'BASE TABLE' THEN (
-                        SELECT reltuples::bigint
-                        FROM pg_class
-                        WHERE oid = (t.table_schema || '.' || t.table_name)::regclass
-                    )
-                    ELSE NULL
-                END as row_count
+                obj_description((t.table_schema || '.' || t.table_name)::regclass) as comment
             FROM information_schema.tables t
             WHERE t.table_schema NOT IN ('pg_catalog', 'information_schema')
             ORDER BY t.table_schema, t.table_name
@@ -249,12 +241,33 @@ impl DatabaseProvider for PostgreSQLProvider {
                 _ => TableType::Table,
             };
 
+            let table_name: String = row.get("table_name");
+            let table_schema: String = row.get("table_schema");
+
+            // Get actual row count for tables (not views) using COUNT(*)
+            // Use a separate query for accurate counts
+            let row_count = if matches!(table_type, TableType::Table) {
+                // Build qualified table name with proper identifier quoting
+                // Note: table names come from information_schema so they are trusted
+                let count_query = format!(r#"SELECT COUNT(*) as count FROM {}."{}""#, table_schema, table_name);
+                let count_row = client
+                    .query_one(&count_query, &[])
+                    .await
+                    .ok();
+                count_row.and_then(|r| {
+                    let count: i64 = r.get("count");
+                    Some(count)
+                })
+            } else {
+                None
+            };
+
             tables.push(TableMetadata {
-                name: row.get("table_name"),
-                schema: Some(row.get("table_schema")),
+                name: table_name,
+                schema: Some(table_schema),
                 table_type,
                 comment: row.get("comment"),
-                row_count: row.get("row_count"),
+                row_count,
             });
         }
 

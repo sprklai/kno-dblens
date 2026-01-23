@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use diesel::prelude::*;
 use diesel::r2d2::{self, ConnectionManager, Pool};
 use diesel::sqlite::SqliteConnection;
+use std::time::Duration;
 
 use crate::database::config::{ConnectionConfig, SQLiteConfig};
 use crate::database::error::DbError;
@@ -70,13 +71,37 @@ impl DatabaseProvider for SQLiteProvider {
 
         let pool = Pool::builder()
             .max_size(5)
+            .connection_timeout(Duration::from_secs(30))
+            .idle_timeout(Some(Duration::from_secs(300)))
+            .max_lifetime(Some(Duration::from_secs(1800)))
             .build(manager)
             .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?;
 
-        // Test the connection
+        // Test the connection and configure SQLite pragmas
         let mut conn = pool
             .get()
             .map_err(|e| DbError::Provider(format!("Failed to get test connection: {}", e)))?;
+
+        // Configure SQLite for better concurrency and reduce lock contention
+        // WAL mode allows concurrent readers and writers
+        diesel::sql_query("PRAGMA journal_mode = WAL")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to enable WAL mode: {}", e)))?;
+
+        // Set busy timeout to handle temporary locks (30 seconds)
+        diesel::sql_query("PRAGMA busy_timeout = 30000")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set busy timeout: {}", e)))?;
+
+        // Use NORMAL synchronous mode for better performance while maintaining safety
+        diesel::sql_query("PRAGMA synchronous = NORMAL")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set synchronous mode: {}", e)))?;
+
+        // Set WAL auto-checkpoint to 1000 pages (default is 1000)
+        diesel::sql_query("PRAGMA wal_autocheckpoint = 1000")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set WAL autocheckpoint: {}", e)))?;
 
         // Enable read-only mode if requested
         if sqlite_config.read_only {

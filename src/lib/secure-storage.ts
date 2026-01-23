@@ -8,8 +8,6 @@ import type {
 
 let strongholdInstance: Stronghold | null = null;
 let clientInstance: Client | null = null;
-let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-let pendingSave = false;
 
 async function initStronghold(): Promise<{
   stronghold: Stronghold;
@@ -55,31 +53,6 @@ function buildKey(category: string, key: string): string {
   return `${category}:${key}`;
 }
 
-// Debounced save to avoid multiple rapid disk writes
-function scheduleSave(stronghold: Stronghold): void {
-  if (saveTimeout) {
-    clearTimeout(saveTimeout);
-  }
-  pendingSave = true;
-  saveTimeout = setTimeout(async () => {
-    try {
-      await stronghold.save();
-    } catch (error) {
-      console.error("Failed to save Stronghold vault:", error);
-    }
-    pendingSave = false;
-  }, 100); // Save after 100ms of inactivity
-}
-
-// Force save any pending changes before app closes
-if (typeof window !== "undefined") {
-  window.addEventListener("beforeunload", async () => {
-    if (pendingSave && strongholdInstance) {
-      await strongholdInstance.save();
-    }
-  });
-}
-
 export class SecureStorage {
   static async setSecret(
     key: string,
@@ -101,8 +74,9 @@ export class SecureStorage {
     await insertRecord(store, fullKey, JSON.stringify(entry));
     await this.addKeyToMetadata(store, category, key);
 
-    // Optimized: use debounced save instead of immediate
-    scheduleSave(stronghold);
+    // Immediately save to ensure persistence
+    // Per Stronghold docs: save() must be called after making changes
+    await stronghold.save();
   }
 
   static async getSecret(
