@@ -1,8 +1,8 @@
-mod ai;
+pub mod ai;
 mod commands;
-mod database;
+pub mod database;
 mod plugins;
-mod services;
+pub mod services;
 
 use tauri::Manager;
 
