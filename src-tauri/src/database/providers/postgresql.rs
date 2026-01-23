@@ -364,10 +364,15 @@ impl DatabaseProvider for PostgreSQLProvider {
                 _ => continue,
             };
 
-            let columns: Vec<String> = row.get("columns");
+            // Try to get columns as Option<Vec<String>> first to handle NULL from array_agg
+            let columns: Option<Vec<String>> = row.try_get("columns").ok();
+            let columns = columns.unwrap_or_default();
+
             let referenced_table: Option<String> = row.get("referenced_table");
             let referenced_columns: Option<Vec<String>> = if referenced_table.is_some() {
-                Some(row.get("referenced_columns"))
+                // Try to get referenced_columns as Option to handle NULL
+                let ref_cols: Option<Vec<String>> = row.try_get("referenced_columns").ok();
+                ref_cols
             } else {
                 None
             };
@@ -415,11 +420,15 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         let mut indexes = Vec::new();
         for row in rows {
+            // Try to get columns as Option<Vec<String>> first to handle NULL from array_agg
+            let columns: Option<Vec<String>> = row.try_get("columns").ok();
+            let columns = columns.unwrap_or_default();
+
             indexes.push(IndexMetadata {
                 name: row.get("index_name"),
                 table_name: row.get("table_name"),
                 is_unique: row.get("is_unique"),
-                columns: row.get("columns"),
+                columns,
                 is_primary: row.get("is_primary"),
             });
         }

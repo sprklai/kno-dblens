@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { useMemo } from "react";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
@@ -22,6 +22,8 @@ export function SchemaTree() {
     refreshSchema,
     expandAll,
     collapseAll,
+    cancelLoading,
+    clearError,
   } = useSchemaStore();
 
   // Filter and search tables
@@ -86,25 +88,55 @@ export function SchemaTree() {
 
   if (error) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-4">
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
         <AlertCircle className="h-8 w-8 text-destructive" />
-        <p className="text-sm text-destructive">{error}</p>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => activeWorkspaceId && refreshSchema(activeWorkspaceId)}
-        >
-          <RefreshCw className="h-4 w-4" />
-          Retry
-        </Button>
+        <div>
+          <p className="text-sm font-medium text-destructive">
+            Database Analysis Failed
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => activeWorkspaceId && refreshSchema(activeWorkspaceId)}
+          >
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Retry
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => clearError()}
+          >
+            Dismiss
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (isLoading && !schema) {
     return (
-      <div className="flex h-full items-center justify-center">
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div>
+          <p className="text-sm font-medium">Analyzing your database structure</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This may take a moment for larger databases...
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            cancelLoading();
+          }}
+        >
+          <XCircle className="mr-2 h-4 w-4" />
+          Cancel
+        </Button>
       </div>
     );
   }
@@ -133,17 +165,27 @@ export function SchemaTree() {
               Collapse All
             </Button>
             <Button
-              disabled={isLoading || !activeWorkspaceId}
+              disabled={!activeWorkspaceId}
               size="sm"
               variant="ghost"
-              onClick={() =>
-                activeWorkspaceId && refreshSchema(activeWorkspaceId)
-              }
+              onClick={() => {
+                if (isLoading) {
+                  cancelLoading();
+                } else if (activeWorkspaceId) {
+                  refreshSchema(activeWorkspaceId);
+                }
+              }}
             >
               {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <XCircle className="h-4 w-4" />
+                  <span className="sr-only">Cancel</span>
+                </>
               ) : (
-                <RefreshCw className="h-4 w-4" />
+                <>
+                  <RefreshCw className="h-4 w-4" />
+                  <span className="sr-only">Refresh</span>
+                </>
               )}
             </Button>
           </div>

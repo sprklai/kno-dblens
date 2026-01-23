@@ -7,6 +7,9 @@ import type {
   TableDetails,
 } from "@/types/schema";
 
+// Schema loading timeout in milliseconds (30 seconds)
+const SCHEMA_LOADING_TIMEOUT = 30000;
+
 interface SchemaState {
   // Schema data
   schema: SchemaSnapshot | null;
@@ -31,6 +34,7 @@ interface SchemaState {
   collapseAll: () => void;
   refreshSchema: (workspaceId: string) => Promise<void>;
   clearError: () => void;
+  cancelLoading: () => void;
 }
 
 export const useSchemaStore = create<SchemaState>((set, get) => ({
@@ -51,13 +55,28 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   // Load schema metadata for a workspace
   loadSchema: async (workspaceId: string) => {
     set({ isLoading: true, error: null });
+
+    // Create a timeout promise
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => {
+        reject(
+          new Error(
+            `Database analysis timed out after ${SCHEMA_LOADING_TIMEOUT / 1000} seconds. ` +
+              "The database may be too large or the connection may be slow. " +
+              "Try again or check your database connection."
+          )
+        );
+      }, SCHEMA_LOADING_TIMEOUT);
+    });
+
     try {
-      const schema = await invoke<SchemaSnapshot>(
-        "get_schema_metadata_command",
-        {
+      // Race between the actual schema loading and the timeout
+      const schema = await Promise.race([
+        invoke<SchemaSnapshot>("get_schema_metadata_command", {
           workspaceId,
-        }
-      );
+        }),
+        timeoutPromise,
+      ]);
 
       set({
         schema,
@@ -162,13 +181,28 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   // Refresh schema (reload from backend)
   refreshSchema: async (workspaceId: string) => {
     set({ isLoading: true, error: null });
+
+    // Create a timeout promise
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => {
+        reject(
+          new Error(
+            `Database analysis timed out after ${SCHEMA_LOADING_TIMEOUT / 1000} seconds. ` +
+              "The database may be too large or the connection may be slow. " +
+              "Try again or check your database connection."
+          )
+        );
+      }, SCHEMA_LOADING_TIMEOUT);
+    });
+
     try {
-      const refreshedSchema = await invoke<SchemaSnapshot>(
-        "get_schema_metadata_command",
-        {
+      // Race between the actual schema loading and the timeout
+      const refreshedSchema = await Promise.race([
+        invoke<SchemaSnapshot>("get_schema_metadata_command", {
           workspaceId,
-        }
-      );
+        }),
+        timeoutPromise,
+      ]);
 
       set({
         schema: refreshedSchema,
@@ -185,4 +219,9 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
 
   // Clear error
   clearError: () => set({ error: null }),
+
+  // Cancel loading and reset loading state
+  cancelLoading: () => {
+    set({ isLoading: false, error: "Schema loading was cancelled." });
+  },
 }));
