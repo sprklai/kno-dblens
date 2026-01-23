@@ -520,7 +520,7 @@ mod tests {
 
         assert_eq!(provider.provider_name(), "vercel-ai-gateway");
         assert!(provider.supports_tools());
-        assert_eq!(provider.context_limit(), 200_000); // Default model is claude-sonnet-4.5
+        assert_eq!(provider.context_limit(), 1_000_000); // Default model is gemini-3-flash
     }
 
     #[test]

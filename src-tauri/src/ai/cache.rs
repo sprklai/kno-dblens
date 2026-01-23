@@ -309,6 +309,7 @@ mod tests {
             connection_config: ":memory:".to_string(),
             created_at: now.clone(),
             last_accessed: now,
+            database_summary: None,
         };
 
         let mut conn = pool.get().unwrap();
