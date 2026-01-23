@@ -40,6 +40,18 @@ pub enum DbError {
 
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
+
+    #[error("SSH connection error: {0}")]
+    SshConnection(String),
+
+    #[error("SSH authentication error: {0}")]
+    SshAuth(String),
+
+    #[error("SSH tunnel error: {0}")]
+    SshTunnel(String),
+
+    #[error("SSH key error: {0}")]
+    SshKey(String),
 }
 
 // Implement Serialize for DbError so it can be returned from Tauri commands

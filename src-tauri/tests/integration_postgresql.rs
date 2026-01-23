@@ -23,6 +23,7 @@ fn get_test_config() -> PostgreSQLConfig {
         username: "testuser".to_string(),
         password: Some("testpass".to_string()),
         use_ssl: false,
+        ssh_tunnel: None,
     }
 }
 

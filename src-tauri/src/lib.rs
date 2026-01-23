@@ -64,6 +64,7 @@ pub fn run() {
             commands::workspace::rename_workspace_command,
             commands::workspace::delete_workspace_command,
             commands::workspace::test_connection_command,
+            commands::workspace::test_ssh_connection_command,
             commands::workspace::disconnect_workspace_command,
             commands::schema::get_schema_metadata_command,
             commands::schema::get_table_details_command,

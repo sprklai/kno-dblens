@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 use super::metadata::DatabaseType;
+use super::ssh::SshConfig;
 
 /// Configuration for database connections.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -56,6 +57,9 @@ pub struct PostgreSQLConfig {
     /// Whether to use SSL
     #[serde(default)]
     pub use_ssl: bool,
+    /// Optional SSH tunnel configuration
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ssh_tunnel: Option<SshConfig>,
 }
 
 /// MySQL connection configuration (future).
@@ -76,4 +80,7 @@ pub struct MySQLConfig {
     /// Whether to use SSL
     #[serde(default)]
     pub use_ssl: bool,
+    /// Optional SSH tunnel configuration
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ssh_tunnel: Option<SshConfig>,
 }

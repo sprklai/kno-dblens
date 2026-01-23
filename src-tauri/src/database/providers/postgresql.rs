@@ -10,6 +10,7 @@ use crate::database::config::{ConnectionConfig, PostgreSQLConfig};
 use crate::database::error::DbError;
 use crate::database::metadata::*;
 use crate::database::provider::{DatabaseProvider, DbResult};
+use crate::database::ssh::{SshTunnel, SshTunnelService};
 
 /// PostgreSQL database provider.
 pub struct PostgreSQLProvider {
@@ -19,6 +20,8 @@ pub struct PostgreSQLProvider {
     config: Option<PostgreSQLConfig>,
     /// Read-only mode flag
     read_only: bool,
+    /// Active SSH tunnel
+    ssh_tunnel: Option<SshTunnel>,
 }
 
 impl PostgreSQLProvider {
@@ -28,6 +31,7 @@ impl PostgreSQLProvider {
             pool: None,
             config: None,
             read_only: false,
+            ssh_tunnel: None,
         }
     }
 }
@@ -50,10 +54,46 @@ impl DatabaseProvider for PostgreSQLProvider {
             }
         };
 
+        // Log connection parameters
+        log::info!("PostgreSQL connection attempt:");
+        log::info!("  Host: {}", pg_config.host);
+        log::info!("  Port: {}", pg_config.port);
+        log::info!("  Database: {}", pg_config.database);
+        log::info!("  Username: {}", pg_config.username);
+        log::info!("  Password: {}", if pg_config.password.is_some() { "***" } else { "(none)" });
+        log::info!("  SSL: {}", pg_config.use_ssl);
+        log::info!("  SSH Tunnel: {}", pg_config.ssh_tunnel.is_some());
+
+        // Establish SSH tunnel if configured
+        let (effective_host, effective_port, tunnel) =
+            if let Some(ssh_config) = &pg_config.ssh_tunnel {
+                log::info!("Establishing SSH tunnel for PostgreSQL connection");
+                let tunnel = SshTunnelService::establish_tunnel(
+                    ssh_config,
+                    &pg_config.host,
+                    pg_config.port,
+                )
+                .await?;
+
+                let local_port = tunnel.local_port();
+                log::info!(
+                    "SSH tunnel established, using local port {}",
+                    local_port
+                );
+                ("127.0.0.1".to_string(), local_port, Some(tunnel))
+            } else {
+                (pg_config.host.clone(), pg_config.port, None)
+            };
+
+        // Log effective connection parameters (after SSH tunnel resolution)
+        log::info!("Effective connection parameters:");
+        log::info!("  Effective Host: {}", effective_host);
+        log::info!("  Effective Port: {}", effective_port);
+
         // Build connection config
         let mut db_config = Config::new();
-        db_config.host = Some(pg_config.host.clone());
-        db_config.port = Some(pg_config.port);
+        db_config.host = Some(effective_host.clone());
+        db_config.port = Some(effective_port);
         db_config.dbname = Some(pg_config.database.clone());
         db_config.user = Some(pg_config.username.clone());
         db_config.password = pg_config.password.clone();
@@ -62,7 +102,9 @@ impl DatabaseProvider for PostgreSQLProvider {
         });
 
         // Create pool with or without TLS
+        log::info!("Creating connection pool...");
         let pool = if pg_config.use_ssl {
+            log::info!("Using TLS/SSL for connection");
             let connector = TlsConnector::builder()
                 .danger_accept_invalid_certs(false)
                 .build()
@@ -70,39 +112,77 @@ impl DatabaseProvider for PostgreSQLProvider {
             let tls = MakeTlsConnector::new(connector);
 
             db_config.create_pool(Some(Runtime::Tokio1), tls)
-                .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?
+                .map_err(|e| {
+                    log::error!("Failed to create TLS connection pool: {}", e);
+                    DbError::Provider(format!("Failed to create connection pool: {}", e))
+                })?
         } else {
+            log::info!("Using non-TLS connection");
             db_config.create_pool(Some(Runtime::Tokio1), NoTls)
-                .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?
+                .map_err(|e| {
+                    log::error!("Failed to create non-TLS connection pool: {}", e);
+                    DbError::Provider(format!("Failed to create connection pool: {}", e))
+                })?
         };
+        log::info!("Connection pool created successfully");
 
         // Test the connection
+        log::info!("Attempting to get test connection from pool...");
         let client = pool
             .get()
             .await
-            .map_err(|e| DbError::Provider(format!("Failed to get test connection: {}", e)))?;
+            .map_err(|e| {
+                log::error!("Failed to get connection from pool: {}", e);
+                log::error!("Connection details:");
+                log::error!("  Host: {}", effective_host);
+                log::error!("  Port: {}", effective_port);
+                log::error!("  Database: {}", pg_config.database);
+                log::error!("  Username: {}", pg_config.username);
+                DbError::Provider(format!(
+                    "Failed to get test connection: {}\nConnection details: {}:{}/{} (user: {})",
+                    e, effective_host, effective_port, pg_config.database, pg_config.username
+                ))
+            })?;
 
         // Check if we can query
+        log::info!("Executing test query SELECT 1...");
         client
             .query("SELECT 1", &[])
             .await
-            .map_err(|e| DbError::Provider(format!("Connection test failed: {}", e)))?;
+            .map_err(|e| DbError::Provider(format!("Connection test query failed: {}", e)))?;
+        log::info!("Test query successful");
 
         self.pool = Some(pool);
         self.config = Some(pg_config.clone());
         self.read_only = false;
+        self.ssh_tunnel = tunnel;
 
-        log::info!(
-            "Connected to PostgreSQL database at {}:{}/{}",
-            pg_config.host,
-            pg_config.port,
-            pg_config.database
-        );
+        if self.ssh_tunnel.is_some() {
+            log::info!(
+                "Connected to PostgreSQL database at {}:{}/{} via SSH tunnel",
+                pg_config.host,
+                pg_config.port,
+                pg_config.database
+            );
+        } else {
+            log::info!(
+                "Connected to PostgreSQL database at {}:{}/{}",
+                pg_config.host,
+                pg_config.port,
+                pg_config.database
+            );
+        }
 
         Ok(())
     }
 
     async fn disconnect(&mut self) -> DbResult<()> {
+        // Close SSH tunnel first
+        if let Some(mut tunnel) = self.ssh_tunnel.take() {
+            log::info!("Closing SSH tunnel");
+            tunnel.close().await?;
+        }
+
         self.pool = None;
         self.config = None;
         self.read_only = false;

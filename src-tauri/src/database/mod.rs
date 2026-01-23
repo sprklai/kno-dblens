@@ -6,6 +6,7 @@ pub mod pool;
 pub mod provider;
 pub mod providers;
 pub mod schema;
+pub mod ssh;
 pub mod utils;
 
 use diesel::r2d2::{self, ConnectionManager};

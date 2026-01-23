@@ -911,6 +911,7 @@ mod tests {
             username: "user".to_string(),
             password: None,
             use_ssl: false,
+            ssh_tunnel: None,
         });
 
         let result = provider.connect(config).await;

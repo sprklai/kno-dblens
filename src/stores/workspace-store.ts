@@ -3,11 +3,37 @@ import { create } from "zustand";
 
 import type {
   ConnectionTestResult,
+  SshConfig,
   Workspace,
   WorkspaceResponse,
 } from "@/types/workspace";
 
 import { DEFAULT_MODEL } from "@/lib/models";
+
+type CreateWorkspaceParams =
+  | { name: string; databaseType: "SQLite"; dbPath: string }
+  | {
+      name: string;
+      databaseType: "PostgreSQL" | "MySQL";
+      host: string;
+      port: number;
+      database: string;
+      username: string;
+      password?: string;
+      sshTunnel?: SshConfig;
+    };
+
+type TestConnectionParams =
+  | { databaseType: "SQLite"; dbPath: string }
+  | {
+      databaseType: "PostgreSQL" | "MySQL";
+      host: string;
+      port: number;
+      database: string;
+      username: string;
+      password?: string;
+      sshTunnel?: SshConfig;
+    };
 
 interface WorkspaceState {
   workspaces: Workspace[];
@@ -23,11 +49,12 @@ interface WorkspaceState {
 
   // Actions
   loadWorkspaces: () => Promise<void>;
-  createWorkspace: (name: string, dbPath: string) => Promise<void>;
+  createWorkspace: (params: CreateWorkspaceParams) => Promise<void>;
   switchWorkspace: (id: string) => Promise<void>;
   renameWorkspace: (id: string, newName: string) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
-  testConnection: (dbPath: string) => Promise<ConnectionTestResult>;
+  testConnection: (params: TestConnectionParams) => Promise<ConnectionTestResult>;
+  testSshConnection: (sshConfig: SshConfig) => Promise<void>;
   disconnect: () => Promise<void>;
   clearError: () => void;
 }
@@ -88,16 +115,28 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     }
   },
 
-  createWorkspace: async (name: string, dbPath: string) => {
+  createWorkspace: async (params: CreateWorkspaceParams) => {
     set({ isLoading: true, error: null, connectionStatus: "connecting" });
     try {
-      const workspace = await invoke<WorkspaceResponse>(
-        "create_workspace_command",
-        {
-          name,
-          dbPath,
-        }
-      );
+      let workspace: WorkspaceResponse;
+
+      if (params.databaseType === "SQLite") {
+        workspace = await invoke<WorkspaceResponse>("create_workspace_command", {
+          name: params.name,
+          dbPath: params.dbPath,
+        });
+      } else {
+        workspace = await invoke<WorkspaceResponse>("create_workspace_command", {
+          name: params.name,
+          databaseType: params.databaseType,
+          host: params.host,
+          port: params.port,
+          database: params.database,
+          username: params.username,
+          password: params.password ?? null,
+          sshTunnel: params.sshTunnel ?? null,
+        });
+      }
 
       const newWorkspace: Workspace = {
         id: workspace.id,
@@ -230,18 +269,47 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     }
   },
 
-  testConnection: async (dbPath: string) => {
+  testConnection: async (params: TestConnectionParams) => {
     try {
-      const result = await invoke<ConnectionTestResult>(
-        "test_connection_command",
-        {
-          dbPath,
-        }
-      );
+      let result: ConnectionTestResult;
+
+      if (params.databaseType === "SQLite") {
+        result = await invoke<ConnectionTestResult>("test_connection_command", {
+          dbPath: params.dbPath,
+        });
+      } else {
+        result = await invoke<ConnectionTestResult>("test_connection_command", {
+          databaseType: params.databaseType,
+          host: params.host,
+          port: params.port,
+          database: params.database,
+          username: params.username,
+          password: params.password ?? null,
+          sshTunnel: params.sshTunnel ?? null,
+        });
+      }
+
       return result;
     } catch (error) {
       throw new Error(
         error instanceof Error ? error.message : "Connection test failed"
+      );
+    }
+  },
+
+  testSshConnection: async (sshConfig: SshConfig) => {
+    try {
+      const result = await invoke<ConnectionTestResult>(
+        "test_ssh_connection_command",
+        { sshConfig }
+      );
+
+      if (!result.success) {
+        throw new Error(result.error || "SSH connection failed");
+      }
+    } catch (error) {
+      throw new Error(
+        error instanceof Error ? error.message : "SSH connection test failed"
       );
     }
   },

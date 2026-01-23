@@ -130,7 +130,10 @@ export function ConnectionDialog({
     setTestResult(null);
 
     try {
-      const result = await testConnection(dbPath);
+      const result = await testConnection({
+        databaseType: "SQLite",
+        dbPath,
+      });
 
       if (result.success) {
         setTestResult({
@@ -170,7 +173,11 @@ export function ConnectionDialog({
     }
 
     try {
-      await createWorkspace(data.name, data.dbPath);
+      await createWorkspace({
+        name: data.name,
+        databaseType: "SQLite",
+        dbPath: data.dbPath,
+      });
       reset();
       setTestResult(null);
       onOpenChange(false);

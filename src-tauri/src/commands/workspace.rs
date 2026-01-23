@@ -3,8 +3,9 @@ use std::path::PathBuf;
 use tauri::State;
 
 use crate::database::DbPool;
-use crate::database::config::{ConnectionConfig, SQLiteConfig};
+use crate::database::config::{ConnectionConfig, PostgreSQLConfig, SQLiteConfig};
 use crate::database::metadata::DatabaseType;
+use crate::database::ssh::{SshConfig, SshTunnelService};
 use crate::services::workspace::{Workspace, WorkspaceManager};
 
 /// Response for workspace creation
@@ -54,19 +55,70 @@ pub struct ConnectionMetadata {
     pub file_size: u64,
 }
 
-/// Create a new workspace and connect to SQLite database
+/// Create a new workspace and connect to a database (SQLite, PostgreSQL, or MySQL)
+/// Supports both file-based SQLite and network databases with optional SSH tunneling
 #[tauri::command]
 pub fn create_workspace_command(
     name: String,
-    db_path: String,
     pool: State<'_, DbPool>,
+    // SQLite parameters (optional, defaults to SQLite if only db_path provided)
+    db_path: Option<String>,
+    // Network database parameters
+    database_type: Option<String>,
+    host: Option<String>,
+    port: Option<u16>,
+    database: Option<String>,
+    username: Option<String>,
+    password: Option<String>,
+    ssh_tunnel: Option<SshConfig>,
 ) -> Result<WorkspaceResponse, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
-    let config = ConnectionConfig::SQLite(SQLiteConfig {
-        path: PathBuf::from(db_path),
-        read_only: true, // Always read-only for safety
-    });
+    // Determine database type from parameters or default to SQLite
+    let db_type = database_type.as_deref().unwrap_or("SQLite");
+
+    let config = match db_type {
+        "SQLite" => {
+            let path = db_path.ok_or("SQLite requires db_path parameter")?;
+            ConnectionConfig::SQLite(SQLiteConfig {
+                path: PathBuf::from(path),
+                read_only: true, // Always read-only for safety
+            })
+        }
+        "PostgreSQL" => {
+            let host = host.ok_or("PostgreSQL requires host parameter")?;
+            let port = port.unwrap_or(5432);
+            let database = database.ok_or("PostgreSQL requires database parameter")?;
+            let username = username.ok_or("PostgreSQL requires username parameter")?;
+
+            ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+                host,
+                port,
+                database,
+                username,
+                password,
+                use_ssl: false, // TODO: Add SSL configuration in future
+                ssh_tunnel,
+            })
+        }
+        "MySQL" => {
+            let host = host.ok_or("MySQL requires host parameter")?;
+            let port = port.unwrap_or(3306);
+            let database = database.ok_or("MySQL requires database parameter")?;
+            let username = username.ok_or("MySQL requires username parameter")?;
+
+            ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
+                host,
+                port,
+                database,
+                username,
+                password,
+                use_ssl: false, // TODO: Add SSL configuration in future
+                ssh_tunnel,
+            })
+        }
+        _ => return Err(format!("Unsupported database type: {}", db_type)),
+    };
 
     workspace_manager
         .create_workspace(name, config)
@@ -138,30 +190,100 @@ pub fn delete_workspace_command(
         .map_err(|e| format!("Failed to delete workspace: {}", e))
 }
 
-/// Test SQLite database connection without creating a workspace
+/// Test database connection without creating a workspace
+/// Supports SQLite, PostgreSQL, and MySQL with optional SSH tunneling
 #[tauri::command]
-pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestResult, String> {
+pub async fn test_connection_command(
+    // SQLite parameters (optional, defaults to SQLite if only db_path provided)
+    db_path: Option<String>,
+    // Network database parameters
+    database_type: Option<String>,
+    host: Option<String>,
+    port: Option<u16>,
+    database: Option<String>,
+    username: Option<String>,
+    password: Option<String>,
+    ssh_tunnel: Option<SshConfig>,
+) -> Result<ConnectionTestResult, String> {
     use crate::database::providers::ProviderFactory;
     use std::path::Path;
 
-    // Check if file exists
-    if !Path::new(&db_path).exists() {
-        return Ok(ConnectionTestResult {
-            success: false,
-            error: Some("Database file not found".to_string()),
-            metadata: None,
-        });
-    }
+    // Determine database type from parameters or default to SQLite
+    let db_type = database_type.as_deref().unwrap_or("SQLite");
 
-    // Get file size
-    let file_size = std::fs::metadata(&db_path).map(|m| m.len()).unwrap_or(0);
+    let config = match db_type {
+        "SQLite" => {
+            let path = db_path.ok_or("SQLite requires db_path parameter")?;
+
+            // Check if file exists
+            if !Path::new(&path).exists() {
+                return Ok(ConnectionTestResult {
+                    success: false,
+                    error: Some("Database file not found".to_string()),
+                    metadata: None,
+                });
+            }
+
+            ConnectionConfig::SQLite(SQLiteConfig {
+                path: PathBuf::from(path),
+                read_only: true,
+            })
+        }
+        "PostgreSQL" => {
+            let host = host.ok_or("PostgreSQL requires host parameter")?;
+            let port = port.unwrap_or(5432);
+            let database = database.ok_or("PostgreSQL requires database parameter")?;
+            let username = username.ok_or("PostgreSQL requires username parameter")?;
+
+            ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+                host,
+                port,
+                database,
+                username,
+                password,
+                use_ssl: false,
+                ssh_tunnel,
+            })
+        }
+        "MySQL" => {
+            let host = host.ok_or("MySQL requires host parameter")?;
+            let port = port.unwrap_or(3306);
+            let database = database.ok_or("MySQL requires database parameter")?;
+            let username = username.ok_or("MySQL requires username parameter")?;
+
+            ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
+                host,
+                port,
+                database,
+                username,
+                password,
+                use_ssl: false,
+                ssh_tunnel,
+            })
+        }
+        _ => {
+            return Ok(ConnectionTestResult {
+                success: false,
+                error: Some(format!("Unsupported database type: {}", db_type)),
+                metadata: None,
+            })
+        }
+    };
+
+    // Get file size for SQLite only
+    let file_size = if matches!(config, ConnectionConfig::SQLite(_)) {
+        if let ConnectionConfig::SQLite(ref sqlite_config) = config {
+            std::fs::metadata(&sqlite_config.path)
+                .map(|m| m.len())
+                .unwrap_or(0)
+        } else {
+            0
+        }
+    } else {
+        0
+    };
 
     // Try to connect and get table count
-    let config = ConnectionConfig::SQLite(SQLiteConfig {
-        path: PathBuf::from(db_path),
-        read_only: true,
-    });
-
     match ProviderFactory::create(config).await {
         Ok(provider) => match provider.get_tables().await {
             Ok(tables) => Ok(ConnectionTestResult {
@@ -181,6 +303,25 @@ pub async fn test_connection_command(db_path: String) -> Result<ConnectionTestRe
         Err(e) => Ok(ConnectionTestResult {
             success: false,
             error: Some(format!("Failed to connect: {}", e)),
+            metadata: None,
+        }),
+    }
+}
+
+/// Test SSH connection without creating a tunnel or database connection
+#[tauri::command]
+pub async fn test_ssh_connection_command(
+    ssh_config: SshConfig,
+) -> Result<ConnectionTestResult, String> {
+    match SshTunnelService::test_ssh_connection(&ssh_config).await {
+        Ok(_) => Ok(ConnectionTestResult {
+            success: true,
+            error: None,
+            metadata: None,
+        }),
+        Err(e) => Ok(ConnectionTestResult {
+            success: false,
+            error: Some(format!("SSH connection failed: {}", e)),
             metadata: None,
         }),
     }

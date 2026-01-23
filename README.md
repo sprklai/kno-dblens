@@ -286,6 +286,47 @@ Remaining IPC commands to implement:
 - LLM commands (configure provider, test connection, get config)
 - Command registration finalization
 
+## SSH Tunnel Support (In Progress)
+
+**Status**: Backend and UI integration complete (~85% of implementation)
+
+See [planssh.md](planssh.md) for detailed implementation plan.
+
+**Completed Components:**
+- ✅ SSH tunnel service with `ssh2` crate (password + private key auth)
+- ✅ PostgreSQL provider SSH tunnel integration
+- ✅ SSH configuration UI component (`SshTunnelConfig.tsx`)
+- ✅ Connection dialog with database type selector (SQLite/PostgreSQL/MySQL)
+- ✅ Workspace store updates for network databases
+- ✅ SSH connection testing command
+
+**Remaining Tasks:**
+- ⏳ Keyring integration for SSH credentials
+- ⏳ MySQL provider SSH support
+- ⏳ Integration tests with Docker environment
+- ⏳ Documentation updates
+
+**Security Features:**
+- Credentials never written to disk unencrypted
+- Sensitive data zeroized from memory
+- Private key permissions validated
+- No credentials in logs or error messages
+
+## Supabase Database Integration (Planned)
+
+**Status**: Planned for post-MVP - See [planssh.md](planssh.md) Phase 6
+
+Supabase integration will add specialized support for Supabase-hosted PostgreSQL databases with SSH tunneling capabilities.
+
+**Planned Features:**
+- Connection string parser for Supabase formats
+- Supabase provider extending PostgreSQL
+- Auth, Storage, and Functions schema detection
+- SSL enforcement (Supabase requires SSL)
+- Connection mode support (direct, pooler, pooler-transaction)
+
+**Estimated Effort**: 26-38 hours of development
+
 ## Features (Planned)
 
 - **Database Comprehension** — AI-powered explanations of database schemas, tables, and relationships
@@ -293,15 +334,20 @@ Remaining IPC commands to implement:
 - **Local-first** — All schema metadata and explanations stored locally
 - **Privacy-focused** — Optional cloud LLM with clear indicators, local LLM support planned
 - **Read-only** — Safe introspection without modifying your database
-- **Multi-database** — SQLite (MVP), PostgreSQL and MySQL (future)
+- **Multi-database** — SQLite (complete), PostgreSQL and MySQL (in progress)
+- **SSH Tunneling** — Secure remote database connections via SSH tunnel (in progress)
+- **Supabase Support** — Specialized Supabase integration with connection string parsing and schema detection (planned)
 
 ## MVP Scope
 
-- **Database Support**: SQLite only
+- **Database Support**: SQLite (complete), PostgreSQL and MySQL (in progress)
 - **AI Integration**: Cloud-first via Vercel AI Gateway
 - **Features**: Schema introspection, table/column explanations, relationship inference, query understanding
 
-PostgreSQL, MySQL, SSH tunnels, and local LLM support deferred to post-MVP.
+**Post-MVP Plans:**
+- SSH tunnel support (in development - ~85% complete)
+- Supabase database integration (planned)
+- Local LLM support (planned)
 
 ## Quick Start
 

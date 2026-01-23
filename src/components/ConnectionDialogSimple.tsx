@@ -2,8 +2,10 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import { SQLiteFilePicker } from "@/components/SQLiteFilePicker";
+import { SshTunnelConfig } from "@/components/SshTunnelConfig";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,12 +17,59 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import type { SshConfig } from "@/types/workspace";
 
-const connectionSchema = z.object({
-  name: z.string().min(1, "Workspace name is required"),
-  dbPath: z.string().min(1, "Database path is required"),
-});
+type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL";
+
+// Unified schema that works with react-hook-form
+const connectionSchema = z
+  .object({
+    name: z.string().min(1, "Workspace name is required"),
+    databaseType: z.enum(["SQLite", "PostgreSQL", "MySQL"]),
+    // SQLite fields
+    dbPath: z.string().optional(),
+    // Network database fields
+    host: z.string().optional(),
+    port: z.number().optional(),
+    database: z.string().optional(),
+    username: z.string().optional(),
+    password: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.databaseType === "SQLite") {
+      if (!data.dbPath || data.dbPath.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Database path is required",
+          path: ["dbPath"],
+        });
+      }
+    } else {
+      if (!data.host || data.host.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Host is required",
+          path: ["host"],
+        });
+      }
+      if (!data.database || data.database.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Database name is required",
+          path: ["database"],
+        });
+      }
+      if (!data.username || data.username.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Username is required",
+          path: ["username"],
+        });
+      }
+    }
+  });
 
 type ConnectionFormData = z.infer<typeof connectionSchema>;
 
@@ -33,12 +82,15 @@ export function ConnectionDialogSimple({
   open,
   onOpenChange,
 }: ConnectionDialogSimpleProps) {
-  const { createWorkspace, testConnection } = useWorkspaceStore();
+  const { createWorkspace, testConnection, testSshConnection } =
+    useWorkspaceStore();
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [testResult, setTestResult] = useState<{
     success: boolean;
     message: string;
   } | null>(null);
+  const [useSshTunnel, setUseSshTunnel] = useState(false);
+  const [sshConfig, setSshConfig] = useState<SshConfig | undefined>();
 
   const {
     register,
@@ -47,92 +99,204 @@ export function ConnectionDialogSimple({
     setValue,
     watch,
     reset,
-    setError,
-    clearErrors,
   } = useForm<ConnectionFormData>({
+    resolver: zodResolver(connectionSchema),
     defaultValues: {
       name: "",
+      databaseType: "SQLite",
       dbPath: "",
+      host: "",
+      port: 5432,
+      database: "",
+      username: "",
+      password: "",
     },
   });
 
-  const dbPath = watch("dbPath");
+  const watchedDatabaseType = watch("databaseType");
+  const watchedDbPath = watch("dbPath");
+  const watchedHost = watch("host");
+  const watchedDatabase = watch("database");
+  const watchedUsername = watch("username");
+
+  const getDefaultPort = (dbType: DatabaseType): number => {
+    switch (dbType) {
+      case "PostgreSQL":
+        return 5432;
+      case "MySQL":
+        return 3306;
+      default:
+        return 5432;
+    }
+  };
+
+  const handleDatabaseTypeChange = (newType: DatabaseType) => {
+    setValue("databaseType", newType);
+    setValue("port", getDefaultPort(newType));
+    // Reset SSH when switching database types
+    setUseSshTunnel(false);
+    setSshConfig(undefined);
+    setTestResult(null);
+  };
 
   const handleTestConnection = async () => {
-    if (!dbPath) {
-      setTestResult({
-        success: false,
-        message: "Please enter a database path first",
-      });
-      return;
-    }
+    if (watchedDatabaseType === "SQLite") {
+      if (!watchedDbPath) {
+        setTestResult({
+          success: false,
+          message: "Please enter a database path first",
+        });
+        return;
+      }
 
-    setIsTestingConnection(true);
+      setIsTestingConnection(true);
+      setTestResult(null);
+
+      try {
+        const result = await testConnection({
+          databaseType: "SQLite",
+          dbPath: watchedDbPath,
+        });
+
+        if (result.success) {
+          setTestResult({
+            success: true,
+            message: `Connection successful! Found ${result.metadata?.table_count || 0} tables`,
+          });
+        } else {
+          setTestResult({
+            success: false,
+            message: result.error || "Connection failed",
+          });
+        }
+      } catch (error) {
+        setTestResult({
+          success: false,
+          message: error instanceof Error ? error.message : "Connection failed",
+        });
+      } finally {
+        setIsTestingConnection(false);
+      }
+    } else {
+      const port = watch("port") ?? getDefaultPort(watchedDatabaseType);
+      if (!watchedHost || !watchedDatabase || !watchedUsername) {
+        setTestResult({
+          success: false,
+          message: "Please fill in all required connection fields",
+        });
+        return;
+      }
+
+      setIsTestingConnection(true);
+      setTestResult(null);
+
+      try {
+        const formValues = {
+          databaseType: watchedDatabaseType,
+          host: watchedHost,
+          port,
+          database: watchedDatabase,
+          username: watchedUsername,
+          password: watch("password"),
+          sshTunnel: useSshTunnel ? sshConfig : undefined,
+        };
+
+        const result = await testConnection(formValues);
+
+        if (result.success) {
+          setTestResult({
+            success: true,
+            message: `Connection successful! Found ${result.metadata?.table_count || 0} tables`,
+          });
+        } else {
+          setTestResult({
+            success: false,
+            message: result.error || "Connection failed",
+          });
+        }
+      } catch (error) {
+        setTestResult({
+          success: false,
+          message: error instanceof Error ? error.message : "Connection failed",
+        });
+      } finally {
+        setIsTestingConnection(false);
+      }
+    }
+  };
+
+  const handleTestSshConnection = async () => {
+    if (!sshConfig) return;
+
     setTestResult(null);
 
     try {
-      const result = await testConnection(dbPath);
-
-      if (result.success) {
-        setTestResult({
-          success: true,
-          message: `Connection successful! Found ${result.metadata?.table_count || 0} tables`,
-        });
-      } else {
-        setTestResult({
-          success: false,
-          message: result.error || "Connection failed",
-        });
-      }
+      await testSshConnection(sshConfig);
+      setTestResult({
+        success: true,
+        message: "SSH connection successful",
+      });
     } catch (error) {
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : "Connection failed",
+        message: error instanceof Error ? error.message : "SSH connection failed",
       });
-    } finally {
-      setIsTestingConnection(false);
     }
   };
 
   const onSubmit = async (data: ConnectionFormData) => {
-    clearErrors();
-    const result = connectionSchema.safeParse(data);
-
-    if (!result.success) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      result.error.issues.forEach((err: any) => {
-        if (err.path[0] === "name") {
-          setError("name", { message: err.message });
-        } else if (err.path[0] === "dbPath") {
-          setError("dbPath", { message: err.message });
-        }
-      });
-      return;
-    }
-
     try {
-      await createWorkspace(data.name, data.dbPath);
+      if (data.databaseType === "SQLite") {
+        await createWorkspace({
+          name: data.name,
+          databaseType: "SQLite",
+          dbPath: data.dbPath ?? "",
+        });
+      } else {
+        await createWorkspace({
+          name: data.name,
+          databaseType: data.databaseType,
+          host: data.host ?? "",
+          port: data.port ?? getDefaultPort(data.databaseType),
+          database: data.database ?? "",
+          username: data.username ?? "",
+          password: data.password,
+          sshTunnel: useSshTunnel ? sshConfig : undefined,
+        });
+      }
+
       reset();
       setTestResult(null);
+      setUseSshTunnel(false);
+      setSshConfig(undefined);
       onOpenChange(false);
     } catch (error) {
       console.error("Failed to create workspace:", error);
+      setTestResult({
+        success: false,
+        message: error instanceof Error ? error.message : "Failed to create workspace",
+      });
     }
   };
 
   const handleClose = () => {
     reset();
     setTestResult(null);
+    setUseSshTunnel(false);
+    setSshConfig(undefined);
     onOpenChange(false);
   };
 
+  const isNetworkDatabase =
+    watchedDatabaseType === "PostgreSQL" || watchedDatabaseType === "MySQL";
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[550px]">
         <DialogHeader>
           <DialogTitle>New Database Connection</DialogTitle>
           <DialogDescription>
-            Connect to a SQLite database to start exploring its schema.
+            Connect to a database to start exploring its schema.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,18 +310,144 @@ export function ConnectionDialogSimple({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dbPath">Database File</Label>
-            <SQLiteFilePicker
-              error={errors.dbPath?.message}
-              value={dbPath}
-              onChange={(value) => setValue("dbPath", value)}
+            <Label htmlFor="databaseType">Database Type</Label>
+            <Select
+              options={[
+                { value: "SQLite", label: "SQLite" },
+                { value: "PostgreSQL", label: "PostgreSQL" },
+                { value: "MySQL", label: "MySQL" },
+              ]}
+              value={watchedDatabaseType}
+              onValueChange={(value: DatabaseType) =>
+                handleDatabaseTypeChange(value)
+              }
             />
           </div>
+
+          {/* SQLite-specific fields */}
+          {watchedDatabaseType === "SQLite" && (
+            <div className="space-y-2">
+              <Label htmlFor="dbPath">Database File</Label>
+              <SQLiteFilePicker
+                error={errors.dbPath?.message}
+                value={watchedDbPath ?? ""}
+                onChange={(value) => setValue("dbPath", value)}
+              />
+            </div>
+          )}
+
+          {/* Network database fields */}
+          {isNetworkDatabase && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="host">Host</Label>
+                  <Input
+                    id="host"
+                    placeholder="localhost"
+                    {...register("host")}
+                  />
+                  {errors.host && (
+                    <p className="text-sm text-destructive">
+                      {errors.host.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="port">Port</Label>
+                  <Input
+                    id="port"
+                    placeholder={getDefaultPort(watchedDatabaseType).toString()}
+                    type="number"
+                    {...register("port", { valueAsNumber: true })}
+                  />
+                  {errors.port && (
+                    <p className="text-sm text-destructive">
+                      {errors.port.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="database">Database Name</Label>
+                <Input
+                  id="database"
+                  placeholder="my_database"
+                  {...register("database")}
+                />
+                {errors.database && (
+                  <p className="text-sm text-destructive">
+                    {errors.database.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="username">Username</Label>
+                  <Input
+                    id="username"
+                    placeholder="db_user"
+                    {...register("username")}
+                  />
+                  {errors.username && (
+                    <p className="text-sm text-destructive">
+                      {errors.username.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password (optional)</Label>
+                  <Input
+                    id="password"
+                    placeholder="Password"
+                    type="password"
+                    {...register("password")}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SSH Tunnel Configuration for network databases */}
+          {isNetworkDatabase && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  checked={useSshTunnel}
+                  className="h-4 w-4"
+                  id="use-ssh"
+                  type="checkbox"
+                  onChange={(e) => setUseSshTunnel(e.target.checked)}
+                />
+                <Label className="cursor-pointer" htmlFor="use-ssh">
+                  Connect via SSH tunnel
+                </Label>
+              </div>
+
+              {useSshTunnel && (
+                <SshTunnelConfig
+                  config={sshConfig}
+                  enabled={useSshTunnel}
+                  onChange={setSshConfig}
+                  onTestConnection={handleTestSshConnection}
+                />
+              )}
+            </div>
+          )}
 
           {/* Test Connection Button */}
           <div className="flex items-center gap-2">
             <Button
-              disabled={isTestingConnection || !dbPath}
+              disabled={
+                isTestingConnection ||
+                (watchedDatabaseType === "SQLite" && !watchedDbPath) ||
+                (isNetworkDatabase &&
+                  (!watchedHost || !watchedDatabase || !watchedUsername))
+              }
               type="button"
               variant="outline"
               onClick={handleTestConnection}
@@ -173,7 +463,9 @@ export function ConnectionDialogSimple({
                 {testResult.success ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600">{testResult.message}</span>
+                    <span className="text-green-600">
+                      {testResult.message}
+                    </span>
                   </>
                 ) : (
                   <>
