@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   postgres-test:
@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: testpass
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - "5433:5432"  # Use 5433 to avoid conflicts with local PostgreSQL
+      - "5433:5432" # Use 5433 to avoid conflicts with local PostgreSQL
     volumes:
       - ./postgres/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - postgres-test-data:/var/lib/postgresql/data

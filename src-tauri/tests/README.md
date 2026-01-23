@@ -31,6 +31,7 @@ docker-compose up -d
 ```
 
 This creates:
+
 - Alpine Linux container with SQLite
 - Test database at `./test-data/test_introspection.db`
 - Comprehensive schema with sample data
@@ -57,6 +58,7 @@ docker-compose -f docker-compose-postgres.yml up -d
 ```
 
 This creates:
+
 - PostgreSQL 17 container
 - Database: `test_introspection`
 - User: `testuser` / Password: `testpass`
@@ -106,23 +108,28 @@ Both SQLite and PostgreSQL test databases contain **identical schemas** for cons
 ### Table Categories
 
 #### Transactional Tables
+
 - **`users`** - Timestamps, soft delete, active flag
 - **`posts`** - Implicit FK to users, status enum, soft delete
 - **`comments`** - Explicit FKs to posts and users
 
 #### Junction Tables
+
 - **`user_roles`** - Links users and roles (2 FKs only)
 - **`post_tags`** - Links posts and tags (2 FKs only)
 
 #### Configuration Tables
+
 - **`settings`** - Key-value pattern, no timestamps
 - **`feature_flags`** - Boolean flags
 
 #### Audit Tables
+
 - **`audit_logs`** - Full timestamps and user tracking
 - **`user_activity_log`** - Activity tracking
 
 #### Supporting Tables
+
 - **`roles`** - Reference data
 - **`tags`** - Reference data
 
@@ -142,12 +149,14 @@ Both SQLite and PostgreSQL test databases contain **identical schemas** for cons
 When running introspection services on these databases, you should see:
 
 ### Table Roles
+
 - ✅ `users`, `posts`, `comments` → **Transactional**
 - ✅ `user_roles`, `post_tags` → **Junction**
 - ✅ `settings`, `feature_flags` → **Configuration**
 - ✅ `audit_logs`, `user_activity_log` → **Audit**
 
 ### Column Semantics
+
 - ✅ `created_at`, `updated_at` → **Timestamp**
 - ✅ `deleted_at` → **Soft Delete Timestamp**
 - ✅ `is_active`, `is_approved` → **Boolean Flags**
@@ -155,17 +164,20 @@ When running introspection services on these databases, you should see:
 - ✅ `created_by` → **User Tracking**
 
 ### Relationships
+
 - ✅ Explicit foreign keys (PostgreSQL)
 - ✅ Implicit relationships inferred from naming (`posts.user_id` → `users.id`)
 - ✅ Junction table detection
 - ✅ Relationship confidence scoring
 
 ### Naming Conventions
+
 - ✅ **Case Style**: `snake_case`
 - ✅ **Table Plurality**: `Plural`
 - ✅ **Timestamp Pattern**: `*_at`
 
 ### Schema Patterns
+
 - ✅ Soft Deletes
 - ✅ Timestamps
 - ✅ User Tracking
@@ -216,6 +228,7 @@ cargo test --test integration_postgresql
 ### SQLite Tests
 
 **Database file not created:**
+
 ```bash
 # Check container logs
 docker-compose logs
@@ -230,6 +243,7 @@ sudo chown -R $USER:$USER test-data/
 ### PostgreSQL Tests
 
 **Connection refused:**
+
 ```bash
 # Check if container is running
 docker-compose -f docker-compose-postgres.yml ps
@@ -242,6 +256,7 @@ lsof -i :5433
 ```
 
 **Database not initialized:**
+
 ```bash
 # Check if init script ran
 docker-compose -f docker-compose-postgres.yml logs postgres-test | grep "init.sql"
@@ -252,6 +267,7 @@ docker-compose -f docker-compose-postgres.yml up -d
 ```
 
 **Permission errors:**
+
 ```bash
 # PostgreSQL volume permissions
 docker-compose -f docker-compose-postgres.yml down -v
@@ -260,6 +276,7 @@ docker-compose -f docker-compose-postgres.yml up -d
 ```
 
 **Connection hangs:**
+
 ```bash
 # Ensure healthcheck passes
 docker-compose -f docker-compose-postgres.yml exec postgres-test pg_isready -U testuser -d test_introspection
@@ -271,9 +288,11 @@ docker-compose -f docker-compose-postgres.yml restart postgres-test
 ### Port Conflicts
 
 **SQLite:**
+
 - Uses no network ports (file-based)
 
 **PostgreSQL:**
+
 - Default: 5433 (maps to container's 5432)
 - Change in `docker-compose-postgres.yml` if needed
 
@@ -376,27 +395,29 @@ jobs:
 Typical introspection performance on test databases:
 
 ### SQLite
+
 - Connection: <10ms
 - Schema introspection: 50-100ms
 - Full analysis: 100-200ms
 
 ### PostgreSQL
+
 - Connection: 20-50ms (with connection pool)
 - Schema introspection: 100-200ms
 - Full analysis: 200-400ms
 
 ## Database Comparison
 
-| Feature | SQLite | PostgreSQL |
-|---------|--------|------------|
-| Schema support | No | Yes (public) |
-| Explicit FKs | Yes | Yes |
-| Comments | Limited | Full support |
-| Views | Yes | Yes |
-| Materialized Views | No | Yes |
+| Feature             | SQLite   | PostgreSQL         |
+| ------------------- | -------- | ------------------ |
+| Schema support      | No       | Yes (public)       |
+| Explicit FKs        | Yes      | Yes                |
+| Comments            | Limited  | Full support       |
+| Views               | Yes      | Yes                |
+| Materialized Views  | No       | Yes                |
 | Row count estimates | Accurate | pg_class estimates |
-| Column stats | Accurate | Accurate |
-| Performance | Fastest | Fast with pooling |
+| Column stats        | Accurate | Accurate           |
+| Performance         | Fastest  | Fast with pooling  |
 
 ## Next Steps
 

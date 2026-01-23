@@ -7,7 +7,6 @@ use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewa
 use crate::database::DbPool;
 use crate::database::metadata::DatabaseType;
 use crate::database::providers::ProviderFactory;
-use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
 use crate::services::schema_fingerprint::FingerprintService;
@@ -21,9 +20,11 @@ pub struct OnboardingSummary {
 }
 
 /// Generate onboarding documentation for a workspace
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn generate_onboarding_summary_command(
     workspace_id: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<OnboardingSummary, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -50,15 +51,9 @@ pub async fn generate_onboarding_summary_command(
     // Generate fingerprint
     let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -98,9 +93,11 @@ pub struct DatabaseOverview {
 }
 
 /// Generate high-level database overview (what the database represents)
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn generate_database_overview_command(
     workspace_id: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<DatabaseOverview, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -109,13 +106,6 @@ pub async fn generate_database_overview_command(
     let workspace = workspace_manager
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
-
-    // Check if AI provider is available
-    let credential_store = CredentialStore::new();
-    let api_key = match credential_store.get_credentials(CredentialType::VercelAIGateway, "default") {
-        Ok(key) => key,
-        Err(_) => return Err("AI provider not configured. Please configure your Vercel AI Gateway API key in settings.".to_string()),
-    };
 
     // Connect to the database
     let provider = ProviderFactory::create(workspace.connection_config.clone())
@@ -136,7 +126,7 @@ pub async fn generate_database_overview_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -182,9 +172,11 @@ pub struct TableExplanationProgress {
 }
 
 /// Generate explanations for all tables in a workspace (async background task)
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn generate_all_table_explanations_command(
     workspace_id: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanationProgress, String> {
     use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
@@ -195,13 +187,6 @@ pub async fn generate_all_table_explanations_command(
     let workspace = workspace_manager
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
-
-    // Check if AI provider is available
-    let credential_store = CredentialStore::new();
-    let api_key = match credential_store.get_credentials(CredentialType::VercelAIGateway, "default") {
-        Ok(key) => key,
-        Err(_) => return Err("AI provider not configured".to_string()),
-    };
 
     // Connect to the database
     let provider = ProviderFactory::create(workspace.connection_config.clone())
@@ -222,7 +207,7 @@ pub async fn generate_all_table_explanations_command(
 
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("anthropic/claude-sonnet-4.5");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("anthropic/claude-sonnet-4.5");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)

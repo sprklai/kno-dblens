@@ -56,7 +56,10 @@ await SecureStorage.setSecret(
 );
 
 // Retrieve secret
-const secret = await SecureStorage.getSecret("my-key", SecretCategory.DATABASE_PASSWORD);
+const secret = await SecureStorage.getSecret(
+  "my-key",
+  SecretCategory.DATABASE_PASSWORD
+);
 console.log(secret.value); // "my-secret-value"
 console.log(secret.metadata); // { host: "localhost", port: "5432" }
 
@@ -84,15 +87,18 @@ await SecureStorage.deleteSecret("my-key", SecretCategory.DATABASE_PASSWORD);
 ## Files Created
 
 ### Backend
+
 - `src-tauri/Cargo.toml` - Added `tauri-plugin-stronghold` and `rust-argon2`
 - `src-tauri/src/lib.rs` - Initialized Stronghold plugin
 
 ### Frontend
+
 - `src/types/secure-storage.ts` - TypeScript type definitions
 - `src/lib/secure-storage.ts` - Secure storage API wrapper
 - `package.json` - Added `@tauri-apps/plugin-stronghold`
 
 ### Documentation
+
 - `docs/SECURE_STORAGE.md` - Complete documentation
 - `docs/SECURE_STORAGE_QUICKSTART.md` - This quick start guide
 
@@ -138,6 +144,7 @@ async function getLLMApiKey(provider: string): Promise<string | null> {
 ## Vault Location
 
 The encrypted vault is stored at:
+
 - **Linux**: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
 - **macOS**: `~/Library/Application Support/dev.zapstudio.local-ts/secrets.hold`
 - **Windows**: `%APPDATA%\dev.zapstudio.local-ts\secrets.hold`

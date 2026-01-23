@@ -295,6 +295,7 @@ Remaining IPC commands to implement:
 See [planssh.md](planssh.md) for detailed implementation plan.
 
 **Completed Components:**
+
 - ✅ SSH tunnel service with `ssh2` crate (password + private key auth)
 - ✅ PostgreSQL provider SSH tunnel integration
 - ✅ SSH configuration UI component (`SshTunnelConfig.tsx`)
@@ -303,12 +304,14 @@ See [planssh.md](planssh.md) for detailed implementation plan.
 - ✅ SSH connection testing command
 
 **Remaining Tasks:**
+
 - ⏳ Keyring integration for SSH credentials
 - ⏳ MySQL provider SSH support
 - ⏳ Integration tests with Docker environment
 - ⏳ Documentation updates
 
 **Security Features:**
+
 - Credentials never written to disk unencrypted
 - Sensitive data zeroized from memory
 - Private key permissions validated
@@ -321,6 +324,7 @@ See [planssh.md](planssh.md) for detailed implementation plan.
 Supabase integration will add specialized support for Supabase-hosted PostgreSQL databases with SSH tunneling capabilities.
 
 **Planned Features:**
+
 - Connection string parser for Supabase formats
 - Supabase provider extending PostgreSQL
 - Auth, Storage, and Functions schema detection
@@ -347,6 +351,7 @@ Supabase integration will add specialized support for Supabase-hosted PostgreSQL
 - **Features**: Schema introspection, table/column explanations, relationship inference, query understanding
 
 **Post-MVP Plans:**
+
 - SSH tunnel support (in development - ~85% complete)
 - Supabase database integration (planned)
 - Local LLM support (planned)

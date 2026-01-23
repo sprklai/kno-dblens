@@ -1,17 +1,24 @@
-import { AlertCircle, CheckCircle2, ChevronDown, FolderOpen, Loader2 } from "lucide-react";
-import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  FolderOpen,
+  Loader2,
+} from "lucide-react";
+import { useState } from "react";
+
+import type { SshConfig } from "@/types/workspace";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import type { SshConfig } from "@/types/workspace";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 interface SshTunnelConfigProps {
   enabled: boolean;
@@ -53,15 +60,17 @@ export function SshTunnelConfig({
   );
 
   // Update parent when any field changes
-  const updateConfig = (updates: Partial<{
-    host: string;
-    port: string;
-    username: string;
-    authMethod: AuthMethod;
-    password: string;
-    keyPath: string;
-    passphrase: string;
-  }>) => {
+  const updateConfig = (
+    updates: Partial<{
+      host: string;
+      port: string;
+      username: string;
+      authMethod: AuthMethod;
+      password: string;
+      keyPath: string;
+      passphrase: string;
+    }>
+  ) => {
     const newHost = updates.host ?? sshHost;
     const newPort = updates.port ?? sshPort;
     const newUsername = updates.username ?? sshUsername;
@@ -142,7 +151,11 @@ export function SshTunnelConfig({
   }
 
   return (
-    <Collapsible className="w-full space-y-2" onOpenChange={setIsOpen} open={isOpen}>
+    <Collapsible
+      className="w-full space-y-2"
+      onOpenChange={setIsOpen}
+      open={isOpen}
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h4 className="text-sm font-semibold">SSH Tunnel Configuration</h4>
@@ -307,12 +320,16 @@ export function SshTunnelConfig({
                   {testResult.success ? (
                     <>
                       <CheckCircle2 className="h-4 w-4 text-green-600" />
-                      <span className="text-green-600">{testResult.message}</span>
+                      <span className="text-green-600">
+                        {testResult.message}
+                      </span>
                     </>
                   ) : (
                     <>
                       <AlertCircle className="h-4 w-4 text-destructive" />
-                      <span className="text-destructive">{testResult.message}</span>
+                      <span className="text-destructive">
+                        {testResult.message}
+                      </span>
                     </>
                   )}
                 </div>

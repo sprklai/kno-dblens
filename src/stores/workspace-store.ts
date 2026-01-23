@@ -53,7 +53,9 @@ interface WorkspaceState {
   switchWorkspace: (id: string) => Promise<void>;
   renameWorkspace: (id: string, newName: string) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
-  testConnection: (params: TestConnectionParams) => Promise<ConnectionTestResult>;
+  testConnection: (
+    params: TestConnectionParams
+  ) => Promise<ConnectionTestResult>;
   testSshConnection: (sshConfig: SshConfig) => Promise<void>;
   disconnect: () => Promise<void>;
   clearError: () => void;
@@ -121,21 +123,27 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       let workspace: WorkspaceResponse;
 
       if (params.databaseType === "SQLite") {
-        workspace = await invoke<WorkspaceResponse>("create_workspace_command", {
-          name: params.name,
-          dbPath: params.dbPath,
-        });
+        workspace = await invoke<WorkspaceResponse>(
+          "create_workspace_command",
+          {
+            name: params.name,
+            dbPath: params.dbPath,
+          }
+        );
       } else {
-        workspace = await invoke<WorkspaceResponse>("create_workspace_command", {
-          name: params.name,
-          databaseType: params.databaseType,
-          host: params.host,
-          port: params.port,
-          database: params.database,
-          username: params.username,
-          password: params.password ?? null,
-          sshTunnel: params.sshTunnel ?? null,
-        });
+        workspace = await invoke<WorkspaceResponse>(
+          "create_workspace_command",
+          {
+            name: params.name,
+            databaseType: params.databaseType,
+            host: params.host,
+            port: params.port,
+            database: params.database,
+            username: params.username,
+            password: params.password ?? null,
+            sshTunnel: params.sshTunnel ?? null,
+          }
+        );
       }
 
       const newWorkspace: Workspace = {

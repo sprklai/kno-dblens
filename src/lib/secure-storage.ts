@@ -1,31 +1,44 @@
-import { Client, Stronghold } from "@tauri-apps/plugin-stronghold";
 import { appDataDir } from "@tauri-apps/api/path";
-import type { SecretResponse, SecretCategoryType } from "../types/secure-storage";
+import { Client, Stronghold } from "@tauri-apps/plugin-stronghold";
+
+import type {
+  SecretResponse,
+  SecretCategoryType,
+} from "../types/secure-storage";
 
 let strongholdInstance: Stronghold | null = null;
 let clientInstance: Client | null = null;
+let saveTimeout: ReturnType<typeof setTimeout> | null = null;
+let pendingSave = false;
 
-async function initStronghold(): Promise<{ stronghold: Stronghold; client: Client }> {
+async function initStronghold(): Promise<{
+  stronghold: Stronghold;
+  client: Client;
+}> {
   if (strongholdInstance && clientInstance) {
     return { stronghold: strongholdInstance, client: clientInstance };
   }
 
   const vaultPath = `${await appDataDir()}/secrets.hold`;
   const vaultPassword = "dblens-secure-vault";
-  
+
   strongholdInstance = await Stronghold.load(vaultPath, vaultPassword);
-  
+
   const clientName = "dblens-secrets";
   try {
     clientInstance = await strongholdInstance.loadClient(clientName);
   } catch {
     clientInstance = await strongholdInstance.createClient(clientName);
   }
-  
+
   return { stronghold: strongholdInstance, client: clientInstance };
 }
 
-async function insertRecord(store: any, key: string, value: string): Promise<void> {
+async function insertRecord(
+  store: any,
+  key: string,
+  value: string
+): Promise<void> {
   const data = Array.from(new TextEncoder().encode(value));
   await store.insert(key, data);
 }
@@ -42,6 +55,31 @@ function buildKey(category: string, key: string): string {
   return `${category}:${key}`;
 }
 
+// Debounced save to avoid multiple rapid disk writes
+function scheduleSave(stronghold: Stronghold): void {
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+  }
+  pendingSave = true;
+  saveTimeout = setTimeout(async () => {
+    try {
+      await stronghold.save();
+    } catch (error) {
+      console.error("Failed to save Stronghold vault:", error);
+    }
+    pendingSave = false;
+  }, 100); // Save after 100ms of inactivity
+}
+
+// Force save any pending changes before app closes
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", async () => {
+    if (pendingSave && strongholdInstance) {
+      await strongholdInstance.save();
+    }
+  });
+}
+
 export class SecureStorage {
   static async setSecret(
     key: string,
@@ -51,18 +89,20 @@ export class SecureStorage {
   ): Promise<void> {
     const { stronghold, client } = await initStronghold();
     const store = client.getStore();
-    
+
     const entry: SecretResponse = {
       key,
       value,
       category,
       metadata,
     };
-    
+
     const fullKey = buildKey(category, key);
     await insertRecord(store, fullKey, JSON.stringify(entry));
     await this.addKeyToMetadata(store, category, key);
-    await stronghold.save();
+
+    // Optimized: use debounced save instead of immediate
+    scheduleSave(stronghold);
   }
 
   static async getSecret(
@@ -71,7 +111,7 @@ export class SecureStorage {
   ): Promise<SecretResponse> {
     const { client } = await initStronghold();
     const store = client.getStore();
-    
+
     const fullKey = buildKey(category, key);
     const data = await getRecord(store, fullKey);
     return JSON.parse(data) as SecretResponse;
@@ -92,7 +132,7 @@ export class SecureStorage {
   ): Promise<void> {
     const { stronghold, client } = await initStronghold();
     const store = client.getStore();
-    
+
     const fullKey = buildKey(category, key);
     await store.remove(fullKey);
     await this.removeKeyFromMetadata(store, category, key);
@@ -102,9 +142,9 @@ export class SecureStorage {
   static async listKeys(category: SecretCategoryType): Promise<string[]> {
     const { client } = await initStronghold();
     const store = client.getStore();
-    
+
     const metadataKey = `__metadata__:${category}`;
-    
+
     try {
       const data = await store.get(metadataKey);
       if (!data) {
@@ -125,7 +165,7 @@ export class SecureStorage {
   ): Promise<void> {
     const metadataKey = `__metadata__:${category}`;
     let keys: string[] = [];
-    
+
     try {
       const data = await store.get(metadataKey);
       if (data) {
@@ -136,11 +176,13 @@ export class SecureStorage {
     } catch {
       keys = [];
     }
-    
+
     if (!keys.includes(key)) {
       keys.push(key);
       const metadata = { keys };
-      const metadataData = Array.from(new TextEncoder().encode(JSON.stringify(metadata)));
+      const metadataData = Array.from(
+        new TextEncoder().encode(JSON.stringify(metadata))
+      );
       await store.insert(metadataKey, metadataData);
     }
   }
@@ -151,7 +193,7 @@ export class SecureStorage {
     key: string
   ): Promise<void> {
     const metadataKey = `__metadata__:${category}`;
-    
+
     try {
       const data = await store.get(metadataKey);
       if (data) {
@@ -159,7 +201,9 @@ export class SecureStorage {
         const metadata = JSON.parse(metadataStr);
         const keys = (metadata.keys || []).filter((k: string) => k !== key);
         const newMetadata = { keys };
-        const metadataData = Array.from(new TextEncoder().encode(JSON.stringify(newMetadata)));
+        const metadataData = Array.from(
+          new TextEncoder().encode(JSON.stringify(newMetadata))
+        );
         await store.insert(metadataKey, metadataData);
       }
     } catch {

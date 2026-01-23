@@ -67,7 +67,7 @@ export function MetadataPanel() {
 
   const handleSaveEdit = async () => {
     if (!activeWorkspaceId || !editedName.trim()) return;
-    
+
     try {
       await renameWorkspace(activeWorkspaceId, editedName.trim());
       setIsEditingName(false);
@@ -371,4 +371,3 @@ function MetadataRow({ icon: Icon, label, value, mono }: MetadataRowProps) {
     </div>
   );
 }
-

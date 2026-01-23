@@ -55,6 +55,28 @@ Click on a related table to explore its structure and connections.
 Use these metrics to monitor data growth and optimize queries.
   `,
 
+  data: `
+### Understanding Table Data
+
+**Table Data** shows the actual content stored in the table:
+
+**Features:**
+- **Pagination**: Browse 50 rows at a time
+- **Navigation**: Use Previous/Next buttons
+- **NULL Values**: Displayed as empty/light gray
+
+**Data Types:**
+- Text shows as strings
+- Numbers display as values
+- Booleans show as true/false
+- NULL values are clearly marked
+
+**Performance:**
+- Large tables load data in chunks
+- Scroll to explore all rows
+- Sort by column (coming soon)
+  `,
+
   tableExplanation: `
 ### AI-Generated Table Explanation
 

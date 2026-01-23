@@ -39,18 +39,21 @@ A complete implementation of the `DatabaseProvider` trait for PostgreSQL:
 All database operations now use the provider factory pattern:
 
 **Before:**
+
 ```rust
 let mut provider = SQLiteProvider::new();
 provider.connect(config).await?;
 ```
 
 **After:**
+
 ```rust
 let provider = ProviderFactory::create(config).await?;
 // Automatically selects SQLite, PostgreSQL, or MySQL based on config
 ```
 
 **Files Refactored:**
+
 - ✅ `commands/schema.rs` - Schema introspection commands
 - ✅ `commands/explanation.rs` - AI explanation generation
 - ✅ `commands/onboarding.rs` - Onboarding documentation
@@ -86,12 +89,14 @@ pub struct PostgreSQLConfig {
 #### Docker Test Environment
 
 **PostgreSQL Test Database:**
+
 - Container: `postgres:17-alpine`
 - Database: `test_introspection`
 - User: `testuser` / Password: `testpass`
 - Port: 5433 (avoiding conflicts with local PostgreSQL)
 
 **Test Schema:**
+
 - 10+ tables covering all common patterns
 - Transactional tables (users, posts, comments)
 - Junction tables (user_roles, post_tags)
@@ -103,6 +108,7 @@ pub struct PostgreSQLConfig {
 #### Integration Tests (`tests/integration_postgresql.rs`)
 
 22 comprehensive integration tests covering:
+
 - ✅ Connection establishment and health checks
 - ✅ Table introspection (10+ tables)
 - ✅ Column metadata and types
@@ -119,6 +125,7 @@ pub struct PostgreSQLConfig {
 ### 6. Code Quality Improvements
 
 All Rust compiler warnings fixed:
+
 - ✅ Removed unused imports
 - ✅ Prefixed intentionally unused variables with `_`
 - ✅ Fixed test-only import scoping with `#[cfg(test)]`
@@ -140,6 +147,7 @@ let schema = service.analyze_schema().await?;
 ### 2. Easy Extensibility
 
 Adding MySQL support now only requires:
+
 1. Implement `DatabaseProvider` trait for MySQL
 2. Add match arm in `ProviderFactory`
 3. Add MySQL integration tests
@@ -147,6 +155,7 @@ Adding MySQL support now only requires:
 ### 3. Type Safety
 
 Rust's type system ensures:
+
 - Correct provider for configuration type
 - All trait methods implemented
 - No runtime type errors
@@ -217,8 +226,8 @@ const workspace = {
     port: 5432,
     database: "mydb",
     username: "user",
-    use_ssl: false
-  }
+    use_ssl: false,
+  },
 };
 ```
 
@@ -226,25 +235,25 @@ const workspace = {
 
 Based on test databases:
 
-| Operation | SQLite | PostgreSQL |
-|-----------|--------|------------|
-| Connection | <10ms | 20-50ms |
-| Schema Introspection | 50-100ms | 100-200ms |
-| Full Analysis | 100-200ms | 200-400ms |
+| Operation            | SQLite    | PostgreSQL |
+| -------------------- | --------- | ---------- |
+| Connection           | <10ms     | 20-50ms    |
+| Schema Introspection | 50-100ms  | 100-200ms  |
+| Full Analysis        | 100-200ms | 200-400ms  |
 
 ## Database Feature Comparison
 
-| Feature | SQLite | PostgreSQL |
-|---------|--------|------------|
-| Schemas | No | Yes (public + custom) |
-| Foreign Keys | Yes | Yes |
-| Comments | Limited | Full support |
-| Views | Yes | Yes |
-| Materialized Views | No | Yes |
-| Row Estimates | Accurate COUNT | pg_class estimates |
-| JSON Types | JSON1 extension | Native JSONB |
-| Connection Pooling | Not needed | deadpool-postgres |
-| SSL/TLS | N/A | Supported |
+| Feature            | SQLite          | PostgreSQL            |
+| ------------------ | --------------- | --------------------- |
+| Schemas            | No              | Yes (public + custom) |
+| Foreign Keys       | Yes             | Yes                   |
+| Comments           | Limited         | Full support          |
+| Views              | Yes             | Yes                   |
+| Materialized Views | No              | Yes                   |
+| Row Estimates      | Accurate COUNT  | pg_class estimates    |
+| JSON Types         | JSON1 extension | Native JSONB          |
+| Connection Pooling | Not needed      | deadpool-postgres     |
+| SSL/TLS            | N/A             | Supported             |
 
 ## Known Limitations & Future Enhancements
 
@@ -273,12 +282,14 @@ Based on test databases:
 ### Test Coverage
 
 **PostgreSQL Provider:**
+
 - 22 integration tests
 - All `DatabaseProvider` trait methods tested
 - Error handling verified
 - Edge cases covered
 
 **Introspection Service:**
+
 - Schema analysis tested
 - Table role inference verified
 - Relationship detection confirmed
@@ -311,6 +322,7 @@ docker-compose -f docker-compose-postgres.yml down
 ## Compilation Status
 
 ✅ **All code compiles successfully**
+
 ```bash
 cargo check
    Finished `dev` profile in 23.32s
@@ -319,6 +331,7 @@ cargo check
 ✅ **Only expected warnings** (dead_code for diesel query structs)
 
 ✅ **All tests compile**
+
 ```bash
 cargo test --test integration_postgresql --no-run
    Finished `test` profile in 55.63s
@@ -329,11 +342,13 @@ cargo test --test integration_postgresql --no-run
 ### For Development
 
 1. **Start PostgreSQL Test Database:**
+
    ```bash
    docker-compose -f docker-compose-postgres.yml up -d
    ```
 
 2. **Run Integration Tests:**
+
    ```bash
    cargo test --tests
    ```

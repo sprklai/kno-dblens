@@ -166,3 +166,34 @@ export function DropdownMenuLabel({
     />
   );
 }
+
+export function DropdownMenuCheckboxItem({
+  className,
+  checked,
+  onCheckedChange,
+  children,
+  ...props
+}: ComponentProps<"div"> & {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const handleClick = () => {
+    onCheckedChange(!checked);
+  };
+
+  return (
+    <div
+      className={cn(
+        "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        className
+      )}
+      onClick={handleClick}
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      {...props}
+    >
+      <span className="mr-2 h-4 w-4 shrink-0">{checked ? "☑" : "☐"}</span>
+      {children}
+    </div>
+  );
+}

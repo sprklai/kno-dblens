@@ -9,7 +9,7 @@ use tokio_postgres::NoTls;
 use crate::database::config::{ConnectionConfig, PostgreSQLConfig};
 use crate::database::error::DbError;
 use crate::database::metadata::*;
-use crate::database::provider::{DatabaseProvider, DbResult};
+use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 use crate::database::ssh::{SshTunnel, SshTunnelService};
 
 /// PostgreSQL database provider.
@@ -574,5 +574,65 @@ impl DatabaseProvider for PostgreSQLProvider {
             .map_err(|e| DbError::Provider(format!("Failed to get version: {}", e)))?;
 
         Ok(row.get(0))
+    }
+
+    async fn query_table(
+        &self,
+        table: &str,
+        limit: usize,
+        offset: usize,
+    ) -> DbResult<TableData> {
+        let pool = self.pool.as_ref().ok_or(DbError::NotConnected)?;
+        let client = pool
+            .get()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        // Sanitize table name to prevent SQL injection
+        let table_name = if table.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '"') {
+            table.replace('"', "\"\"")
+        } else {
+            return Err(DbError::Provider(format!("Invalid table name: {}", table)));
+        };
+
+        // Get total row count
+        let count_query = format!("SELECT COUNT(*) as count FROM \"{table_name}\"");
+        let count_row = client
+            .query_one(&count_query, &[])
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get row count: {}", e)))?;
+        let total_count: i64 = count_row.get("count");
+
+        // Get column names
+        let columns_meta = self.get_columns(table).await?;
+        let columns: Vec<String> = columns_meta.iter().map(|c| c.name.clone()).collect();
+
+        // Query data with pagination using row_to_json
+        let data_query = format!(
+            "SELECT row_to_json(t) as row_data FROM (SELECT * FROM \"{table_name}\" LIMIT {} OFFSET {}) t",
+            limit,
+            offset
+        );
+
+        let rows = client
+            .query(&data_query, &[])
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to query table data: {}", e)))?
+            .into_iter()
+            .filter_map(|row| {
+                let json_value: serde_json::Value = row.get("row_data");
+                let mut values = Vec::new();
+                for col in &columns {
+                    values.push(json_value.get(col).cloned().unwrap_or(serde_json::Value::Null));
+                }
+                Some(values)
+            })
+            .collect();
+
+        Ok(TableData {
+            columns,
+            rows,
+            total_count: total_count as usize,
+        })
     }
 }

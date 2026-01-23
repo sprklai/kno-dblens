@@ -8,13 +8,13 @@ The PostgreSQL test container is configured in `docker-compose-postgres.yml`.
 
 ### Connection Parameters
 
-| Field | Value |
-|-------|-------|
-| Host | `localhost` |
-| Port | **5433** (not 5432 - this is the host port mapping) |
-| Database | `test_introspection` |
-| Username | `testuser` |
-| Password | `testpass` |
+| Field    | Value                                               |
+| -------- | --------------------------------------------------- |
+| Host     | `localhost`                                         |
+| Port     | **5433** (not 5432 - this is the host port mapping) |
+| Database | `test_introspection`                                |
+| Username | `testuser`                                          |
+| Password | `testpass`                                          |
 
 **Important Note:** The container maps port 5432 inside the container to port **5433** on the host. Always use port 5433 when connecting from the host machine.
 
@@ -53,6 +53,7 @@ psql -h localhost -p 5433 -U testuser -d test_introspection -c "SELECT 1;"
 ```
 
 Expected output:
+
 ```
  ?column?
 ----------
@@ -64,21 +65,22 @@ Expected output:
 
 The test database (`test_introspection`) includes the following tables:
 
-| Table | Description |
-|-------|-------------|
-| `users` | User accounts with authentication and soft delete support |
-| `posts` | Blog posts with status workflow |
-| `comments` | Comments on posts with approval workflow |
-| `roles` | User roles for access control |
-| `user_roles` | Junction table linking users to roles |
-| `tags` | Content tags for categorization |
-| `post_tags` | Junction table linking posts to tags |
-| `settings` | Application configuration settings |
-| `feature_flags` | Feature toggle flags |
-| `audit_logs` | Audit trail for data changes |
-| `user_activity_log` | User activity tracking |
+| Table               | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| `users`             | User accounts with authentication and soft delete support |
+| `posts`             | Blog posts with status workflow                           |
+| `comments`          | Comments on posts with approval workflow                  |
+| `roles`             | User roles for access control                             |
+| `user_roles`        | Junction table linking users to roles                     |
+| `tags`              | Content tags for categorization                           |
+| `post_tags`         | Junction table linking posts to tags                      |
+| `settings`          | Application configuration settings                        |
+| `feature_flags`     | Feature toggle flags                                      |
+| `audit_logs`        | Audit trail for data changes                              |
+| `user_activity_log` | User activity tracking                                    |
 
 The schema is defined in `postgres/init-postgres.sql` and includes:
+
 - Transactional tables with timestamps and soft deletes
 - Junction tables for many-to-many relationships
 - Foreign key constraints
@@ -88,6 +90,7 @@ The schema is defined in `postgres/init-postgres.sql` and includes:
 ## Connecting from dblens
 
 1. Build the application:
+
    ```bash
    cd /home/rakesh/RD/NSRTech/Tauri/dblens
    cargo build
@@ -120,6 +123,7 @@ The PostgreSQL provider includes comprehensive debug logging. When you test a co
 - Detailed error messages with connection details
 
 Example log output:
+
 ```
 INFO PostgreSQL connection attempt:
 INFO   Host: localhost
@@ -146,14 +150,17 @@ INFO Connected to PostgreSQL database at localhost:5433/test_introspection
 ### Connection Refused
 
 1. Verify the container is running:
+
    ```bash
    docker ps | grep dblens-postgres-test
    ```
 
 2. Check the port mapping:
+
    ```bash
    docker port dblens-postgres-test
    ```
+
    Expected output: `5432/tcp -> 0.0.0.0:5433`
 
 3. Ensure you're using port **5433**, not 5432
@@ -161,6 +168,7 @@ INFO Connected to PostgreSQL database at localhost:5433/test_introspection
 ### Connection Timeout
 
 1. Check if the container is healthy:
+
    ```bash
    docker inspect dblens-postgres-test | grep -A 5 Health
    ```
@@ -173,6 +181,7 @@ INFO Connected to PostgreSQL database at localhost:5433/test_introspection
 ### Authentication Failed
 
 Verify the credentials match those in `docker-compose-postgres.yml`:
+
 - Username: `testuser`
 - Password: `testpass`
 - Database: `test_introspection`
@@ -182,6 +191,7 @@ Verify the credentials match those in `docker-compose-postgres.yml`:
 The database is created automatically by the init script. If it's missing:
 
 1. Remove the container and volume:
+
    ```bash
    docker-compose -f docker-compose-postgres.yml down -v
    ```

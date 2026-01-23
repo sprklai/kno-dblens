@@ -1,6 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
+import { SecureStorage } from "@/lib/secure-storage";
+import { getVercelProvider } from "@/stores/llm";
+
 interface TableExplanation {
   table_name: string;
   explanation: string;
@@ -130,11 +133,15 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       const explanation = await invoke<TableExplanation>(
         "explain_table_command",
         {
           workspaceId,
           tableName,
+          apiKey,
         }
       );
 
@@ -177,12 +184,16 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       const explanation = await invoke<ColumnExplanation>(
         "explain_column_command",
         {
           workspaceId,
           tableName,
           columnName,
+          apiKey,
         }
       );
 
@@ -220,11 +231,24 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
+      // Parse relationshipId (format: "from_table:to_table:from_column:to_column")
+      const parts = relationshipId.split(":");
+      if (parts.length !== 4) {
+        throw new Error("Invalid relationship identifier format");
+      }
+
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       const explanation = await invoke<RelationshipExplanation>(
         "explain_relationship_command",
         {
           workspaceId,
-          relationshipId,
+          fromTable: parts[0],
+          toTable: parts[1],
+          fromColumn: parts[2],
+          toColumn: parts[3],
+          apiKey,
         }
       );
 
@@ -263,11 +287,15 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       const explanation = await invoke<QueryExplanation>(
         "explain_query_command",
         {
           workspaceId,
           query,
+          apiKey,
         }
       );
 

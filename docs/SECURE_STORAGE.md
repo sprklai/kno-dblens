@@ -284,7 +284,7 @@ export function ApiKeyManager() {
   return (
     <div>
       <h2>API Key Management</h2>
-      
+
       <div>
         <select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)}>
           <option value="openai">OpenAI</option>
@@ -292,14 +292,14 @@ export function ApiKeyManager() {
           <option value="gemini">Google Gemini</option>
           <option value="groq">Groq</option>
         </select>
-        
+
         <input
           type="password"
           value={newKey}
           onChange={(e) => setNewKey(e.target.value)}
           placeholder="Enter API key"
         />
-        
+
         <button onClick={saveApiKey}>Save Key</button>
       </div>
 
@@ -324,6 +324,7 @@ export function ApiKeyManager() {
 ### Stronghold file location
 
 The Stronghold vault (`secrets.hold`) is stored in the app's data directory:
+
 - **Linux**: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
 - **macOS**: `~/Library/Application Support/dev.zapstudio.local-ts/secrets.hold`
 - **Windows**: `C:\Users\<username>\AppData\Roaming\dev.zapstudio.local-ts\secrets.hold`

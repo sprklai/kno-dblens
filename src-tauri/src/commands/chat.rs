@@ -11,7 +11,6 @@ use crate::database::models::chat::ChatTag;
 use crate::database::providers::ProviderFactory;
 use crate::database::DbPool;
 use crate::services::chat_store::{ChatSessionSummary, ChatSessionWithDetails, ChatStore};
-use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::workspace::WorkspaceManager;
 
@@ -248,6 +247,7 @@ pub fn remove_tag_from_session_command(
 // ===== Chat with Streaming =====
 
 /// Database chat command with streaming response
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn database_chat_command(
     app_handle: AppHandle,
@@ -255,6 +255,7 @@ pub async fn database_chat_command(
     session_id: String,
     message: String,
     model: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<(), String> {
     let chat_store = ChatStore::new(pool.inner().clone());
@@ -284,19 +285,8 @@ pub async fn database_chat_command(
         .await
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| {
-            format!(
-                "Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.",
-                e
-            )
-        })?;
-
     // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(api_key).with_default_model(&model);
+    let llm_config = VercelAIGatewayConfig::new(&api_key).with_default_model(&model);
 
     let llm_provider = VercelAIGatewayProvider::new(llm_config)
         .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
@@ -388,18 +378,14 @@ pub async fn database_chat_command(
         let pool_clone = pool.inner().clone();
         let session_id_clone = session_id.clone();
         let message_clone = message.clone();
-        let api_key = credential_store
-            .get_credentials(CredentialType::VercelAIGateway, "default")
-            .ok();
+        let api_key_clone = api_key.clone();
 
-        if let Some(api_key) = api_key {
-            tokio::spawn(async move {
-                if let Ok(title) = generate_chat_title(&api_key, &message_clone).await {
-                    let chat_store = ChatStore::new(pool_clone);
-                    let _ = chat_store.update_session_title(&session_id_clone, &title);
-                }
-            });
-        }
+        tokio::spawn(async move {
+            if let Ok(title) = generate_chat_title(&api_key_clone, &message_clone).await {
+                let chat_store = ChatStore::new(pool_clone);
+                let _ = chat_store.update_session_title(&session_id_clone, &title);
+            }
+        });
     }
 
     Ok(())

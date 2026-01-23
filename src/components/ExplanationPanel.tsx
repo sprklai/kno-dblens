@@ -16,7 +16,9 @@ import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 import { Evidence, EvidenceList } from "@/components/EvidenceCitation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SecureStorage } from "@/lib/secure-storage";
 import { cn } from "@/lib/utils";
+import { getVercelProvider } from "@/stores/llm";
 
 interface Annotation {
   id: string;
@@ -69,6 +71,9 @@ export function ExplanationPanel({
     setError(null);
 
     try {
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       let result: ExplanationData;
 
       switch (entityType) {
@@ -76,6 +81,7 @@ export function ExplanationPanel({
           result = await invoke<ExplanationData>("explain_table_command", {
             workspaceId,
             tableName: entityName,
+            apiKey,
           });
           break;
         case "column":
@@ -88,6 +94,7 @@ export function ExplanationPanel({
             workspaceId,
             tableName: parentEntityName,
             columnName: entityName,
+            apiKey,
           });
           break;
         case "relationship":
@@ -104,6 +111,7 @@ export function ExplanationPanel({
               toTable: parts[1],
               fromColumn: parts[2],
               toColumn: parts[3],
+              apiKey,
             }
           );
           break;

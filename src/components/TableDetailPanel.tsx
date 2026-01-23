@@ -3,6 +3,7 @@ import type { Components } from "react-markdown";
 import {
   BarChart3,
   Columns,
+  Database,
   Info,
   Link2,
   Loader2,
@@ -13,9 +14,9 @@ import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { ColumnList } from "@/components/ColumnList";
-import { ContextualHelpPanel } from "@/components/ContextualHelpPanel";
 import { IndexList } from "@/components/IndexList";
 import { RelationshipList } from "@/components/RelationshipList";
+import { TableDataView } from "@/components/TableDataView";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,8 +26,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { HELP_CONTENT } from "@/lib/help-content";
 import { useExplanationStore } from "@/stores/explanationStore";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -186,19 +187,92 @@ export function TableDetailPanel() {
               <TabsTrigger value="explanation">
                 <Sparkles className="mr-2 h-4 w-4" />
                 Explanation
+                <HoverCard
+                  content={
+                    <HoverCardContent>
+                      <p className="mb-2 text-sm font-semibold">
+                        AI-Generated Explanation
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Understand the table's purpose, structure, and key
+                        observations using AI analysis.
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                </HoverCard>
               </TabsTrigger>
               <TabsTrigger value="columns">
                 <Columns className="mr-2 h-4 w-4" />
                 Columns ({columns.length})
+                <HoverCard
+                  content={
+                    <HoverCardContent>
+                      <p className="mb-2 text-sm font-semibold">Columns</p>
+                      <p className="text-xs text-muted-foreground">
+                        View column definitions, data types, constraints, and
+                        indexes for this table.
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                </HoverCard>
               </TabsTrigger>
               <TabsTrigger value="relationships">
                 <Link2 className="mr-2 h-4 w-4" />
                 Relationships (
                 {outgoing_relationships.length + incoming_relationships.length})
+                <HoverCard
+                  content={
+                    <HoverCardContent>
+                      <p className="mb-2 text-sm font-semibold">
+                        Relationships
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Explore foreign key connections between this table and
+                        other tables.
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                </HoverCard>
+              </TabsTrigger>
+              <TabsTrigger value="data">
+                <Database className="mr-2 h-4 w-4" />
+                Data
+                <HoverCard
+                  content={
+                    <HoverCardContent>
+                      <p className="mb-2 text-sm font-semibold">Table Data</p>
+                      <p className="text-xs text-muted-foreground">
+                        Browse actual table data with pagination (50 rows per
+                        page).
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                </HoverCard>
               </TabsTrigger>
               <TabsTrigger value="stats">
                 <BarChart3 className="mr-2 h-4 w-4" />
                 Statistics
+                <HoverCard
+                  content={
+                    <HoverCardContent>
+                      <p className="mb-2 text-sm font-semibold">Statistics</p>
+                      <p className="text-xs text-muted-foreground">
+                        View table metrics including row count, size, indexes,
+                        and relationships.
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                </HoverCard>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -251,86 +325,111 @@ export function TableDetailPanel() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Dialog
-                          open={showHelpDialog}
-                          onOpenChange={setShowHelpDialog}
-                        >
-                          <DialogTrigger asChild>
-                            <Button
-                              className="h-8 w-8"
-                              size="icon"
-                              variant="ghost"
-                            >
-                              <Info className="h-4 w-4 text-muted-foreground" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-md">
-                            <DialogHeader>
-                              <DialogTitle className="flex items-center gap-2">
-                                <Sparkles className="h-5 w-5 text-purple-500" />
+                        <HoverCard
+                          content={
+                            <HoverCardContent>
+                              <p className="mb-2 text-sm font-semibold">
                                 About AI Explanations
-                              </DialogTitle>
-                              <DialogDescription>
-                                Understanding how AI-generated explanations work
-                              </DialogDescription>
-                            </DialogHeader>
-                            <div className="mt-4 space-y-4 text-sm text-muted-foreground">
-                              <p>
-                                This explanation is generated using AI to help
-                                you understand:
                               </p>
-                              <ul className="ml-1 space-y-2">
-                                <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                                  <span>
-                                    <strong className="text-foreground">
-                                      Purpose
-                                    </strong>
-                                    : What this table is designed to store
-                                  </span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                                  <span>
-                                    <strong className="text-foreground">
-                                      Structure
-                                    </strong>
-                                    : How the columns work together
-                                  </span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                                  <span>
-                                    <strong className="text-foreground">
-                                      Key Observations
-                                    </strong>
-                                    : Important patterns and constraints
-                                  </span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                                  <span>
-                                    <strong className="text-foreground">
-                                      Confidence
-                                    </strong>
-                                    : How certain the AI is about the analysis
-                                  </span>
-                                </li>
-                              </ul>
-                              <div className="rounded-md bg-muted/50 p-3">
-                                <p className="text-xs">
-                                  <strong className="text-foreground">
-                                    Note:
-                                  </strong>{" "}
-                                  AI explanations are cached for performance.
-                                  The analysis is based on column names, types,
-                                  constraints, relationships, and common
-                                  database patterns.
+                              <p className="mb-1 text-xs text-muted-foreground">
+                                <strong>Purpose:</strong> What this table stores
+                              </p>
+                              <p className="mb-1 text-xs text-muted-foreground">
+                                <strong>Structure:</strong> How columns work
+                                together
+                              </p>
+                              <p className="mb-1 text-xs text-muted-foreground">
+                                <strong>Confidence:</strong> Analysis certainty
+                                score
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                Click for more details.
+                              </p>
+                            </HoverCardContent>
+                          }
+                        >
+                          <Dialog
+                            open={showHelpDialog}
+                            onOpenChange={setShowHelpDialog}
+                          >
+                            <DialogTrigger asChild>
+                              <Button
+                                className="h-8 w-8"
+                                size="icon"
+                                variant="ghost"
+                              >
+                                <Info className="h-4 w-4 text-muted-foreground" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-md">
+                              <DialogHeader>
+                                <DialogTitle className="flex items-center gap-2">
+                                  <Sparkles className="h-5 w-5 text-purple-500" />
+                                  About AI Explanations
+                                </DialogTitle>
+                                <DialogDescription>
+                                  Understanding how AI-generated explanations
+                                  work
+                                </DialogDescription>
+                              </DialogHeader>
+                              <div className="mt-4 space-y-4 text-sm text-muted-foreground">
+                                <p>
+                                  This explanation is generated using AI to help
+                                  you understand:
                                 </p>
+                                <ul className="ml-1 space-y-2">
+                                  <li className="flex items-start gap-2">
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
+                                    <span>
+                                      <strong className="text-foreground">
+                                        Purpose
+                                      </strong>
+                                      : What this table is designed to store
+                                    </span>
+                                  </li>
+                                  <li className="flex items-start gap-2">
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
+                                    <span>
+                                      <strong className="text-foreground">
+                                        Structure
+                                      </strong>
+                                      : How the columns work together
+                                    </span>
+                                  </li>
+                                  <li className="flex items-start gap-2">
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
+                                    <span>
+                                      <strong className="text-foreground">
+                                        Key Observations
+                                      </strong>
+                                      : Important patterns and constraints
+                                    </span>
+                                  </li>
+                                  <li className="flex items-start gap-2">
+                                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
+                                    <span>
+                                      <strong className="text-foreground">
+                                        Confidence
+                                      </strong>
+                                      : How certain the AI is about the analysis
+                                    </span>
+                                  </li>
+                                </ul>
+                                <div className="rounded-md bg-muted/50 p-3">
+                                  <p className="text-xs">
+                                    <strong className="text-foreground">
+                                      Note:
+                                    </strong>{" "}
+                                    AI explanations are cached for performance.
+                                    The analysis is based on column names,
+                                    types, constraints, relationships, and
+                                    common database patterns.
+                                  </p>
+                                </div>
                               </div>
-                            </div>
-                          </DialogContent>
-                        </Dialog>
+                            </DialogContent>
+                          </Dialog>
+                        </HoverCard>
                         <Button
                           size="sm"
                           variant="outline"
@@ -371,143 +470,202 @@ export function TableDetailPanel() {
 
             {/* Columns Tab */}
             <TabsContent className="p-4" value="columns">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 space-y-6">
+              <div className="space-y-6">
+                <div>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Columns className="h-4 w-4 text-cyan-500" />
+                    Columns ({columns.length})
+                    <HoverCard
+                      content={
+                        <HoverCardContent>
+                          <p className="mb-2 text-sm font-semibold">
+                            About Columns
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            View column definitions, data types, constraints,
+                            and indexes for this table.
+                          </p>
+                        </HoverCardContent>
+                      }
+                    >
+                      <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                    </HoverCard>
+                  </h3>
+                  <ColumnList columns={columns} />
+                </div>
+                {indexes.length > 0 && (
                   <div>
                     <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <Columns className="h-4 w-4 text-cyan-500" />
-                      Columns ({columns.length})
+                      <BarChart3 className="h-4 w-4 text-amber-500" />
+                      Indexes ({indexes.length})
                     </h3>
-                    <ColumnList columns={columns} />
+                    <IndexList indexes={indexes} />
                   </div>
-                  {indexes.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <BarChart3 className="h-4 w-4 text-amber-500" />
-                        Indexes ({indexes.length})
-                      </h3>
-                      <IndexList indexes={indexes} />
-                    </div>
-                  )}
-                </div>
-                <div className="lg:col-span-1">
-                  <ContextualHelpPanel
-                    title="About Columns"
-                    content={HELP_CONTENT.columns}
-                  />
-                </div>
+                )}
               </div>
             </TabsContent>
 
             <TabsContent className="p-4" value="relationships">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                  <RelationshipList
-                    incomingRelationships={incoming_relationships}
-                    outgoingRelationships={outgoing_relationships}
-                    onNavigateToTable={(tableName) =>
-                      activeWorkspaceId &&
-                      selectTable(tableName, activeWorkspaceId)
+              <div>
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Link2 className="h-4 w-4 text-purple-500" />
+                  Relationships (
+                  {outgoing_relationships.length +
+                    incoming_relationships.length}
+                  )
+                  <HoverCard
+                    content={
+                      <HoverCardContent>
+                        <p className="mb-2 text-sm font-semibold">
+                          About Relationships
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Explore foreign key connections between this table and
+                          other tables.
+                        </p>
+                      </HoverCardContent>
                     }
+                  >
+                    <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                  </HoverCard>
+                </h3>
+                <RelationshipList
+                  incomingRelationships={incoming_relationships}
+                  outgoingRelationships={outgoing_relationships}
+                  onNavigateToTable={(tableName) =>
+                    activeWorkspaceId &&
+                    selectTable(tableName, activeWorkspaceId)
+                  }
+                />
+              </div>
+            </TabsContent>
+
+            <TabsContent className="p-4" value="data">
+              <div>
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Database className="h-4 w-4 text-blue-500" />
+                  Table Data
+                  <HoverCard
+                    content={
+                      <HoverCardContent>
+                        <p className="mb-2 text-sm font-semibold">
+                          About Table Data
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          View and explore the actual data stored in this table.
+                          The data is displayed in a paginated table format,
+                          showing 50 rows per page.
+                        </p>
+                      </HoverCardContent>
+                    }
+                  >
+                    <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                  </HoverCard>
+                </h3>
+                {activeWorkspaceId && (
+                  <TableDataView
+                    workspaceId={activeWorkspaceId}
+                    tableName={table.name}
                   />
-                </div>
-                <div className="lg:col-span-1">
-                  <ContextualHelpPanel
-                    title="About Relationships"
-                    content={HELP_CONTENT.relationships}
-                  />
-                </div>
+                )}
               </div>
             </TabsContent>
 
             <TabsContent className="p-4" value="stats">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="rounded-lg border border-border bg-card p-5">
-                    <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <BarChart3 className="h-4 w-4 text-purple-500" />
-                      Table Statistics
-                    </h3>
-                    <dl className="space-y-3 text-sm">
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Row Count
-                        </dt>
-                        <dd className="rounded-md bg-emerald-100 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-                          {stats?.row_count.toLocaleString() || "N/A"}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Size
-                        </dt>
-                        <dd className="rounded-md bg-blue-100 px-2.5 py-1 font-mono font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                          {stats?.size_bytes
-                            ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
-                            : "N/A"}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Last Modified
-                        </dt>
-                        <dd className="rounded-md bg-orange-100 px-2.5 py-1 font-mono font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
-                          {stats?.last_modified || "N/A"}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-
-                  <div className="rounded-lg border border-border bg-card p-5">
-                    <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <Columns className="h-4 w-4 text-cyan-500" />
-                      Schema Information
-                    </h3>
-                    <dl className="space-y-3 text-sm">
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Columns
-                        </dt>
-                        <dd className="rounded-md bg-cyan-100 px-2.5 py-1 font-mono font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
-                          {columns.length}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Indexes
-                        </dt>
-                        <dd className="rounded-md bg-amber-100 px-2.5 py-1 font-mono font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-                          {indexes.length}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
-                        <dt className="font-medium text-muted-foreground">
-                          Relationships
-                        </dt>
-                        <dd className="rounded-md bg-purple-100 px-2.5 py-1 font-mono font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
-                          {outgoing_relationships.length +
-                            incoming_relationships.length}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-
-                  {indexes.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <BarChart3 className="h-4 w-4 text-amber-500" />
-                        Indexes ({indexes.length})
-                      </h3>
-                      <IndexList indexes={indexes} />
+              <div className="space-y-6">
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <BarChart3 className="h-4 w-4 text-purple-500" />
+                    Table Statistics
+                    <HoverCard
+                      content={
+                        <HoverCardContent>
+                          <p className="mb-2 text-sm font-semibold">
+                            About Statistics
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            View table metrics including row count, size,
+                            indexes, and relationships.
+                          </p>
+                        </HoverCardContent>
+                      }
+                    >
+                      <Info className="ml-2 h-3 w-3 text-muted-foreground" />
+                    </HoverCard>
+                  </h3>
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Row Count
+                      </dt>
+                      <dd className="rounded-md bg-emerald-100 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                        {stats?.row_count.toLocaleString() || "N/A"}
+                      </dd>
                     </div>
-                  )}
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Size
+                      </dt>
+                      <dd className="rounded-md bg-blue-100 px-2.5 py-1 font-mono font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                        {stats?.size_bytes
+                          ? `${(stats.size_bytes / 1024).toFixed(2)} KB`
+                          : "N/A"}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Last Modified
+                      </dt>
+                      <dd className="rounded-md bg-orange-100 px-2.5 py-1 font-mono font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+                        {stats?.last_modified || "N/A"}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-                <div className="lg:col-span-1">
-                  <ContextualHelpPanel
-                    title="About Statistics"
-                    content={HELP_CONTENT.statistics}
-                  />
+
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Columns className="h-4 w-4 text-cyan-500" />
+                    Schema Information
+                  </h3>
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Columns
+                      </dt>
+                      <dd className="rounded-md bg-cyan-100 px-2.5 py-1 font-mono font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+                        {columns.length}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Indexes
+                      </dt>
+                      <dd className="rounded-md bg-amber-100 px-2.5 py-1 font-mono font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                        {indexes.length}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
+                      <dt className="font-medium text-muted-foreground">
+                        Relationships
+                      </dt>
+                      <dd className="rounded-md bg-purple-100 px-2.5 py-1 font-mono font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+                        {outgoing_relationships.length +
+                          incoming_relationships.length}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
+
+                {indexes.length > 0 && (
+                  <div>
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <BarChart3 className="h-4 w-4 text-amber-500" />
+                      Indexes ({indexes.length})
+                    </h3>
+                    <IndexList indexes={indexes} />
+                  </div>
+                )}
               </div>
             </TabsContent>
           </div>

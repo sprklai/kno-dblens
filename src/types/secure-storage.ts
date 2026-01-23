@@ -35,7 +35,8 @@ export const SecretCategory = {
   CUSTOM: "custom",
 } as const;
 
-export type SecretCategoryType = typeof SecretCategory[keyof typeof SecretCategory];
+export type SecretCategoryType =
+  (typeof SecretCategory)[keyof typeof SecretCategory];
 
 export interface ApiKeyProvider {
   provider: string;

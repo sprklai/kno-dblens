@@ -8,7 +8,6 @@ use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::database::DbPool;
 use crate::database::providers::ProviderFactory;
-use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
 use crate::services::schema_fingerprint::FingerprintService;
@@ -57,11 +56,13 @@ pub struct RelationshipExplanation {
 }
 
 /// Explain a table's purpose and role
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn explain_table_command(
     workspace_id: String,
     table_name: String,
     model: Option<String>,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -95,15 +96,9 @@ pub async fn explain_table_command(
         .find(|t| t.metadata.name == table_name)
         .ok_or_else(|| format!("Table '{}' not found", table_name))?;
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider with workspace-level model selection
     let default_model = model.unwrap_or_else(|| "google/gemini-3-flash".to_string());
-    let llm_config = VercelAIGatewayConfig::new(api_key).with_default_model(&default_model);
+    let llm_config = VercelAIGatewayConfig::new(&api_key).with_default_model(&default_model);
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -207,11 +202,13 @@ pub async fn get_table_explanation_command(
 }
 
 /// Explain a column's meaning and purpose
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn explain_column_command(
     workspace_id: String,
     table_name: String,
     column_name: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<ColumnExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -252,15 +249,9 @@ pub async fn explain_column_command(
         .find(|c| c.metadata.name == column_name)
         .ok_or_else(|| format!("Column '{}.{}' not found", table_name, column_name))?;
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -300,6 +291,7 @@ pub async fn explain_column_command(
 }
 
 /// Explain a relationship between tables
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn explain_relationship_command(
     workspace_id: String,
@@ -307,6 +299,7 @@ pub async fn explain_relationship_command(
     to_table: String,
     from_column: String,
     to_column: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<RelationshipExplanation, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -364,15 +357,9 @@ pub async fn explain_relationship_command(
         .find(|t| t.metadata.name == to_table)
         .cloned();
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -437,10 +424,12 @@ pub struct QueryComparisonResponse {
 }
 
 /// Explain a SQL query
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn explain_query_command(
     workspace_id: String,
     sql: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<QueryExplanationResponse, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -467,15 +456,9 @@ pub async fn explain_query_command(
     // Generate fingerprint
     let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)
@@ -513,11 +496,13 @@ pub async fn explain_query_command(
 }
 
 /// Compare two SQL queries
+/// API key is now provided as a parameter (stored in Stronghold on frontend)
 #[tauri::command]
 pub async fn compare_queries_command(
     workspace_id: String,
     sql1: String,
     sql2: String,
+    api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<QueryComparisonResponse, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -544,15 +529,9 @@ pub async fn compare_queries_command(
     // Generate fingerprint
     let _fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
-    // Get API key from credential store
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .map_err(|e| format!("Failed to get API key: {}. Please configure your Vercel AI Gateway API key in settings.", e))?;
-
     // Create LLM provider
     let llm_config =
-        VercelAIGatewayConfig::new(api_key).with_default_model("google/gemini-3-flash");
+        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
 
     let llm_provider = Arc::new(
         VercelAIGatewayProvider::new(llm_config)

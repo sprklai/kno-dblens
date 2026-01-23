@@ -1415,6 +1415,7 @@ diesel migration run
 **Status**: ✅ **COMPLETE** (Already existed - 6 tests)
 
 **Files**:
+
 - `src-tauri/src/ai/providers/vercel_gateway.rs` - Tests already existed in file
 
 ---
@@ -1432,6 +1433,7 @@ diesel migration run
 **Tests Added** (38 tests):
 
 **Schema Agent** (6 tests):
+
 1. test_confidence_extraction
 2. test_evidence_extraction
 3. test_explain_table_without_cache
@@ -1441,6 +1443,7 @@ diesel migration run
 7. test_config_with_model
 
 **Relationship Agent** (9 tests):
+
 1. test_confidence_extraction
 2. test_cardinality_extraction
 3. test_lifecycle_extraction
@@ -1451,6 +1454,7 @@ diesel migration run
 8. test_config_default
 
 **Query Agent** (17 tests):
+
 1. test_parse_simple_select
 2. test_parse_select_with_join
 3. test_parse_select_with_aggregation
@@ -1470,6 +1474,7 @@ diesel migration run
 17. test_confidence_extraction
 
 **Onboarding Agent** (6 tests):
+
 1. test_generate_overview
 2. test_identify_key_entities
 3. test_suggest_exploration_paths
@@ -1478,6 +1483,7 @@ diesel migration run
 6. test_custom_config
 
 **Files**:
+
 - `src-tauri/src/ai/agents/schema_agent.rs` - Tests already existed in file
 - `src-tauri/src/ai/agents/relationship_agent.rs` - Tests already existed in file
 - `src-tauri/src/ai/agents/query_agent.rs` - Tests already existed in file

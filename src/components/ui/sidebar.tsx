@@ -1,4 +1,13 @@
-import { Check, Database, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  Check,
+  Database,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
@@ -13,13 +22,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { SidebarHeader } from "@/components/ui/sidebar/sidebar-header";
 import { SidebarMobile } from "@/components/ui/sidebar/sidebar-mobile";
 import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
@@ -211,6 +220,7 @@ function DatabaseItem({
   onRename,
 }: DatabaseItemProps) {
   const switchWorkspace = useWorkspaceStore((state) => state.switchWorkspace);
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState("");
 
@@ -229,6 +239,11 @@ function DatabaseItem({
   const handleCancelEdit = () => {
     setIsEditing(false);
     setEditedName("");
+  };
+
+  const handleClick = () => {
+    switchWorkspace(workspace.id);
+    navigate({ to: "/workspace/$id", params: { id: workspace.id } });
   };
 
   return (
@@ -284,7 +299,7 @@ function DatabaseItem({
             isActive &&
               "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
           )}
-          onClick={() => switchWorkspace(workspace.id)}
+          onClick={handleClick}
         >
           <Database
             className={cn(
@@ -293,7 +308,9 @@ function DatabaseItem({
             )}
           />
           {expanded && (
-            <span className="truncate text-sm font-medium">{workspace.name}</span>
+            <span className="truncate text-sm font-medium">
+              {workspace.name}
+            </span>
           )}
         </Button>
       )}

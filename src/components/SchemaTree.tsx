@@ -100,16 +100,14 @@ export function SchemaTree() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => activeWorkspaceId && refreshSchema(activeWorkspaceId)}
+            onClick={() =>
+              activeWorkspaceId && refreshSchema(activeWorkspaceId)
+            }
           >
             <RefreshCw className="mr-2 h-4 w-4" />
             Retry
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => clearError()}
-          >
+          <Button size="sm" variant="ghost" onClick={() => clearError()}>
             Dismiss
           </Button>
         </div>
@@ -122,7 +120,9 @@ export function SchemaTree() {
       <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         <div>
-          <p className="text-sm font-medium">Analyzing your database structure</p>
+          <p className="text-sm font-medium">
+            Analyzing your database structure
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
             This may take a moment for larger databases...
           </p>

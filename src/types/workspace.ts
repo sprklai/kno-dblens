@@ -9,12 +9,12 @@ export interface Workspace {
 
 // SSH authentication types
 export interface SshAuthPassword {
-  type: 'Password';
+  type: "Password";
   password: string;
 }
 
 export interface SshAuthPrivateKey {
-  type: 'PrivateKey';
+  type: "PrivateKey";
   key_path: string;
   passphrase?: string;
 }

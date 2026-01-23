@@ -73,4 +73,27 @@ pub trait DatabaseProvider: Send + Sync {
 
     /// Get the database version.
     async fn version(&self) -> DbResult<String>;
+
+    // ========================================================================
+    // Data Query
+    // ========================================================================
+
+    /// Query data from a specific table with pagination.
+    async fn query_table(
+        &self,
+        table: &str,
+        limit: usize,
+        offset: usize,
+    ) -> DbResult<TableData>;
+}
+
+/// Table data response with rows and column information.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct TableData {
+    /// Column names
+    pub columns: Vec<String>,
+    /// Rows of data (each row is a vector of string values)
+    pub rows: Vec<Vec<serde_json::Value>>,
+    /// Total row count (for pagination)
+    pub total_count: usize,
 }

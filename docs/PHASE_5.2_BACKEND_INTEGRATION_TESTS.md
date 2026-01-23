@@ -9,43 +9,46 @@ This phase implements comprehensive integration tests that verify end-to-end wor
 ## Test Files Created
 
 ### 1. SQLite Integration Tests
+
 **File**: `src-tauri/tests/integration_sqlite.rs` (380 lines)
 
 Tests the complete SQLite connection and introspection flow using the Docker-generated test database.
 
 #### Test Cases
 
-| Test Name | Description | Dependencies |
-|-----------|-------------|--------------|
-| `test_sqlite_connection_and_introspection` | Verifies connection to test database and table listing | Docker test DB |
-| `test_schema_introspection_with_enrichment` | Tests table role inference, semantic detection, naming conventions | Docker test DB |
-| `test_schema_fingerprinting_and_change_detection` | Validates fingerprint computation and change detection | Docker test DB |
-| `test_explanation_cache_behavior` | Tests two-tier caching (in-memory + KnowledgeStore) | Docker test DB |
-| `test_relationship_detection` | Verifies explicit FK and implicit relationship inference | Docker test DB |
-| `test_end_to_end_workspace_flow` | Full workflow: create workspace, analyze, save snapshot, cleanup | Docker test DB |
-| `test_explanation_generation_with_mock_llm` | Tests schema agent with mock LLM provider | Docker test DB |
+| Test Name                                         | Description                                                        | Dependencies   |
+| ------------------------------------------------- | ------------------------------------------------------------------ | -------------- |
+| `test_sqlite_connection_and_introspection`        | Verifies connection to test database and table listing             | Docker test DB |
+| `test_schema_introspection_with_enrichment`       | Tests table role inference, semantic detection, naming conventions | Docker test DB |
+| `test_schema_fingerprinting_and_change_detection` | Validates fingerprint computation and change detection             | Docker test DB |
+| `test_explanation_cache_behavior`                 | Tests two-tier caching (in-memory + KnowledgeStore)                | Docker test DB |
+| `test_relationship_detection`                     | Verifies explicit FK and implicit relationship inference           | Docker test DB |
+| `test_end_to_end_workspace_flow`                  | Full workflow: create workspace, analyze, save snapshot, cleanup   | Docker test DB |
+| `test_explanation_generation_with_mock_llm`       | Tests schema agent with mock LLM provider                          | Docker test DB |
 
 ### 2. Multi-Workspace Integration Tests
+
 **File**: `src-tauri/tests/integration_workspace.rs` (560 lines)
 
 Tests workspace management, isolation, and cascade cleanup behavior.
 
 #### Test Cases
 
-| Test Name | Description |
-|-----------|-------------|
-| `test_create_multiple_workspaces` | Creates 3 workspaces and verifies ordering by last_accessed |
-| `test_switch_between_workspaces` | Tests workspace switching and last_accessed updates |
-| `test_workspace_schema_snapshots_isolation` | Verifies snapshots are isolated per workspace |
-| `test_workspace_explanations_isolation` | Verifies explanations are isolated per workspace |
-| `test_workspace_annotations_isolation` | Verifies annotations are isolated per workspace |
-| `test_workspace_rename` | Tests workspace renaming functionality |
-| `test_delete_workspace_cascade_cleanup` | Validates cascade deletion of snapshots, explanations, annotations |
-| `test_workspace_database_summary` | Tests database summary save/retrieve/update |
-| `test_workspace_count_and_ordering` | Verifies workspace count and last_accessed ordering |
-| `test_clear_cache_per_workspace` | Tests cache clearing for individual workspaces |
+| Test Name                                   | Description                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| `test_create_multiple_workspaces`           | Creates 3 workspaces and verifies ordering by last_accessed        |
+| `test_switch_between_workspaces`            | Tests workspace switching and last_accessed updates                |
+| `test_workspace_schema_snapshots_isolation` | Verifies snapshots are isolated per workspace                      |
+| `test_workspace_explanations_isolation`     | Verifies explanations are isolated per workspace                   |
+| `test_workspace_annotations_isolation`      | Verifies annotations are isolated per workspace                    |
+| `test_workspace_rename`                     | Tests workspace renaming functionality                             |
+| `test_delete_workspace_cascade_cleanup`     | Validates cascade deletion of snapshots, explanations, annotations |
+| `test_workspace_database_summary`           | Tests database summary save/retrieve/update                        |
+| `test_workspace_count_and_ordering`         | Verifies workspace count and last_accessed ordering                |
+| `test_clear_cache_per_workspace`            | Tests cache clearing for individual workspaces                     |
 
 ### 3. Sample Schema Fixture
+
 **File**: `src-tauri/tests/fixtures/sample_schema.sql` (175 lines)
 
 A standalone SQL schema file for creating test databases without Docker. Includes:
@@ -135,34 +138,40 @@ docker-compose down -v
 ## Test Coverage
 
 ### Connection Flow
+
 - ✅ SQLite connection lifecycle
 - ✅ Schema introspection accuracy
 - ✅ Read-only enforcement
 - ✅ Table and column metadata extraction
 
 ### Schema Analysis
+
 - ✅ Table role inference (transactional, junction, configuration, audit)
 - ✅ Column semantic type detection (timestamps, soft deletes, user tracking)
 - ✅ Naming convention detection (snake_case, plurality, timestamp patterns)
 - ✅ Schema pattern detection (soft deletes, timestamps, user tracking)
 
 ### Relationship Detection
+
 - ✅ Explicit foreign key relationships
 - ✅ Implicit relationship inference
 - ✅ Confidence scoring
 
 ### Fingerprinting & Change Detection
+
 - ✅ Schema fingerprint computation
 - ✅ Table-level fingerprints
 - ✅ Change detection (identical schemas produce identical fingerprints)
 
 ### Caching
+
 - ✅ In-memory LRU cache hit/miss
 - ✅ Persistent KnowledgeStore cache
 - ✅ Fingerprint-based cache invalidation
 - ✅ Per-workspace cache isolation
 
 ### Workspace Management
+
 - ✅ Multi-workspace creation and ordering
 - ✅ Workspace switching
 - ✅ Workspace isolation (snapshots, explanations, annotations)

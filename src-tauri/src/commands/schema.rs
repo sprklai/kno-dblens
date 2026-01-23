@@ -5,6 +5,7 @@ use crate::database::DbPool;
 use crate::database::metadata::{
     ColumnMetadata, IndexMetadata, RelationshipMetadata, TableMetadata, TableStats,
 };
+use crate::database::provider::TableData;
 use crate::services::introspection::IntrospectionService;
 use crate::services::workspace::WorkspaceManager;
 
@@ -389,4 +390,34 @@ fn calculate_relevance(query: &str, text: &str) -> f32 {
     }
 
     0.0
+}
+
+/// Query table data with pagination
+#[tauri::command]
+pub async fn query_table_command(
+    workspace_id: String,
+    table_name: String,
+    limit: usize,
+    offset: usize,
+    pool: State<'_, DbPool>,
+) -> Result<TableData, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Connect to the database
+    use crate::database::providers::ProviderFactory;
+
+    let provider = ProviderFactory::create(workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to connect to database: {}", e))?;
+
+    // Query table data
+    provider
+        .query_table(&table_name, limit, offset)
+        .await
+        .map_err(|e| format!("Failed to query table data: {}", e))
 }

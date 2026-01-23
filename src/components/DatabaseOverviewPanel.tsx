@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import { SecureStorage } from "@/lib/secure-storage";
+import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -92,11 +94,15 @@ export function DatabaseOverviewPanel() {
         return;
       }
 
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       // Generate new overview
       const result = await invoke<DatabaseOverview>(
         "generate_database_overview_command",
         {
           workspaceId: activeWorkspaceId,
+          apiKey,
         }
       );
 
@@ -119,10 +125,14 @@ export function DatabaseOverviewPanel() {
     setError(null);
 
     try {
+      // Get API key from Stronghold
+      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+
       const result = await invoke<DatabaseOverview>(
         "generate_database_overview_command",
         {
           workspaceId: activeWorkspaceId,
+          apiKey,
         }
       );
       setOverview(result.overview);
@@ -133,8 +143,10 @@ export function DatabaseOverviewPanel() {
     }
   };
 
-  const tableCount = schema?.tables.filter((t) => t.table_type === "Table").length ?? 0;
-  const viewCount = schema?.tables.filter((t) => t.table_type === "View").length ?? 0;
+  const tableCount =
+    schema?.tables.filter((t) => t.table_type === "Table").length ?? 0;
+  const viewCount =
+    schema?.tables.filter((t) => t.table_type === "View").length ?? 0;
 
   return (
     <div className="flex h-full flex-col">

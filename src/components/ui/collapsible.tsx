@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+
 import { createContext, useContext, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -92,10 +93,7 @@ export function CollapsibleContent({
   }
 
   return (
-    <div
-      className={cn("animate-in slide-in-from-top-2", className)}
-      {...props}
-    >
+    <div className={cn("animate-in slide-in-from-top-2", className)} {...props}>
       {children}
     </div>
   );

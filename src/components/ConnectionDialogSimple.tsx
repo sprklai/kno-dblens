@@ -1,8 +1,10 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+
+import type { SshConfig } from "@/types/workspace";
 
 import { SQLiteFilePicker } from "@/components/SQLiteFilePicker";
 import { SshTunnelConfig } from "@/components/SshTunnelConfig";
@@ -19,7 +21,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import type { SshConfig } from "@/types/workspace";
 
 type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL";
 
@@ -239,7 +240,8 @@ export function ConnectionDialogSimple({
     } catch (error) {
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : "SSH connection failed",
+        message:
+          error instanceof Error ? error.message : "SSH connection failed",
       });
     }
   };
@@ -274,7 +276,8 @@ export function ConnectionDialogSimple({
       console.error("Failed to create workspace:", error);
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : "Failed to create workspace",
+        message:
+          error instanceof Error ? error.message : "Failed to create workspace",
       });
     }
   };
@@ -463,9 +466,7 @@ export function ConnectionDialogSimple({
                 {testResult.success ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600">
-                      {testResult.message}
-                    </span>
+                    <span className="text-green-600">{testResult.message}</span>
                   </>
                 ) : (
                   <>

@@ -6,10 +6,9 @@ use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewa
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::settings::SettingsUpdate;
 use crate::database::{DbError, DbPool};
-use crate::services::credential_store::{CredentialStore, CredentialType};
 use crate::services::settings::update_settings;
 
-/// LLM provider configuration
+/// LLM provider configuration (for testing only - API keys are stored in Stronghold)
 #[derive(Debug, Serialize, Deserialize)]
 pub struct LLMProviderConfig {
     pub api_key: String,
@@ -24,22 +23,17 @@ pub struct TestResult {
     pub model: Option<String>,
 }
 
-/// Configure the LLM provider (save API key and model preference)
+/// Configure the LLM provider (save model preference to database)
+/// API keys are now stored in Stronghold on the frontend
 #[tauri::command]
 pub fn configure_llm_provider_command(
     pool: State<'_, DbPool>,
-    config: LLMProviderConfig,
+    model: String,
 ) -> Result<(), String> {
-    // Store API key in OS keychain
-    let credential_store = CredentialStore::new();
-    credential_store
-        .save_credentials(CredentialType::VercelAIGateway, "default", &config.api_key)
-        .map_err(|e| format!("Failed to save API key: {}", e))?;
-
     // Store model preference in database
     let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
     let settings_update = SettingsUpdate {
-        llm_model: Some(config.model),
+        llm_model: Some(model),
         ..Default::default()
     };
     update_settings(&mut conn, settings_update)
@@ -91,26 +85,18 @@ pub async fn test_llm_provider_command(config: LLMProviderConfig) -> Result<Test
     }
 }
 
-/// Get the current LLM provider configuration
+/// Get the current LLM provider model preference
+/// API keys are now stored in Stronghold on the frontend
 #[tauri::command]
 pub fn get_llm_provider_config_command(
     pool: State<'_, DbPool>,
-) -> Result<LLMProviderConfig, String> {
-    // Get API key from OS keychain
-    let credential_store = CredentialStore::new();
-    let api_key = credential_store
-        .get_credentials(CredentialType::VercelAIGateway, "default")
-        .unwrap_or_default(); // Return empty string if not configured
-
+) -> Result<String, String> {
     // Get model preference from database
     let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
     let settings = crate::services::settings::get_settings(&mut conn)
         .map_err(|e| format!("Failed to load settings: {}", e))?;
 
-    Ok(LLMProviderConfig {
-        api_key,
-        model: settings.llm_model,
-    })
+    Ok(settings.llm_model)
 }
 
 #[cfg(test)]

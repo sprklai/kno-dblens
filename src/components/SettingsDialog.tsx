@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { CacheManagement } from "@/components/settings/CacheManagement";
 import { PrivacySettings } from "@/components/settings/PrivacySettings";
@@ -13,17 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEFAULT_MODEL } from "@/lib/models";
-import { useLLMStore } from "@/stores/llm";
+import { getVercelProvider, useLLMStore } from "@/stores/llm";
 
 interface SettingsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string | null;
-}
-
-interface AppSettings {
-  use_cloud_llm: boolean;
-  explanation_verbosity: "concise" | "balanced" | "detailed";
 }
 
 export function SettingsDialog({
@@ -33,6 +29,7 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const llmConfig = useLLMStore((state) => state.config);
   const setLLMConfig = useLLMStore((state) => state.setConfig);
+  const saveApiKey = useLLMStore((state) => state.saveApiKey);
   const [selectedModel, setSelectedModel] = useState(
     llmConfig?.model ?? DEFAULT_MODEL
   );
@@ -41,37 +38,59 @@ export function SettingsDialog({
     "concise" | "balanced" | "detailed"
   >("balanced");
 
+  // Sync selectedModel when llmConfig changes (handles async load timing)
+  useEffect(() => {
+    if (llmConfig?.model) {
+      setSelectedModel(llmConfig.model);
+    }
+  }, [llmConfig?.model]);
+
   const apiKey = llmConfig?.api_key ?? "";
 
   const handleApiKeyChange = async (newApiKey: string) => {
-    try {
-      await invoke("configure_llm_provider_command", {
-        config: {
-          api_key: newApiKey,
-          model: selectedModel,
-        },
-      });
-      // Update store after successful save
-      setLLMConfig({ api_key: newApiKey, model: selectedModel });
-    } catch (error) {
-      console.error("Failed to save API key:", error);
+    // Optimistic UI: update state immediately
+    setLLMConfig({ api_key: newApiKey, model: selectedModel });
+
+    // Show success message immediately
+    if (newApiKey) {
+      toast.success("API key saved successfully");
+    } else {
+      toast.success("API key removed");
     }
+
+    // Save to Stronghold in background (non-blocking)
+    saveApiKey(getVercelProvider(), newApiKey).catch((error) => {
+      console.error("Failed to save API key:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to save API key"
+      );
+      // Revert state on error
+      setLLMConfig({ api_key: apiKey, model: selectedModel });
+    });
   };
 
   const handleModelChange = async (newModel: string) => {
+    const previousModel = selectedModel;
     setSelectedModel(newModel);
-    try {
-      await invoke("configure_llm_provider_command", {
-        config: {
-          api_key: apiKey,
-          model: newModel,
-        },
+
+    // Optimistic UI: show success immediately
+    toast.success("Model preference saved");
+
+    // Save to backend in background (non-blocking)
+    invoke("configure_llm_provider_command", {
+      model: newModel,
+    })
+      .then(() => {
+        setLLMConfig({ api_key: apiKey, model: newModel });
+      })
+      .catch((error) => {
+        console.error("Failed to save model:", error);
+        toast.error(
+          error instanceof Error ? error.message : "Failed to save model"
+        );
+        // Revert state on error
+        setSelectedModel(previousModel);
       });
-      // Update store after successful save
-      setLLMConfig({ api_key: apiKey, model: newModel });
-    } catch (error) {
-      console.error("Failed to save model:", error);
-    }
   };
 
   const handleUseCloudLLMChange = async (enabled: boolean) => {

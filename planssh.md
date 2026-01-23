@@ -7,16 +7,19 @@ Add SSH tunnel support to DBLens for secure remote database connections. This fe
 ## Scope
 
 **Supported Database Types:**
+
 - PostgreSQL (primary implementation)
 - MySQL (following the same pattern)
 - Any future network-based database providers
 - SQLite excluded (file-based, doesn't require SSH tunneling)
 
 **Authentication Methods:**
+
 - SSH password authentication
 - SSH private key authentication (with optional passphrase)
 
 **Credential Storage:**
+
 - System keyring integration (matching existing database password storage)
 - Secure handling with `zeroize` for in-memory credentials
 
@@ -31,6 +34,7 @@ DatabaseProvider → SshTunnelService → SSH Server → Database Server
 ```
 
 **Benefits:**
+
 - Reusable across all database providers (PostgreSQL, MySQL, future providers)
 - Testable in isolation
 - Clear lifecycle management
@@ -41,6 +45,7 @@ DatabaseProvider → SshTunnelService → SSH Server → Database Server
 **Selected: `ssh2` crate (libssh2 bindings)**
 
 Rationale:
+
 - Battle-tested C library with years of security audits
 - Synchronous API, easier integration
 - Excellent authentication support (password + key-based)
@@ -275,12 +280,12 @@ pub enum DbError {
 // src/types/workspace.ts - ADDITIONS
 
 export interface SshAuthPassword {
-  type: 'Password';
+  type: "Password";
   password: string;
 }
 
 export interface SshAuthPrivateKey {
-  type: 'PrivateKey';
+  type: "PrivateKey";
   key_path: string;
   passphrase?: string;
 }
@@ -460,6 +465,7 @@ pub async fn test_ssh_connection_command(
 ## Implementation Phases
 
 ### Phase 1: Backend Foundation (PostgreSQL) [IN PROGRESS]
+
 **Critical Path**
 
 1. ✓ Create SSH module with password authentication
@@ -470,10 +476,12 @@ pub async fn test_ssh_connection_command(
 6. Manual testing with Docker
 
 **Deliverables:**
+
 - Working SSH tunneling for PostgreSQL with password auth
 - Basic test coverage
 
 ### Phase 2: Enhanced Authentication
+
 **Critical Path**
 
 1. Add SSH private key authentication
@@ -483,10 +491,12 @@ pub async fn test_ssh_connection_command(
 5. Integration tests for key-based auth
 
 **Deliverables:**
+
 - Complete SSH authentication support
 - Secure credential storage
 
 ### Phase 3: Frontend Implementation
+
 **Critical Path**
 
 1. Create TypeScript types
@@ -496,10 +506,12 @@ pub async fn test_ssh_connection_command(
 5. Error display and loading states
 
 **Deliverables:**
+
 - Complete UI for SSH configuration
 - User-friendly error handling
 
 ### Phase 4: MySQL Support
+
 **Following PostgreSQL Pattern**
 
 1. Update MySQLConfig with ssh_tunnel field
@@ -507,10 +519,12 @@ pub async fn test_ssh_connection_command(
 3. Test with MySQL Docker container
 
 **Deliverables:**
+
 - SSH support for MySQL
 - Consistent implementation across providers
 
 ### Phase 5: Testing and Polish
+
 **Quality Assurance**
 
 1. Comprehensive integration tests
@@ -520,6 +534,7 @@ pub async fn test_ssh_connection_command(
 5. Documentation updates
 
 **Deliverables:**
+
 - Production-ready SSH tunneling
 - Complete test coverage
 - User documentation
@@ -527,30 +542,36 @@ pub async fn test_ssh_connection_command(
 ## Edge Cases and Error Handling
 
 ### Port Conflicts
+
 - Auto-assign available port if not specified
 - Clear error if user-specified port unavailable
 
 ### SSH Connection Loss
+
 - Database operations fail with connection error
 - UI shows disconnected state
 - Explicit reconnection required
 
 ### SSH Key Issues
+
 - Validate key file exists before connection
 - Check permissions (Unix: 0600)
 - Clear error messages pointing to issue
 
 ### Authentication Failures
+
 - Distinguish network vs auth errors
 - Specific error types (DbError::SshAuth)
 - No automatic retry (avoid lockouts)
 
 ### Multiple Workspaces
+
 - Each workspace has independent tunnel
 - Different local ports per tunnel
 - Switching workspaces doesn't affect other tunnels
 
 ### Application Crash
+
 - OS cleans up TCP connections
 - SSH sessions timeout automatically
 - No persistent state cleanup needed
@@ -558,6 +579,7 @@ pub async fn test_ssh_connection_command(
 ## Testing Strategy
 
 ### Unit Tests
+
 ```rust
 #[cfg(test)]
 mod tests {
@@ -573,6 +595,7 @@ mod tests {
 ```
 
 ### Integration Tests
+
 ```rust
 #[tokio::test]
 async fn test_ssh_tunnel_lifecycle();
@@ -585,12 +608,14 @@ async fn test_mysql_connection_with_ssh();
 ```
 
 ### Docker Test Environment
+
 - SSH server (OpenSSH)
 - PostgreSQL server (behind SSH)
 - MySQL server (behind SSH)
 - Pre-configured test keys and credentials
 
 ### Manual Testing Checklist
+
 - [ ] SSH password authentication works
 - [ ] SSH key authentication works (unencrypted)
 - [ ] SSH key authentication works (with passphrase)
@@ -606,6 +631,7 @@ async fn test_mysql_connection_with_ssh();
 ## Security Considerations
 
 ### Must-Have
+
 - [x] SSH passwords never serialized to disk
 - [x] SSH passphrases never serialized to disk
 - [x] Credentials stored in system keyring
@@ -615,6 +641,7 @@ async fn test_mysql_connection_with_ssh();
 - [x] Connection strings sanitized in errors
 
 ### Future Enhancements
+
 - [ ] SSH host key verification
 - [ ] known_hosts file management
 - [ ] Certificate-based authentication
@@ -639,6 +666,7 @@ async fn test_mysql_connection_with_ssh();
 After implementation, verify:
 
 1. **SSH Connection Testing**
+
    ```bash
    # Start test environment
    cd src-tauri/tests
@@ -688,6 +716,7 @@ After implementation, verify:
 ### Phase 1: Backend Foundation (PostgreSQL) - ✅ COMPLETED
 
 **Core Infrastructure:**
+
 - [x] Add ssh2 dependency to Cargo.toml
 - [x] Declare ssh module in database/mod.rs
 - [x] Add SSH error variants to DbError enum (SshConnection, SshAuth, SshTunnel, SshKey)
@@ -710,6 +739,7 @@ After implementation, verify:
   - Comprehensive logging
 
 **Security Features Implemented:**
+
 - ✅ SSH passwords never serialized to disk (skip_serializing)
 - ✅ SSH passphrases never serialized to disk
 - ✅ Sensitive data zeroized after use (Drop implementation)
@@ -720,6 +750,7 @@ After implementation, verify:
 ### Phase 3: Frontend Implementation - ✅ COMPLETED
 
 **TypeScript Infrastructure:**
+
 - [x] Create TypeScript SSH types in src/types/workspace.ts
   - SshAuthPassword and SshAuthPrivateKey interfaces
   - SshAuth discriminated union
@@ -727,11 +758,13 @@ After implementation, verify:
   - Updated ConnectionConfig for PostgreSQL and MySQL
 
 **Tauri Commands:**
+
 - [x] Add test_ssh_connection_command in src-tauri/src/commands/workspace.rs
 - [x] Register command in lib.rs invoke_handler
 - [x] Returns ConnectionTestResult with success/error
 
 **UI Components:**
+
 - [x] Build SshTunnelConfig component (~320 lines) - **src/components/SshTunnelConfig.tsx**
   - **Collapsible UI** for clean presentation with animation
   - **SSH server configuration**: host, port, username fields with validation
@@ -753,6 +786,7 @@ After implementation, verify:
   - No external dependencies (no Radix UI needed)
 
 **Build Status:**
+
 - ✅ Backend compiles successfully (cargo check passes)
 - ✅ Frontend compiles successfully (tsc --noEmit passes)
 - ✅ Release build successful (cargo build --release)
@@ -760,6 +794,7 @@ After implementation, verify:
 ### Phase 2: Enhanced Authentication - ⏳ PENDING
 
 **Remaining Tasks:**
+
 - [ ] Add keyring integration for SSH credentials storage
   - Store SSH passwords at `dblens:ssh:{workspace_id}`
   - Store SSH passphrases at `dblens:ssh-passphrase:{workspace_id}`
@@ -769,6 +804,7 @@ After implementation, verify:
 ### Phase 3 Remaining: UI Integration - ✅ COMPLETED
 
 **Completed Tasks:**
+
 - [x] **Integrate SshTunnelConfig into ConnectionDialogSimple.tsx** (Task #10)
   - ✅ Add database type selector (SQLite/PostgreSQL/MySQL)
   - ✅ Show different form fields based on selected database type
@@ -787,11 +823,13 @@ After implementation, verify:
   - ✅ Update ConnectionDialog.tsx to use new API
 
 **Backend Changes:**
+
 - ✅ Updated create_workspace_command to support SQLite, PostgreSQL, and MySQL
 - ✅ Updated test_connection_command to support all database types with SSH tunneling
 - ✅ Added SSH tunnel configuration parameter support
 
 **Frontend Changes:**
+
 - ✅ Updated ConnectionDialogSimple.tsx with database type selector
 - ✅ Added network database connection form (host, port, database, username, password)
 - ✅ Integrated SshTunnelConfig component
@@ -811,6 +849,7 @@ After implementation, verify:
 ### Phase 5: Testing and Polish - ⏳ PENDING
 
 **Integration Tests:**
+
 - [ ] Create integration_ssh.rs (Task #13)
   - Test SSH tunnel lifecycle
   - Test password authentication
@@ -820,6 +859,7 @@ After implementation, verify:
   - Test error handling
 
 **Test Infrastructure:**
+
 - [ ] Set up Docker test environment (Task #14)
   - Create docker-compose-ssh.yml
   - OpenSSH server container
@@ -829,6 +869,7 @@ After implementation, verify:
   - Pre-configure test credentials
 
 **Documentation and Manual Testing:**
+
 - [ ] Manual testing checklist (Task #15)
   - [ ] SSH password authentication works
   - [ ] SSH key authentication works (unencrypted)
@@ -944,6 +985,7 @@ mod tests {
 ```
 
 **Deliverables:**
+
 - Supabase connection string parser
 - Support for all Supabase connection modes
 - Unit tests for connection string parsing
@@ -1055,6 +1097,7 @@ pub struct SupabaseMetadata {
 ```
 
 **Deliverables:**
+
 - Supabase provider extending PostgreSQL
 - Supabase metadata detection (auth, storage, functions schemas)
 - Extension detection (pgcrypto, pgjwt, etc.)
@@ -1072,12 +1115,12 @@ pub struct SupabaseMetadata {
 // src/types/workspace.ts - ADDITIONS
 
 export interface SupabaseAuthPassword {
-  type: 'Password';
+  type: "Password";
   password: string;
 }
 
 export interface SupabaseAuthPrivateKey {
-  type: 'PrivateKey';
+  type: "PrivateKey";
   key_path: string;
   passphrase?: string;
 }
@@ -1086,11 +1129,11 @@ export type SupabaseAuth = SupabaseAuthPassword | SupabaseAuthPrivateKey;
 
 export interface SupabaseConfig {
   connection_string: string; // Full Supabase connection string
-  project_id?: string;       // Extracted project ID for reference
-  password: string;          // Supabase database password
-  region?: string;           // AWS region
-  connection_mode?: 'direct' | 'pooler' | 'pooler-transaction';
-  ssh_tunnel?: SshConfig;    // Optional SSH tunnel
+  project_id?: string; // Extracted project ID for reference
+  password: string; // Supabase database password
+  region?: string; // AWS region
+  connection_mode?: "direct" | "pooler" | "pooler-transaction";
+  ssh_tunnel?: SshConfig; // Optional SSH tunnel
 }
 
 export interface ConnectionConfig {
@@ -1177,6 +1220,7 @@ type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL" | "Supabase";
 ```
 
 **Deliverables:**
+
 - SupabaseConnectionConfig component
 - Connection string parser utility
 - Integration with ConnectionDialogSimple
@@ -1257,6 +1301,7 @@ pub fn create_supabase_workspace_command(
 ```
 
 **Deliverables:**
+
 - `parse_supabase_connection_string_command`
 - `create_supabase_workspace_command`
 - Command registration in lib.rs
@@ -1283,7 +1328,8 @@ type CreateWorkspaceParams =
       password?: string;
       sshTunnel?: SshConfig;
     }
-  | { // NEW: Supabase support
+  | {
+      // NEW: Supabase support
       name: string;
       databaseType: "Supabase";
       connectionString: string;
@@ -1295,7 +1341,9 @@ interface WorkspaceState {
   // ... existing methods ...
 
   // New Supabase-specific methods
-  parseSupabaseConnectionString: (connStr: string) => Promise<SupabaseConnectionInfo>;
+  parseSupabaseConnectionString: (
+    connStr: string
+  ) => Promise<SupabaseConnectionInfo>;
   createSupabaseWorkspace: (params: {
     name: string;
     connectionString: string;
@@ -1362,6 +1410,7 @@ createSupabaseWorkspace: async (params) => {
 ```
 
 **Deliverables:**
+
 - Updated workspace store with Supabase support
 - `parseSupabaseConnectionString` method
 - `createSupabaseWorkspace` method
@@ -1496,6 +1545,7 @@ export function SupabaseFeaturesPanel({ features }: SupabaseFeaturesPanelProps) 
 ```
 
 **Deliverables:**
+
 - Supabase schema detection
 - Feature identification (Auth, Storage, Functions, Real-time)
 - Supabase functions enumeration
@@ -1537,7 +1587,7 @@ mod integration_tests {
 ```yaml
 # src-tauri/tests/docker-compose-supabase.yml (NEW FILE)
 
-version: '3.8'
+version: "3.8"
 services:
   # SSH Bastion Host for Supabase simulation
   ssh-bastion:
@@ -1618,6 +1668,7 @@ SSH tunneling adds an extra layer of security when connecting to Supabase:
 ```
 
 **Deliverables:**
+
 - Integration tests for Supabase connection
 - Docker test environment simulating Supabase
 - User documentation
@@ -1686,6 +1737,7 @@ SSH tunneling adds an extra layer of security when connecting to Supabase:
    - Add Supabase-specific methods
 
 **Estimated Effort:**
+
 - Task #16 (Parser): 4-6 hours
 - Task #17 (Provider): 6-8 hours
 - Task #18 (UI): 4-6 hours
@@ -1697,12 +1749,14 @@ SSH tunneling adds an extra layer of security when connecting to Supabase:
 **Total Phase 6 Estimate: 26-38 hours of development**
 
 **Dependencies:**
+
 - Requires Phase 1 (Backend Foundation) ✅
 - Requires Phase 3 (Frontend UI) ✅
 - Requires Phase 4 (MySQL Support) - Can be done in parallel
 - Requires SSH tunnel functionality (Phases 1-3) ✅
 
 **Post-MVP Priority:**
+
 - **High**: Supabase is popular and commonly used
 - **Medium**: Can connect via standard PostgreSQL without this
 - **Low**: Not required for core functionality
@@ -1710,6 +1764,7 @@ SSH tunneling adds an extra layer of security when connecting to Supabase:
 ## What Works Right Now
 
 **Backend Capabilities:**
+
 ```rust
 // Establish SSH tunnel programmatically
 let ssh_config = SshConfig {
@@ -1743,12 +1798,14 @@ provider.connect(ConnectionConfig::PostgreSQL(pg_config)).await?;
 ```
 
 **Frontend Capabilities:**
+
 - SshTunnelConfig component ready to use
 - TypeScript types fully defined
 - SSH connection test command available
 - UI components styled and accessible
 
 **What's Missing for End-to-End:**
+
 - Integration into connection dialog (Task #10)
 - Workspace store updates for PostgreSQL/MySQL
 - Keyring credential storage (Task #7)
@@ -1779,6 +1836,7 @@ provider.connect(ConnectionConfig::PostgreSQL(pg_config)).await?;
 ## Implementation Quality
 
 **Code Quality:**
+
 - ✅ Follows Ultracite code standards
 - ✅ Type-safe across Rust and TypeScript
 - ✅ Proper error handling with descriptive messages
@@ -1788,6 +1846,7 @@ provider.connect(ConnectionConfig::PostgreSQL(pg_config)).await?;
 - ✅ Frontend passes TypeScript strict mode
 
 **Security Posture:**
+
 - ✅ Credentials never written to disk unencrypted
 - ✅ Sensitive data zeroized from memory
 - ✅ No credentials in logs or error messages
@@ -1796,6 +1855,7 @@ provider.connect(ConnectionConfig::PostgreSQL(pg_config)).await?;
 - ⚠️ SSH host key verification not implemented (future enhancement)
 
 **User Experience:**
+
 - ✅ Clean, accessible UI with proper labels
 - ✅ Real-time feedback on SSH connection testing
 - ✅ Clear error messages
@@ -1809,6 +1869,7 @@ provider.connect(ConnectionConfig::PostgreSQL(pg_config)).await?;
 ## Estimated Completion
 
 **Remaining Work Breakdown:**
+
 - **Task #10** (UI Integration): ✅ COMPLETED
   - ✅ Significant refactor of connection dialog
   - ✅ Workspace store updates

@@ -8,7 +8,7 @@ use diesel::sqlite::SqliteConnection;
 use crate::database::config::{ConnectionConfig, SQLiteConfig};
 use crate::database::error::DbError;
 use crate::database::metadata::*;
-use crate::database::provider::{DatabaseProvider, DbResult};
+use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 
 /// SQLite database provider.
 pub struct SQLiteProvider {
@@ -490,6 +490,80 @@ impl DatabaseProvider for SQLiteProvider {
             .map_err(|e| DbError::Provider(format!("Failed to get SQLite version: {}", e)))?;
 
         Ok(version)
+    }
+
+    async fn query_table(
+        &self,
+        table: &str,
+        limit: usize,
+        offset: usize,
+    ) -> DbResult<TableData> {
+        use diesel::sql_types::BigInt;
+
+        // Sanitize table name to prevent SQL injection
+        let table_name = if table.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '"') {
+            table.replace('"', "\"\"")
+        } else {
+            return Err(DbError::Provider(format!("Invalid table name: {}", table)));
+        };
+
+        let mut conn = self.get_connection()?;
+
+        // Get total row count
+        #[derive(QueryableByName)]
+        struct CountRow {
+            #[diesel(sql_type = BigInt)]
+            count: i64,
+        }
+
+        let count_query = format!("SELECT COUNT(*) as count FROM \"{table_name}\"");
+        let total_count: i64 = diesel::sql_query(&count_query)
+            .get_result::<CountRow>(&mut conn)
+            .map(|r| r.count)
+            .map_err(|e| DbError::Provider(format!("Failed to get row count: {}", e)))?;
+
+        // Get column names
+        let columns_meta = self.get_columns(table).await?;
+        let columns: Vec<String> = columns_meta.iter().map(|c| c.name.clone()).collect();
+
+        // Query data with pagination - use raw SQL for each row as JSON
+        let data_query = format!(
+            "SELECT json_object({}) as row_data FROM \"{table_name}\" LIMIT {} OFFSET {}",
+            columns.iter()
+                .map(|c| format!("'{}', \"{}\"", c, c))
+                .collect::<Vec<_>>()
+                .join(", "),
+            limit,
+            offset
+        );
+
+        #[derive(QueryableByName)]
+        struct JsonRow {
+            #[diesel(sql_type = diesel::sql_types::Text)]
+            row_data: String,
+        }
+
+        let json_rows = diesel::sql_query(&data_query)
+            .load::<JsonRow>(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to query table data: {}", e)))?;
+
+        let rows: Vec<Vec<serde_json::Value>> = json_rows
+            .into_iter()
+            .filter_map(|row| {
+                let parsed: serde_json::Value = serde_json::from_str(&row.row_data).ok()?;
+                let mut values = Vec::new();
+                for col in &columns {
+                    values.push(parsed.get(col).cloned().unwrap_or(serde_json::Value::Null));
+                }
+                Some(values)
+            })
+            .collect();
+
+        Ok(TableData {
+            columns,
+            rows,
+            total_count: total_count as usize,
+        })
     }
 }
 

@@ -5,6 +5,7 @@ DBLens now supports PostgreSQL databases in addition to SQLite.
 ## Features
 
 ### Implemented
+
 - ✅ Full schema introspection (tables, columns, constraints, indexes, relationships)
 - ✅ PostgreSQL-specific metadata querying via `information_schema` and `pg_catalog`
 - ✅ Connection pooling with `deadpool-postgres`
@@ -16,6 +17,7 @@ DBLens now supports PostgreSQL databases in addition to SQLite.
 - ✅ Materialized view support
 
 ### Provider Architecture
+
 The application uses a modular provider pattern that allows seamless switching between database types:
 
 ```rust
@@ -34,21 +36,21 @@ let provider = ProviderFactory::create(connection_config).await?;
   "port": 5432,
   "database": "mydb",
   "username": "postgres",
-  "password": null,  // Retrieved from secure credential store
+  "password": null, // Retrieved from secure credential store
   "use_ssl": false
 }
 ```
 
 ### Connection Parameters
 
-| Parameter  | Type     | Required | Default | Description                          |
-|-----------|----------|----------|---------|--------------------------------------|
-| host      | String   | Yes      | -       | PostgreSQL server hostname/IP        |
-| port      | u16      | Yes      | -       | PostgreSQL server port (usually 5432)|
-| database  | String   | Yes      | -       | Database name                        |
-| username  | String   | Yes      | -       | PostgreSQL username                  |
-| password  | String   | No       | None    | Password (stored in OS keychain)     |
-| use_ssl   | bool     | No       | false   | Enable SSL/TLS connection            |
+| Parameter | Type   | Required | Default | Description                           |
+| --------- | ------ | -------- | ------- | ------------------------------------- |
+| host      | String | Yes      | -       | PostgreSQL server hostname/IP         |
+| port      | u16    | Yes      | -       | PostgreSQL server port (usually 5432) |
+| database  | String | Yes      | -       | Database name                         |
+| username  | String | Yes      | -       | PostgreSQL username                   |
+| password  | String | No       | None    | Password (stored in OS keychain)      |
+| use_ssl   | bool   | No       | false   | Enable SSL/TLS connection             |
 
 ## Schema Introspection
 
@@ -89,11 +91,13 @@ let provider = ProviderFactory::create(connection_config).await?;
 ### Statistics Gathering
 
 **Table Statistics:**
+
 - Row count via `COUNT(*)`
 - Table size via `pg_total_relation_size()`
 - Disk usage information
 
 **Column Statistics:**
+
 - Null value counts
 - Distinct value counts
 - Min/max values (converted to text)
@@ -105,6 +109,7 @@ let provider = ProviderFactory::create(connection_config).await?;
 **Location:** `src-tauri/src/database/providers/postgresql.rs`
 
 **Key Features:**
+
 - Async connection handling with tokio-postgres
 - Connection pooling (deadpool-postgres)
 - Configurable TLS support
@@ -122,6 +127,7 @@ let provider = ProviderFactory::create(connection_config).await?;
 ### SSL/TLS Support
 
 When `use_ssl: true`:
+
 - Uses `native-tls` TLS connector
 - Currently accepts invalid certificates for development
 - Production deployments should configure proper certificate validation
@@ -202,22 +208,26 @@ docker run --name postgres-test \
 ### Connection Failures
 
 **Error:** "Failed to connect to database"
+
 - Check hostname and port
 - Verify PostgreSQL is running: `pg_isready -h localhost -p 5432`
 - Check firewall rules
 - Verify credentials
 
 **Error:** "Database does not exist"
+
 - Ensure database name is correct
 - Create database: `CREATE DATABASE mydb;`
 
 **Error:** "SSL required"
+
 - Set `use_ssl: true` in connection config
 - Verify PostgreSQL SSL configuration
 
 ### Performance Issues
 
 **Slow schema introspection:**
+
 - Large databases may take longer to introspect
 - Consider filtering schemas if needed
 - Check PostgreSQL statistics are up to date: `ANALYZE;`
@@ -246,8 +256,8 @@ const workspaceConfig = {
     port: 5432,
     database: "production",
     username: "readonly_user",
-    use_ssl: true
-  }
+    use_ssl: true,
+  },
 };
 
 const workspace = await invoke("create_workspace", { config: workspaceConfig });

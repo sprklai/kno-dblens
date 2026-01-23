@@ -170,7 +170,9 @@ function WorkspacePage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8">
-                  {currentModel ? getModelShortName(currentModel) : "Select Model"}
+                  {currentModel
+                    ? getModelShortName(currentModel)
+                    : "Select Model"}
                   <ChevronDown className="ml-2 h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
