@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL";
@@ -290,9 +290,6 @@ export function ConnectionDialogSimple({
     onOpenChange(false);
   };
 
-  const isNetworkDatabase =
-    watchedDatabaseType === "PostgreSQL" || watchedDatabaseType === "MySQL";
-
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[550px]">
@@ -312,135 +309,234 @@ export function ConnectionDialogSimple({
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="databaseType">Database Type</Label>
-            <Select
-              options={[
-                { value: "SQLite", label: "SQLite" },
-                { value: "PostgreSQL", label: "PostgreSQL" },
-                { value: "MySQL", label: "MySQL" },
-              ]}
-              value={watchedDatabaseType}
-              onValueChange={(value: DatabaseType) =>
-                handleDatabaseTypeChange(value)
-              }
-            />
-          </div>
+          {/* Hidden input for databaseType to maintain form state */}
+          <input type="hidden" {...register("databaseType")} />
 
-          {/* SQLite-specific fields */}
-          {watchedDatabaseType === "SQLite" && (
-            <div className="space-y-2">
-              <Label htmlFor="dbPath">Database File</Label>
-              <SQLiteFilePicker
-                error={errors.dbPath?.message}
-                value={watchedDbPath ?? ""}
-                onChange={(value) => setValue("dbPath", value)}
-              />
-            </div>
-          )}
+          <Tabs
+            defaultValue="SQLite"
+            value={watchedDatabaseType}
+            onValueChange={(value) => handleDatabaseTypeChange(value as DatabaseType)}
+          >
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="SQLite">SQLite</TabsTrigger>
+              <TabsTrigger value="PostgreSQL">PostgreSQL</TabsTrigger>
+              <TabsTrigger value="MySQL">MySQL</TabsTrigger>
+            </TabsList>
 
-          {/* Network database fields */}
-          {isNetworkDatabase && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-4">
+            {/* SQLite tab */}
+            <TabsContent value="SQLite" className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="dbPath">Database File</Label>
+                <SQLiteFilePicker
+                  error={errors.dbPath?.message}
+                  value={watchedDbPath ?? ""}
+                  onChange={(value) => setValue("dbPath", value)}
+                />
+              </div>
+            </TabsContent>
+
+            {/* PostgreSQL tab */}
+            <TabsContent value="PostgreSQL" className="space-y-4">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="host">Host</Label>
+                    <Input
+                      id="host"
+                      placeholder="localhost"
+                      {...register("host")}
+                    />
+                    {errors.host && (
+                      <p className="text-sm text-destructive">
+                        {errors.host.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="port">Port</Label>
+                    <Input
+                      id="port"
+                      placeholder={getDefaultPort("PostgreSQL").toString()}
+                      type="number"
+                      {...register("port", { valueAsNumber: true })}
+                    />
+                    {errors.port && (
+                      <p className="text-sm text-destructive">
+                        {errors.port.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="host">Host</Label>
+                  <Label htmlFor="database">Database Name</Label>
                   <Input
-                    id="host"
-                    placeholder="localhost"
-                    {...register("host")}
+                    id="database"
+                    placeholder="my_database"
+                    {...register("database")}
                   />
-                  {errors.host && (
+                  {errors.database && (
                     <p className="text-sm text-destructive">
-                      {errors.host.message}
+                      {errors.database.message}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="port">Port</Label>
-                  <Input
-                    id="port"
-                    placeholder={getDefaultPort(watchedDatabaseType).toString()}
-                    type="number"
-                    {...register("port", { valueAsNumber: true })}
-                  />
-                  {errors.port && (
-                    <p className="text-sm text-destructive">
-                      {errors.port.message}
-                    </p>
-                  )}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      placeholder="db_user"
+                      {...register("username")}
+                    />
+                    {errors.username && (
+                      <p className="text-sm text-destructive">
+                        {errors.username.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password (optional)</Label>
+                    <Input
+                      id="password"
+                      placeholder="Password"
+                      type="password"
+                      {...register("password")}
+                    />
+                  </div>
                 </div>
               </div>
 
+              {/* SSH Tunnel Configuration */}
               <div className="space-y-2">
-                <Label htmlFor="database">Database Name</Label>
-                <Input
-                  id="database"
-                  placeholder="my_database"
-                  {...register("database")}
-                />
-                {errors.database && (
-                  <p className="text-sm text-destructive">
-                    {errors.database.message}
-                  </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    checked={useSshTunnel}
+                    className="h-4 w-4"
+                    id="use-ssh-pg"
+                    type="checkbox"
+                    onChange={(e) => setUseSshTunnel(e.target.checked)}
+                  />
+                  <Label className="cursor-pointer" htmlFor="use-ssh-pg">
+                    Connect via SSH tunnel
+                  </Label>
+                </div>
+
+                {useSshTunnel && (
+                  <SshTunnelConfig
+                    config={sshConfig}
+                    enabled={useSshTunnel}
+                    onChange={setSshConfig}
+                    onTestConnection={handleTestSshConnection}
+                  />
                 )}
               </div>
+            </TabsContent>
 
-              <div className="grid grid-cols-2 gap-4">
+            {/* MySQL tab */}
+            <TabsContent value="MySQL" className="space-y-4">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="host">Host</Label>
+                    <Input
+                      id="host"
+                      placeholder="localhost"
+                      {...register("host")}
+                    />
+                    {errors.host && (
+                      <p className="text-sm text-destructive">
+                        {errors.host.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="port">Port</Label>
+                    <Input
+                      id="port"
+                      placeholder={getDefaultPort("MySQL").toString()}
+                      type="number"
+                      {...register("port", { valueAsNumber: true })}
+                    />
+                    {errors.port && (
+                      <p className="text-sm text-destructive">
+                        {errors.port.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
+                  <Label htmlFor="database">Database Name</Label>
                   <Input
-                    id="username"
-                    placeholder="db_user"
-                    {...register("username")}
+                    id="database"
+                    placeholder="my_database"
+                    {...register("database")}
                   />
-                  {errors.username && (
+                  {errors.database && (
                     <p className="text-sm text-destructive">
-                      {errors.username.message}
+                      {errors.database.message}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password (optional)</Label>
-                  <Input
-                    id="password"
-                    placeholder="Password"
-                    type="password"
-                    {...register("password")}
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      placeholder="db_user"
+                      {...register("username")}
+                    />
+                    {errors.username && (
+                      <p className="text-sm text-destructive">
+                        {errors.username.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password (optional)</Label>
+                    <Input
+                      id="password"
+                      placeholder="Password"
+                      type="password"
+                      {...register("password")}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* SSH Tunnel Configuration for network databases */}
-          {isNetworkDatabase && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <input
-                  checked={useSshTunnel}
-                  className="h-4 w-4"
-                  id="use-ssh"
-                  type="checkbox"
-                  onChange={(e) => setUseSshTunnel(e.target.checked)}
-                />
-                <Label className="cursor-pointer" htmlFor="use-ssh">
-                  Connect via SSH tunnel
-                </Label>
+              {/* SSH Tunnel Configuration */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    checked={useSshTunnel}
+                    className="h-4 w-4"
+                    id="use-ssh-mysql"
+                    type="checkbox"
+                    onChange={(e) => setUseSshTunnel(e.target.checked)}
+                  />
+                  <Label className="cursor-pointer" htmlFor="use-ssh-mysql">
+                    Connect via SSH tunnel
+                  </Label>
+                </div>
+
+                {useSshTunnel && (
+                  <SshTunnelConfig
+                    config={sshConfig}
+                    enabled={useSshTunnel}
+                    onChange={setSshConfig}
+                    onTestConnection={handleTestSshConnection}
+                  />
+                )}
               </div>
-
-              {useSshTunnel && (
-                <SshTunnelConfig
-                  config={sshConfig}
-                  enabled={useSshTunnel}
-                  onChange={setSshConfig}
-                  onTestConnection={handleTestSshConnection}
-                />
-              )}
-            </div>
-          )}
+            </TabsContent>
+          </Tabs>
 
           {/* Test Connection Button */}
           <div className="flex items-center gap-2">
@@ -448,7 +544,8 @@ export function ConnectionDialogSimple({
               disabled={
                 isTestingConnection ||
                 (watchedDatabaseType === "SQLite" && !watchedDbPath) ||
-                (isNetworkDatabase &&
+                ((watchedDatabaseType === "PostgreSQL" ||
+                  watchedDatabaseType === "MySQL") &&
                   (!watchedHost || !watchedDatabase || !watchedUsername))
               }
               type="button"
