@@ -61,6 +61,8 @@ pub struct OnboardingResult {
     pub from_cache: bool,
     /// Schema fingerprint used for caching
     pub fingerprint: Option<String>,
+    /// Confidence score (0.0 - 1.0)
+    pub confidence: f32,
 }
 
 /// Agent for generating onboarding documentation
@@ -141,6 +143,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -180,6 +183,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
@@ -215,6 +219,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -301,6 +306,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
@@ -335,6 +341,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -372,6 +379,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
@@ -408,6 +416,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -445,6 +454,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
@@ -483,6 +493,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -521,6 +532,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
@@ -562,6 +574,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
+                        confidence: 0.8,
                     });
                 }
             }
@@ -635,6 +648,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: full_documentation,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
+            confidence: 0.8,
         })
     }
 
