@@ -219,7 +219,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -238,7 +238,13 @@ Guidelines:
 - Be concise (2-3 paragraphs maximum)
 - Avoid mentioning table counts or row counts
 - Write in clear, welcoming language
-- Help developers quickly understand the database's purpose"#;
+- Help developers quickly understand the database's purpose
+- End with a confidence statement: "Confidence: High/Medium/Low"
+
+Confidence levels:
+- High: Table names and patterns clearly indicate the database's purpose
+- Medium: Table names suggest a purpose but with some ambiguity
+- Low: Table names are generic or unclear, making the purpose uncertain"#;
 
         let user_prompt = format!(
             r#"Database: `{}`
@@ -284,6 +290,9 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
 
         let response = self.provider.complete(request).await?;
 
+        // Extract confidence before moving response.content
+        let confidence = Self::extract_confidence(&response.content);
+
         // Cache the result
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -293,7 +302,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -306,7 +315,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence,
         })
     }
 
