@@ -1,23 +1,21 @@
-import {
-  AlertCircle,
-  Bot,
-  Loader2,
-  MessageSquare,
-  Plus,
-  Send,
-  Sparkles,
-} from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { AlertCircle, Bot, MessageSquare, Plus, Sparkles } from "lucide-react";
+import { useCallback, useState } from "react";
 
+import {
+  Conversation,
+  ConversationContent,
+  ConversationEmptyState,
+  ConversationScrollButton,
+  PromptInput,
+} from "@/components/ai-elements";
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
+import { DatabaseChatMessage } from "@/components/DatabaseChatMessage";
 import { Button } from "@/components/ui/button";
 import { getModelShortName } from "@/lib/models";
-import { cn } from "@/lib/utils";
-import { useChatStore, type ChatMessage } from "@/stores/chat-store";
+import { useChatStore } from "@/stores/chat-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
-const EMPTY_MESSAGES: ChatMessage[] = [];
+const EMPTY_MESSAGES: never[] = [];
 
 export function ChatPanel() {
   const activeWorkspaceId = useWorkspaceStore(
@@ -45,12 +43,6 @@ export function ChatPanel() {
 
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   const handleSend = useCallback(async () => {
     const trimmedInput = input.trim();
@@ -73,16 +65,6 @@ export function ChatPanel() {
     sendMessage,
     selectedModel,
   ]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
-      }
-    },
-    [handleSend]
-  );
 
   const handleNewChat = useCallback(async () => {
     if (activeWorkspaceId) {
@@ -143,47 +125,44 @@ export function ChatPanel() {
           </div>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {messages.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
-                <Bot className="h-10 w-10 text-primary" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">
-                How can I help you?
-              </h3>
-              <p className="mb-8 max-w-md text-muted-foreground">
-                Ask me anything about your database schema, relationships, or
-                how data flows between tables. I can help you understand your
-                data structure better.
-              </p>
-              <div className="grid max-w-lg gap-3 sm:grid-cols-2">
-                {examplePrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    className="rounded-xl border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
-                    type="button"
-                    onClick={() => setInput(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="mx-auto max-w-3xl space-y-6">
-              {messages.map((message, index) => (
-                <ChatMessageBubble
-                  key={message.id}
-                  message={message}
-                  isLastMessage={index === messages.length - 1}
-                  isStreaming={isStreaming}
-                />
-              ))}
-              <div ref={messagesEndRef} />
-            </div>
-          )}
+        {/* Messages Area - Using Conversation component */}
+        <div className="flex-1 overflow-hidden">
+          <Conversation className="h-full">
+            <ConversationContent>
+              {messages.length === 0 ? (
+                <ConversationEmptyState
+                  icon={<Bot className="h-6 w-6 text-primary" />}
+                  title="How can I help you?"
+                  description="Ask me anything about your database schema, relationships, or how data flows between tables."
+                >
+                  <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-2">
+                    {examplePrompts.map((prompt) => (
+                      <button
+                        key={prompt}
+                        className="rounded-xl border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
+                        type="button"
+                        onClick={() => setInput(prompt)}
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </ConversationEmptyState>
+              ) : (
+                <div className="mx-auto max-w-3xl space-y-6 p-6">
+                  {messages.map((message, index) => (
+                    <DatabaseChatMessage
+                      key={message.id}
+                      message={message}
+                      isLastMessage={index === messages.length - 1}
+                      isStreaming={isStreaming}
+                    />
+                  ))}
+                </div>
+              )}
+            </ConversationContent>
+            <ConversationScrollButton />
+          </Conversation>
         </div>
 
         {/* Error Display */}
@@ -203,93 +182,25 @@ export function ChatPanel() {
           </div>
         )}
 
-        {/* Input Area */}
+        {/* Input Area - Using PromptInput component */}
         <div className="border-t border-border p-6">
-          <div className="mx-auto flex max-w-3xl items-end gap-3">
-            <div className="relative flex-1">
-              <textarea
-                ref={inputRef}
-                className="max-h-40 min-h-[56px] w-full resize-none rounded-xl border border-border bg-background px-4 py-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                disabled={isLoading || !activeWorkspaceId}
-                placeholder={
-                  activeWorkspaceId
-                    ? "Ask about your database..."
-                    : "Connect to a database first"
-                }
-                rows={1}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-              />
-            </div>
-            <Button
-              className="h-14 w-14 shrink-0 rounded-xl"
-              disabled={!input.trim() || isLoading || !activeWorkspaceId}
-              onClick={handleSend}
-            >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <Send className="h-5 w-5" />
-              )}
-            </Button>
+          <div className="mx-auto max-w-3xl">
+            <PromptInput
+              value={input}
+              onChange={setInput}
+              onSubmit={() => handleSend()}
+              placeholder={
+                activeWorkspaceId
+                  ? "Ask about your database..."
+                  : "Connect to a database first"
+              }
+              disabled={isLoading || !activeWorkspaceId}
+              isLoading={isLoading}
+              minHeight="56px"
+              maxHeight="200px"
+            />
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function ChatMessageBubble({
-  message,
-  isLastMessage,
-  isStreaming,
-}: {
-  message: ChatMessage;
-  isLastMessage: boolean;
-  isStreaming: boolean;
-}) {
-  const isUser = message.role === "user";
-
-  return (
-    <div className={cn("flex gap-4", isUser ? "flex-row-reverse" : "flex-row")}>
-      <div
-        className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-          isUser ? "bg-primary" : "bg-primary/10"
-        )}
-      >
-        {isUser ? (
-          <span className="text-sm font-medium text-primary-foreground">
-            You
-          </span>
-        ) : (
-          <Bot className="h-5 w-5 text-primary" />
-        )}
-      </div>
-
-      <div
-        className={cn(
-          "max-w-[80%] rounded-2xl px-5 py-4",
-          isUser
-            ? "rounded-tr-md bg-primary text-primary-foreground"
-            : "rounded-tl-md bg-muted"
-        )}
-      >
-        {isUser ? (
-          <p className="text-sm leading-relaxed">{message.content}</p>
-        ) : (
-          <div className="prose prose-sm dark:prose-invert max-w-none">
-            {message.content ? (
-              <ReactMarkdown>{message.content}</ReactMarkdown>
-            ) : isLastMessage && isStreaming ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Thinking...</span>
-              </div>
-            ) : null}
-          </div>
-        )}
       </div>
     </div>
   );
