@@ -94,23 +94,23 @@ When configuring DBLens to connect via SSH tunnel:
 
 ### SSH Settings
 
-| Field          | Value                |
-| -------------- | -------------------- |
-| SSH Host       | `localhost`          |
-| SSH Port       | `2222`               |
-| SSH Username   | `dblens`             |
-| SSH Password   | `password`           |
-| SSH Private Key| `../ssh-keys/id_rsa_test` |
+| Field           | Value                     |
+| --------------- | ------------------------- |
+| SSH Host        | `localhost`               |
+| SSH Port        | `2222`                    |
+| SSH Username    | `dblens`                  |
+| SSH Password    | `password`                |
+| SSH Private Key | `../ssh-keys/id_rsa_test` |
 
 ### Database Settings
 
-| Field          | Value           |
-| -------------- | --------------- |
-| Database Host  | `postgres`      |
-| Database Port  | `5432`          |
-| Database Name  | `testdb`        |
-| Database User  | `testuser`      |
-| Database Pass  | `testpass`      |
+| Field         | Value      |
+| ------------- | ---------- |
+| Database Host | `postgres` |
+| Database Port | `5432`     |
+| Database Name | `testdb`   |
+| Database User | `testuser` |
+| Database Pass | `testpass` |
 
 **Important**: When using SSH tunnel, the Database Host should be the internal hostname (`postgres`), NOT `localhost`. The SSH tunnel handles the routing.
 
@@ -182,9 +182,10 @@ docker logs dblens-postgres-ssh
 ### Port Already in Use
 
 Edit `docker-compose-ssh.yml` and change the port mapping:
+
 ```yaml
 ports:
-  - "2223:2222"  # Use 2223 instead of 2222
+  - "2223:2222" # Use 2223 instead of 2222
 ```
 
 ### Tunnel Creation Fails
@@ -236,6 +237,7 @@ echo "Test completed successfully!"
 ```
 
 Make executable and run:
+
 ```bash
 chmod +x test-ssh-tunnel.sh
 ./test-ssh-tunnel.sh
@@ -259,9 +261,9 @@ docker-compose -f docker-compose-ssh.yml down -v
 
 ## SSH Keys Reference
 
-| File                | Purpose                      |
-| ------------------- | ---------------------------- |
-| `id_rsa_test`       | Unencrypted private key      |
-| `testpassphrase`    | Encrypted private key        |
-| `authorized_keys`   | Authorized public keys       |
-| `ssh_host_rsa_key`  | SSH server host key          |
+| File               | Purpose                 |
+| ------------------ | ----------------------- |
+| `id_rsa_test`      | Unencrypted private key |
+| `testpassphrase`   | Encrypted private key   |
+| `authorized_keys`  | Authorized public keys  |
+| `ssh_host_rsa_key` | SSH server host key     |

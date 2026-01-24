@@ -48,20 +48,24 @@ Each database has its own directory with:
 #### PostgreSQL
 
 **Standalone (direct access):**
+
 ```bash
 ./compose.sh postgres up      # Start
 ./compose.sh postgres down    # Stop
 ./compose.sh postgres logs    # View logs
 ```
+
 Direct access: `psql -h localhost -p 5433 -U testuser -d testdb`
 
 **SSH Tunnel Testing:**
+
 ```bash
 cd postgres
 docker-compose -f docker-compose-ssh.yml up -d   # Start
 docker-compose -f docker-compose-ssh.yml down    # Stop
 ./test-ssh-tunnel.sh                             # Run automated test
 ```
+
 See [postgres/README.md](postgres/README.md) for detailed SSH tunnel testing guide.
 
 #### MySQL

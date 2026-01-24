@@ -2,8 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { create } from "zustand";
 
+import { KeychainStorage } from "@/lib/keychain-storage";
 import { DEFAULT_MODEL } from "@/lib/models";
-import { SecureStorage } from "@/lib/secure-storage";
 import { getVercelProvider } from "@/stores/llm";
 
 export interface ChatMessage {
@@ -368,8 +368,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
       set({ streamUnlisten: unlisten });
 
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from KeychainStorage
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       // Call the backend command
       await invoke("database_chat_command", {

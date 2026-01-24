@@ -15,6 +15,7 @@ import { ReactFlowProvider } from "reactflow";
 import { ChatPanel } from "@/components/ChatPanel";
 import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
 import { ERDPanel } from "@/components/ERDPanel";
+import { FloatingChatButton } from "@/components/FloatingChatButton";
 import { InsightsPanel } from "@/components/InsightsPanel";
 import { MetadataPanel } from "@/components/MetadataPanel";
 import { SchemaTree } from "@/components/SchemaTree";
@@ -270,6 +271,12 @@ function WorkspacePage() {
           </div>
         )}
       </div>
+
+      {/* Floating Chat Button - always visible */}
+      <FloatingChatButton
+        activeTab={activeTab}
+        onSwitchToChatTab={() => setActiveTab("chat")}
+      />
     </div>
   );
 }
