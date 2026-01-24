@@ -5,8 +5,8 @@
 **Delete old vault files** (only needed ONCE):
 
 ```bash
-rm -rf ~/.local/share/dev.zapstudio.local-ts/secrets.hold
-rm -rf ~/.local/share/dev.zapstudio.local-ts/salt.txt
+rm -rf ~/.local/share/com.sprklai.kno/secrets.hold
+rm -rf ~/.local/share/com.sprklai.kno/salt.txt
 ```
 
 ## Test Procedure
@@ -26,7 +26,7 @@ Go to the **Console** tab. You should see these logs in order:
 ```
 [SecureStorage] Module loaded. window type: object
 === [SecureStorage] STARTING EAGER INITIALIZATION ===
-[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/dev.zapstudio.local-ts/secrets.hold
+[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/com.sprklai.kno/secrets.hold
 [SecureStorage] Stronghold loaded successfully
 [SecureStorage] Client created successfully
 [SecureStorage] New client saved to vault
@@ -110,7 +110,7 @@ You should also see a toast notification: "API key saved successfully"
 
 - The save failed
 - Check console for errors in red
-- Verify vault directory exists: `ls -la ~/.local/share/dev.zapstudio.local-ts/`
+- Verify vault directory exists: `ls -la ~/.local/share/com.sprklai.kno/`
 
 ---
 
@@ -142,7 +142,7 @@ Close the Settings Dialog and reopen it (don't restart the app yet).
 ```
 [SecureStorage] Module loaded. window type: object
 === [SecureStorage] STARTING EAGER INITIALIZATION ===
-[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/dev.zapstudio.local-ts/secrets.hold
+[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/com.sprklai.kno/secrets.hold
 [SecureStorage] Stronghold loaded successfully
 [SecureStorage] Client loaded successfully  ← IMPORTANT: Should say "loaded", not "created"
 === [SecureStorage] EAGER INITIALIZATION COMPLETED ✓ ===
@@ -201,7 +201,7 @@ Close the Settings Dialog and reopen it (don't restart the app yet).
 **Check**:
 
 ```bash
-ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
+ls -lh ~/.local/share/com.sprklai.kno/secrets.hold
 ```
 
 - If file doesn't exist or is 0 bytes, the vault isn't being saved
@@ -215,7 +215,7 @@ ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 
 1. Save the key again
 2. Check for "Vault saved successfully" log
-3. Verify file was updated: `ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold`
+3. Verify file was updated: `ls -lh ~/.local/share/com.sprklai.kno/secrets.hold`
 4. Check file modification time changed
 
 ### Issue: No console logs at all

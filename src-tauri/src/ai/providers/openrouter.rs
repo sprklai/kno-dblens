@@ -330,8 +330,8 @@ impl LLMProvider for OpenRouterProvider {
                 self.client
                     .post(format!("{}/chat/completions", self.config.base_url))
                     .header("Authorization", format!("Bearer {}", self.config.api_key))
-                    .header("HTTP-Referer", "https://dblens.app")
-                    .header("X-Title", "DBLens")
+                    .header("HTTP-Referer", "https://kno.app")
+                    .header("X-Title", "Kno")
                     .header("Content-Type", "application/json")
                     .json(&api_request)
             })
@@ -370,8 +370,8 @@ impl LLMProvider for OpenRouterProvider {
                 self.client
                     .post(format!("{}/chat/completions", self.config.base_url))
                     .header("Authorization", format!("Bearer {}", self.config.api_key))
-                    .header("HTTP-Referer", "https://dblens.app")
-                    .header("X-Title", "DBLens")
+                    .header("HTTP-Referer", "https://kno.app")
+                    .header("X-Title", "Kno")
                     .header("Content-Type", "application/json")
                     .json(&api_request)
             })

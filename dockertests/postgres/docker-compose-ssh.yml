@@ -12,11 +12,11 @@ services:
   # SSH Bastion Host - Acts as the gateway to the database
   ssh-bastion:
     image: linuxserver/openssh-server:latest
-    container_name: dblens-postgres-ssh-bastion
+    container_name: kno-postgres-ssh-bastion
     hostname: ssh-bastion
     environment:
       - PASSWORD=password
-      - USER_NAME=dblens
+      - USER_NAME=kno
       - PUBLIC_KEY_PORT=2222
       - SUDO_ACCESS=true
     ports:
@@ -38,7 +38,7 @@ services:
   # PostgreSQL - Accessible ONLY via SSH tunnel through ssh-bastion
   postgres:
     image: postgres:17-alpine
-    container_name: dblens-postgres-ssh
+    container_name: kno-postgres-ssh
     hostname: postgres
     environment:
       - POSTGRES_DB=testdb

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the comprehensive unit test suite for the DBLens backend (Rust). As of Phase 5.1 completion, the project has **120 passing unit tests** covering all major backend components.
+This document describes the comprehensive unit test suite for the Kno backend (Rust). As of Phase 5.1 completion, the project has **120 passing unit tests** covering all major backend components.
 
 ## Test Organization
 

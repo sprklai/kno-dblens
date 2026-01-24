@@ -4,7 +4,7 @@
 
 ## Overview
 
-Phase 3.7 implements centralized state management for the DBLens application using Zustand. Three main stores manage workspace, schema, and explanation state across the application, providing a clean separation of concerns and efficient state updates.
+Phase 3.7 implements centralized state management for the Kno application using Zustand. Three main stores manage workspace, schema, and explanation state across the application, providing a clean separation of concerns and efficient state updates.
 
 ## Stores Implemented
 

@@ -1,6 +1,6 @@
 # SSH Tunnel Support
 
-DBLens supports SSH tunneling for secure connections to remote PostgreSQL and MySQL databases. This feature enables you to connect to databases behind firewalls or on remote servers through an encrypted SSH tunnel.
+Kno supports SSH tunneling for secure connections to remote PostgreSQL and MySQL databases. This feature enables you to connect to databases behind firewalls or on remote servers through an encrypted SSH tunnel.
 
 ## Features
 
@@ -19,7 +19,7 @@ Your Application → SSH Server → Database Server
                   (Tunnel)       (Port 3306/5432)
 ```
 
-1. DBLens establishes an SSH connection to the specified SSH server
+1. Kno establishes an SSH connection to the specified SSH server
 2. A local port is opened on your machine (automatically assigned)
 3. The SSH server forwards connections from the local port to the remote database
 4. Your database connection goes through the encrypted SSH tunnel
@@ -100,7 +100,7 @@ Uses an SSH private key file. The key path is the path to the private key file o
 }
 ```
 
-**Note**: On Unix systems, private key files should have permissions `0600` (read/write for owner only). DBLens will warn if permissions are overly permissive.
+**Note**: On Unix systems, private key files should have permissions `0600` (read/write for owner only). Kno will warn if permissions are overly permissive.
 
 ## Security Features
 
@@ -147,7 +147,7 @@ Uses an SSH private key file. The key path is the path to the private key file o
 
 If you see an error about a port being in use:
 
-- DBLens automatically assigns available ports
+- Kno automatically assigns available ports
 - If you specified a custom local port, try leaving it blank for auto-assignment
 - Check if another application is using the port
 
@@ -158,7 +158,7 @@ If you see an error about a port being in use:
    chmod 0600 ~/.ssh/id_rsa
    ```
 2. **Encrypted Keys**: If your key is encrypted, provide the passphrase
-3. **Key Format**: DBLens supports standard OpenSSH private key formats
+3. **Key Format**: Kno supports standard OpenSSH private key formats
 
 ## Examples
 
@@ -213,7 +213,7 @@ const config = {
 
 ### SSH Library
 
-DBLens uses the `ssh2` crate (libssh2 bindings) for SSH functionality:
+Kno uses the `ssh2` crate (libssh2 bindings) for SSH functionality:
 
 - Battle-tested C library with years of security audits
 - Synchronous API for easier integration

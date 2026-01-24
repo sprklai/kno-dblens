@@ -1,15 +1,15 @@
 services:
   sqlite-test:
     image: alpine:latest
-    container_name: dblens-sqlite-test
+    container_name: kno-sqlite-test
     volumes:
       - ./test-data:/data
       - ./init.sh:/init.sh:ro
     command: sh /init.sh
     working_dir: /data
     networks:
-      - dblens-test
+      - kno-test
 
 networks:
-  dblens-test:
+  kno-test:
     driver: bridge

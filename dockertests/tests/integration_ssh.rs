@@ -20,7 +20,7 @@ mod integration_tests {
 
     const SSH_HOST: &str = "localhost";
     const SSH_PORT: u16 = 2222;
-    const SSH_USER: &str = "dblens";
+    const SSH_USER: &str = "kno";
     const SSH_PASSWORD: &str = "password";
 
     const POSTGRES_HOST: &str = "postgres";

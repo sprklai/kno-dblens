@@ -1,6 +1,6 @@
-# DBLens Docker Test Environments
+# Kno Docker Test Environments
 
-This directory contains Docker Compose configurations for testing DBLens with various databases.
+This directory contains Docker Compose configurations for testing Kno with various databases.
 
 ## Quick Start
 
@@ -30,7 +30,7 @@ This directory contains Docker Compose configurations for testing DBLens with va
 | ------------ | ---------------------- |
 | SSH Host     | localhost              |
 | SSH Port     | 2222                   |
-| SSH User     | dblens                 |
+| SSH User     | kno                 |
 | SSH Password | password               |
 | SSH Key Path | `ssh-keys/id_rsa_test` |
 
@@ -52,7 +52,7 @@ This directory contains Docker Compose configurations for testing DBLens with va
 ```
 ┌─────────────────┐     SSH (2222)     ┌──────────────────┐
 │   Your Host     │ ──────────────────> │  SSH Bastion    │
-│  (localhost)    │                     │  (dblens@...)   │
+│  (localhost)    │                     │  (kno@...)   │
 └─────────────────┘                     └────────┬─────────┘
                                                 │
                                                 │ Internal Network
@@ -64,14 +64,14 @@ This directory contains Docker Compose configurations for testing DBLens with va
                                         └──────────────────┘
 ```
 
-#### DBLens Connection Settings
+#### Kno Connection Settings
 
 **SSH Settings:**
 | Field | Value |
 | ----------- | ---------- |
 | SSH Host | localhost |
 | SSH Port | 2222 |
-| SSH Username| dblens |
+| SSH Username| kno |
 | SSH Password| password |
 
 **Database Settings:**
@@ -90,11 +90,11 @@ This directory contains Docker Compose configurations for testing DBLens with va
 docker-compose -f docker-compose-ssh.yml up -d
 
 # Test SSH connection
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 # Password: password
 
 # Create SSH tunnel (manual)
-ssh -f -N -L 5434:postgres:5432 -p 2222 dblens@localhost
+ssh -f -N -L 5434:postgres:5432 -p 2222 kno@localhost
 
 # Connect to PostgreSQL through the tunnel
 psql -h localhost -p 5434 -U testuser -d testdb
@@ -109,14 +109,14 @@ docker-compose -f docker-compose-ssh.yml down
 
 ### MySQL SSH Setup
 
-#### DBLens Connection Settings
+#### Kno Connection Settings
 
 **SSH Settings:**
 | Field | Value |
 | ----------- | ---------- |
 | SSH Host | localhost |
 | SSH Port | 2222 |
-| SSH Username| dblens |
+| SSH Username| kno |
 | SSH Password| password |
 
 **Database Settings:**
@@ -135,10 +135,10 @@ docker-compose -f docker-compose-ssh.yml down
 docker-compose -f docker-compose-ssh.yml up -d
 
 # Test SSH connection
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 
 # Create SSH tunnel (manual)
-ssh -f -N -L 3309:mysql:3306 -p 2222 dblens@localhost
+ssh -f -N -L 3309:mysql:3306 -p 2222 kno@localhost
 
 # Connect to MySQL through the tunnel
 mysql -h localhost -P 3309 -u testuser -p testdb
@@ -171,20 +171,20 @@ ls -la sqlite/test-data/test_introspection.db
 ### Password Authentication
 
 ```bash
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 # Password: password
 ```
 
 ### Private Key Authentication (No Passphrase)
 
 ```bash
-ssh -p 2222 -i ssh-keys/id_rsa_test dblens@localhost
+ssh -p 2222 -i ssh-keys/id_rsa_test kno@localhost
 ```
 
 ### Private Key Authentication (With Passphrase)
 
 ```bash
-ssh -p 2222 -i ssh-keys/testpassphrase dblens@localhost
+ssh -p 2222 -i ssh-keys/testpassphrase kno@localhost
 # Passphrase: testpassphrase
 ```
 
@@ -203,7 +203,7 @@ ssh -p 2222 -i ssh-keys/testpassphrase dblens@localhost
 
 Complete environment for testing SSH tunnel functionality with:
 
-- **SSH Bastion Host** (`ssh-bastion`): Port 2222, user `dblens`, password `password`
+- **SSH Bastion Host** (`ssh-bastion`): Port 2222, user `kno`, password `password`
 - **PostgreSQL**: Port 5434 (exposed), `testdb`/`testuser`/`testpass`
 - **MySQL**: Port 3308 (exposed), `testdb`/`testuser`/`testpass`
 
@@ -278,7 +278,7 @@ Database file: `sqlite/test-data/test_introspection.db`
 docker-compose -f docker-compose-ssh.yml up -d
 
 # Run SSH integration tests
-cargo test -p dblens-integration-tests integration_ssh -- --ignored
+cargo test -p kno-integration-tests integration_ssh -- --ignored
 
 # Cleanup
 docker-compose -f docker-compose-ssh.yml down
@@ -291,7 +291,7 @@ docker-compose -f docker-compose-ssh.yml down
 ./compose.sh postgres up
 
 # Run tests
-cargo test -p dblens-integration-tests integration_postgresql
+cargo test -p kno-integration-tests integration_postgresql
 
 # Cleanup
 ./compose.sh postgres down
@@ -314,21 +314,21 @@ ports:
 
 ```bash
 # Check SSH container logs
-docker logs dblens-ssh-bastion
+docker logs kno-ssh-bastion
 
 # Verify SSH is listening
-docker exec dblens-ssh-bastion netstat -tuln | grep 2222
+docker exec kno-ssh-bastion netstat -tuln | grep 2222
 ```
 
 ### Database Connection Fails
 
 ```bash
 # Check database logs
-docker logs dblens-postgres
-docker logs dblens-mysql
+docker logs kno-postgres
+docker logs kno-mysql
 
 # Test from SSH bastion
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 # Then: psql -h postgres -U testuser -d testdb
 ```
 

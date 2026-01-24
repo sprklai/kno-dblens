@@ -1,7 +1,7 @@
 # Database Comprehension Tool Implementation Plan
 
 > [!NOTE]
-> **Application Name**: TBD - "DBLens" was used as a placeholder. Final name to be decided.
+> **Application Name**: TBD - "Kno" was used as a placeholder. Final name to be decided.
 
 ## Executive Summary
 

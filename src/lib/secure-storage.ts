@@ -38,7 +38,7 @@ async function initStronghold(): Promise<{
       );
 
       const vaultPath = `${appData}/secrets.hold`;
-      const vaultPassword = "dblens-secure-vault";
+      const vaultPassword = "kno-secure-vault";
 
       console.log("[SecureStorage] Initializing Stronghold at:", vaultPath);
 
@@ -48,7 +48,7 @@ async function initStronghold(): Promise<{
         `[SecureStorage] Stronghold.load() took ${(performance.now() - loadStart).toFixed(2)}ms`
       );
 
-      const clientName = "dblens-secrets";
+      const clientName = "kno-secrets";
       try {
         const loadClientStart = performance.now();
         clientInstance = await strongholdInstance.loadClient(clientName);

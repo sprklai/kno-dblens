@@ -4,7 +4,7 @@
 
 ## Overview
 
-This document explains how the chat functionality works in DBLens, including which LLM library is used, how the chat flow operates, inputs/outputs, and temperature control.
+This document explains how the chat functionality works in Kno, including which LLM library is used, how the chat flow operates, inputs/outputs, and temperature control.
 
 ---
 
@@ -220,7 +220,7 @@ Temperature controls the randomness/creativity of LLM responses:
 - **Medium (0.4 - 0.7)**: Balanced creativity and coherence
 - **High (0.8 - 2.0)**: More random, creative, varied
 
-### Temperature Values in DBLens
+### Temperature Values in Kno
 
 | Use Case             | Model                   | Temperature | Max Tokens | Rationale                                        |
 | -------------------- | ----------------------- | ----------- | ---------- | ------------------------------------------------ |

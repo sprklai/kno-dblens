@@ -4,7 +4,7 @@
 
 ## Overview
 
-Implemented TanStack Router-based routing system for the DBLens application, providing navigation between different views and workspace-specific pages.
+Implemented TanStack Router-based routing system for the Kno application, providing navigation between different views and workspace-specific pages.
 
 ## Routes Implemented
 

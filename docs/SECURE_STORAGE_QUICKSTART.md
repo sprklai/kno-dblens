@@ -145,8 +145,8 @@ async function getLLMApiKey(provider: string): Promise<string | null> {
 
 The encrypted vault is stored at:
 
-- **Linux**: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
-- **macOS**: `~/Library/Application Support/dev.zapstudio.local-ts/secrets.hold`
-- **Windows**: `%APPDATA%\dev.zapstudio.local-ts\secrets.hold`
+- **Linux**: `~/.local/share/com.sprklai.kno/secrets.hold`
+- **macOS**: `~/Library/Application Support/com.sprklai.kno/secrets.hold`
+- **Windows**: `%APPDATA%\com.sprklai.kno\secrets.hold`
 
 For full documentation, see [SECURE_STORAGE.md](./SECURE_STORAGE.md)

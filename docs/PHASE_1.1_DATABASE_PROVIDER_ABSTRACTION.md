@@ -2,7 +2,7 @@
 
 ## Overview
 
-Successfully implemented the database provider abstraction layer for the Database Comprehension Tool (DBLens). This provides a unified interface for connecting to and introspecting different database types, with full SQLite support as the MVP implementation.
+Successfully implemented the database provider abstraction layer for the Database Comprehension Tool (Kno). This provides a unified interface for connecting to and introspecting different database types, with full SQLite support as the MVP implementation.
 
 ## Architecture
 

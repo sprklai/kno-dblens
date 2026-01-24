@@ -1,1 +1,1 @@
-export const APP_TITLE = "Local.ts";
+export const APP_TITLE = "Kno";

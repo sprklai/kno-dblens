@@ -1,6 +1,6 @@
 # PostgreSQL Support
 
-DBLens now supports PostgreSQL databases in addition to SQLite.
+Kno now supports PostgreSQL databases in addition to SQLite.
 
 ## Features
 

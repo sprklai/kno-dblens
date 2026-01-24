@@ -1,6 +1,6 @@
-//! Integration tests for DBLens
+//! Integration tests for Kno
 //!
-//! Run with: cargo run -p dblens-integration-tests
+//! Run with: cargo run -p kno-integration-tests
 
 mod integration_sqlite;
 mod integration_postgresql;
@@ -8,7 +8,7 @@ mod integration_ssh;
 mod integration_workspace;
 
 fn main() {
-    println!("Running DBLens integration tests...");
+    println!("Running Kno integration tests...");
     println!();
     println!("Available test suites:");
     println!("  - SQLite integration tests");

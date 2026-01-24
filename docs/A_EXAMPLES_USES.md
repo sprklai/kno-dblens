@@ -1,6 +1,6 @@
-# DBLens: 15 Example Use Cases & Demo Scenarios
+# Kno: 15 Example Use Cases & Demo Scenarios
 
-This document outlines 15 distinct ways **DBLens** can be used, ranging from daily developer utilities to high-level architectural overview. Each example includes a "Demo Flow" to help showcase the application's capabilities in a presentation or walkthrough.
+This document outlines 15 distinct ways **Kno** can be used, ranging from daily developer utilities to high-level architectural overview. Each example includes a "Demo Flow" to help showcase the application's capabilities in a presentation or walkthrough.
 
 ---
 
@@ -12,7 +12,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Connect to `legacy.db`.
 2. Click **"Generate System Overview"**.
-3. Watch as DBLens produces a Markdown document explaining that `tbl_01` is actually "Customer Orders" based on its columns and context.
+3. Watch as Kno produces a Markdown document explaining that `tbl_01` is actually "Customer Orders" based on its columns and context.
 
 ## 2. The "Non-Technical" SQL Translator
 
@@ -22,7 +22,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Paste a rigid, complex SQL query into the Query Editor.
 2. Click **"Explain"**.
-3. DBLens outputs a paragraph: "This query fetches the top 5 users by spend in the last 30 days, excluding those who returned items."
+3. Kno outputs a paragraph: "This query fetches the top 5 users by spend in the last 30 days, excluding those who returned items."
 
 ## 3. Schema Drift Detection (The "Fingerprint" Check)
 
@@ -32,7 +32,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Select "Local Workspace" -> View **Schema Fingerprint** (hash).
 2. Select "Prod Copy Workspace" -> View **Schema Fingerprint**.
-3. DBLens highlights the mismatch: "Constraint `fk_user_id` is missing in Target."
+3. Kno highlights the mismatch: "Constraint `fk_user_id` is missing in Target."
 
 ## 4. The "Relationship Detective"
 
@@ -41,7 +41,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 **Demo Flow:**
 
 1. Navigate to the **"Relationships"** tab.
-2. DBLens alerts: "Inferred Relationship: `orders.c_id` likely references `customers.id` (Confidence: 95%)."
+2. Kno alerts: "Inferred Relationship: `orders.c_id` likely references `customers.id` (Confidence: 95%)."
 3. User clicks "Confirm" to add this edge to the internal Knowledge Graph without altering the physical schema.
 
 ## 5. Instant Documentation for Code Reviews
@@ -51,7 +51,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 **Demo Flow:**
 
 1. Run the migration locally.
-2. Ask DBLens: "Summarize the changes in the latest schema version."
+2. Ask Kno: "Summarize the changes in the latest schema version."
 3. Copy-paste the AI-generated summary into the GitHub PR description.
 
 ## 6. Safe Production Querying
@@ -62,11 +62,11 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Switch to "Production" Workspace (flagged Red).
 2. Type `DELETE FROM users WHERE id = 1;`.
-3. DBLens blocks execution _before_ sending it to the driver: "Operation Prohibited: Write commands are disabled in this workspace."
+3. Kno blocks execution _before_ sending it to the driver: "Operation Prohibited: Write commands are disabled in this workspace."
 
 ## 7. The New Hire "Knowledge Download"
 
-**Scenario:** A new developer joins the team. Instead of scheduling a 2-hour call to explain the data model, you send them a DBLens Workspace file.
+**Scenario:** A new developer joins the team. Instead of scheduling a 2-hour call to explain the data model, you send them a Kno Workspace file.
 **Use Case:** Sharing pre-computed **Knowledge Cache** and annotations.
 **Demo Flow:**
 
@@ -82,7 +82,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Open the **Schema Explorer**.
 2. Search/Ask: "Show tables containing PII."
-3. DBLens highlights `users.email`, `orders.contact_info`, and the obscure `audit_log.payload` (detected via pattern matching).
+3. Kno highlights `users.email`, `orders.contact_info`, and the obscure `audit_log.payload` (detected via pattern matching).
 
 ## 9. API Endpoint Prototyping
 
@@ -91,7 +91,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 **Demo Flow:**
 
 1. Select the `users` table and related `profiles` table.
-2. Ask DBLens: "Draft a JSON response structure for a generic User Profile endpoint using these columns."
+2. Ask Kno: "Draft a JSON response structure for a generic User Profile endpoint using these columns."
 3. Receive a JSON template populated with dummy data based on the actual column types.
 
 ## 10. Debugging "Why is this NULL?"
@@ -101,7 +101,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 **Demo Flow:**
 
 1. Query the problematic row.
-2. Ask DBLens: "Why might `shipping_address_id` be null here?"
+2. Ask Kno: "Why might `shipping_address_id` be null here?"
 3. AI analyzes the schema/constraints and suggests: "This column is nullable, and no foreign key requires it. However, the `orders` table usually expects it to be filled for 'shipped' status items."
 
 ## 11. Migration Script "Sanity Check"
@@ -112,7 +112,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Paste the migration SQL into the editor.
 2. Click **"Analyze Migration"**.
-3. DBLens reports: "This script creates 1 table, alters column `status`, and—warning—drops the `archive` table which contains data."
+3. Kno reports: "This script creates 1 table, alters column `status`, and—warning—drops the `archive` table which contains data."
 
 ## 12. "Natural Language" Query Construction
 
@@ -121,7 +121,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 **Demo Flow:**
 
 1. Type: "Show me total sales per region for code 'US' in Nov 2024."
-2. DBLens generates the SQL: `SELECT region, SUM(amount) FROM sales WHERE country = 'US' AND date BETWEEN ...`
+2. Kno generates the SQL: `SELECT region, SUM(amount) FROM sales WHERE country = 'US' AND date BETWEEN ...`
 3. User edits and runs.
 
 ## 13. Workspace Context Switching
@@ -142,7 +142,7 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 1. Open Settings -> LLM Provider.
 2. Show that the API Key field is empty/masked.
 3. Open Terminal/Keychain Access app (OS level).
-4. Show `dblens.service` entry. "We never store keys in plain text config files; they are encrypted by the OS."
+4. Show `kno.service` entry. "We never store keys in plain text config files; they are encrypted by the OS."
 
 ## 15. The "Readme" Generator for Open Source
 
@@ -152,4 +152,4 @@ This document outlines 15 distinct ways **DBLens** can be used, ranging from dai
 
 1. Connect to the demo dataset.
 2. Run **"Export Documentation to Markdown"**.
-3. DBLens creates a `DB_DOCS.md` file with an Entity-Relationship Diagram (Mermaid.js syntax), table lists, and column descriptions ready to commit.
+3. Kno creates a `DB_DOCS.md` file with an Entity-Relationship Diagram (Mermaid.js syntax), table lists, and column descriptions ready to commit.

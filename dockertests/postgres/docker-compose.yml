@@ -1,7 +1,7 @@
 services:
   postgres-test:
     image: postgres:17-alpine
-    container_name: dblens-postgres-test
+    container_name: kno-postgres-test
     environment:
       POSTGRES_DB: test_introspection
       POSTGRES_USER: testuser
@@ -18,12 +18,12 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - dblens-test
+      - kno-test
 
 volumes:
   postgres-test-data:
     driver: local
 
 networks:
-  dblens-test:
+  kno-test:
     driver: bridge

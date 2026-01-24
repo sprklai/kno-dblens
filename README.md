@@ -1,7 +1,7 @@
-# Database Comprehension Tool (DBLens)
+# Database Comprehension Tool (Kno)
 
 > [!NOTE]
-> **Application Name**: TBD - "DBLens" is used as a placeholder. Final name to be decided.
+> **Application Name**: TBD - "Kno" is used as a placeholder. Final name to be decided.
 
 A local-first desktop application that helps users understand, explain, and onboard onto databases quickly using AI. Built on Tauri 2, it provides a database comprehension and onboarding layer focused on **describing and explaining what exists**, not prescribing how data should be modeled.
 
@@ -362,8 +362,8 @@ Supabase integration will add specialized support for Supabase-hosted PostgreSQL
 
 ```bash
 # Clone the repository
-git clone https://github.com/zap-studio/local.ts.git dblens
-cd dblens
+git clone https://github.com/zap-studio/Kno.git kno
+cd kno
 
 # Install dependencies
 pnpm install

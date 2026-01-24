@@ -568,11 +568,11 @@ createSupabaseWorkspace: (params: {
 services:
   ssh-bastion:
     image: linuxserver/openssh-server:latest
-    container_name: dblens-ssh-bastion
+    container_name: kno-ssh-bastion
 
   postgres-supabase:
     image: postgres:15-alpine
-    container_name: dblens-postgres-supabase
+    container_name: kno-postgres-supabase
     # Configured with Supabase-like schemas
 ```
 

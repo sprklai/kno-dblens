@@ -32,7 +32,7 @@ The Stronghold plugin is initialized in the Tauri builder with Argon2 password h
             version: Version::Version13,
             ..Default::default()
         };
-        let salt = b"dblens-salt";
+        let salt = b"kno-salt";
         let key = hash_raw(password.as_ref(), salt, &config)
             .expect("failed to hash password");
         key.to_vec()
@@ -325,9 +325,9 @@ export function ApiKeyManager() {
 
 The Stronghold vault (`secrets.hold`) is stored in the app's data directory:
 
-- **Linux**: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
-- **macOS**: `~/Library/Application Support/dev.zapstudio.local-ts/secrets.hold`
-- **Windows**: `C:\Users\<username>\AppData\Roaming\dev.zapstudio.local-ts\secrets.hold`
+- **Linux**: `~/.local/share/com.sprklai.kno/secrets.hold`
+- **macOS**: `~/Library/Application Support/com.sprklai.kno/secrets.hold`
+- **Windows**: `C:\Users\<username>\AppData\Roaming\com.sprklai.kno\secrets.hold`
 
 ### Common Errors
 

@@ -94,7 +94,7 @@ function RootLayout() {
           data-tauri-drag-region
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
-          <div className="text-sm font-medium">DBLens</div>
+          <div className="text-sm font-medium">Kno</div>
           <div className="flex items-center gap-2">
             <WorkspaceHeader />
             <Button

@@ -5,7 +5,7 @@
 
 ## Summary
 
-Successfully implemented workspace management and knowledge store features for the DBLens application. Both phases are complete with full test coverage and documentation.
+Successfully implemented workspace management and knowledge store features for the Kno application. Both phases are complete with full test coverage and documentation.
 
 ## What Was Implemented
 

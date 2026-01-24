@@ -4,7 +4,7 @@
 
 ## Overview
 
-Phase 3.6 implements comprehensive settings management for the DBLens application, including AI provider configuration, privacy controls, and cache management. The settings interface is built using a tabbed dialog with three main sections.
+Phase 3.6 implements comprehensive settings management for the Kno application, including AI provider configuration, privacy controls, and cache management. The settings interface is built using a tabbed dialog with three main sections.
 
 ## Components Created
 

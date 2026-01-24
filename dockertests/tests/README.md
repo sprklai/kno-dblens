@@ -1,4 +1,4 @@
-# DBLens Integration Tests
+# Kno Integration Tests
 
 Rust integration tests for database providers and workspace management.
 
@@ -44,10 +44,10 @@ cd dockertests
 cargo test --workspace --tests
 
 # Run specific test suites
-cargo test -p dblens-integration-tests integration_sqlite
-cargo test -p dblens-integration-tests integration_postgresql
-cargo test -p dblens-integration-tests integration_ssh -- --ignored
-cargo test -p dblens-integration-tests integration_workspace
+cargo test -p kno-integration-tests integration_sqlite
+cargo test -p kno-integration-tests integration_postgresql
+cargo test -p kno-integration-tests integration_ssh -- --ignored
+cargo test -p kno-integration-tests integration_workspace
 ```
 
 ### 3. Stop Test Databases
@@ -78,7 +78,7 @@ For detailed information about test databases and connection parameters, see [th
 | ------------------ | -------- | ------------- | ------------- | -------- | -------- | -------- |
 | PostgreSQL via SSH | 2222     | postgres      | 5432          | testdb   | testuser | testpass |
 | MySQL via SSH      | 2222     | mysql         | 3306          | testdb   | testuser | testpass |
-| SSH User           | -        | -             | -             | -        | dblens   | password |
+| SSH User           | -        | -             | -             | -        | kno   | password |
 
 ## Environment Variables
 
@@ -170,7 +170,7 @@ lsof -i :5433  # PostgreSQL
 lsof -i :3307  # MySQL
 
 # Check containers are running
-docker ps | grep dblens
+docker ps | grep kno
 ```
 
 ### Tests failing after schema changes

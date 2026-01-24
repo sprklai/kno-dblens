@@ -2,7 +2,7 @@
 
 ## Overview
 
-Add SSH tunnel support to DBLens for secure remote database connections. This feature enables users to connect to databases behind firewalls or on remote servers by establishing an encrypted SSH tunnel.
+Add SSH tunnel support to Kno for secure remote database connections. This feature enables users to connect to databases behind firewalls or on remote servers by establishing an encrypted SSH tunnel.
 
 ## Scope
 
@@ -232,8 +232,8 @@ The MySQL provider will follow the identical pattern when implemented.
 
 ### Credential Storage
 
-- SSH passwords: `keyring` storage at `dblens:ssh:{workspace_id}`
-- SSH passphrases: `keyring` storage at `dblens:ssh-passphrase:{workspace_id}`
+- SSH passwords: `keyring` storage at `kno:ssh:{workspace_id}`
+- SSH passphrases: `keyring` storage at `kno:ssh-passphrase:{workspace_id}`
 - Private key paths: Stored in connection config (path only, not contents)
 - In-memory: Use `zeroize` to clear sensitive data after use
 
@@ -804,7 +804,7 @@ After implementation, verify:
 
 - ✅ SSH passwords and passphrases can be stored in OS keyring
 - ✅ Uses same secure pattern as database passwords
-- ✅ Service identifiers: `com.dblens.credentials.ssh-password` and `com.dblens.credentials.ssh-passphrase`
+- ✅ Service identifiers: `com.kno.credentials.ssh-password` and `com.kno.credentials.ssh-passphrase`
 
 **Remaining Implementation:**
 
@@ -1662,10 +1662,10 @@ services:
   # SSH Bastion Host for Supabase simulation
   ssh-bastion:
     image: linuxserver/openssh-server:latest
-    container_name: dblens-ssh-bastion
+    container_name: kno-ssh-bastion
     environment:
       - PASSWORD=password
-      - USER_NAME=dblens
+      - USER_NAME=kno
     ports:
       - "2222:2222"
     volumes:
@@ -1674,7 +1674,7 @@ services:
   # PostgreSQL configured like Supabase
   postgres-supabase:
     image: postgres:15-alpine
-    container_name: dblens-postgres-supabase
+    container_name: kno-postgres-supabase
     environment:
       - POSTGRES_DB=postgres
       - POSTGRES_USER=postgres

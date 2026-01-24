@@ -7,7 +7,7 @@ This guide explains how to test PostgreSQL connections via SSH tunnel using Dock
 ```
 ┌─────────────────┐     SSH (2222)     ┌──────────────────┐
 │   Your Host     │ ──────────────────> │  SSH Bastion    │
-│  (localhost)    │                     │  (dblens@...)   │
+│  (localhost)    │                     │  (kno@...)   │
 └─────────────────┘                     └────────┬─────────┘
                                                  │
                                                  │ Internal Network
@@ -42,14 +42,14 @@ docker-compose -f docker-compose-ssh.yml logs -f
 
 ```bash
 # Password authentication
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 # Password: password
 
 # Private key authentication (no passphrase)
-ssh -p 2222 -i ../ssh-keys/id_rsa_test dblens@localhost
+ssh -p 2222 -i ../ssh-keys/id_rsa_test kno@localhost
 
 # Private key authentication (with passphrase)
-ssh -p 2222 -i ../ssh-keys/testpassphrase dblens@localhost
+ssh -p 2222 -i ../ssh-keys/testpassphrase kno@localhost
 # Passphrase: testpassphrase
 ```
 
@@ -59,7 +59,7 @@ ssh -p 2222 -i ../ssh-keys/testpassphrase dblens@localhost
 
 ```bash
 # Create SSH tunnel (backgrounded)
-ssh -f -N -L 5433:postgres:5432 -p 2222 dblens@localhost
+ssh -f -N -L 5433:postgres:5432 -p 2222 kno@localhost
 
 # Connect to PostgreSQL through the tunnel
 psql -h localhost -p 5433 -U testuser -d testdb
@@ -73,7 +73,7 @@ pkill -f "5433:postgres:5432"
 
 ```bash
 # SSH into bastion
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 
 # From within SSH, connect to PostgreSQL
 psql -h postgres -U testuser -d testdb
@@ -88,9 +88,9 @@ docker-compose -f docker-compose-ssh.yml down
 docker-compose -f docker-compose-ssh.yml down -v
 ```
 
-## DBLens Connection Settings
+## Kno Connection Settings
 
-When configuring DBLens to connect via SSH tunnel:
+When configuring Kno to connect via SSH tunnel:
 
 ### SSH Settings
 
@@ -98,7 +98,7 @@ When configuring DBLens to connect via SSH tunnel:
 | --------------- | ------------------------- |
 | SSH Host        | `localhost`               |
 | SSH Port        | `2222`                    |
-| SSH Username    | `dblens`                  |
+| SSH Username    | `kno`                  |
 | SSH Password    | `password`                |
 | SSH Private Key | `../ssh-keys/id_rsa_test` |
 
@@ -145,14 +145,14 @@ psql -h localhost -p 5433 -U testuser -d testdb
 
 ```bash
 # Create tunnel with key
-ssh -f -N -i ../ssh-keys/id_rsa_test -L 5433:postgres:5432 -p 2222 dblens@localhost
+ssh -f -N -i ../ssh-keys/id_rsa_test -L 5433:postgres:5432 -p 2222 kno@localhost
 ```
 
 ### Private Key (With Passphrase)
 
 ```bash
 # Create tunnel with encrypted key
-ssh -f -N -i ../ssh-keys/testpassphrase -L 5433:postgres:5432 -p 2222 dblens@localhost
+ssh -f -N -i ../ssh-keys/testpassphrase -L 5433:postgres:5432 -p 2222 kno@localhost
 # Enter passphrase: testpassphrase
 ```
 
@@ -162,21 +162,21 @@ ssh -f -N -i ../ssh-keys/testpassphrase -L 5433:postgres:5432 -p 2222 dblens@loc
 
 ```bash
 # Check SSH container logs
-docker logs dblens-postgres-ssh-bastion
+docker logs kno-postgres-ssh-bastion
 
 # Verify SSH is listening
-docker exec dblens-postgres-ssh-bastion netstat -tuln | grep 2222
+docker exec kno-postgres-ssh-bastion netstat -tuln | grep 2222
 ```
 
 ### Database Connection Fails
 
 ```bash
 # From SSH bastion, test PostgreSQL connection
-ssh -p 2222 dblens@localhost
+ssh -p 2222 kno@localhost
 # Then: psql -h postgres -U testuser -d testdb
 
 # Check PostgreSQL logs
-docker logs dblens-postgres-ssh
+docker logs kno-postgres-ssh
 ```
 
 ### Port Already in Use
@@ -192,7 +192,7 @@ ports:
 
 ```bash
 # Verbose SSH to see what's happening
-ssh -vvv -N -L 5433:postgres:5432 -p 2222 dblens@localhost
+ssh -vvv -N -L 5433:postgres:5432 -p 2222 kno@localhost
 
 # Check if something is already using port 5433
 lsof -i :5433
@@ -218,7 +218,7 @@ sleep 10
 
 # 3. Create SSH tunnel
 echo "Creating SSH tunnel..."
-ssh -f -N -L 5433:postgres:5432 -p 2222 dblens@localhost
+ssh -f -N -L 5433:postgres:5432 -p 2222 kno@localhost
 
 # 4. Test connection
 echo "Testing database connection..."

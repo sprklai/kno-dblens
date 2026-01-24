@@ -22,8 +22,8 @@ Terminal logs show Rust backend only. JavaScript logs (including `[SecureStorage
 The encryption changed, so old vaults won't work. Run:
 
 ```bash
-rm -rf ~/.local/share/dev.zapstudio.local-ts/secrets.hold
-rm -rf ~/.local/share/dev.zapstudio.local-ts/salt.txt
+rm -rf ~/.local/share/com.sprklai.kno/secrets.hold
+rm -rf ~/.local/share/com.sprklai.kno/salt.txt
 ```
 
 ### Step 2: Start App and Watch Logs
@@ -36,7 +36,7 @@ pnpm tauri dev
 
 ```
 [SecureStorage] Starting eager initialization...
-[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/dev.zapstudio.local-ts/secrets.hold
+[SecureStorage] Initializing Stronghold at: /home/rakesh/.local/share/com.sprklai.kno/secrets.hold
 [SecureStorage] Stronghold loaded successfully
 [SecureStorage] Client created successfully
 [SecureStorage] New client saved to vault
@@ -131,7 +131,7 @@ The API key should show in the input field.
 ### If you see "Client created successfully" on EVERY restart:
 
 - The vault isn't persisting
-- Check file permissions: `ls -la ~/.local/share/dev.zapstudio.local-ts/`
+- Check file permissions: `ls -la ~/.local/share/com.sprklai.kno/`
 - Verify salt.txt and secrets.hold exist and are writable
 
 ### If you see "Key not found" on restart:
@@ -149,7 +149,7 @@ The API key should show in the input field.
 ### Verify vault contents:
 
 ```bash
-ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
+ls -lh ~/.local/share/com.sprklai.kno/secrets.hold
 # Should show file size > 0 bytes
 ```
 

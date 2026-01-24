@@ -2991,6 +2991,50 @@ dependencies = [
 ]
 
 [[package]]
+name = "kno"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "chrono",
+ "deadpool-postgres",
+ "diesel",
+ "diesel_migrations",
+ "dirs 5.0.1",
+ "eventsource-stream",
+ "futures",
+ "hex",
+ "keyring",
+ "libsqlite3-sys",
+ "log",
+ "lru",
+ "mysql_async",
+ "native-tls",
+ "postgres-native-tls",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlparser",
+ "ssh2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-log",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-stronghold",
+ "tauri-plugin-window-state",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-postgres",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
 name = "kuchikiki"
 version = "0.8.8-speedreader"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3170,50 +3214,6 @@ name = "litemap"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6373607a59f0be73a39b6fe456b8192fcc3585f602af20751600e974dd455e77"
-
-[[package]]
-name = "local-ts"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "bytes",
- "chrono",
- "deadpool-postgres",
- "diesel",
- "diesel_migrations",
- "dirs 5.0.1",
- "eventsource-stream",
- "futures",
- "hex",
- "keyring",
- "libsqlite3-sys",
- "log",
- "lru",
- "mysql_async",
- "native-tls",
- "postgres-native-tls",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "sqlparser",
- "ssh2",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-log",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-stronghold",
- "tauri-plugin-window-state",
- "tempfile",
- "thiserror 2.0.18",
- "tokio",
- "tokio-postgres",
- "uuid",
- "zeroize",
-]
 
 [[package]]
 name = "lock_api"

@@ -9,7 +9,7 @@ import { invoke } from "@tauri-apps/api/core";
  * Access time: <10ms (vs 40 seconds with Stronghold)
  */
 
-const SERVICE_NAME = "dev.zapstudio.local-ts";
+const SERVICE_NAME = "com.sprklai.kno";
 
 export class KeychainStorage {
   /**

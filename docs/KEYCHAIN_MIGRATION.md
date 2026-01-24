@@ -66,7 +66,7 @@ pub fn keychain_get(service: String, key: String) -> Result<String, KeychainErro
 export class KeychainStorage {
   static async setApiKey(provider: string, apiKey: string): Promise<void> {
     await invoke("keychain_set", {
-      service: "dev.zapstudio.local-ts",
+      service: "com.sprklai.kno",
       key: `api_key:${provider}`,
       value: apiKey,
     });
@@ -74,7 +74,7 @@ export class KeychainStorage {
 
   static async getApiKey(provider: string): Promise<string> {
     return await invoke("keychain_get", {
-      service: "dev.zapstudio.local-ts",
+      service: "com.sprklai.kno",
       key: `api_key:${provider}`,
     });
   }
@@ -110,15 +110,15 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 If you have existing API keys in Stronghold:
 
 1. Open Settings → Enter API key again
-2. Old Stronghold vault can be deleted: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
+2. Old Stronghold vault can be deleted: `~/.local/share/com.sprklai.kno/secrets.hold`
 
 ### New Data (Keychain)
 
 API keys now stored in:
 
-- **macOS**: Keychain Access app → "dev.zapstudio.local-ts"
-- **Linux**: `secret-tool search service dev.zapstudio.local-ts`
-- **Windows**: Credential Manager → "dev.zapstudio.local-ts"
+- **macOS**: Keychain Access app → "com.sprklai.kno"
+- **Linux**: `secret-tool search service com.sprklai.kno`
+- **Windows**: Credential Manager → "com.sprklai.kno"
 
 ## Performance Comparison
 
@@ -179,7 +179,7 @@ These files are no longer needed:
 
 ```bash
 # Clean slate
-rm -rf ~/.local/share/dev.zapstudio.local-ts
+rm -rf ~/.local/share/com.sprklai.kno
 
 # Start app
 pnpm tauri dev

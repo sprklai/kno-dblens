@@ -2,7 +2,7 @@
 
 ## Overview
 
-PostgreSQL database support has been successfully added to DBLens, extending the application's capabilities beyond SQLite. The implementation follows a clean, modular architecture that makes it easy to add support for additional database types in the future.
+PostgreSQL database support has been successfully added to Kno, extending the application's capabilities beyond SQLite. The implementation follows a clean, modular architecture that makes it easy to add support for additional database types in the future.
 
 ## What Was Implemented
 
@@ -373,7 +373,7 @@ cargo test --test integration_postgresql --no-run
 
 ## Summary
 
-The PostgreSQL implementation successfully extends DBLens to support multiple database types while maintaining:
+The PostgreSQL implementation successfully extends Kno to support multiple database types while maintaining:
 
 - ✅ **Clean Architecture** - Modular provider pattern
 - ✅ **Type Safety** - Rust's compile-time guarantees

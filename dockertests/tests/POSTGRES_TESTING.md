@@ -1,6 +1,6 @@
 # PostgreSQL Testing Guide
 
-This guide covers how to set up and test PostgreSQL connections for dblens.
+This guide covers how to set up and test PostgreSQL connections for kno.
 
 ## Docker Setup
 
@@ -21,14 +21,14 @@ The PostgreSQL test container is configured in `docker-compose-postgres.yml`.
 ### Starting the Container
 
 ```bash
-cd /home/rakesh/RD/NSRTech/Tauri/dblens/src-tauri/tests
+cd /home/rakesh/RD/NSRTech/Tauri/kno/src-tauri/tests
 docker-compose -f docker-compose-postgres.yml up -d
 ```
 
 ### Stopping the Container
 
 ```bash
-cd /home/rakesh/RD/NSRTech/Tauri/dblens/src-tauri/tests
+cd /home/rakesh/RD/NSRTech/Tauri/kno/src-tauri/tests
 docker-compose -f docker-compose-postgres.yml down
 ```
 
@@ -43,7 +43,7 @@ docker-compose -f docker-compose-postgres.yml logs -f postgres-test
 ### From Inside the Container
 
 ```bash
-docker exec dblens-postgres-test psql -U testuser -d test_introspection -c "SELECT 1;"
+docker exec kno-postgres-test psql -U testuser -d test_introspection -c "SELECT 1;"
 ```
 
 ### From the Host Machine
@@ -87,16 +87,16 @@ The schema is defined in `postgres/init-postgres.sql` and includes:
 - Indexes for performance
 - Sample data for testing
 
-## Connecting from dblens
+## Connecting from kno
 
 1. Build the application:
 
    ```bash
-   cd /home/rakesh/RD/NSRTech/Tauri/dblens
+   cd /home/rakesh/RD/NSRTech/Tauri/kno
    cargo build
    ```
 
-2. Start the dblens application and open the connection dialog
+2. Start the kno application and open the connection dialog
 
 3. Select **PostgreSQL** as the database type
 
@@ -152,13 +152,13 @@ INFO Connected to PostgreSQL database at localhost:5433/test_introspection
 1. Verify the container is running:
 
    ```bash
-   docker ps | grep dblens-postgres-test
+   docker ps | grep kno-postgres-test
    ```
 
 2. Check the port mapping:
 
    ```bash
-   docker port dblens-postgres-test
+   docker port kno-postgres-test
    ```
 
    Expected output: `5432/tcp -> 0.0.0.0:5433`
@@ -170,7 +170,7 @@ INFO Connected to PostgreSQL database at localhost:5433/test_introspection
 1. Check if the container is healthy:
 
    ```bash
-   docker inspect dblens-postgres-test | grep -A 5 Health
+   docker inspect kno-postgres-test | grep -A 5 Health
    ```
 
 2. Restart the container:
@@ -204,6 +204,6 @@ The database is created automatically by the init script. If it's missing:
 ## Running Integration Tests
 
 ```bash
-cd /home/rakesh/RD/NSRTech/Tauri/dblens/src-tauri
+cd /home/rakesh/RD/NSRTech/Tauri/kno/src-tauri
 cargo test --test integration_postgresql
 ```

@@ -31,7 +31,7 @@ function HomePage() {
   return (
     <div className="flex h-full items-center justify-center">
       <div className="max-w-md text-center">
-        <h1 className="text-3xl font-bold">Welcome to DBLens</h1>
+        <h1 className="text-3xl font-bold">Welcome to Kno</h1>
         <p className="mt-4 text-muted-foreground">
           Connect to a database to get started with AI-powered schema
           comprehension and onboarding.

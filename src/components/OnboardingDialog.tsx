@@ -31,7 +31,7 @@ export function OnboardingDialog({
 
   const content = HELP_CONTENT.onboarding[type];
   const titles = {
-    welcome: "Welcome to DBLens",
+    welcome: "Welcome to Kno",
     schemaExplorer: "Schema Explorer Guide",
     firstConnection: "Connect Your Database",
   };
@@ -45,7 +45,7 @@ export function OnboardingDialog({
             {titles[type]}
           </DialogTitle>
           <DialogDescription>
-            Learn how to make the most of DBLens
+            Learn how to make the most of Kno
           </DialogDescription>
         </DialogHeader>
         <div className="prose prose-sm dark:prose-invert max-w-none">

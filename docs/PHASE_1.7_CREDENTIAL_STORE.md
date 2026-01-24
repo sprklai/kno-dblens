@@ -186,9 +186,9 @@ store.delete_credentials(
 
 Each credential type uses a unique service identifier:
 
-- Vercel AI Gateway: `com.dblens.credentials.vercel-ai-gateway`
-- Database Password: `com.dblens.credentials.database-password`
-- API Key: `com.dblens.credentials.api-key`
+- Vercel AI Gateway: `com.kno.credentials.vercel-ai-gateway`
+- Database Password: `com.kno.credentials.database-password`
+- API Key: `com.kno.credentials.api-key`
 
 ## Error Handling
 

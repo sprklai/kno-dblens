@@ -1,8 +1,8 @@
-# DBLens - Project Code Standards
+# Kno - Project Code Standards
 
 ## Project Overview
 
-DBLens is a local-first desktop application for understanding databases using AI. Built with Tauri 2, it provides database comprehension and onboarding tools for SQLite, PostgreSQL, and MySQL.
+Kno is a local-first desktop application for understanding databases using AI. Built with Tauri 2, it provides database comprehension and onboarding tools for SQLite, PostgreSQL, and MySQL.
 
 **Tech Stack:**
 

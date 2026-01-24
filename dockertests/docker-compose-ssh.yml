@@ -2,11 +2,11 @@ services:
   # SSH Bastion Host for testing SSH tunneling
   ssh-bastion:
     image: linuxserver/openssh-server:latest
-    container_name: dblens-ssh-bastion
+    container_name: kno-ssh-bastion
     hostname: ssh-bastion
     environment:
       - PASSWORD=password
-      - USER_NAME=dblens
+      - USER_NAME=kno
       - PUBLIC_KEY_DIR=/config/ssh-host-keys
       - SUDO_ACCESS=true
     ports:
@@ -15,7 +15,7 @@ services:
       - ./ssh-keys/authorized_keys:/config/authorized_keys
       - ./ssh-keys/ssh_host_rsa_key.pub:/config/ssh-host-keys/ssh_host_rsa_key.pub:ro
     networks:
-      - dblens-test
+      - kno-test
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "22"]
       interval: 10s
@@ -25,7 +25,7 @@ services:
   # PostgreSQL database (accessible via SSH tunnel)
   postgres:
     image: postgres:15-alpine
-    container_name: dblens-postgres
+    container_name: kno-postgres
     hostname: postgres
     environment:
       - POSTGRES_DB=testdb
@@ -35,7 +35,7 @@ services:
     ports:
       - "5434:5432"
     networks:
-      - dblens-test
+      - kno-test
     volumes:
       - ./postgres/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
@@ -47,7 +47,7 @@ services:
   # MySQL database (accessible via SSH tunnel)
   mysql:
     image: mysql:8.0
-    container_name: dblens-mysql
+    container_name: kno-mysql
     hostname: mysql
     environment:
       - MYSQL_ROOT_PASSWORD=rootpass
@@ -57,7 +57,7 @@ services:
     ports:
       - "3308:3306"
     networks:
-      - dblens-test
+      - kno-test
     volumes:
       - ./mysql/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
@@ -67,5 +67,5 @@ services:
       retries: 5
 
 networks:
-  dblens-test:
+  kno-test:
     driver: bridge

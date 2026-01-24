@@ -4,7 +4,7 @@ use thiserror::Error;
 use zeroize::Zeroize;
 
 /// Service name for keychain entries
-const SERVICE_NAME: &str = "com.dblens.credentials";
+const SERVICE_NAME: &str = "com.kno.credentials";
 
 /// Credential types supported by the store
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

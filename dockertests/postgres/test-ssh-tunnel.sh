@@ -17,7 +17,7 @@ DB_HOST="postgres"
 DB_PORT=5432
 DB_USER="testuser"
 DB_NAME="testdb"
-SSH_USER="dblens"
+SSH_USER="kno"
 SSH_PASSWORD="password"
 
 echo "================================================"
@@ -87,7 +87,7 @@ if ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no -p $SSH_PORT $SSH_USER@lo
 else
     echo -e "${RED}Error: SSH connection failed${NC}"
     echo "Checking SSH container logs:"
-    docker logs dblens-postgres-ssh-bastion
+    docker logs kno-postgres-ssh-bastion
     exit 1
 fi
 
@@ -99,7 +99,7 @@ if ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no -p $SSH_PORT $SSH_USER@lo
 else
     echo -e "${RED}Error: Internal database connection failed${NC}"
     echo "Checking database logs:"
-    docker logs dblens-postgres-ssh
+    docker logs kno-postgres-ssh
     exit 1
 fi
 

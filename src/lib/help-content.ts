@@ -95,9 +95,9 @@ This explanation is generated using AI to help you understand:
 
   onboarding: {
     welcome: `
-# Welcome to DBLens! 👋
+# Welcome to Kno! 👋
 
-**DBLens** is your intelligent database exploration companion.
+**Kno** is your intelligent database exploration companion.
 
 ## Getting Started
 

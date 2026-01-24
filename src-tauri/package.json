@@ -1,5 +1,5 @@
 {
-  "name": "local-ts-tauri",
+  "name": "kno-tauri",
   "version": "1.0.0",
   "private": true,
   "scripts": {

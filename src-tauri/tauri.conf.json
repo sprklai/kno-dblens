@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "local-ts",
+  "productName": "kno",
   "version": "0.1.0",
-  "identifier": "dev.zapstudio.local-ts",
+  "identifier": "com.sprklai.kno",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Local.ts",
+        "title": "Kno",
         "label": "main",
         "visible": false,
         "width": 1280,
