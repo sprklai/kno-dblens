@@ -227,8 +227,25 @@ pub async fn explain_column_command(
     table_name: String,
     column_name: String,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<ColumnExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -279,9 +296,10 @@ pub async fn explain_column_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create schema agent with knowledge store
+    // Create schema agent with knowledge store and verbosity
     let schema_agent =
-        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
+        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store)
+            .with_verbosity(verbosity);
 
     // Explain column
     let result = schema_agent
