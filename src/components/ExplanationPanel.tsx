@@ -20,6 +20,16 @@ import { KeychainStorage } from "@/lib/keychain-storage";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 
+// Helper function to get current verbosity setting from app settings
+async function getVerbosity(): Promise<string> {
+  try {
+    const settings = await invoke<any>("get_app_settings");
+    return settings.explanationVerbosity ?? "balanced";
+  } catch {
+    return "balanced";
+  }
+}
+
 interface Annotation {
   id: string;
   text: string;
@@ -73,6 +83,7 @@ export function ExplanationPanel({
     try {
       // Get API key from Keychain
       const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
+      const verbosity = await getVerbosity();
 
       let result: ExplanationData;
 
@@ -82,6 +93,7 @@ export function ExplanationPanel({
             workspaceId,
             tableName: entityName,
             apiKey,
+            verbosity,
           });
           break;
         case "column":
@@ -95,6 +107,7 @@ export function ExplanationPanel({
             tableName: parentEntityName,
             columnName: entityName,
             apiKey,
+            verbosity,
           });
           break;
         case "relationship":
@@ -112,6 +125,7 @@ export function ExplanationPanel({
               fromColumn: parts[2],
               toColumn: parts[3],
               apiKey,
+              verbosity,
             }
           );
           break;
