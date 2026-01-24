@@ -90,6 +90,7 @@ pub async fn generate_onboarding_summary_command(
 pub struct DatabaseOverview {
     pub overview: String,
     pub cached: bool,
+    pub confidence: f32,
 }
 
 /// Generate high-level database overview (what the database represents)
@@ -159,6 +160,7 @@ pub async fn generate_database_overview_command(
     Ok(DatabaseOverview {
         overview: result.documentation,
         cached: result.from_cache,
+        confidence: result.confidence,
     })
 }
 
