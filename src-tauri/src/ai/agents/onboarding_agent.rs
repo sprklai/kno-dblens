@@ -652,6 +652,48 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
         })
     }
 
+    /// Extract confidence score from LLM response
+    ///
+    /// Looks for patterns like:
+    /// - "**Confidence**: High"
+    /// - "Confidence: Medium"
+    /// - "High confidence"
+    ///
+    /// Returns a score between 0.0 and 1.0:
+    /// - High: 0.9
+    /// - Medium: 0.6
+    /// - Low: 0.3
+    /// - Unknown: 0.5 (default)
+    fn extract_confidence(content: &str) -> f32 {
+        let content_lower = content.to_lowercase();
+
+        if content_lower.contains("confidence: high")
+            || content_lower.contains("confidence**: high")
+            || content_lower.contains("high confidence")
+            || content_lower.contains("confidence:** high")
+        {
+            return 0.9;
+        }
+
+        if content_lower.contains("confidence: medium")
+            || content_lower.contains("confidence**: medium")
+            || content_lower.contains("medium confidence")
+            || content_lower.contains("confidence:** medium")
+        {
+            return 0.6;
+        }
+
+        if content_lower.contains("confidence: low")
+            || content_lower.contains("confidence**: low")
+            || content_lower.contains("low confidence")
+            || content_lower.contains("confidence:** low")
+        {
+            return 0.3;
+        }
+
+        0.5
+    }
+
     /// Clear cached onboarding documentation for a workspace
     pub fn clear_cache(&self, workspace_id: &str) -> Result<usize, DbError> {
         if let Some(ref store) = self.knowledge_store {
