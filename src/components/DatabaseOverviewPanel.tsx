@@ -66,13 +66,23 @@ function getConfidenceBadge(confidence: number | null) {
   if (confidence === null) {
     return { label: "Loading...", variant: "secondary" as const };
   }
+  const percentage = Math.round(confidence * 100);
   if (confidence >= 0.8) {
-    return { label: "High Confidence", variant: "success" as const };
+    return {
+      label: `Confidence: High (${percentage}%)`,
+      variant: "success" as const,
+    };
   }
   if (confidence >= 0.5) {
-    return { label: "Medium Confidence", variant: "warning" as const };
+    return {
+      label: `Confidence: Medium (${percentage}%)`,
+      variant: "warning" as const,
+    };
   }
-  return { label: "Low Confidence", variant: "destructive" as const };
+  return {
+    label: `Confidence: Low (${percentage}%)`,
+    variant: "destructive" as const,
+  };
 }
 
 export function DatabaseOverviewPanel() {
