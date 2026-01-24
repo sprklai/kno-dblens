@@ -55,7 +55,10 @@ export function SettingsDialog({
       console.log("[SettingsDialog] Dialog opened");
       console.log("[SettingsDialog] isLoading:", isLoading);
       console.log("[SettingsDialog] llmConfig:", llmConfig);
-      console.log("[SettingsDialog] API key value:", apiKey ? `<${apiKey.length} chars>` : "<empty>");
+      console.log(
+        "[SettingsDialog] API key value:",
+        apiKey ? `<${apiKey.length} chars>` : "<empty>"
+      );
     }
   }, [open, isLoading, llmConfig, apiKey]);
 

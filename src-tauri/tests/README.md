@@ -21,6 +21,7 @@ src-tauri/tests/
 The Docker test infrastructure has been moved to the `dockertests/` directory at the project root.
 
 For SSH tunnel tests, use the SSH environment:
+
 ```bash
 cd dockertests
 docker-compose -f docker-compose-ssh.yml up -d
@@ -71,19 +72,19 @@ For detailed information about test databases, see [dockertests/README.md](../..
 
 ### Connection Details
 
-| Database | Host | Port | Database | User | Password |
-|----------|------|------|----------|------|----------|
-| PostgreSQL | localhost | 5433 | test_introspection | testuser | testpass |
-| MySQL | localhost | 3307 | test_introspection | testuser | testpass |
-| SQLite | - | - | test_introspection.db | - | - |
+| Database   | Host      | Port | Database              | User     | Password |
+| ---------- | --------- | ---- | --------------------- | -------- | -------- |
+| PostgreSQL | localhost | 5433 | test_introspection    | testuser | testpass |
+| MySQL      | localhost | 3307 | test_introspection    | testuser | testpass |
+| SQLite     | -         | -    | test_introspection.db | -        | -        |
 
 #### SSH Tunnel Tests (requires docker-compose-ssh.yml)
 
-| Service | SSH Port | Database Host | Database Port | Database | User | Password |
-|---------|----------|---------------|---------------|----------|------|----------|
-| PostgreSQL via SSH | 2222 | postgres | 5432 | testdb | testuser | testpass |
-| MySQL via SSH | 2222 | mysql | 3306 | testdb | testuser | testpass |
-| SSH User | - | - | - | - | dblens | password |
+| Service            | SSH Port | Database Host | Database Port | Database | User     | Password |
+| ------------------ | -------- | ------------- | ------------- | -------- | -------- | -------- |
+| PostgreSQL via SSH | 2222     | postgres      | 5432          | testdb   | testuser | testpass |
+| MySQL via SSH      | 2222     | mysql         | 3306          | testdb   | testuser | testpass |
+| SSH User           | -        | -             | -             | -        | dblens   | password |
 
 ## Environment Variables
 
@@ -104,6 +105,7 @@ cargo test --tests
 ## Test Coverage
 
 ### SQLite Tests (`integration_sqlite.rs`)
+
 - Connection management
 - Table introspection
 - Column introspection
@@ -113,6 +115,7 @@ cargo test --tests
 - Statistics collection
 
 ### PostgreSQL Tests (`integration_postgresql.rs`)
+
 - Connection management
 - Table introspection with schemas
 - Column introspection
@@ -123,6 +126,7 @@ cargo test --tests
 - Version detection
 
 ### SSH Tunnel Tests (`integration_ssh.rs`)
+
 - SSH password authentication
 - SSH key authentication (unencrypted and encrypted keys)
 - PostgreSQL connections via SSH tunnel
@@ -132,6 +136,7 @@ cargo test --tests
 - Column and relationship introspection through SSH
 
 ### Workspace Tests (`integration_workspace.rs`)
+
 - Cross-database functionality
 - Workspace management
 - Credential storage

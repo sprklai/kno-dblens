@@ -27,7 +27,9 @@ export class KeychainStorage {
         key,
         value,
       });
-      console.log(`[KeychainStorage] Key set successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`);
+      console.log(
+        `[KeychainStorage] Key set successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
+      );
     } catch (error) {
       console.error(`[KeychainStorage] Failed to set key ${key}:`, error);
       throw new Error(
@@ -51,7 +53,9 @@ export class KeychainStorage {
         service: SERVICE_NAME,
         key,
       });
-      console.log(`[KeychainStorage] Key retrieved successfully: ${key}, length: ${value.length} (${(performance.now() - startTime).toFixed(2)}ms)`);
+      console.log(
+        `[KeychainStorage] Key retrieved successfully: ${key}, length: ${value.length} (${(performance.now() - startTime).toFixed(2)}ms)`
+      );
       return value;
     } catch (error) {
       console.error(`[KeychainStorage] Failed to get key ${key}:`, error);
@@ -72,7 +76,9 @@ export class KeychainStorage {
         service: SERVICE_NAME,
         key,
       });
-      console.log(`[KeychainStorage] Key deleted successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`);
+      console.log(
+        `[KeychainStorage] Key deleted successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
+      );
     } catch (error) {
       console.error(`[KeychainStorage] Failed to delete key ${key}:`, error);
       throw new Error(
@@ -95,7 +101,9 @@ export class KeychainStorage {
         service: SERVICE_NAME,
         key,
       });
-      console.log(`[KeychainStorage] Key ${exists ? "exists" : "does not exist"}: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`);
+      console.log(
+        `[KeychainStorage] Key ${exists ? "exists" : "does not exist"}: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
+      );
       return exists;
     } catch (error) {
       console.error(`[KeychainStorage] Failed to check key ${key}:`, error);

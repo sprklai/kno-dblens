@@ -1,4 +1,4 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { Outlet, createRootRoute, useLocation } from "@tanstack/react-router";
 import { Settings } from "lucide-react";
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 
@@ -41,6 +41,7 @@ class WorkspaceErrorBoundary extends Component<
 }
 
 function WorkspaceHeader() {
+  const location = useLocation();
   const loadWorkspaces = useWorkspaceStore((state) => state.loadWorkspaces);
 
   useEffect(() => {
@@ -48,6 +49,9 @@ function WorkspaceHeader() {
       console.error("Failed to load workspaces:", err)
     );
   }, [loadWorkspaces]);
+
+  // Don't show ConnectionStatus on the home page - it has its own connection UI
+  const isHomePage = location.pathname === "/";
 
   return (
     <div className="flex items-center gap-4">
@@ -61,15 +65,17 @@ function WorkspaceHeader() {
         <WorkspaceSwitcherSimple />
       </WorkspaceErrorBoundary>
 
-      <WorkspaceErrorBoundary
-        fallback={
-          <div className="text-sm text-muted-foreground">
-            Status unavailable
-          </div>
-        }
-      >
-        <ConnectionStatus />
-      </WorkspaceErrorBoundary>
+      {!isHomePage && (
+        <WorkspaceErrorBoundary
+          fallback={
+            <div className="text-sm text-muted-foreground">
+              Status unavailable
+            </div>
+          }
+        >
+          <ConnectionStatus />
+        </WorkspaceErrorBoundary>
+      )}
     </div>
   );
 }

@@ -90,7 +90,9 @@ export function VercelAISettings({
               <Input
                 id="api-key"
                 type={showApiKey ? "text" : "password"}
-                placeholder={isLoadingApiKey ? "Loading API key..." : "Enter API key"}
+                placeholder={
+                  isLoadingApiKey ? "Loading API key..." : "Enter API key"
+                }
                 value={localApiKey}
                 onChange={(e) => setLocalApiKey(e.target.value)}
                 disabled={isLoadingApiKey}
@@ -159,7 +161,9 @@ export function VercelAISettings({
       >
         <Button
           onClick={handleTestConnection}
-          disabled={isTestingConnection || isLoadingApiKey || !localApiKey.trim()}
+          disabled={
+            isTestingConnection || isLoadingApiKey || !localApiKey.trim()
+          }
           variant="outline"
         >
           {isTestingConnection ? (

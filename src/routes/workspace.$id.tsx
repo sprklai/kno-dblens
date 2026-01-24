@@ -7,11 +7,14 @@ import {
   MessageSquare,
   Network,
   Sparkles,
+  GitBranch,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ReactFlowProvider } from "reactflow";
 
 import { ChatPanel } from "@/components/ChatPanel";
 import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
+import { ERDPanel } from "@/components/ERDPanel";
 import { InsightsPanel } from "@/components/InsightsPanel";
 import { MetadataPanel } from "@/components/MetadataPanel";
 import { SchemaTree } from "@/components/SchemaTree";
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/workspace/$id")({
   component: WorkspacePage,
 });
 
-type MainTab = "overview" | "schema" | "chat" | "insights" | "metadata";
+type MainTab = "overview" | "schema" | "erd" | "chat" | "insights" | "metadata";
 
 const tabs = [
   {
@@ -44,6 +47,11 @@ const tabs = [
     id: "schema" as MainTab,
     label: "Schema",
     icon: Network,
+  },
+  {
+    id: "erd" as MainTab,
+    label: "ERD",
+    icon: GitBranch,
   },
   {
     id: "chat" as MainTab,
@@ -233,6 +241,14 @@ function WorkspacePage() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === "erd" && (
+          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+            <ReactFlowProvider>
+              <ERDPanel />
+            </ReactFlowProvider>
           </div>
         )}
 

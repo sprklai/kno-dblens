@@ -5,6 +5,7 @@
 **Stronghold initialization took 40 seconds** on first run due to Argon2 password hashing.
 
 ### Timeline
+
 - First run: `Stronghold.load()` took **39,979ms** (40 seconds!)
 - Splash screen blocked for 40 seconds
 - Poor user experience
@@ -12,6 +13,7 @@
 ## Root Cause
 
 Stronghold is designed for **cryptocurrency wallets** and uses military-grade encryption:
+
 - Argon2 password hashing (intentionally slow to prevent brute force)
 - Vault-based architecture
 - Overkill for simple API key storage
@@ -20,11 +22,11 @@ Stronghold is designed for **cryptocurrency wallets** and uses military-grade en
 
 Switched to **OS-native secure storage** using the `keyring` crate:
 
-| Platform | Storage Mechanism | Encryption | Access Time |
-|----------|------------------|------------|-------------|
-| macOS | Keychain | OS-managed | <10ms |
-| Linux | Secret Service (libsecret) | OS-managed | <10ms |
-| Windows | Credential Manager | OS-managed | <10ms |
+| Platform | Storage Mechanism          | Encryption | Access Time |
+| -------- | -------------------------- | ---------- | ----------- |
+| macOS    | Keychain                   | OS-managed | <10ms       |
+| Linux    | Secret Service (libsecret) | OS-managed | <10ms       |
+| Windows  | Credential Manager         | OS-managed | <10ms       |
 
 ### Benefits
 
@@ -106,12 +108,14 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 ### Old Data (Stronghold)
 
 If you have existing API keys in Stronghold:
+
 1. Open Settings → Enter API key again
 2. Old Stronghold vault can be deleted: `~/.local/share/dev.zapstudio.local-ts/secrets.hold`
 
 ### New Data (Keychain)
 
 API keys now stored in:
+
 - **macOS**: Keychain Access app → "dev.zapstudio.local-ts"
 - **Linux**: `secret-tool search service dev.zapstudio.local-ts`
 - **Windows**: Credential Manager → "dev.zapstudio.local-ts"
@@ -119,6 +123,7 @@ API keys now stored in:
 ## Performance Comparison
 
 ### Before (Stronghold)
+
 ```
 First run:
 - Stronghold.load(): 39,979ms
@@ -133,6 +138,7 @@ Subsequent runs:
 ```
 
 ### After (OS Keychain)
+
 ```
 First run:
 - keychain_set(): <10ms
@@ -145,13 +151,13 @@ Subsequent runs:
 
 ## Security Comparison
 
-| Feature | Stronghold | OS Keychain |
-|---------|-----------|-------------|
-| **Encryption** | Argon2 + AES-256 | OS-managed (typically AES-256) |
-| **Storage** | Custom vault file | OS secure storage |
-| **Access control** | Password-based | OS user authentication |
-| **Suitable for** | Crypto wallets, private keys | Passwords, API keys, tokens |
-| **Industry usage** | Blockchain apps | 99% of desktop apps |
+| Feature            | Stronghold                   | OS Keychain                    |
+| ------------------ | ---------------------------- | ------------------------------ |
+| **Encryption**     | Argon2 + AES-256             | OS-managed (typically AES-256) |
+| **Storage**        | Custom vault file            | OS secure storage              |
+| **Access control** | Password-based               | OS user authentication         |
+| **Suitable for**   | Crypto wallets, private keys | Passwords, API keys, tokens    |
+| **Industry usage** | Blockchain apps              | 99% of desktop apps            |
 
 ## Files Changed
 
@@ -164,6 +170,7 @@ Subsequent runs:
 ## Files to Remove (Optional)
 
 These files are no longer needed:
+
 - `src/lib/secure-storage.ts` (Stronghold wrapper)
 - `src-tauri/src/plugins/stronghold.rs` (if exists)
 - Stronghold plugin from `Cargo.toml` (can be removed)

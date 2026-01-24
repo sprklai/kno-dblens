@@ -29,7 +29,9 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
   useEffect(() => {
     // Skip if already initialized (React StrictMode causes double effect)
     if (hasInitialized.current) {
-      console.log("[StoreInitializer] Skipping duplicate initialization (StrictMode)");
+      console.log(
+        "[StoreInitializer] Skipping duplicate initialization (StrictMode)"
+      );
       return;
     }
     hasInitialized.current = true;
@@ -41,33 +43,46 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
         let stepStart = performance.now();
         console.log("[StoreInitializer] Initializing settings...");
         await initializeSettings();
-        console.log(`[StoreInitializer] Settings initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
+        console.log(
+          `[StoreInitializer] Settings initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`
+        );
 
         stepStart = performance.now();
         console.log("[StoreInitializer] Initializing theme...");
         initializeTheme();
-        console.log(`[StoreInitializer] Theme initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
+        console.log(
+          `[StoreInitializer] Theme initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`
+        );
 
         stepStart = performance.now();
         console.log("[StoreInitializer] Initializing LLM store...");
         await initializeLLM();
-        console.log(`[StoreInitializer] LLM store initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
+        console.log(
+          `[StoreInitializer] LLM store initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`
+        );
 
         setIsInitialized(true);
         const totalDuration = (performance.now() - totalStart).toFixed(2);
-        console.log(`[StoreInitializer] All stores initialized successfully ✓ (Total: ${totalDuration}ms)`);
+        console.log(
+          `[StoreInitializer] All stores initialized successfully ✓ (Total: ${totalDuration}ms)`
+        );
 
         // Close splash screen and show main window
         stepStart = performance.now();
         await invoke("close_splashscreen");
-        console.log(`[StoreInitializer] Splash screen closed (${(performance.now() - stepStart).toFixed(2)}ms)`);
+        console.log(
+          `[StoreInitializer] Splash screen closed (${(performance.now() - stepStart).toFixed(2)}ms)`
+        );
 
         // Load API key asynchronously in background (non-blocking)
         // This allows the UI to show immediately while Stronghold initializes
         // On first run, Stronghold initialization takes 38+ seconds due to Argon2 hashing
         console.log("[StoreInitializer] Loading API key in background...");
         loadApiKeyAsync("vercel-ai-gateway").catch((error) => {
-          console.warn("[StoreInitializer] Background API key load failed (this is normal on first run):", error);
+          console.warn(
+            "[StoreInitializer] Background API key load failed (this is normal on first run):",
+            error
+          );
         });
       } catch (err) {
         console.error("!!! [StoreInitializer] INITIALIZATION FAILED !!!", err);

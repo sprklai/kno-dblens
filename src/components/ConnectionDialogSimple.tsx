@@ -315,7 +315,9 @@ export function ConnectionDialogSimple({
           <Tabs
             defaultValue="SQLite"
             value={watchedDatabaseType}
-            onValueChange={(value) => handleDatabaseTypeChange(value as DatabaseType)}
+            onValueChange={(value) =>
+              handleDatabaseTypeChange(value as DatabaseType)
+            }
           >
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="SQLite">SQLite</TabsTrigger>

@@ -3,7 +3,9 @@
 ## Issues Fixed
 
 ### 1. **Double Initialization (React StrictMode)**
+
 **Problem**: React StrictMode in development mode intentionally runs effects twice to help catch bugs. This caused:
+
 - StoreInitializer to run twice
 - Stronghold eager init to attempt twice
 - Splash screen close command called twice
@@ -29,9 +31,11 @@ if (typeof window !== "undefined" && !eagerInitStarted) {
 ```
 
 ### 2. **No Performance Visibility**
+
 **Problem**: Couldn't see which step was causing delays
 
 **Fix**: Added comprehensive timing measurements to all initialization steps:
+
 - Stronghold eager init duration
 - Settings init duration
 - Theme init duration
@@ -98,6 +102,7 @@ if (typeof window !== "undefined" && !eagerInitStarted) {
 ## What the Timings Tell You
 
 ### Normal Timings:
+
 - **Settings init**: 5-15ms
 - **Theme init**: <1ms
 - **Model fetch**: 3-10ms (SQLite query)
@@ -110,15 +115,18 @@ if (typeof window !== "undefined" && !eagerInitStarted) {
 ### If You See Long Delays:
 
 **If Stronghold init > 500ms:**
+
 - Disk I/O issue
 - Antivirus scanning the vault file
 - First run with vault creation is slower
 
 **If Model fetch > 50ms:**
+
 - Database connection issue
 - Check SQLite performance
 
 **If Splash screen close > 100ms:**
+
 - Window management issue
 - Check backend `close_splashscreen` command
 
@@ -151,12 +159,14 @@ pnpm tauri dev
 ```
 
 **Look for:**
+
 1. Only ONE "Starting initialization" message (not two)
 2. Timing measurements in milliseconds for each step
 3. Total initialization < 200ms typically
 4. Splash screen closes quickly after initialization
 
 **If splash screen still delays:**
+
 - Share the timing measurements from console
 - Check which step has the highest duration
 - That's the bottleneck to investigate

@@ -16,7 +16,7 @@ import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 import { Evidence, EvidenceList } from "@/components/EvidenceCitation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SecureStorage } from "@/lib/secure-storage";
+import { KeychainStorage } from "@/lib/keychain-storage";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 
@@ -71,8 +71,8 @@ export function ExplanationPanel({
     setError(null);
 
     try {
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       let result: ExplanationData;
 

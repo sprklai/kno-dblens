@@ -397,9 +397,8 @@ pub fn get_supabase_metadata_command(
 **Method Signature**:
 
 ```typescript
-parseSupabaseConnectionString: (
-  connStr: string
-) => Promise<SupabaseConnectionInfo>
+parseSupabaseConnectionString: (connStr: string) =>
+  Promise<SupabaseConnectionInfo>;
 ```
 
 ---
@@ -423,7 +422,7 @@ createSupabaseWorkspace: (params: {
   connectionString: string;
   password: string;
   sshTunnel?: SshConfig;
-}) => Promise<void>
+}) => Promise<void>;
 ```
 
 ---
@@ -732,6 +731,7 @@ url = "2.5"  # For connection string parsing
 **Overall Progress**: 0% (Not started)
 
 **Phase Progress**:
+
 - Phase 6.1: 0% (0/9 tasks)
 - Phase 6.2: 0% (0/12 tasks)
 - Phase 6.3: 0% (0/8 tasks)

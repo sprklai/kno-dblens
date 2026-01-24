@@ -5,6 +5,7 @@
 **Frontend logs (JavaScript) appear in the Tauri app's DevTools, NOT in the terminal!**
 
 ### How to Open DevTools:
+
 1. Run `pnpm tauri dev`
 2. When the app window opens, **right-click anywhere in the app** → Select "Inspect Element" or "Inspect"
 3. OR press `F12` or `Ctrl+Shift+I` (Linux/Windows) / `Cmd+Option+I` (Mac)
@@ -58,6 +59,7 @@ This is normal for a fresh vault - no key exists yet.
 
 1. Open Settings Dialog in the app
 2. In DevTools Console, look for:
+
    ```
    [SettingsDialog] Dialog opened. llmConfig: {api_key: "", model: "..."}
    [SettingsDialog] API key value: <empty>
@@ -76,6 +78,7 @@ This is normal for a fresh vault - no key exists yet.
 ### Step 4: Verify Immediately (Before Restart)
 
 Close and reopen Settings Dialog. In Console:
+
 ```
 [SettingsDialog] Dialog opened. llmConfig: {api_key: "test-key-123", model: "..."}
 [SettingsDialog] API key value: <12 chars>
@@ -89,6 +92,7 @@ The API key should show in the input field.
 2. Run `pnpm tauri dev` again
 3. Open DevTools Console IMMEDIATELY
 4. Look for:
+
    ```
    [SecureStorage] Starting eager initialization...
    [SecureStorage] Initializing Stronghold at: ...
@@ -97,6 +101,7 @@ The API key should show in the input field.
    ```
 
 5. Then:
+
    ```
    [LLMStore] Starting initialization...
    [LLMStore] Attempting to retrieve API key from Stronghold...
@@ -119,25 +124,30 @@ The API key should show in the input field.
 ## Troubleshooting
 
 ### If you don't see `[SecureStorage]` logs at all:
+
 - ✗ You're looking at the terminal (backend logs only)
 - ✓ Open DevTools in the app window (F12)
 
 ### If you see "Client created successfully" on EVERY restart:
+
 - The vault isn't persisting
 - Check file permissions: `ls -la ~/.local/share/dev.zapstudio.local-ts/`
 - Verify salt.txt and secrets.hold exist and are writable
 
 ### If you see "Key not found" on restart:
+
 - The key wasn't saved correctly
 - Check that you saw "Vault saved successfully" when saving
 - Try saving again and check logs
 
 ### If the UI shows empty but logs show key retrieved:
+
 - React state sync issue
 - Check `[SettingsDialog] API key value:` log
 - Check `llmConfig` object in the log
 
 ### Verify vault contents:
+
 ```bash
 ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 # Should show file size > 0 bytes

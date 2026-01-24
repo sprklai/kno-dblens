@@ -58,6 +58,7 @@ Go to the **Console** tab. You should see these logs in order:
 **✓ If you see ALL these logs, the initialization is working correctly**
 
 **✗ If you DON'T see these logs:**
+
 - You're looking at the terminal instead of DevTools in the app window
 - Open the app, press F12, go to Console tab
 - Look for logs starting with `[SecureStorage]` and `[StoreInitializer]`
@@ -80,6 +81,7 @@ Click the settings button in your app.
 **✓ If you see `llmConfig: {api_key: "", model: "..."}` - the store is properly initialized**
 
 **✗ If you see `llmConfig: null`:**
+
 - The store didn't initialize
 - Check Step 1 logs - did you see `[LLMStore] Initialization complete`?
 - If not, there's an error during initialization
@@ -105,6 +107,7 @@ You should also see a toast notification: "API key saved successfully"
 **✓ If you see "Vault saved successfully" - the key was saved to disk**
 
 **✗ If you don't see "Vault saved successfully":**
+
 - The save failed
 - Check console for errors in red
 - Verify vault directory exists: `ls -la ~/.local/share/dev.zapstudio.local-ts/`
@@ -159,6 +162,7 @@ Close the Settings Dialog and reopen it (don't restart the app yet).
 ```
 
 **✓ KEY SUCCESS INDICATORS:**
+
 - `[SecureStorage] Client loaded successfully` (not "created")
 - `[SecureStorage] Secret retrieved successfully`
 - `[LLMStore] API key retrieved successfully, length: 14`
@@ -185,6 +189,7 @@ Close the Settings Dialog and reopen it (don't restart the app yet).
 **Cause**: Store didn't initialize
 
 **Fix**:
+
 1. Check if you see `[LLMStore] Initialization complete` in console
 2. If not, look for errors in red during initialization
 3. Verify `[StoreInitializer] LLM store initialized ✓` appears
@@ -194,6 +199,7 @@ Close the Settings Dialog and reopen it (don't restart the app yet).
 **Cause**: Vault not persisting
 
 **Check**:
+
 ```bash
 ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 ```
@@ -206,6 +212,7 @@ ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 **Cause**: Key wasn't saved properly
 
 **Fix**:
+
 1. Save the key again
 2. Check for "Vault saved successfully" log
 3. Verify file was updated: `ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold`
@@ -216,6 +223,7 @@ ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 **Cause**: Looking at wrong console
 
 **Fix**:
+
 - Terminal shows Rust logs only
 - F12 in app window shows JavaScript logs
 - Make sure DevTools Console tab is open
@@ -225,6 +233,7 @@ ls -lh ~/.local/share/dev.zapstudio.local-ts/secrets.hold
 ## What Success Looks Like
 
 After restart, you should see:
+
 1. ✓ Vault file exists and has size > 0
 2. ✓ Console shows "Client loaded successfully" (not created)
 3. ✓ Console shows "Secret retrieved successfully"

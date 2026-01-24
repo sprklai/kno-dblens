@@ -33,8 +33,10 @@ async function initStronghold(): Promise<{
     try {
       const appDataStart = performance.now();
       const appData = await appDataDir();
-      console.log(`[SecureStorage] appDataDir() took ${(performance.now() - appDataStart).toFixed(2)}ms`);
-      
+      console.log(
+        `[SecureStorage] appDataDir() took ${(performance.now() - appDataStart).toFixed(2)}ms`
+      );
+
       const vaultPath = `${appData}/secrets.hold`;
       const vaultPassword = "dblens-secure-vault";
 
@@ -42,24 +44,34 @@ async function initStronghold(): Promise<{
 
       const loadStart = performance.now();
       strongholdInstance = await Stronghold.load(vaultPath, vaultPassword);
-      console.log(`[SecureStorage] Stronghold.load() took ${(performance.now() - loadStart).toFixed(2)}ms`);
+      console.log(
+        `[SecureStorage] Stronghold.load() took ${(performance.now() - loadStart).toFixed(2)}ms`
+      );
 
       const clientName = "dblens-secrets";
       try {
         const loadClientStart = performance.now();
         clientInstance = await strongholdInstance.loadClient(clientName);
-        console.log(`[SecureStorage] loadClient() took ${(performance.now() - loadClientStart).toFixed(2)}ms`);
+        console.log(
+          `[SecureStorage] loadClient() took ${(performance.now() - loadClientStart).toFixed(2)}ms`
+        );
       } catch {
         const createClientStart = performance.now();
         clientInstance = await strongholdInstance.createClient(clientName);
-        console.log(`[SecureStorage] createClient() took ${(performance.now() - createClientStart).toFixed(2)}ms`);
-        
+        console.log(
+          `[SecureStorage] createClient() took ${(performance.now() - createClientStart).toFixed(2)}ms`
+        );
+
         const saveStart = performance.now();
         await strongholdInstance.save();
-        console.log(`[SecureStorage] save() took ${(performance.now() - saveStart).toFixed(2)}ms`);
+        console.log(
+          `[SecureStorage] save() took ${(performance.now() - saveStart).toFixed(2)}ms`
+        );
       }
 
-      console.log(`[SecureStorage] Total initialization took ${(performance.now() - totalStart).toFixed(2)}ms`);
+      console.log(
+        `[SecureStorage] Total initialization took ${(performance.now() - totalStart).toFixed(2)}ms`
+      );
       return { stronghold: strongholdInstance, client: clientInstance };
     } catch (error) {
       console.error("[SecureStorage] Initialization failed:", error);
@@ -131,7 +143,9 @@ export class SecureStorage {
       // Immediately save to ensure persistence
       // Per Stronghold docs: save() must be called after making changes
       await stronghold.save();
-      console.log(`[SecureStorage] Vault saved successfully after setting: ${fullKey}`);
+      console.log(
+        `[SecureStorage] Vault saved successfully after setting: ${fullKey}`
+      );
     } catch (error) {
       console.error(`[SecureStorage] Failed to set secret ${fullKey}:`, error);
       throw new Error(
@@ -185,7 +199,10 @@ export class SecureStorage {
       await stronghold.save();
       console.log(`[SecureStorage] Secret deleted successfully: ${fullKey}`);
     } catch (error) {
-      console.error(`[SecureStorage] Failed to delete secret ${fullKey}:`, error);
+      console.error(
+        `[SecureStorage] Failed to delete secret ${fullKey}:`,
+        error
+      );
       throw new Error(
         `Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`
       );
@@ -240,7 +257,10 @@ export class SecureStorage {
         await store.insert(metadataKey, metadataData);
         console.log(`[SecureStorage] Added key to metadata: ${metadataKey}`);
       } catch (error) {
-        console.error(`[SecureStorage] Failed to add key to metadata ${metadataKey}:`, error);
+        console.error(
+          `[SecureStorage] Failed to add key to metadata ${metadataKey}:`,
+          error
+        );
         throw error;
       }
     }

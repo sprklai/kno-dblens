@@ -15,6 +15,7 @@ The splash screen and main window were appearing at different locations on the s
 **File**: `src-tauri/tauri.conf.json`
 
 **Changes**:
+
 - Reduced splash screen size from **1280x720** to **600x400**
 - Added `"resizable": false` - prevents resizing
 - Added `"alwaysOnTop": true` - keeps splash on top during loading
@@ -66,12 +67,14 @@ pub fn on_close_requested<R: Runtime>(window: &Window<R>) {
 ## Result
 
 ### Before:
+
 - 🔴 Large splash screen (1280x720) taking up most of the screen
 - 🔴 Splash screen and main window in different positions
 - 🔴 Window-state plugin interfering with splash positioning
 - 🔴 Splash screen showed in taskbar
 
 ### After:
+
 - ✅ Compact splash screen (600x400) - professional loading screen size
 - ✅ Splash screen always centered on screen
 - ✅ Main window appears in the same location (either centered or restored position)
@@ -82,6 +85,7 @@ pub fn on_close_requested<R: Runtime>(window: &Window<R>) {
 ## Visual Comparison
 
 ### Before:
+
 ```
 Screen: [============================================]
 Main:   [====== Main Window (1280x720) ======]
@@ -91,6 +95,7 @@ Splash:              [== Splash (1280x720) ==]
 ```
 
 ### After:
+
 ```
 Screen: [============================================]
 Main:   [====== Main Window (1280x720) ======]
@@ -102,11 +107,13 @@ Splash:        [Splash (600x400)]
 ## Testing
 
 Run the app:
+
 ```bash
 pnpm tauri dev
 ```
 
 **Expected behavior:**
+
 1. Compact splash screen appears **centered** on the screen
 2. Splash screen stays on top while loading
 3. Initialization completes (check console for timing logs)
@@ -117,6 +124,7 @@ pnpm tauri dev
 ## Additional Benefits
 
 The smaller splash screen:
+
 - ✅ Loads faster (less rendering)
 - ✅ Looks more professional
 - ✅ Doesn't cover other windows unnecessarily

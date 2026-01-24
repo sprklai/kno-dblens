@@ -17,17 +17,20 @@ This directory contains Docker Compose configurations for testing DBLens with va
 ### 1. SSH Tunnel Testing (`docker-compose-ssh.yml`)
 
 Complete environment for testing SSH tunnel functionality with:
+
 - **SSH Bastion Host** (`ssh-bastion`): Port 2222, user `dblens`, password `password`
 - **PostgreSQL**: Port 5434 (exposed), `testdb`/`testuser`/`testpass`
 - **MySQL**: Port 3308 (exposed), `testdb`/`testuser`/`testpass`
 
 Start SSH test environment:
+
 ```bash
 cd dockertests
 docker-compose -f docker-compose-ssh.yml up -d
 ```
 
 Stop SSH test environment:
+
 ```bash
 docker-compose -f docker-compose-ssh.yml down
 ```
@@ -35,11 +38,13 @@ docker-compose -f docker-compose-ssh.yml down
 ### 2. Individual Database Testing
 
 Each database has its own directory with:
+
 - `docker-compose.yml` - Standalone database configuration
 - `init.sql` or `init.sh` - Database initialization script
 - `ssh_init.sql` - Simplified schema for SSH tunnel testing (PostgreSQL/MySQL)
 
 #### PostgreSQL
+
 ```bash
 ./compose.sh postgres up      # Start
 ./compose.sh postgres down    # Stop
@@ -49,6 +54,7 @@ Each database has its own directory with:
 Direct access: `psql -h localhost -p 5433 -U testuser -d testdb`
 
 #### MySQL
+
 ```bash
 ./compose.sh mysql up         # Start
 ./compose.sh mysql down       # Stop
@@ -58,6 +64,7 @@ Direct access: `psql -h localhost -p 5433 -U testuser -d testdb`
 Direct access: `mysql -h localhost -P 3307 -u testuser -p testdb`
 
 #### SQLite
+
 ```bash
 ./compose.sh sqlite up        # Start
 ./compose.sh sqlite down      # Stop
@@ -66,6 +73,7 @@ Direct access: `mysql -h localhost -P 3307 -u testuser -p testdb`
 ## Running Integration Tests
 
 ### SSH Tunnel Tests
+
 ```bash
 cd /path/to/dblens
 
@@ -83,6 +91,7 @@ docker-compose -f docker-compose-ssh.yml down
 ```
 
 ### General Integration Tests
+
 ```bash
 # Start required database
 cd dockertests
@@ -100,12 +109,14 @@ cd ../dockertests
 ## SSH Connection Examples
 
 ### Password Authentication
+
 ```bash
 ssh -p 2222 dblens@localhost
 # Password: password
 ```
 
 ### Private Key Authentication
+
 ```bash
 # Unencrypted key
 ssh -p 2222 -i ssh-keys/id_rsa_test dblens@localhost
@@ -119,6 +130,7 @@ ssh -p 2222 -i ssh-keys/testpassphrase dblens@localhost
 From DBLens, configure for SSH tunneling:
 
 **PostgreSQL via SSH:**
+
 - SSH Host: `localhost`
 - SSH Port: `2222`
 - SSH Username: `dblens`
@@ -127,6 +139,7 @@ From DBLens, configure for SSH tunneling:
 - Database Name: `testdb`
 
 **MySQL via SSH:**
+
 - SSH Host: `localhost`
 - SSH Port: `2222`
 - SSH Username: `dblens`
@@ -138,24 +151,27 @@ From DBLens, configure for SSH tunneling:
 
 Located in `ssh-keys/`:
 
-| File | Description |
-|------|-------------|
-| `id_rsa_test` | Unencrypted private key |
-| `testpassphrase` | Encrypted private key (passphrase: `testpassphrase`) |
-| `authorized_keys` | Public keys for SSH access |
-| `ssh_host_rsa_key` | Host key for SSH server |
+| File               | Description                                          |
+| ------------------ | ---------------------------------------------------- |
+| `id_rsa_test`      | Unencrypted private key                              |
+| `testpassphrase`   | Encrypted private key (passphrase: `testpassphrase`) |
+| `authorized_keys`  | Public keys for SSH access                           |
+| `ssh_host_rsa_key` | Host key for SSH server                              |
 
 ## Troubleshooting
 
 ### Port Conflicts
+
 If ports are already in use, modify the port mappings in the appropriate `docker-compose.yml`.
 
 ### SSH Connection Refused
+
 ```bash
 docker logs dblens-ssh-bastion
 ```
 
 ### Database Connection Fails
+
 ```bash
 # Check database logs
 docker logs dblens-postgres
@@ -167,6 +183,7 @@ ssh -p 2222 dblens@localhost
 ```
 
 ### Health Checks
+
 ```bash
 docker-compose -f docker-compose-ssh.yml ps
 ```
@@ -174,6 +191,7 @@ docker-compose -f docker-compose-ssh.yml ps
 ## Clean Up
 
 Remove all containers and volumes:
+
 ```bash
 # SSH environment
 docker-compose -f docker-compose-ssh.yml down -v

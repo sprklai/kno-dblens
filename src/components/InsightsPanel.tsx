@@ -17,8 +17,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { KeychainStorage } from "@/lib/keychain-storage";
 import { getModelShortName } from "@/lib/models";
-import { SecureStorage } from "@/lib/secure-storage";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -133,8 +133,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       { duration: Number.POSITIVE_INFINITY }
     );
 
-    // Get API key from Stronghold once for all tables
-    const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+    // Get API key from Keychain once for all tables
+    const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
     let completed = 0;
 

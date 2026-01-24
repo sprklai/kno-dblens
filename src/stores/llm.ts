@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
-import { DEFAULT_MODEL } from "@/lib/models";
 import { KeychainStorage } from "@/lib/keychain-storage";
+import { DEFAULT_MODEL } from "@/lib/models";
 
 export interface LLMProviderConfig {
   api_key: string;
@@ -38,9 +38,15 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     try {
       const modelStart = performance.now();
       model = await invoke<string>("get_llm_provider_config_command");
-      console.log(`[LLMStore] Model from backend: ${model} (${(performance.now() - modelStart).toFixed(2)}ms)`);
+      console.log(
+        `[LLMStore] Model from backend: ${model} (${(performance.now() - modelStart).toFixed(2)}ms)`
+      );
     } catch (error) {
-      console.warn("[LLMStore] Failed to load model from backend, using default:", DEFAULT_MODEL, error);
+      console.warn(
+        "[LLMStore] Failed to load model from backend, using default:",
+        DEFAULT_MODEL,
+        error
+      );
     }
 
     // Initialize with empty API key - will load asynchronously later
@@ -49,18 +55,22 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     set({ config: newConfig, isLoading: false });
 
     const totalDuration = (performance.now() - startTime).toFixed(2);
-    console.log(`[LLMStore] Initialization complete (Total: ${totalDuration}ms)`);
+    console.log(
+      `[LLMStore] Initialization complete (Total: ${totalDuration}ms)`
+    );
   },
 
   loadApiKeyAsync: async (provider: string) => {
     set({ isLoadingApiKey: true });
     console.log(`[LLMStore] Loading API key for ${provider}...`);
-    
+
     try {
       const keyStart = performance.now();
       const apiKey = await KeychainStorage.getApiKey(provider);
-      console.log(`[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`);
-      
+      console.log(
+        `[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`
+      );
+
       const { config } = get();
       if (config && provider === VERCEL_AI_GATEWAY_PROVIDER) {
         set({ config: { ...config, api_key: apiKey }, isLoadingApiKey: false });

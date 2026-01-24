@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
-import { SecureStorage } from "@/lib/secure-storage";
+import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -94,8 +94,8 @@ export function DatabaseOverviewPanel() {
         return;
       }
 
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       // Generate new overview
       const result = await invoke<DatabaseOverview>(
@@ -125,8 +125,8 @@ export function DatabaseOverviewPanel() {
     setError(null);
 
     try {
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       const result = await invoke<DatabaseOverview>(
         "generate_database_overview_command",

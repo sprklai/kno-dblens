@@ -5,6 +5,7 @@
 The logs revealed **TWO separate issues**:
 
 ### Issue 1: Wrong Command Name (CRITICAL)
+
 ```
 [Error] [LLMStore] Failed to load LLM config: "Command get_llm_provider_config not found"
 ```
@@ -22,6 +23,7 @@ The logs revealed **TWO separate issues**:
 **Impact**: Even minor errors left the entire config as `null` instead of using sensible defaults
 
 **Fix**: Improved error handling to:
+
 - Catch errors individually (model vs API key)
 - Use `DEFAULT_MODEL` if backend model fetch fails
 - Always set a valid config object (never leave it `null`)
@@ -33,6 +35,7 @@ The logs revealed **TWO separate issues**:
 ### File: `src/stores/llm.ts`
 
 **Before:**
+
 ```typescript
 try {
   const model = await invoke<string>("get_llm_provider_config"); // WRONG NAME
@@ -43,6 +46,7 @@ try {
 ```
 
 **After:**
+
 ```typescript
 // Get model - use default if it fails
 let model = DEFAULT_MODEL;
@@ -82,6 +86,7 @@ set({ config: { api_key: apiKey, model }, isLoading: false });
 ```
 
 **Then in Settings Dialog:**
+
 ```
 [SettingsDialog] llmConfig: {api_key: "", model: "..."}  ← NOT NULL!
 ```
@@ -100,6 +105,7 @@ set({ config: { api_key: apiKey, model }, isLoading: false });
 ```
 
 **Then in Settings Dialog:**
+
 ```
 [SettingsDialog] llmConfig: {api_key: "<your-key>", model: "..."}
 [SettingsDialog] API key value: <60 chars>
@@ -122,10 +128,12 @@ set({ config: { api_key: apiKey, model }, isLoading: false });
 ## Summary of All Changes
 
 ### Backend Changes (lib.rs):
+
 - ✓ Changed from `Builder::new()` to `Builder::with_argon2(&salt_path)`
 - ✓ Added salt file creation in app data directory
 
 ### Frontend Changes:
+
 1. **src/lib/secure-storage.ts**:
    - ✓ Added `save()` after creating new client
    - ✓ Added eager initialization on module import
@@ -148,17 +156,20 @@ set({ config: { api_key: apiKey, model }, isLoading: false });
 ## Test Now
 
 1. **Restart the app**:
+
    ```bash
    pnpm tauri dev
    ```
 
 2. **Check console logs** - you should now see:
+
    ```
    [LLMStore] Model from backend: <model>  ← SUCCESS (not "Command not found")
    [LLMStore] State after set(): {config: {...}, isLoading: false}  ← config is SET
    ```
 
 3. **Open Settings Dialog** - you should see:
+
    ```
    [SettingsDialog] llmConfig: {api_key: "...", model: "..."}  ← NOT NULL!
    ```

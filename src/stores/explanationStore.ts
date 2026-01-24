@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
-import { SecureStorage } from "@/lib/secure-storage";
+import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 
 interface TableExplanation {
@@ -133,8 +133,8 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       const explanation = await invoke<TableExplanation>(
         "explain_table_command",
@@ -184,8 +184,8 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       const explanation = await invoke<ColumnExplanation>(
         "explain_column_command",
@@ -237,8 +237,8 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         throw new Error("Invalid relationship identifier format");
       }
 
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       const explanation = await invoke<RelationshipExplanation>(
         "explain_relationship_command",
@@ -287,8 +287,8 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
     }
 
     try {
-      // Get API key from Stronghold
-      const apiKey = await SecureStorage.getApiKey(getVercelProvider());
+      // Get API key from Keychain
+      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
 
       const explanation = await invoke<QueryExplanation>(
         "explain_query_command",

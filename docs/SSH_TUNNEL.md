@@ -146,6 +146,7 @@ Uses an SSH private key file. The key path is the path to the private key file o
 ### Port Already in Use
 
 If you see an error about a port being in use:
+
 - DBLens automatically assigns available ports
 - If you specified a custom local port, try leaving it blank for auto-assignment
 - Check if another application is using the port
@@ -167,7 +168,7 @@ If you see an error about a port being in use:
 // Database behind a bastion host
 const config = {
   databaseType: "PostgreSQL",
-  host: "postgres.internal",  // Internal hostname
+  host: "postgres.internal", // Internal hostname
   port: 5432,
   database: "production",
   username: "postgres",
@@ -178,9 +179,9 @@ const config = {
     username: "deploy-user",
     auth: {
       type: "Password",
-      password: "bastion-password"
-    }
-  }
+      password: "bastion-password",
+    },
+  },
 };
 ```
 
@@ -202,9 +203,9 @@ const config = {
     auth: {
       type: "PrivateKey",
       keyPath: "/home/user/.ssh/id_rsa",
-      passphrase: "my-key-passphrase"
-    }
-  }
+      passphrase: "my-key-passphrase",
+    },
+  },
 };
 ```
 
@@ -213,6 +214,7 @@ const config = {
 ### SSH Library
 
 DBLens uses the `ssh2` crate (libssh2 bindings) for SSH functionality:
+
 - Battle-tested C library with years of security audits
 - Synchronous API for easier integration
 - Excellent authentication support
