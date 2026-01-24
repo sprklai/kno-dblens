@@ -6,6 +6,7 @@
 export interface ModelOption {
   value: string;
   label: string;
+  provider: string;
 }
 
 /**
@@ -13,20 +14,14 @@ export interface ModelOption {
  * Default model: google/gemini-3-flash
  */
 export const AVAILABLE_MODELS: ModelOption[] = [
-  { value: "openai/gpt-4o", label: "GPT-4o (OpenAI)" },
-  { value: "openai/gpt-4", label: "GPT-4 (OpenAI)" },
-  { value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo (OpenAI)" },
-  {
-    value: "anthropic/claude-sonnet-4.5",
-    label: "Claude Sonnet 4.5 (Anthropic)",
-  },
-  {
-    value: "anthropic/claude-haiku-4.5",
-    label: "Claude Haiku 4.5 (Anthropic)",
-  },
-  { value: "anthropic/claude-opus-4.5", label: "Claude Opus 4.5 (Anthropic)" },
-  { value: "google/gemini-3-flash", label: "Gemini 3 Flash (Google)" },
-  { value: "xai/grok-code-fast-1", label: "Grok Code Fast (xAI)" },
+  { value: "openai/gpt-4o", label: "GPT-4o", provider: "openai" },
+  { value: "openai/gpt-4", label: "GPT-4", provider: "openai" },
+  { value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo", provider: "openai" },
+  { value: "anthropic/claude-opus-4.5", label: "Claude Opus 4.5", provider: "anthropic" },
+  { value: "anthropic/claude-sonnet-4.5", label: "Claude Sonnet 4.5", provider: "anthropic" },
+  { value: "anthropic/claude-haiku-4.5", label: "Claude Haiku 4.5", provider: "anthropic" },
+  { value: "google/gemini-3-flash", label: "Gemini 3 Flash", provider: "google" },
+  { value: "xai/grok-code-fast-1", label: "Grok Code Fast", provider: "xai" },
 ];
 
 /**
@@ -49,9 +44,26 @@ export const MODEL_SHORT_NAMES: Record<string, string> = {
 };
 
 /**
+ * Provider display names.
+ */
+export const PROVIDER_NAMES: Record<string, string> = {
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  google: "Google",
+  xai: "xAI",
+};
+
+/**
  * Get short display name for a model ID.
- * Falls back to the last part of the ID if not found in the map.
  */
 export function getModelShortName(modelId: string): string {
   return MODEL_SHORT_NAMES[modelId] || modelId.split("/").pop() || modelId;
+}
+
+/**
+ * Get provider display name from model ID.
+ */
+export function getProviderName(modelId: string): string {
+  const provider = modelId.split("/")[0];
+  return PROVIDER_NAMES[provider] || provider.charAt(0).toUpperCase() + provider.slice(1);
 }

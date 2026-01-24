@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ChevronDown,
+  Check,
   Database,
   FileText,
   Lightbulb,
@@ -22,12 +22,25 @@ import { SchemaTree } from "@/components/SchemaTree";
 import { TableDetailPanel } from "@/components/TableDetailPanel";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { AVAILABLE_MODELS, getModelShortName } from "@/lib/models";
+  ModelSelector,
+  ModelSelectorContent,
+  ModelSelectorDialog,
+  ModelSelectorEmpty,
+  ModelSelectorGroup,
+  ModelSelectorInput,
+  ModelSelectorItem,
+  ModelSelectorList,
+  ModelSelectorLogo,
+  ModelSelectorLogoProps,
+  ModelSelectorName,
+  ModelSelectorTrigger,
+} from "@/components/ai-elements/model-selector";
+import {
+  AVAILABLE_MODELS,
+  getProviderName,
+  getModelShortName,
+} from "@/lib/models";
+import type { ModelOption } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -89,6 +102,7 @@ function WorkspacePage() {
   const loadSchema = useSchemaStore((state) => state.loadSchema);
 
   const [activeTab, setActiveTab] = useState<MainTab>("overview");
+  const [modelSelectorOpen, setModelSelectorOpen] = useState(false);
 
   const currentModel = activeWorkspaceId
     ? getWorkspaceModel(activeWorkspaceId)
@@ -98,7 +112,18 @@ function WorkspacePage() {
     if (activeWorkspaceId) {
       setWorkspaceModel(activeWorkspaceId, model);
     }
+    setModelSelectorOpen(false);
   };
+
+  // Group models by provider
+  const modelsByProvider = AVAILABLE_MODELS.reduce((acc, model) => {
+    const provider = model.provider;
+    if (!acc[provider]) {
+      acc[provider] = [];
+    }
+    acc[provider].push(model);
+    return acc;
+  }, {} as Record<string, ModelOption[]>);
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
 
@@ -174,35 +199,61 @@ function WorkspacePage() {
           </div>
 
           {/* Workspace AI Model Selector */}
-          <div className="flex items-center gap-2 py-2">
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8">
-                  {currentModel
-                    ? getModelShortName(currentModel)
-                    : "Select Model"}
-                  <ChevronDown className="ml-2 h-3 w-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {AVAILABLE_MODELS.map((model) => (
-                  <DropdownMenuItem
-                    key={model.value}
-                    onClick={() => handleModelChange(model.value)}
-                  >
-                    <span
-                      className={cn(
-                        currentModel === model.value && "font-medium"
-                      )}
+          <ModelSelectorDialog open={modelSelectorOpen} onOpenChange={setModelSelectorOpen}>
+            <ModelSelectorTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-2">
+                <Sparkles className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {currentModel ? getModelShortName(currentModel) : "Select Model"}
+                </span>
+                <span className="sm:hidden">
+                  {currentModel ? getModelShortName(currentModel) : "Model"}
+                </span>
+              </Button>
+            </ModelSelectorTrigger>
+            <ModelSelectorContent className="w-[280px] p-0">
+              <ModelSelector>
+                <div className="flex items-center border-b px-3 py-2">
+                  <Sparkles className="mr-2 h-4 w-4 text-muted-foreground" />
+                  <ModelSelectorInput placeholder="Search models..." />
+                </div>
+                <ModelSelectorList>
+                  <ModelSelectorEmpty>No models found.</ModelSelectorEmpty>
+                  {Object.entries(modelsByProvider).map(([provider, models]) => (
+                    <ModelSelectorGroup
+                      key={provider}
+                      heading={
+                        <div className="flex items-center px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                          {getProviderName(provider)}
+                        </div>
+                      }
                     >
-                      {model.label}
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                      {models.map((model) => (
+                        <ModelSelectorItem
+                          key={model.value}
+                          value={model.label}
+                          onSelect={() => handleModelChange(model.value)}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <ModelSelectorName>{model.label}</ModelSelectorName>
+                            <div className="ml-auto flex items-center gap-2">
+                              <ModelSelectorLogo
+                                provider={model.provider as ModelSelectorLogoProps["provider"]}
+                                className="h-4 w-4"
+                              />
+                              {currentModel === model.value && (
+                                <Check className="h-4 w-4 text-primary" />
+                              )}
+                            </div>
+                          </div>
+                        </ModelSelectorItem>
+                      ))}
+                    </ModelSelectorGroup>
+                  ))}
+                </ModelSelectorList>
+              </ModelSelector>
+            </ModelSelectorContent>
+          </ModelSelectorDialog>
         </div>
       </div>
 
