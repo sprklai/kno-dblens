@@ -12,15 +12,8 @@ import {
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";
 
-import { ChatPanel } from "@/components/ChatPanel";
-import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
-import { ERDPanel } from "@/components/ERDPanel";
-import { FloatingChatButton } from "@/components/FloatingChatButton";
-import { InsightsPanel } from "@/components/InsightsPanel";
-import { MetadataPanel } from "@/components/MetadataPanel";
-import { SchemaTree } from "@/components/SchemaTree";
-import { TableDetailPanel } from "@/components/TableDetailPanel";
-import { Button } from "@/components/ui/button";
+import type { ModelOption } from "@/lib/models";
+
 import {
   ModelSelector,
   ModelSelectorContent,
@@ -35,12 +28,20 @@ import {
   ModelSelectorName,
   ModelSelectorTrigger,
 } from "@/components/ai-elements/model-selector";
+import { ChatPanel } from "@/components/ChatPanel";
+import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
+import { ERDPanel } from "@/components/ERDPanel";
+import { FloatingChatButton } from "@/components/FloatingChatButton";
+import { InsightsPanel } from "@/components/InsightsPanel";
+import { MetadataPanel } from "@/components/MetadataPanel";
+import { SchemaTree } from "@/components/SchemaTree";
+import { TableDetailPanel } from "@/components/TableDetailPanel";
+import { Button } from "@/components/ui/button";
 import {
   AVAILABLE_MODELS,
   getProviderName,
   getModelShortName,
 } from "@/lib/models";
-import type { ModelOption } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -116,14 +117,17 @@ function WorkspacePage() {
   };
 
   // Group models by provider
-  const modelsByProvider = AVAILABLE_MODELS.reduce((acc, model) => {
-    const provider = model.provider;
-    if (!acc[provider]) {
-      acc[provider] = [];
-    }
-    acc[provider].push(model);
-    return acc;
-  }, {} as Record<string, ModelOption[]>);
+  const modelsByProvider = AVAILABLE_MODELS.reduce(
+    (acc, model) => {
+      const provider = model.provider;
+      if (!acc[provider]) {
+        acc[provider] = [];
+      }
+      acc[provider].push(model);
+      return acc;
+    },
+    {} as Record<string, ModelOption[]>
+  );
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
 
@@ -199,12 +203,17 @@ function WorkspacePage() {
           </div>
 
           {/* Workspace AI Model Selector */}
-          <ModelSelectorDialog open={modelSelectorOpen} onOpenChange={setModelSelectorOpen}>
+          <ModelSelectorDialog
+            open={modelSelectorOpen}
+            onOpenChange={setModelSelectorOpen}
+          >
             <ModelSelectorTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 gap-2">
                 <Sparkles className="h-4 w-4" />
                 <span className="hidden sm:inline">
-                  {currentModel ? getModelShortName(currentModel) : "Select Model"}
+                  {currentModel
+                    ? getModelShortName(currentModel)
+                    : "Select Model"}
                 </span>
                 <span className="sm:hidden">
                   {currentModel ? getModelShortName(currentModel) : "Model"}
@@ -219,37 +228,43 @@ function WorkspacePage() {
                 </div>
                 <ModelSelectorList>
                   <ModelSelectorEmpty>No models found.</ModelSelectorEmpty>
-                  {Object.entries(modelsByProvider).map(([provider, models]) => (
-                    <ModelSelectorGroup
-                      key={provider}
-                      heading={
-                        <div className="flex items-center px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                          {getProviderName(provider)}
-                        </div>
-                      }
-                    >
-                      {models.map((model) => (
-                        <ModelSelectorItem
-                          key={model.value}
-                          value={model.label}
-                          onSelect={() => handleModelChange(model.value)}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <ModelSelectorName>{model.label}</ModelSelectorName>
-                            <div className="ml-auto flex items-center gap-2">
-                              <ModelSelectorLogo
-                                provider={model.provider as ModelSelectorLogoProps["provider"]}
-                                className="h-4 w-4"
-                              />
-                              {currentModel === model.value && (
-                                <Check className="h-4 w-4 text-primary" />
-                              )}
-                            </div>
+                  {Object.entries(modelsByProvider).map(
+                    ([provider, models]) => (
+                      <ModelSelectorGroup
+                        key={provider}
+                        heading={
+                          <div className="flex items-center px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                            {getProviderName(provider)}
                           </div>
-                        </ModelSelectorItem>
-                      ))}
-                    </ModelSelectorGroup>
-                  ))}
+                        }
+                      >
+                        {models.map((model) => (
+                          <ModelSelectorItem
+                            key={model.value}
+                            value={model.label}
+                            onSelect={() => handleModelChange(model.value)}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <ModelSelectorName>
+                                {model.label}
+                              </ModelSelectorName>
+                              <div className="ml-auto flex items-center gap-2">
+                                <ModelSelectorLogo
+                                  provider={
+                                    model.provider as ModelSelectorLogoProps["provider"]
+                                  }
+                                  className="h-4 w-4"
+                                />
+                                {currentModel === model.value && (
+                                  <Check className="h-4 w-4 text-primary" />
+                                )}
+                              </div>
+                            </div>
+                          </ModelSelectorItem>
+                        ))}
+                      </ModelSelectorGroup>
+                    )
+                  )}
                 </ModelSelectorList>
               </ModelSelector>
             </ModelSelectorContent>

@@ -20,7 +20,7 @@ use local_ts_lib::database::providers::sqlite::SQLiteProvider;
 use local_ts_lib::services::introspection::IntrospectionService;
 
 /// Path to the Docker-generated test database
-const TEST_DB_PATH: &str = "tests/test-data/test_introspection.db";
+const TEST_DB_PATH: &str = "../sqlite/test-data/test_introspection.db";
 
 /// Setup helper: Check if test database exists
 fn test_db_exists() -> bool {
@@ -92,7 +92,7 @@ fn setup_knowledge_store() -> Arc<KnowledgeStore> {
 async fn test_sqlite_connection_and_introspection() {
     if !test_db_exists() {
         eprintln!("Skipping test: Test database not found at {}", TEST_DB_PATH);
-        eprintln!("Run: cd tests && docker-compose up -d");
+        eprintln!("Run: cd dockertests && ./compose.sh sqlite up");
         return;
     }
 

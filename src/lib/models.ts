@@ -3,6 +3,41 @@
  * All model configurations should be imported from this file.
  */
 
+/**
+ * AI Provider configuration from backend
+ */
+export interface AIProvider {
+  id: string;
+  name: string;
+  base_url: string;
+  requires_api_key: boolean;
+  is_active: boolean;
+}
+
+/**
+ * AI Model configuration from backend
+ */
+export interface AIModel {
+  id: string;
+  provider_id: string;
+  model_id: string; // Actual ID for API calls
+  display_name: string;
+  context_limit?: number;
+  is_custom: boolean;
+  is_active: boolean;
+}
+
+/**
+ * Provider with its associated models (loaded from backend)
+ */
+export interface ProviderWithModels extends AIProvider {
+  models: AIModel[];
+}
+
+/**
+ * Legacy ModelOption interface for backward compatibility
+ * @deprecated Use ProviderWithModels instead
+ */
 export interface ModelOption {
   value: string;
   label: string;
@@ -10,24 +45,46 @@ export interface ModelOption {
 }
 
 /**
- * Available AI models across all providers.
- * Default model: google/gemini-3-flash
+ * Default provider ID
+ */
+export const DEFAULT_PROVIDER = "vercel-ai-gateway";
+
+/**
+ * Default model ID
+ * Note: This is the model ID, not the full provider/model format
+ */
+export const DEFAULT_MODEL = "google/gemini-3-flash";
+
+/**
+ * Legacy available models (static, for fallback only)
+ * @deprecated Use providersWithModels from backend instead
  */
 export const AVAILABLE_MODELS: ModelOption[] = [
   { value: "openai/gpt-4o", label: "GPT-4o", provider: "openai" },
   { value: "openai/gpt-4", label: "GPT-4", provider: "openai" },
   { value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo", provider: "openai" },
-  { value: "anthropic/claude-opus-4.5", label: "Claude Opus 4.5", provider: "anthropic" },
-  { value: "anthropic/claude-sonnet-4.5", label: "Claude Sonnet 4.5", provider: "anthropic" },
-  { value: "anthropic/claude-haiku-4.5", label: "Claude Haiku 4.5", provider: "anthropic" },
-  { value: "google/gemini-3-flash", label: "Gemini 3 Flash", provider: "google" },
+  {
+    value: "anthropic/claude-opus-4.5",
+    label: "Claude Opus 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "anthropic/claude-sonnet-4.5",
+    label: "Claude Sonnet 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "anthropic/claude-haiku-4.5",
+    label: "Claude Haiku 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "google/gemini-3-flash",
+    label: "Gemini 3 Flash",
+    provider: "google",
+  },
   { value: "xai/grok-code-fast-1", label: "Grok Code Fast", provider: "xai" },
 ];
-
-/**
- * Default model to use when none is specified.
- */
-export const DEFAULT_MODEL = "google/gemini-3-flash";
 
 /**
  * Map of model IDs to short display names for UI.
@@ -44,7 +101,7 @@ export const MODEL_SHORT_NAMES: Record<string, string> = {
 };
 
 /**
- * Provider display names.
+ * Provider display names (legacy, for model ID parsing)
  */
 export const PROVIDER_NAMES: Record<string, string> = {
   openai: "OpenAI",
@@ -55,6 +112,8 @@ export const PROVIDER_NAMES: Record<string, string> = {
 
 /**
  * Get short display name for a model ID.
+ * @param modelId - The model ID (can include provider prefix like "anthropic/claude-3.5-sonnet")
+ * @returns Short display name
  */
 export function getModelShortName(modelId: string): string {
   return MODEL_SHORT_NAMES[modelId] || modelId.split("/").pop() || modelId;
@@ -62,8 +121,95 @@ export function getModelShortName(modelId: string): string {
 
 /**
  * Get provider display name from model ID.
+ * @param modelId - The model ID (can include provider prefix like "anthropic/claude-3.5-sonnet")
+ * @returns Provider display name
  */
 export function getProviderName(modelId: string): string {
   const provider = modelId.split("/")[0];
-  return PROVIDER_NAMES[provider] || provider.charAt(0).toUpperCase() + provider.slice(1);
+  return (
+    PROVIDER_NAMES[provider] ||
+    provider.charAt(0).toUpperCase() + provider.slice(1)
+  );
+}
+
+/**
+ * Convert AIModel to ModelOption (for backward compatibility)
+ * @param model - The AIModel from backend
+ * @returns ModelOption for legacy components
+ */
+export function aiModelToOption(model: AIModel): ModelOption {
+  return {
+    value: model.model_id,
+    label: model.display_name,
+    provider: model.provider_id,
+  };
+}
+
+/**
+ * Find a model by ID in providers list
+ * @param providers - List of providers with models
+ * @param modelId - The model ID to find
+ * @returns The AIModel if found, undefined otherwise
+ */
+export function findModelById(
+  providers: ProviderWithModels[],
+  modelId: string
+): AIModel | undefined {
+  for (const provider of providers) {
+    const model = provider.models.find((m) => m.model_id === modelId);
+    if (model) {
+      return model;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Get all models from all providers as a flat list
+ * @param providers - List of providers with models
+ * @returns Flat list of all AIModel entries
+ */
+export function getAllModels(providers: ProviderWithModels[]): AIModel[] {
+  return providers.flatMap((provider) => provider.models);
+}
+
+/**
+ * Get models for a specific provider
+ * @param providers - List of providers with models
+ * @param providerId - The provider ID to filter by
+ * @returns List of AIModel entries for the provider
+ */
+export function getModelsByProvider(
+  providers: ProviderWithModels[],
+  providerId: string
+): AIModel[] {
+  const provider = providers.find((p) => p.id === providerId);
+  return provider?.models || [];
+}
+
+/**
+ * Parse provider and model ID from a combined string
+ * Handles both formats: "provider_id/model_id" and just "model_id"
+ * @param combined - Combined string or just model ID
+ * @returns Object with provider_id and model_id
+ */
+export function parseProviderModel(combined: string): {
+  provider_id: string;
+  model_id: string;
+} {
+  const parts = combined.split("/");
+  if (parts.length >= 2 && isKnownProvider(parts[0])) {
+    return { provider_id: parts[0], model_id: parts.slice(1).join("/") };
+  }
+  // Default to vercel-ai-gateway for legacy format
+  return { provider_id: DEFAULT_PROVIDER, model_id: combined };
+}
+
+/**
+ * Check if a string is a known provider ID
+ * @param id - The ID to check
+ * @returns True if it's a known provider
+ */
+function isKnownProvider(id: string): boolean {
+  return ["vercel-ai-gateway", "openrouter"].includes(id);
 }

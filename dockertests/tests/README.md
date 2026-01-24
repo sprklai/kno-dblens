@@ -1,37 +1,31 @@
-# Integration Tests
+# DBLens Integration Tests
 
-Rust integration tests for database providers.
+Rust integration tests for database providers and workspace management.
 
 ## Directory Structure
 
 ```
-src-tauri/tests/
-├── fixtures/                  # Shared test fixtures
-├── integration_sqlite.rs      # SQLite integration tests
+dockertests/tests/
+├── Cargo.toml              # Test crate configuration
+├── main.rs                 # Test harness
+├── fixtures/               # Shared test fixtures
+│   ├── postgres/           # PostgreSQL SQL schemas
+│   └── sqlite/             # SQLite database schemas
+├── integration_sqlite.rs   # SQLite integration tests
 ├── integration_postgresql.rs  # PostgreSQL integration tests
-├── integration_ssh.rs         # SSH tunnel integration tests
+├── integration_ssh.rs      # SSH tunnel integration tests
 ├── integration_workspace.rs   # Workspace integration tests
-└── README.md                  # This file
+└── POSTGRES_TESTING.md     # PostgreSQL testing guide
 ```
 
 ## Quick Start
 
 ### 1. Start Test Databases
 
-The Docker test infrastructure has been moved to the `dockertests/` directory at the project root.
-
-For SSH tunnel tests, use the SSH environment:
-
 ```bash
 cd dockertests
-docker-compose -f docker-compose-ssh.yml up -d
-```
 
-For other tests, use the individual databases:
-
-```bash
 # Start all test databases
-cd dockertests
 ./compose.sh all up
 
 # Or start specific databases
@@ -47,13 +41,13 @@ cd dockertests
 
 ```bash
 # From project root
-cargo test --tests
+cargo test --workspace --tests
 
 # Run specific test suites
-cargo test --test integration_sqlite
-cargo test --test integration_postgresql
-cargo test --test integration_ssh -- --ignored
-cargo test --test integration_workspace
+cargo test -p dblens-integration-tests integration_sqlite
+cargo test -p dblens-integration-tests integration_postgresql
+cargo test -p dblens-integration-tests integration_ssh -- --ignored
+cargo test -p dblens-integration-tests integration_workspace
 ```
 
 ### 3. Stop Test Databases
@@ -68,7 +62,7 @@ cd dockertests
 
 ## Test Databases
 
-For detailed information about test databases, see [dockertests/README.md](../../dockertests/README.md).
+For detailed information about test databases and connection parameters, see [the main README](../README.md).
 
 ### Connection Details
 
@@ -99,7 +93,7 @@ export POSTGRES_PORT=5433
 export MYSQL_HOST=localhost
 export MYSQL_PORT=3307
 
-cargo test --tests
+cargo test --workspace --tests
 ```
 
 ## Test Coverage
@@ -113,6 +107,9 @@ cargo test --tests
 - Index detection
 - Relationship inference
 - Statistics collection
+- Schema fingerprinting
+- Knowledge store caching
+- End-to-end workspace flow
 
 ### PostgreSQL Tests (`integration_postgresql.rs`)
 
@@ -124,6 +121,8 @@ cargo test --tests
 - Relationship detection (explicit FKs)
 - Statistics collection
 - Version detection
+- Introspection service integration
+- Read-only mode
 
 ### SSH Tunnel Tests (`integration_ssh.rs`)
 
@@ -134,12 +133,17 @@ cargo test --tests
 - Tunnel lifecycle (establish and close)
 - Concurrent SSH tunnels
 - Column and relationship introspection through SSH
+- Invalid credential handling
 
 ### Workspace Tests (`integration_workspace.rs`)
 
-- Cross-database functionality
-- Workspace management
-- Credential storage
+- Creating multiple workspaces
+- Switching between workspaces
+- Workspace isolation (snapshots, explanations, annotations)
+- Deleting workspace and cascade cleanup
+- Workspace renaming
+- Database summaries
+- Cache clearing per workspace
 
 ## Troubleshooting
 
@@ -180,5 +184,5 @@ cd dockertests
 
 ## See Also
 
-- [Docker Test Databases](../../dockertests/README.md) - Complete docker infrastructure documentation
+- [Docker Test Databases](../README.md) - Complete docker infrastructure documentation
 - [PostgreSQL Testing Guide](POSTGRES_TESTING.md) - Detailed PostgreSQL testing guide

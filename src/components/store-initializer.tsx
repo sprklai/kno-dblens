@@ -78,7 +78,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
         // This allows the UI to show immediately while Stronghold initializes
         // On first run, Stronghold initialization takes 38+ seconds due to Argon2 hashing
         console.log("[StoreInitializer] Loading API key in background...");
-        loadApiKeyAsync("vercel-ai-gateway").catch((error) => {
+        loadApiKeyAsync().catch((error) => {
           console.warn(
             "[StoreInitializer] Background API key load failed (this is normal on first run):",
             error

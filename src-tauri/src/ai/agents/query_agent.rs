@@ -192,15 +192,15 @@ pub struct StructuralDiff {
 ///
 /// By default, the agent enforces read-only mode and rejects non-SELECT queries.
 /// This can be disabled via configuration for analysis purposes only.
-pub struct QueryExplanationAgent<P: LLMProvider> {
-    provider: Arc<P>,
+pub struct QueryExplanationAgent {
+    provider: Arc<dyn LLMProvider>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: QueryExplanationConfig,
 }
 
-impl<P: LLMProvider> QueryExplanationAgent<P> {
+impl QueryExplanationAgent {
     /// Create a new query explanation agent
-    pub fn new(provider: Arc<P>) -> Self {
+    pub fn new(provider: Arc<dyn LLMProvider>) -> Self {
         Self {
             provider,
             knowledge_store: None,
@@ -209,7 +209,7 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
     }
 
     /// Create a new agent with knowledge store for caching
-    pub fn with_knowledge_store(provider: Arc<P>, knowledge_store: Arc<KnowledgeStore>) -> Self {
+    pub fn with_knowledge_store(provider: Arc<dyn LLMProvider>, knowledge_store: Arc<KnowledgeStore>) -> Self {
         Self {
             provider,
             knowledge_store: Some(knowledge_store),

@@ -5,11 +5,13 @@
 DBLens is a local-first desktop application for understanding databases using AI. Built with Tauri 2, it provides database comprehension and onboarding tools for SQLite, PostgreSQL, and MySQL.
 
 **Tech Stack:**
+
 - **Frontend**: React 19, TypeScript, Vite, TanStack Router, Zustand, Tailwind CSS 4
 - **Backend**: Rust 2024, Tauri 2, Diesel ORM, Tokio async runtime
 - **AI**: Vercel AI Gateway integration with streaming support
 
 **Directory-Specific Guidelines:**
+
 - See `src/CLAUDE.md` for frontend React/TypeScript standards
 - See `src-tauri/CLAUDE.md` for backend Rust standards
 
@@ -169,6 +171,7 @@ pub async fn get_schema_metadata_command(
 All database providers implement the `DatabaseProvider` trait defined in `src-tauri/src/database/provider.rs`. This allows for consistent behavior across SQLite, PostgreSQL, and MySQL.
 
 **Provider implementations:**
+
 - `src-tauri/src/database/providers/sqlite.rs` - SQLite provider
 - `src-tauri/src/database/providers/postgresql.rs` - PostgreSQL provider with SSH tunnel
 - `src-tauri/src/database/providers/mysql.rs` - MySQL provider with SSH tunnel
@@ -188,6 +191,7 @@ The AI layer uses the `LLMProvider` trait abstraction in `src-tauri/src/ai/`. Th
 ### State Management
 
 Frontend state is managed with Zustand stores in `src/stores/`:
+
 - `workspaceStore.ts` - Workspace and connection management
 - `schemaStore.ts` - Schema metadata and search
 - `explanationStore.ts` - AI explanations and caching
@@ -196,6 +200,7 @@ Frontend state is managed with Zustand stores in `src/stores/`:
 ### File-Based Routing
 
 Frontend routes are defined in `src/routes/` using TanStack Router file-based conventions:
+
 - `index.tsx` - Home/connection page
 - `workspace.$id.tsx` - Workspace base route
 - `workspace.$id.table.$table.tsx` - Table detail view

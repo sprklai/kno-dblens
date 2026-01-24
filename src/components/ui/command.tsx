@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
-import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
+import * as React from "react";
+
+import { cn } from "@/lib/utils";
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
@@ -150,10 +151,7 @@ const CommandItem = React.forwardRef<
 ));
 CommandItem.displayName = CommandPrimitive.Item.displayName;
 
-const CommandShortcut = ({
-  className,
-  ...props
-}: ComponentProps<"span">) => {
+const CommandShortcut = ({ className, ...props }: ComponentProps<"span">) => {
   return (
     <span
       className={cn(

@@ -86,15 +86,15 @@ pub struct InterpretationResult {
 /// The agent caches explanations using schema fingerprints for invalidation.
 /// When the schema changes (fingerprint changes), cached explanations are
 /// automatically invalidated.
-pub struct SchemaInterpretationAgent<P: LLMProvider> {
-    provider: Arc<P>,
+pub struct SchemaInterpretationAgent {
+    provider: Arc<dyn LLMProvider>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: SchemaInterpretationConfig,
 }
 
-impl<P: LLMProvider> SchemaInterpretationAgent<P> {
+impl SchemaInterpretationAgent {
     /// Create a new schema interpretation agent
-    pub fn new(provider: Arc<P>) -> Self {
+    pub fn new(provider: Arc<dyn LLMProvider>) -> Self {
         Self {
             provider,
             knowledge_store: None,
@@ -103,7 +103,7 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
     }
 
     /// Create a new agent with knowledge store for caching
-    pub fn with_knowledge_store(provider: Arc<P>, knowledge_store: Arc<KnowledgeStore>) -> Self {
+    pub fn with_knowledge_store(provider: Arc<dyn LLMProvider>, knowledge_store: Arc<KnowledgeStore>) -> Self {
         Self {
             provider,
             knowledge_store: Some(knowledge_store),

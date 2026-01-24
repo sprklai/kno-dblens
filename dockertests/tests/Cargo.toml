@@ -1,0 +1,14 @@
+[package]
+name = "dblens-integration-tests"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+local-ts-lib = { path = "../../src-tauri" }
+tokio = { version = "1", features = ["rt", "macros"] }
+tempfile = "3.13"
+
+[[bin]]
+name = "integration-tests"
+path = "tests/main.rs"

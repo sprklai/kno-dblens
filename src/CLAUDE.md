@@ -42,6 +42,7 @@ pnpm run test:ui            # Vitest UI
 The project uses **Base UI** (`@base-ui/react`) as the foundation for unstyled, accessible components. These are wrapped with Tailwind CSS styling in `src/components/ui/` following the shadcn/ui pattern.
 
 **Available Components:**
+
 - `Button` - Button with variants (default, ghost, outline, destructive, link)
 - `Input` - Text input with focus states
 - `Textarea` - Multi-line text input
@@ -61,9 +62,10 @@ The project uses **Base UI** (`@base-ui/react`) as the foundation for unstyled, 
 - `Sidebar` - Collapsible sidebar components
 
 **Usage Pattern:**
+
 ```tsx
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function MyForm() {
   return (
@@ -71,9 +73,11 @@ export function MyForm() {
       <Input placeholder="Enter text..." />
       <Button variant="default">Submit</Button>
       <Button variant="ghost">Cancel</Button>
-      <Button variant="outline" size="sm">Small</Button>
+      <Button variant="outline" size="sm">
+        Small
+      </Button>
     </form>
-  )
+  );
 }
 ```
 
@@ -104,13 +108,18 @@ AI SDK Elements provides pre-built components for AI-native applications. These 
 **Available Components:**
 
 #### Conversation Components
+
 - `Conversation` - Scrollable message container with auto-scroll
 - `ConversationContent` - Container for messages with scroll-on-update
 - `ConversationEmptyState` - Empty state when no messages exist
 - `ConversationScrollButton` - Scroll-to-bottom button
 
 ```tsx
-import { Conversation, ConversationContent, ConversationEmptyState } from "@/components/ai-elements"
+import {
+  Conversation,
+  ConversationContent,
+  ConversationEmptyState,
+} from "@/components/ai-elements";
 
 export function ChatInterface() {
   return (
@@ -123,25 +132,28 @@ export function ChatInterface() {
         />
       ) : (
         <ConversationContent>
-          {messages.map(msg => <Message key={msg.id} {...msg} />)}
+          {messages.map((msg) => (
+            <Message key={msg.id} {...msg} />
+          ))}
         </ConversationContent>
       )}
       <ConversationScrollButton />
     </Conversation>
-  )
+  );
 }
 ```
 
 #### PromptInput Components
+
 - `PromptInput` - Auto-resizing textarea with submit button
 - `PromptInputTextarea` - Textarea for custom compositions
 - `PromptInputSubmit` - Submit button with loading states
 
 ```tsx
-import { PromptInput } from "@/components/ai-elements"
+import { PromptInput } from "@/components/ai-elements";
 
 export function ChatInput() {
-  const [value, setValue] = useState("")
+  const [value, setValue] = useState("");
 
   return (
     <PromptInput
@@ -153,27 +165,29 @@ export function ChatInput() {
       minHeight="56px"
       maxHeight="200px"
     />
-  )
+  );
 }
 ```
 
 #### CodeBlock Components
+
 - `CodeBlock` - Syntax-highlighted code display
 - `CodeBlockCopyButton` - Copy-to-clipboard button
 
 ```tsx
-import { CodeBlock, CodeBlockCopyButton } from "@/components/ai-elements"
+import { CodeBlock, CodeBlockCopyButton } from "@/components/ai-elements";
 
 export function SQLDisplay({ sql }: { sql: string }) {
   return (
     <CodeBlock language="sql" code={sql}>
       <CodeBlockCopyButton />
     </CodeBlock>
-  )
+  );
 }
 ```
 
 #### Artifact Components
+
 - `Artifact` - Container for AI-generated content
 - `ArtifactHeader` - Header with title and description
 - `ArtifactTitle` - Title element
@@ -191,8 +205,8 @@ import {
   ArtifactDescription,
   ArtifactActions,
   ArtifactAction,
-  ArtifactContent
-} from "@/components/ai-elements"
+  ArtifactContent,
+} from "@/components/ai-elements";
 
 export function GeneratedContent() {
   return (
@@ -209,22 +223,23 @@ export function GeneratedContent() {
         <pre>{generatedSQL}</pre>
       </ArtifactContent>
     </Artifact>
-  )
+  );
 }
 ```
 
 **Import Pattern:**
+
 ```tsx
 // Import all components from the index
 import {
   Conversation,
   PromptInput,
   CodeBlock,
-  Artifact
-} from "@/components/ai-elements"
+  Artifact,
+} from "@/components/ai-elements";
 
 // Or import specific components
-import { PromptInput } from "@/components/ai-elements/prompt-input"
+import { PromptInput } from "@/components/ai-elements/prompt-input";
 ```
 
 ## Code Style
@@ -259,11 +274,11 @@ export function TableList({ tableName, columns, onColumnClick }: TableProps) {
 
 ```tsx
 // routes/workspace.$id.table.$table.tsx
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/workspace/$id/table/$table')({
+export const Route = createFileRoute("/workspace/$id/table/$table")({
   component: TableDetailPage,
-})
+});
 ```
 
 ### State Management (Zustand)
@@ -284,8 +299,8 @@ interface SchemaStore {
 export const useSchemaStore = create<SchemaStore>((set, get) => ({
   tables: new Map(),
   getTable: (id) => get().tables.get(id),
-  setTables: (tables) => set({ tables: new Map(tables.map(t => [t.id, t])) }),
-}))
+  setTables: (tables) => set({ tables: new Map(tables.map((t) => [t.id, t])) }),
+}));
 ```
 
 ### Component Patterns
@@ -300,18 +315,16 @@ export const useSchemaStore = create<SchemaStore>((set, get) => ({
 ```tsx
 // Good: Focused component using UI libraries
 export function SchemaTree({ tables, onTableSelect }: SchemaTreeProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(new Set())
-  const { query } = useSchemaSearch()
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const { query } = useSchemaSearch();
 
   return (
     <Sidebar>
-      {filteredTables.map(table => (
-        <SidebarMenuItem key={table.id}>
-          {table.name}
-        </SidebarMenuItem>
+      {filteredTables.map((table) => (
+        <SidebarMenuItem key={table.id}>{table.name}</SidebarMenuItem>
       ))}
     </Sidebar>
-  )
+  );
 }
 ```
 
@@ -349,12 +362,12 @@ import { cn } from "@/lib/utils"
 ```tsx
 // Good
 try {
-  await createWorkspace(connection)
+  await createWorkspace(connection);
 } catch (error) {
   if (error instanceof WorkspaceError) {
-    toast.error(error.message)
+    toast.error(error.message);
   } else {
-    toast.error('Failed to create workspace')
+    toast.error("Failed to create workspace");
   }
 }
 ```
@@ -367,11 +380,11 @@ try {
 - Show loading states during async operations
 
 ```tsx
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from "@tauri-apps/api/core";
 
-const tables = await invoke<Table[]>('get_schema_metadata_command', {
+const tables = await invoke<Table[]>("get_schema_metadata_command", {
   workspaceId: id,
-})
+});
 ```
 
 ## File Organization
@@ -426,9 +439,9 @@ src/
 ### Combining Base UI and AI Elements
 
 ```tsx
-import { Dialog } from "@/components/ui/dialog"
-import { PromptInput } from "@/components/ai-elements"
-import { Button } from "@/components/ui/button"
+import { Dialog } from "@/components/ui/dialog";
+import { PromptInput } from "@/components/ai-elements";
+import { Button } from "@/components/ui/button";
 
 export function ChatDialog() {
   return (
@@ -439,7 +452,9 @@ export function ChatDialog() {
         </DialogHeader>
         <Conversation className="h-96">
           <ConversationContent>
-            {messages.map(msg => <Message key={msg.id} {...msg} />)}
+            {messages.map((msg) => (
+              <Message key={msg.id} {...msg} />
+            ))}
           </ConversationContent>
         </Conversation>
         <PromptInput
@@ -450,7 +465,7 @@ export function ChatDialog() {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 ```
 

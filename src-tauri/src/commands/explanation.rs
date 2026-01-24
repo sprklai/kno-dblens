@@ -5,7 +5,7 @@ use tauri::State;
 use crate::ai::agents::query_agent::QueryExplanationAgent;
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
-use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
+use crate::ai::providers::create_provider_from_db;
 use crate::database::DbPool;
 use crate::database::providers::ProviderFactory;
 use crate::services::introspection::IntrospectionService;
@@ -56,12 +56,13 @@ pub struct RelationshipExplanation {
 }
 
 /// Explain a table's purpose and role
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn explain_table_command(
     workspace_id: String,
     table_name: String,
-    model: Option<String>,
+    provider_id: String,
+    _model_id: String,
     api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanation, String> {
@@ -96,14 +97,9 @@ pub async fn explain_table_command(
         .find(|t| t.metadata.name == table_name)
         .ok_or_else(|| format!("Table '{}' not found", table_name))?;
 
-    // Create LLM provider with workspace-level model selection
-    let default_model = model.unwrap_or_else(|| "google/gemini-3-flash".to_string());
-    let llm_config = VercelAIGatewayConfig::new(&api_key).with_default_model(&default_model);
-
-    let llm_provider = Arc::new(
-        VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
-    );
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key).await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
@@ -202,12 +198,14 @@ pub async fn get_table_explanation_command(
 }
 
 /// Explain a column's meaning and purpose
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn explain_column_command(
     workspace_id: String,
     table_name: String,
     column_name: String,
+    provider_id: String,
+    _model_id: String,
     api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<ColumnExplanation, String> {
@@ -249,14 +247,9 @@ pub async fn explain_column_command(
         .find(|c| c.metadata.name == column_name)
         .ok_or_else(|| format!("Column '{}.{}' not found", table_name, column_name))?;
 
-    // Create LLM provider
-    let llm_config =
-        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
-
-    let llm_provider = Arc::new(
-        VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
-    );
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key).await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
@@ -291,7 +284,7 @@ pub async fn explain_column_command(
 }
 
 /// Explain a relationship between tables
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn explain_relationship_command(
     workspace_id: String,
@@ -299,6 +292,8 @@ pub async fn explain_relationship_command(
     to_table: String,
     from_column: String,
     to_column: String,
+    provider_id: String,
+    _model_id: String,
     api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<RelationshipExplanation, String> {
@@ -357,14 +352,9 @@ pub async fn explain_relationship_command(
         .find(|t| t.metadata.name == to_table)
         .cloned();
 
-    // Create LLM provider
-    let llm_config =
-        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
-
-    let llm_provider = Arc::new(
-        VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
-    );
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key).await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
@@ -424,11 +414,13 @@ pub struct QueryComparisonResponse {
 }
 
 /// Explain a SQL query
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn explain_query_command(
     workspace_id: String,
     sql: String,
+    provider_id: String,
+    _model_id: String,
     api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<QueryExplanationResponse, String> {
@@ -456,14 +448,9 @@ pub async fn explain_query_command(
     // Generate fingerprint
     let fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
-    // Create LLM provider
-    let llm_config =
-        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
-
-    let llm_provider = Arc::new(
-        VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
-    );
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key).await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
@@ -496,12 +483,14 @@ pub async fn explain_query_command(
 }
 
 /// Compare two SQL queries
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn compare_queries_command(
     workspace_id: String,
     sql1: String,
     sql2: String,
+    provider_id: String,
+    _model_id: String,
     api_key: String,
     pool: State<'_, DbPool>,
 ) -> Result<QueryComparisonResponse, String> {
@@ -529,14 +518,9 @@ pub async fn compare_queries_command(
     // Generate fingerprint
     let _fingerprint = FingerprintService::compute_fingerprint(&schema_snapshot);
 
-    // Create LLM provider
-    let llm_config =
-        VercelAIGatewayConfig::new(&api_key).with_default_model("google/gemini-3-flash");
-
-    let llm_provider = Arc::new(
-        VercelAIGatewayProvider::new(llm_config)
-            .map_err(|e| format!("Failed to create LLM provider: {}", e))?,
-    );
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key).await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));

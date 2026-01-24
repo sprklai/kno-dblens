@@ -1,20 +1,24 @@
 import { invoke } from "@tauri-apps/api/core";
-import { Loader2, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
+import { ProviderModelSelector } from "@/components/ai-elements/provider-model-selector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { AVAILABLE_MODELS } from "@/lib/models";
+import type { ProviderWithModels } from "@/lib/models";
 
-interface VercelAISettingsProps {
-  apiKey: string;
+interface AISettingsProps {
+  providers: ProviderWithModels[];
+  selectedProvider: string;
   selectedModel: string;
+  apiKey: string;
   isLoadingApiKey?: boolean;
+  onProviderChange: (providerId: string) => void;
+  onModelChange: (modelId: string) => void;
   onApiKeyChange: (apiKey: string) => void;
-  onModelChange: (model: string) => void;
+  onAddCustomModel?: () => void;
 }
 
 interface TestResult {
@@ -22,13 +26,17 @@ interface TestResult {
   message: string;
 }
 
-export function VercelAISettings({
-  apiKey,
+export function AISettings({
+  providers,
+  selectedProvider,
   selectedModel,
+  apiKey,
   isLoadingApiKey = false,
-  onApiKeyChange,
+  onProviderChange,
   onModelChange,
-}: VercelAISettingsProps) {
+  onApiKeyChange,
+  onAddCustomModel,
+}: AISettingsProps) {
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [localApiKey, setLocalApiKey] = useState(apiKey);
@@ -39,11 +47,25 @@ export function VercelAISettings({
     setLocalApiKey(apiKey);
   }, [apiKey]);
 
+  // Get the provider name for display
+  const getProviderName = (providerId: string) => {
+    const provider = providers.find((p) => p.id === providerId);
+    return provider?.name || providerId;
+  };
+
   const handleTestConnection = async () => {
     if (!localApiKey.trim()) {
       setTestResult({
         success: false,
         message: "Please enter an API key",
+      });
+      return;
+    }
+
+    if (!selectedProvider || !selectedModel) {
+      setTestResult({
+        success: false,
+        message: "Please select a provider and model",
       });
       return;
     }
@@ -54,8 +76,9 @@ export function VercelAISettings({
     try {
       const result = await invoke<TestResult>("test_llm_provider_command", {
         config: {
+          provider_id: selectedProvider,
+          model_id: selectedModel,
           api_key: localApiKey,
-          model: selectedModel,
         },
       });
       setTestResult(result);
@@ -77,11 +100,11 @@ export function VercelAISettings({
   return (
     <SettingsSection
       title="AI Provider"
-      description="Configure Vercel AI Gateway for AI-powered explanations"
+      description={`Configure ${getProviderName(selectedProvider)} for AI-powered explanations`}
     >
       <SettingRow
         label="API Key"
-        description="Your Vercel AI Gateway API key (stored securely in OS keychain)"
+        description={`Your ${getProviderName(selectedProvider)} API key (stored securely in OS keychain)`}
         htmlFor="api-key"
       >
         <div className="flex w-full max-w-sm flex-col gap-2">
@@ -142,17 +165,20 @@ export function VercelAISettings({
       </SettingRow>
 
       <SettingRow
-        label="Model"
-        description="Select the AI model to use for explanations"
-        htmlFor="model-select"
+        label="Provider & Model"
+        description="Select the AI provider and model to use for explanations"
       >
-        <Select
-          value={selectedModel}
-          onValueChange={onModelChange}
-          options={AVAILABLE_MODELS}
-          placeholder="Select a model"
-          className="w-full max-w-sm"
-        />
+        <div className="w-full max-w-sm">
+          <ProviderModelSelector
+            providers={providers}
+            selectedProvider={selectedProvider}
+            selectedModel={selectedModel}
+            onProviderChange={onProviderChange}
+            onModelChange={onModelChange}
+            onAddCustomModel={onAddCustomModel}
+            disabled={isLoadingApiKey}
+          />
+        </div>
       </SettingRow>
 
       <SettingRow
@@ -162,7 +188,11 @@ export function VercelAISettings({
         <Button
           onClick={handleTestConnection}
           disabled={
-            isTestingConnection || isLoadingApiKey || !localApiKey.trim()
+            isTestingConnection ||
+            isLoadingApiKey ||
+            !localApiKey.trim() ||
+            !selectedProvider ||
+            !selectedModel
           }
           variant="outline"
         >

@@ -11,5 +11,5 @@ pub use cache::ExplanationCache;
 pub use context::ContextManager;
 pub use prompts::PromptTemplate;
 pub use provider::{LLMProvider, ProviderFactory};
-pub use providers::VercelAIGatewayProvider;
+pub use providers::{OpenRouterProvider, VercelAIGatewayProvider};
 pub use types::{CompletionRequest, CompletionResponse, Message, MessageRole, StreamChunk};
