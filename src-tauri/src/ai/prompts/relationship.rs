@@ -1,5 +1,6 @@
 use crate::ai::prompts::{PromptHelpers, PromptTemplate};
 use crate::ai::types::Message;
+use crate::ai::verbosity::Verbosity;
 use crate::database::metadata::{RelationshipMetadata, RelationshipType};
 use crate::services::schema_snapshot::EnrichedTableMetadata;
 
@@ -26,6 +27,7 @@ pub struct ExplainRelationshipPrompt {
     pub relationship: RelationshipMetadata,
     pub from_table_info: Option<EnrichedTableMetadata>,
     pub to_table_info: Option<EnrichedTableMetadata>,
+    pub verbosity: Verbosity,
 }
 
 impl ExplainRelationshipPrompt {
@@ -42,7 +44,13 @@ impl ExplainRelationshipPrompt {
             relationship,
             from_table_info,
             to_table_info,
+            verbosity: Verbosity::default(),
         }
+    }
+
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
+        self
     }
 
     fn format_relationship_context(&self) -> String {
@@ -124,7 +132,8 @@ Based on the relationship details above, please explain:
 3. **Lifecycle**: Are there any cascade behaviors or lifecycle dependencies?
 4. **Purpose**: Why would the application need this relationship?
 
-Keep your explanation concise (3-4 sentences) and cite specific evidence."#
+{}"#,
+            self.verbosity.suffix()
         );
 
         vec![
