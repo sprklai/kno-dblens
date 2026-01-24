@@ -5,8 +5,8 @@ import { Database, Loader2, RefreshCw, Sparkles, Table2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { Button } from "@/components/ui/button";
 import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
+import { Button } from "@/components/ui/button";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -243,16 +243,25 @@ export function DatabaseOverviewPanel() {
 
         {/* AI Overview */}
         <div className="rounded-xl border border-border bg-card">
-          <div className="flex items-center gap-3 border-b border-border px-6 py-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-              <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <div>
+                <h2 className="font-semibold">AI-Generated Overview</h2>
+                <p className="text-xs text-muted-foreground">
+                  Understanding your database structure
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-semibold">AI-Generated Overview</h2>
-              <p className="text-xs text-muted-foreground">
-                Understanding your database structure
-              </p>
-            </div>
+            {confidence !== null && (
+              <ConfidenceIndicator
+                confidence={confidence}
+                size="sm"
+                showLabel={false}
+              />
+            )}
           </div>
 
           <div className="p-6">
