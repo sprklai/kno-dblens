@@ -40,3 +40,6 @@ src/routeTree.gen.ts
 *.sw?
 
 .env*
+
+# Git worktrees
+.worktrees
