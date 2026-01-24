@@ -13,6 +13,7 @@
 ## Task 1: Add Verbosity Enum to Rust AI Module
 
 **Files:**
+
 - Create: `src-tauri/src/ai/verbosity.rs`
 - Modify: `src-tauri/src/ai/mod.rs`
 
@@ -135,6 +136,7 @@ git commit -m "feat(ai): add Verbosity enum with suffix generation"
 ## Task 2: Update Table Explanation Command
 
 **Files:**
+
 - Modify: `src-tauri/src/commands/explanation.rs`
 
 **Step 1: Add Verbosity import**
@@ -208,6 +210,7 @@ git commit -m "feat(commands): add verbosity parameter to explain_table_command"
 ## Task 3: Update Schema Agent for Verbosity
 
 **Files:**
+
 - Modify: `src-tauri/src/ai/agents/schema_agent.rs`
 
 **Step 1: Add verbosity field to SchemaInterpretationAgent**
@@ -279,6 +282,7 @@ git commit -m "feat(ai): add verbosity support to SchemaInterpretationAgent"
 ## Task 4: Update Column Explanation Command
 
 **Files:**
+
 - Modify: `src-tauri/src/commands/explanation.rs`
 
 **Step 1: Modify explain_column_command signature**
@@ -318,6 +322,7 @@ git commit -m "feat(commands): add verbosity parameter to explain_column_command
 ## Task 5: Update Relationship Explanation Command
 
 **Files:**
+
 - Modify: `src-tauri/src/commands/explanation.rs`
 - Modify: `src-tauri/src/ai/agents/relationship_agent.rs`
 
@@ -342,6 +347,7 @@ git commit -m "feat(commands): add verbosity parameter to explain_relationship_c
 ## Task 6: Update Query Explanation Command
 
 **Files:**
+
 - Modify: `src-tauri/src/commands/explanation.rs`
 - Modify: `src-tauri/src/ai/agents/query_agent.rs`
 
@@ -366,6 +372,7 @@ git commit -m "feat(commands): add verbosity parameter to explain_query_command"
 ## Task 7: Update Frontend Explanation Store
 
 **Files:**
+
 - Modify: `src/stores/explanationStore.ts`
 
 **Step 1: Add verbosity helper method**
@@ -430,6 +437,7 @@ git commit -m "feat(store): pass verbosity to all explanation commands"
 **Steps to test:**
 
 1. **Start the app in development mode:**
+
    ```bash
    pnpm run tauri dev
    ```
@@ -474,6 +482,7 @@ git commit -m "docs: add implementation plan for explanation verbosity"
 ## Task 9: Update Frontend Types
 
 **Files:**
+
 - Check: `src/types/` or wherever API types are defined
 
 **Step 1: Verify command types**
@@ -494,6 +503,7 @@ pnpm run tauri build --debug
 ## Summary
 
 This plan:
+
 1. ✅ Adds type-safe `Verbosity` enum with suffix generation
 2. ✅ Updates all 4 explanation commands (table, column, relationship, query)
 3. ✅ Updates all 3 AI agents with verbosity support

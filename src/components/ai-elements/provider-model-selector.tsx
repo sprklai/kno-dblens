@@ -1,9 +1,10 @@
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
+import type { ProviderWithModels } from "@/lib/models";
+
 import { Button } from "@/components/ui/button";
 import { Select, SelectOption } from "@/components/ui/select";
-import type { ProviderWithModels } from "@/lib/models";
 
 export interface ProviderModelSelectorProps {
   providers: ProviderWithModels[];
@@ -59,9 +60,7 @@ export function ProviderModelSelector({
     <div className="flex flex-col gap-3">
       {/* Provider Selection */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-foreground">
-          Provider
-        </label>
+        <label className="text-sm font-medium text-foreground">Provider</label>
         <Select
           value={localProvider}
           onValueChange={handleProviderChange}
@@ -74,9 +73,7 @@ export function ProviderModelSelector({
       {/* Model Selection */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-foreground">
-            Model
-          </label>
+          <label className="text-sm font-medium text-foreground">Model</label>
           {onAddCustomModel && selectedProvider && (
             <Button
               type="button"

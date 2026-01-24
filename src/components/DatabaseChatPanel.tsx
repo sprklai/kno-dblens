@@ -1,3 +1,5 @@
+import type { Components } from "react-markdown";
+
 import {
   AlertCircle,
   Bot,
@@ -28,6 +30,62 @@ interface DatabaseChatPanelProps {
 }
 
 const EMPTY_MESSAGES: ChatMessage[] = [];
+
+/**
+ * Custom markdown components for chat message styling.
+ * Provides better visual formatting with proper spacing, colors, and highlights.
+ */
+const chatMarkdownComponents: Components = {
+  code: ({ children, className }) => {
+    const isInline = !className;
+    if (isInline) {
+      return (
+        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+          {children}
+        </code>
+      );
+    }
+    return <code className={className}>{children}</code>;
+  },
+  strong: ({ children }) => (
+    <strong className="font-semibold text-foreground">{children}</strong>
+  ),
+  p: ({ children }) => (
+    <p className="mb-3 text-sm leading-relaxed text-foreground/90">
+      {children}
+    </p>
+  ),
+  ul: ({ children }) => (
+    <ul className="mb-3 ml-1 list-none space-y-2">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="mb-3 ml-4 list-decimal space-y-2">{children}</ol>
+  ),
+  li: ({ children }) => (
+    <li className="flex items-start gap-2 text-sm text-foreground/90">
+      <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-primary" />
+      <span className="leading-relaxed">{children}</span>
+    </li>
+  ),
+  h1: ({ children }) => (
+    <h1 className="mb-2 mt-3 text-base font-bold text-foreground">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mb-2 mt-3 text-sm font-bold text-foreground">{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mb-1 mt-2 text-sm font-semibold text-foreground">
+      {children}
+    </h3>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="mb-3 border-l-2 border-primary/30 pl-3 italic text-muted-foreground">
+      {children}
+    </blockquote>
+  ),
+};
 
 /**
  * Floating AI chat panel for database-level questions.
@@ -350,7 +408,9 @@ function ChatMessageBubble({
         ) : (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             {message.content ? (
-              <ReactMarkdown>{message.content}</ReactMarkdown>
+              <ReactMarkdown components={chatMarkdownComponents}>
+                {message.content}
+              </ReactMarkdown>
             ) : isLastMessage && isStreaming ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />

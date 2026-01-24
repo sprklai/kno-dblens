@@ -16,30 +16,30 @@ This directory contains Docker Compose configurations for testing DBLens with va
 
 ### Direct Database Connections
 
-| Database   | Host      | Port | Database Name         | Username | Password | Notes                                    |
-| ---------- | --------- | ---- | --------------------- | -------- | -------- | ---------------------------------------- |
-| PostgreSQL | localhost | 5433 | test_introspection    | testuser | testpass | Default test database for direct access   |
-| MySQL      | localhost | 3307 | test_introspection    | testuser | testpass | Default test database for direct access   |
-| SQLite     | -         | -    | test_introspection.db | -        | -        | File located in `sqlite/test-data/`       |
+| Database   | Host      | Port | Database Name         | Username | Password | Notes                                   |
+| ---------- | --------- | ---- | --------------------- | -------- | -------- | --------------------------------------- |
+| PostgreSQL | localhost | 5433 | test_introspection    | testuser | testpass | Default test database for direct access |
+| MySQL      | localhost | 3307 | test_introspection    | testuser | testpass | Default test database for direct access |
+| SQLite     | -         | -    | test_introspection.db | -        | -        | File located in `sqlite/test-data/`     |
 
 ### SSH Tunnel Connections
 
 #### SSH Bastion Host
 
-| Parameter   | Value                |
-| ----------- | -------------------- |
-| SSH Host    | localhost            |
-| SSH Port    | 2222                 |
-| SSH User    | dblens               |
-| SSH Password| password             |
-| SSH Key Path| `ssh-keys/id_rsa_test` |
+| Parameter    | Value                  |
+| ------------ | ---------------------- |
+| SSH Host     | localhost              |
+| SSH Port     | 2222                   |
+| SSH User     | dblens                 |
+| SSH Password | password               |
+| SSH Key Path | `ssh-keys/id_rsa_test` |
 
 #### Databases Behind SSH Tunnel
 
-| Database   | Database Host | Database Port | Database Name | Username | Password | Notes                                          |
-| ---------- | ------------- | ------------- | ------------- | -------- | -------- | ---------------------------------------------- |
-| PostgreSQL | postgres      | 5432          | testdb        | testuser | testpass | Accessible via SSH tunnel on port 2222         |
-| MySQL      | mysql         | 3306          | testdb        | testuser | testpass | Accessible via SSH tunnel on port 2222         |
+| Database   | Database Host | Database Port | Database Name | Username | Password | Notes                                  |
+| ---------- | ------------- | ------------- | ------------- | -------- | -------- | -------------------------------------- |
+| PostgreSQL | postgres      | 5432          | testdb        | testuser | testpass | Accessible via SSH tunnel on port 2222 |
+| MySQL      | mysql         | 3306          | testdb        | testuser | testpass | Accessible via SSH tunnel on port 2222 |
 
 **Important**: When using SSH tunnel, the Database Host should be the internal hostname (`postgres` or `mysql`), NOT `localhost`. The SSH tunnel handles the routing.
 
@@ -67,18 +67,18 @@ This directory contains Docker Compose configurations for testing DBLens with va
 #### DBLens Connection Settings
 
 **SSH Settings:**
-| Field       | Value      |
+| Field | Value |
 | ----------- | ---------- |
-| SSH Host    | localhost  |
-| SSH Port    | 2222       |
-| SSH Username| dblens     |
-| SSH Password| password   |
+| SSH Host | localhost |
+| SSH Port | 2222 |
+| SSH Username| dblens |
+| SSH Password| password |
 
 **Database Settings:**
-| Field         | Value  |
+| Field | Value |
 | ------------- | ------ |
 | Database Host | postgres |
-| Database Port | 5432   |
+| Database Port | 5432 |
 | Database Name | testdb |
 | Database User | testuser |
 | Database Pass | testpass |
@@ -112,18 +112,18 @@ docker-compose -f docker-compose-ssh.yml down
 #### DBLens Connection Settings
 
 **SSH Settings:**
-| Field       | Value      |
+| Field | Value |
 | ----------- | ---------- |
-| SSH Host    | localhost  |
-| SSH Port    | 2222       |
-| SSH Username| dblens     |
-| SSH Password| password   |
+| SSH Host | localhost |
+| SSH Port | 2222 |
+| SSH Username| dblens |
+| SSH Password| password |
 
 **Database Settings:**
-| Field         | Value  |
+| Field | Value |
 | ------------- | ------ |
 | Database Host | mysql |
-| Database Port | 3306   |
+| Database Port | 3306 |
 | Database Name | testdb |
 | Database User | testuser |
 | Database Pass | testpass |
@@ -307,7 +307,7 @@ If ports are already in use, modify the port mappings in the appropriate `docker
 
 ```yaml
 ports:
-  - "5434:5432"  # Change 5434 to another port if needed
+  - "5434:5432" # Change 5434 to another port if needed
 ```
 
 ### SSH Connection Refused

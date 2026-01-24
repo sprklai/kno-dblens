@@ -35,7 +35,9 @@ export function SettingsDialog({
   const isLoadingApiKey = useLLMStore((state) => state.isLoadingApiKey);
   const setLLMConfig = useLLMStore((state) => state.setConfig);
   const saveApiKey = useLLMStore((state) => state.saveApiKey);
-  const loadProvidersAndModels = useLLMStore((state) => state.loadProvidersAndModels);
+  const loadProvidersAndModels = useLLMStore(
+    (state) => state.loadProvidersAndModels
+  );
   const addCustomModel = useLLMStore((state) => state.addCustomModel);
   const saveProviderConfig = useLLMStore((state) => state.saveProviderConfig);
 
@@ -48,7 +50,8 @@ export function SettingsDialog({
   );
 
   // Add custom model dialog state
-  const [showAddCustomModelDialog, setShowAddCustomModelDialog] = useState(false);
+  const [showAddCustomModelDialog, setShowAddCustomModelDialog] =
+    useState(false);
 
   // Privacy settings state
   const [useCloudLLM, setUseCloudLLM] = useState(true);
@@ -139,10 +142,7 @@ export function SettingsDialog({
     });
   };
 
-  const handleAddCustomModel = async (
-    modelId: string,
-    displayName: string
-  ) => {
+  const handleAddCustomModel = async (modelId: string, displayName: string) => {
     try {
       await addCustomModel(selectedProvider, modelId, displayName);
       toast.success(`Custom model "${displayName}" added successfully`);

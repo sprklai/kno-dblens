@@ -40,10 +40,7 @@ export function AddCustomModelDialog({
 
     setIsLoading(true);
     try {
-      await onAdd(
-        modelId.trim(),
-        displayName.trim() || modelId.trim()
-      );
+      await onAdd(modelId.trim(), displayName.trim() || modelId.trim());
       // Reset form on success
       setModelId("");
       setDisplayName("");
@@ -89,9 +86,7 @@ export function AddCustomModelDialog({
                   anthropic/claude-3.5-sonnet
                 </span>
                 <br />
-                <span className="font-mono text-xs">
-                  openai/gpt-4o
-                </span>
+                <span className="font-mono text-xs">openai/gpt-4o</span>
               </p>
             </div>
 
@@ -105,8 +100,8 @@ export function AddCustomModelDialog({
                 disabled={isLoading}
               />
               <p className="text-xs text-muted-foreground">
-                A friendly name for display in the UI. If left empty, the model ID
-                will be used.
+                A friendly name for display in the UI. If left empty, the model
+                ID will be used.
               </p>
             </div>
           </div>

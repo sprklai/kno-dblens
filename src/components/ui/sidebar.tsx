@@ -28,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { HoverCard } from "@/components/ui/hover-card";
 import { Input } from "@/components/ui/input";
 import { SidebarHeader } from "@/components/ui/sidebar/sidebar-header";
 import { SidebarMobile } from "@/components/ui/sidebar/sidebar-mobile";
@@ -291,28 +292,54 @@ function DatabaseItem({
           </Button>
         </div>
       ) : (
-        <Button
-          variant="ghost"
-          className={cn(
-            "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-            expanded ? "h-11 px-3" : "h-11 w-11 px-0",
-            isActive &&
-              "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
+        <>
+          {expanded ? (
+            <Button
+              variant="ghost"
+              className={cn(
+                "flex-1 justify-start gap-3 text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                "h-11 px-3",
+                isActive &&
+                  "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
+              )}
+              onClick={handleClick}
+            >
+              <Database
+                className={cn(
+                  "h-5 w-5 shrink-0 transition-transform duration-200",
+                  isActive && "scale-110"
+                )}
+              />
+              <span className="truncate text-sm font-medium">
+                {workspace.name}
+              </span>
+            </Button>
+          ) : (
+            <HoverCard
+              content={<div className="font-medium">{workspace.name}</div>}
+              side="right"
+              align="start"
+            >
+              <Button
+                variant="ghost"
+                className={cn(
+                  "flex-1 justify-center text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  "h-11 w-11 px-0",
+                  isActive &&
+                    "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm"
+                )}
+                onClick={handleClick}
+              >
+                <Database
+                  className={cn(
+                    "h-5 w-5 shrink-0 transition-transform duration-200",
+                    isActive && "scale-110"
+                  )}
+                />
+              </Button>
+            </HoverCard>
           )}
-          onClick={handleClick}
-        >
-          <Database
-            className={cn(
-              "h-5 w-5 shrink-0 transition-transform duration-200",
-              isActive && "scale-110"
-            )}
-          />
-          {expanded && (
-            <span className="truncate text-sm font-medium">
-              {workspace.name}
-            </span>
-          )}
-        </Button>
+        </>
       )}
 
       {expanded && !isEditing && (

@@ -1,7 +1,7 @@
 [workspace]
 members = [
-    "src-tauri",
-    # "dockertests/tests",
+  "src-tauri",
+  # "dockertests/tests",
 ]
 resolver = "2"
 

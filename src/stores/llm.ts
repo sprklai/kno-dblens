@@ -287,10 +287,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
           provider_id: providerId,
           model_id: modelId,
           // Keep existing API key if provider hasn't changed, otherwise clear it
-          api_key:
-            config.provider_id === providerId
-              ? config.api_key
-              : "",
+          api_key: config.provider_id === providerId ? config.api_key : "",
           model: modelId, // Update alias as well
         },
       });
@@ -351,7 +348,10 @@ export function getVercelProvider(): string {
 }
 
 // Backward compatibility: Wrapper functions for legacy API
-export async function saveApiKey(provider: string, apiKey: string): Promise<void> {
+export async function saveApiKey(
+  provider: string,
+  apiKey: string
+): Promise<void> {
   return useLLMStore.getState().saveApiKeyForProvider(provider, apiKey);
 }
 

@@ -106,8 +106,8 @@ export function DatabaseOverviewPanel() {
     setError(null);
 
     try {
-      // First try to get cached overview
-      const cached = await invoke<string | null>(
+      // First try to get cached overview with confidence
+      const cached = await invoke<DatabaseOverview | null>(
         "get_database_overview_command",
         {
           workspaceId: activeWorkspaceId,
@@ -115,7 +115,8 @@ export function DatabaseOverviewPanel() {
       );
 
       if (cached) {
-        setOverview(cached);
+        setOverview(cached.overview);
+        setConfidence(cached.confidence);
         setIsLoading(false);
         return;
       }

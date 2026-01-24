@@ -2,12 +2,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import type { ProviderWithModels } from "@/lib/models";
+
+import { ProviderModelSelector } from "@/components/ai-elements/provider-model-selector";
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
-import { ProviderModelSelector } from "@/components/ai-elements/provider-model-selector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ProviderWithModels } from "@/lib/models";
 
 interface AISettingsProps {
   providers: ProviderWithModels[];
