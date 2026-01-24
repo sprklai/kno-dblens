@@ -94,8 +94,8 @@ pub struct InterpretationResult {
 /// - **Concise**: 1-2 sentences, essential purpose only
 /// - **Balanced**: 3-4 sentences, purpose and key details (default)
 /// - **Detailed**: 6-8 sentences, including usage patterns and edge cases
-pub struct SchemaInterpretationAgent<P: LLMProvider> {
-    provider: Arc<P>,
+pub struct SchemaInterpretationAgent {
+    provider: Arc<dyn LLMProvider>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: SchemaInterpretationConfig,
     verbosity: Verbosity,
@@ -114,7 +114,7 @@ impl SchemaInterpretationAgent {
 
     /// Create a new agent with knowledge store for caching
     pub fn with_knowledge_store(
-        provider: Arc<P>,
+        provider: Arc<dyn LLMProvider>,
         knowledge_store: Arc<KnowledgeStore>,
     ) -> Self {
         Self {
