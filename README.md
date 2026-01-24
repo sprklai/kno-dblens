@@ -288,27 +288,28 @@ Remaining IPC commands to implement:
 - LLM commands (configure provider, test connection, get config)
 - Command registration finalization
 
-## SSH Tunnel Support (In Progress)
+## SSH Tunnel Support
 
-**Status**: Backend and UI integration complete (~85% of implementation)
+**Status**: Implementation complete (~90% of implementation)
 
-See [planssh.md](planssh.md) for detailed implementation plan.
+See [planssh.md](planssh.md) for detailed implementation plan and [docs/SSH_TUNNEL.md](docs/SSH_TUNNEL.md) for usage documentation.
 
 **Completed Components:**
 
 - ✅ SSH tunnel service with `ssh2` crate (password + private key auth)
 - ✅ PostgreSQL provider SSH tunnel integration
+- ✅ MySQL provider SSH tunnel integration (~630 lines)
 - ✅ SSH configuration UI component (`SshTunnelConfig.tsx`)
 - ✅ Connection dialog with database type selector (SQLite/PostgreSQL/MySQL)
 - ✅ Workspace store updates for network databases
 - ✅ SSH connection testing command
+- ✅ SSH credential types in keyring (SshPassword, SshPassphrase)
 
 **Remaining Tasks:**
 
-- ⏳ Keyring integration for SSH credentials
-- ⏳ MySQL provider SSH support
+- ⏳ Keyring integration into SSH connection flow (types added, integration pending)
 - ⏳ Integration tests with Docker environment
-- ⏳ Documentation updates
+- ⏳ Manual testing and final documentation
 
 **Security Features:**
 
@@ -316,6 +317,7 @@ See [planssh.md](planssh.md) for detailed implementation plan.
 - Sensitive data zeroized from memory
 - Private key permissions validated
 - No credentials in logs or error messages
+- OS keyring storage for SSH passwords and passphrases
 
 ## Supabase Database Integration (Planned)
 

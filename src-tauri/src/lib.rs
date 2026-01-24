@@ -4,7 +4,11 @@ pub mod database;
 mod plugins;
 pub mod services;
 
+use std::sync::Arc;
+
 use tauri::Manager;
+
+use crate::database::connection_manager::ConnectionManager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -12,26 +16,26 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(plugins::logging::build().build())
-        .plugin(
-            tauri_plugin_stronghold::Builder::new(|password| {
-                use argon2::{hash_raw, Config, Variant, Version};
-                let config = Config {
-                    lanes: 4,
-                    mem_cost: 10_000,
-                    time_cost: 10,
-                    variant: Variant::Argon2id,
-                    version: Version::Version13,
-                    ..Default::default()
-                };
-                let salt = b"dblens-salt";
-                let key = hash_raw(password.as_ref(), salt, &config)
-                    .expect("failed to hash password");
-                key.to_vec()
-            })
-            .build(),
-        )
         .setup(|app| {
             plugins::logging::init(app);
+
+            // Initialize Stronghold with Argon2 password hashing
+            // Resolve app local data directory for salt file
+            let app_local_data_dir = app
+                .path()
+                .app_local_data_dir()
+                .expect("could not resolve app local data path");
+
+            // Ensure directory exists
+            std::fs::create_dir_all(&app_local_data_dir)
+                .expect("failed to create app local data directory");
+
+            // Define salt path
+            let salt_path = app_local_data_dir.join("salt.txt");
+
+            // Initialize Stronghold with Argon2 password hashing
+            app.handle()
+                .plugin(tauri_plugin_stronghold::Builder::with_argon2(&salt_path).build())?;
 
             // Initialize window state plugin
             #[cfg(desktop)]
@@ -48,6 +52,10 @@ pub fn run() {
             let pool = database::init(app.handle())?;
             app.manage(pool.clone());
 
+            // Initialize connection manager for database providers
+            let connection_manager = Arc::new(ConnectionManager::new());
+            app.manage(connection_manager);
+
             plugins::system_tray::setup(app, &pool)?;
 
             Ok(())
@@ -58,6 +66,10 @@ pub fn run() {
             commands::settings::set_tray_visible,
             commands::window::close_splashscreen,
             commands::notifications::are_notifications_enabled,
+            commands::keychain::keychain_set,
+            commands::keychain::keychain_get,
+            commands::keychain::keychain_delete,
+            commands::keychain::keychain_exists,
             commands::workspace::create_workspace_command,
             commands::workspace::list_workspaces_command,
             commands::workspace::switch_workspace_command,
@@ -66,6 +78,11 @@ pub fn run() {
             commands::workspace::test_connection_command,
             commands::workspace::test_ssh_connection_command,
             commands::workspace::disconnect_workspace_command,
+            commands::workspace::save_ssh_credentials_command,
+            commands::workspace::get_ssh_credentials_command,
+            commands::workspace::get_ssh_password_command,
+            commands::workspace::get_ssh_passphrase_command,
+            commands::workspace::delete_ssh_credentials_command,
             commands::schema::get_schema_metadata_command,
             commands::schema::get_table_details_command,
             commands::schema::get_relationships_command,

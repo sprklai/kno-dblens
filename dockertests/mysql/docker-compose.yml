@@ -1,0 +1,29 @@
+services:
+  mysql-test:
+    image: mysql:9.1
+    container_name: dblens-mysql-test
+    environment:
+      MYSQL_DATABASE: test_introspection
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-test-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "testuser", "-ptestpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dblens-test
+
+volumes:
+  mysql-test-data:
+    driver: local
+
+networks:
+  dblens-test:
+    driver: bridge

@@ -1,5 +1,6 @@
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 use tauri::{AppHandle, Emitter, State};
 
 use crate::ai::prompts::chat::{ChatHistoryMessage, DatabaseChatPrompt};
@@ -7,8 +8,8 @@ use crate::ai::prompts::PromptTemplate;
 use crate::ai::provider::LLMProvider;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
 use crate::ai::types::{CompletionRequest, Message};
+use crate::database::connection_manager::ConnectionManager;
 use crate::database::models::chat::ChatTag;
-use crate::database::providers::ProviderFactory;
 use crate::database::DbPool;
 use crate::services::chat_store::{ChatSessionSummary, ChatSessionWithDetails, ChatStore};
 use crate::services::introspection::IntrospectionService;
@@ -257,6 +258,7 @@ pub async fn database_chat_command(
     model: String,
     api_key: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<(), String> {
     let chat_store = ChatStore::new(pool.inner().clone());
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -271,8 +273,9 @@ pub async fn database_chat_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 

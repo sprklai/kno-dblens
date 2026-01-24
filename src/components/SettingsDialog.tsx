@@ -28,6 +28,8 @@ export function SettingsDialog({
   workspaceId,
 }: SettingsDialogProps) {
   const llmConfig = useLLMStore((state) => state.config);
+  const isLoading = useLLMStore((state) => state.isLoading);
+  const isLoadingApiKey = useLLMStore((state) => state.isLoadingApiKey);
   const setLLMConfig = useLLMStore((state) => state.setConfig);
   const saveApiKey = useLLMStore((state) => state.saveApiKey);
   const [selectedModel, setSelectedModel] = useState(
@@ -46,6 +48,16 @@ export function SettingsDialog({
   }, [llmConfig?.model]);
 
   const apiKey = llmConfig?.api_key ?? "";
+
+  // Log when dialog opens to debug state
+  useEffect(() => {
+    if (open) {
+      console.log("[SettingsDialog] Dialog opened");
+      console.log("[SettingsDialog] isLoading:", isLoading);
+      console.log("[SettingsDialog] llmConfig:", llmConfig);
+      console.log("[SettingsDialog] API key value:", apiKey ? `<${apiKey.length} chars>` : "<empty>");
+    }
+  }, [open, isLoading, llmConfig, apiKey]);
 
   const handleApiKeyChange = async (newApiKey: string) => {
     // Optimistic UI: update state immediately
@@ -144,6 +156,7 @@ export function SettingsDialog({
             <VercelAISettings
               apiKey={apiKey}
               selectedModel={selectedModel}
+              isLoadingApiKey={isLoadingApiKey}
               onApiKeyChange={handleApiKeyChange}
               onModelChange={handleModelChange}
             />

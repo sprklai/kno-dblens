@@ -12,6 +12,7 @@ import { AVAILABLE_MODELS } from "@/lib/models";
 interface VercelAISettingsProps {
   apiKey: string;
   selectedModel: string;
+  isLoadingApiKey?: boolean;
   onApiKeyChange: (apiKey: string) => void;
   onModelChange: (model: string) => void;
 }
@@ -24,6 +25,7 @@ interface TestResult {
 export function VercelAISettings({
   apiKey,
   selectedModel,
+  isLoadingApiKey = false,
   onApiKeyChange,
   onModelChange,
 }: VercelAISettingsProps) {
@@ -88,9 +90,10 @@ export function VercelAISettings({
               <Input
                 id="api-key"
                 type={showApiKey ? "text" : "password"}
-                placeholder="Enter API key"
+                placeholder={isLoadingApiKey ? "Loading API key..." : "Enter API key"}
                 value={localApiKey}
                 onChange={(e) => setLocalApiKey(e.target.value)}
+                disabled={isLoadingApiKey}
                 className="pr-10"
               />
               <Button
@@ -100,8 +103,11 @@ export function VercelAISettings({
                 className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => setShowApiKey(!showApiKey)}
                 tabIndex={-1}
+                disabled={isLoadingApiKey}
               >
-                {showApiKey ? (
+                {isLoadingApiKey ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                ) : showApiKey ? (
                   <EyeOff className="h-4 w-4 text-muted-foreground" />
                 ) : (
                   <Eye className="h-4 w-4 text-muted-foreground" />
@@ -110,7 +116,7 @@ export function VercelAISettings({
             </div>
             <Button
               onClick={handleSaveApiKey}
-              disabled={localApiKey === apiKey}
+              disabled={isLoadingApiKey || localApiKey === apiKey}
               variant="outline"
             >
               Save
@@ -153,7 +159,7 @@ export function VercelAISettings({
       >
         <Button
           onClick={handleTestConnection}
-          disabled={isTestingConnection || !localApiKey.trim()}
+          disabled={isTestingConnection || isLoadingApiKey || !localApiKey.trim()}
           variant="outline"
         >
           {isTestingConnection ? (

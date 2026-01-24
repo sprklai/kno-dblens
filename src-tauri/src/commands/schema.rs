@@ -1,6 +1,8 @@
 use serde::Serialize;
+use std::sync::Arc;
 use tauri::State;
 
+use crate::database::connection_manager::ConnectionManager;
 use crate::database::DbPool;
 use crate::database::metadata::{
     ColumnMetadata, IndexMetadata, RelationshipMetadata, TableMetadata, TableStats,
@@ -35,6 +37,7 @@ pub struct TableDetails {
 pub async fn get_schema_metadata_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<SchemaSnapshot, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
@@ -43,10 +46,9 @@ pub async fn get_schema_metadata_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    use crate::database::providers::ProviderFactory;
-
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
@@ -102,6 +104,7 @@ pub async fn get_table_details_command(
     workspace_id: String,
     table_name: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<TableDetails, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
@@ -110,10 +113,9 @@ pub async fn get_table_details_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    use crate::database::providers::ProviderFactory;
-
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
@@ -170,6 +172,7 @@ pub async fn get_table_details_command(
 pub async fn get_relationships_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<Vec<RelationshipMetadata>, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
@@ -178,10 +181,9 @@ pub async fn get_relationships_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    use crate::database::providers::ProviderFactory;
-
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
@@ -213,6 +215,7 @@ pub async fn search_schema_command(
     workspace_id: String,
     query: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<Vec<SearchResult>, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
@@ -221,10 +224,9 @@ pub async fn search_schema_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    use crate::database::providers::ProviderFactory;
-
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
@@ -400,6 +402,7 @@ pub async fn query_table_command(
     limit: usize,
     offset: usize,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<TableData, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
@@ -408,10 +411,9 @@ pub async fn query_table_command(
         .get_workspace(&workspace_id)
         .map_err(|e| format!("Failed to get workspace: {}", e))?;
 
-    // Connect to the database
-    use crate::database::providers::ProviderFactory;
-
-    let provider = ProviderFactory::create(workspace.connection_config.clone())
+    // Get or create provider using connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 

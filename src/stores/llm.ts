@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
-import { SecureStorage } from "@/lib/secure-storage";
+import { DEFAULT_MODEL } from "@/lib/models";
+import { KeychainStorage } from "@/lib/keychain-storage";
 
 export interface LLMProviderConfig {
   api_key: string;
@@ -11,7 +12,9 @@ export interface LLMProviderConfig {
 interface LLMStore {
   config: LLMProviderConfig | null;
   isLoading: boolean;
+  isLoadingApiKey: boolean;
   initialize: () => Promise<void>;
+  loadApiKeyAsync: (provider: string) => Promise<void>;
   setConfig: (config: LLMProviderConfig) => void;
   saveApiKey: (provider: string, apiKey: string) => Promise<void>;
   getApiKey: (provider: string) => Promise<string>;
@@ -24,31 +27,54 @@ const VERCEL_AI_GATEWAY_PROVIDER = "vercel-ai-gateway";
 export const useLLMStore = create<LLMStore>((set, get) => ({
   config: null,
   isLoading: true,
+  isLoadingApiKey: false,
 
   initialize: async () => {
+    const startTime = performance.now();
+    console.log("[LLMStore] Starting initialization...");
+
+    // Get model from backend (SQLite) - use default if it fails
+    let model = DEFAULT_MODEL;
     try {
-      // Get model from backend (SQLite)
-      const model = await invoke<string>("get_llm_provider_config");
-
-      // Get API key from Stronghold
-      let apiKey = "";
-      try {
-        apiKey = await SecureStorage.getApiKey(VERCEL_AI_GATEWAY_PROVIDER);
-      } catch {
-        // API key not set - this is fine for new installations
-      }
-
-      set({ config: { api_key: apiKey, model }, isLoading: false });
+      const modelStart = performance.now();
+      model = await invoke<string>("get_llm_provider_config_command");
+      console.log(`[LLMStore] Model from backend: ${model} (${(performance.now() - modelStart).toFixed(2)}ms)`);
     } catch (error) {
-      console.error("Failed to load LLM config:", error);
-      set({ isLoading: false });
+      console.warn("[LLMStore] Failed to load model from backend, using default:", DEFAULT_MODEL, error);
+    }
+
+    // Initialize with empty API key - will load asynchronously later
+    // This prevents blocking the splash screen for 38+ seconds on first run
+    const newConfig = { api_key: "", model };
+    set({ config: newConfig, isLoading: false });
+
+    const totalDuration = (performance.now() - startTime).toFixed(2);
+    console.log(`[LLMStore] Initialization complete (Total: ${totalDuration}ms)`);
+  },
+
+  loadApiKeyAsync: async (provider: string) => {
+    set({ isLoadingApiKey: true });
+    console.log(`[LLMStore] Loading API key for ${provider}...`);
+    
+    try {
+      const keyStart = performance.now();
+      const apiKey = await KeychainStorage.getApiKey(provider);
+      console.log(`[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`);
+      
+      const { config } = get();
+      if (config && provider === VERCEL_AI_GATEWAY_PROVIDER) {
+        set({ config: { ...config, api_key: apiKey }, isLoadingApiKey: false });
+      }
+    } catch (error) {
+      console.warn(`[LLMStore] API key not found for ${provider}:`, error);
+      set({ isLoadingApiKey: false });
     }
   },
 
   setConfig: (config) => set({ config }),
 
   saveApiKey: async (provider: string, apiKey: string) => {
-    await SecureStorage.setApiKey(provider, apiKey);
+    await KeychainStorage.setApiKey(provider, apiKey);
     // Update the config in store if it's the current provider
     const { config } = get();
     if (config && provider === VERCEL_AI_GATEWAY_PROVIDER) {
@@ -57,11 +83,11 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   },
 
   getApiKey: async (provider: string) => {
-    return await SecureStorage.getApiKey(provider);
+    return await KeychainStorage.getApiKey(provider);
   },
 
   deleteApiKey: async (provider: string) => {
-    await SecureStorage.deleteApiKey(provider);
+    await KeychainStorage.deleteApiKey(provider);
     // Clear the API key in store if it's the current provider
     const { config } = get();
     if (config && provider === VERCEL_AI_GATEWAY_PROVIDER) {
@@ -71,7 +97,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
   hasApiKey: async (provider: string) => {
     try {
-      await SecureStorage.getApiKey(provider);
+      await KeychainStorage.getApiKey(provider);
       return true;
     } catch {
       return false;

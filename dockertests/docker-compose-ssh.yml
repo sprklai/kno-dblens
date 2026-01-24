@@ -1,0 +1,71 @@
+services:
+  # SSH Bastion Host for testing SSH tunneling
+  ssh-bastion:
+    image: linuxserver/openssh-server:latest
+    container_name: dblens-ssh-bastion
+    hostname: ssh-bastion
+    environment:
+      - PASSWORD=password
+      - USER_NAME=dblens
+      - PUBLIC_KEY_DIR=/config/ssh-host-keys
+      - SUDO_ACCESS=true
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./ssh-keys/authorized_keys:/config/authorized_keys
+      - ./ssh-keys/ssh_host_rsa_key.pub:/config/ssh-host-keys/ssh_host_rsa_key.pub:ro
+    networks:
+      - dblens-test
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "22"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL database (accessible via SSH tunnel)
+  postgres:
+    image: postgres:15-alpine
+    container_name: dblens-postgres
+    hostname: postgres
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=testuser
+      - POSTGRES_PASSWORD=testpass
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+    ports:
+      - "5434:5432"
+    networks:
+      - dblens-test
+    volumes:
+      - ./postgres/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "testuser"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MySQL database (accessible via SSH tunnel)
+  mysql:
+    image: mysql:8.0
+    container_name: dblens-mysql
+    hostname: mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=testdb
+      - MYSQL_USER=testuser
+      - MYSQL_PASSWORD=testpass
+    ports:
+      - "3308:3306"
+    networks:
+      - dblens-test
+    volumes:
+      - ./mysql/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  dblens-test:
+    driver: bridge

@@ -8,28 +8,74 @@ import type {
 
 let strongholdInstance: Stronghold | null = null;
 let clientInstance: Client | null = null;
+let initPromise: Promise<{
+  stronghold: Stronghold;
+  client: Client;
+}> | null = null;
 
 async function initStronghold(): Promise<{
   stronghold: Stronghold;
   client: Client;
 }> {
+  // Return existing promise if initialization is in progress
+  if (initPromise) {
+    return initPromise;
+  }
+
+  // Return cached instances if already initialized
   if (strongholdInstance && clientInstance) {
     return { stronghold: strongholdInstance, client: clientInstance };
   }
 
-  const vaultPath = `${await appDataDir()}/secrets.hold`;
-  const vaultPassword = "dblens-secure-vault";
+  // Create initialization promise
+  initPromise = (async () => {
+    const totalStart = performance.now();
+    try {
+      const appDataStart = performance.now();
+      const appData = await appDataDir();
+      console.log(`[SecureStorage] appDataDir() took ${(performance.now() - appDataStart).toFixed(2)}ms`);
+      
+      const vaultPath = `${appData}/secrets.hold`;
+      const vaultPassword = "dblens-secure-vault";
 
-  strongholdInstance = await Stronghold.load(vaultPath, vaultPassword);
+      console.log("[SecureStorage] Initializing Stronghold at:", vaultPath);
 
-  const clientName = "dblens-secrets";
-  try {
-    clientInstance = await strongholdInstance.loadClient(clientName);
-  } catch {
-    clientInstance = await strongholdInstance.createClient(clientName);
-  }
+      const loadStart = performance.now();
+      strongholdInstance = await Stronghold.load(vaultPath, vaultPassword);
+      console.log(`[SecureStorage] Stronghold.load() took ${(performance.now() - loadStart).toFixed(2)}ms`);
 
-  return { stronghold: strongholdInstance, client: clientInstance };
+      const clientName = "dblens-secrets";
+      try {
+        const loadClientStart = performance.now();
+        clientInstance = await strongholdInstance.loadClient(clientName);
+        console.log(`[SecureStorage] loadClient() took ${(performance.now() - loadClientStart).toFixed(2)}ms`);
+      } catch {
+        const createClientStart = performance.now();
+        clientInstance = await strongholdInstance.createClient(clientName);
+        console.log(`[SecureStorage] createClient() took ${(performance.now() - createClientStart).toFixed(2)}ms`);
+        
+        const saveStart = performance.now();
+        await strongholdInstance.save();
+        console.log(`[SecureStorage] save() took ${(performance.now() - saveStart).toFixed(2)}ms`);
+      }
+
+      console.log(`[SecureStorage] Total initialization took ${(performance.now() - totalStart).toFixed(2)}ms`);
+      return { stronghold: strongholdInstance, client: clientInstance };
+    } catch (error) {
+      console.error("[SecureStorage] Initialization failed:", error);
+      strongholdInstance = null;
+      clientInstance = null;
+      initPromise = null;
+      throw new Error(
+        `Failed to initialize Stronghold: ${error instanceof Error ? error.message : String(error)}`
+      );
+    } finally {
+      // Clear the promise once done (whether success or failure)
+      initPromise = null;
+    }
+  })();
+
+  return initPromise;
 }
 
 async function insertRecord(
@@ -60,35 +106,58 @@ export class SecureStorage {
     category: SecretCategoryType,
     metadata?: Record<string, string>
   ): Promise<void> {
-    const { stronghold, client } = await initStronghold();
-    const store = client.getStore();
-
-    const entry: SecretResponse = {
-      key,
-      value,
-      category,
-      metadata,
-    };
-
     const fullKey = buildKey(category, key);
-    await insertRecord(store, fullKey, JSON.stringify(entry));
-    await this.addKeyToMetadata(store, category, key);
+    console.log(`[SecureStorage] Setting secret: ${fullKey}`);
 
-    // Immediately save to ensure persistence
-    // Per Stronghold docs: save() must be called after making changes
-    await stronghold.save();
+    try {
+      const { stronghold, client } = await initStronghold();
+      const store = client.getStore();
+
+      const entry: SecretResponse = {
+        key,
+        value,
+        category,
+        metadata,
+      };
+
+      // Insert the record
+      await insertRecord(store, fullKey, JSON.stringify(entry));
+      console.log(`[SecureStorage] Record inserted: ${fullKey}`);
+
+      // Update metadata
+      await this.addKeyToMetadata(store, category, key);
+      console.log(`[SecureStorage] Metadata updated: ${fullKey}`);
+
+      // Immediately save to ensure persistence
+      // Per Stronghold docs: save() must be called after making changes
+      await stronghold.save();
+      console.log(`[SecureStorage] Vault saved successfully after setting: ${fullKey}`);
+    } catch (error) {
+      console.error(`[SecureStorage] Failed to set secret ${fullKey}:`, error);
+      throw new Error(
+        `Failed to save secret: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
   }
 
   static async getSecret(
     key: string,
     category: SecretCategoryType
   ): Promise<SecretResponse> {
-    const { client } = await initStronghold();
-    const store = client.getStore();
-
     const fullKey = buildKey(category, key);
-    const data = await getRecord(store, fullKey);
-    return JSON.parse(data) as SecretResponse;
+    console.log(`[SecureStorage] Getting secret: ${fullKey}`);
+
+    try {
+      const { client } = await initStronghold();
+      const store = client.getStore();
+
+      const data = await getRecord(store, fullKey);
+      console.log(`[SecureStorage] Secret retrieved successfully: ${fullKey}`);
+      return JSON.parse(data) as SecretResponse;
+    } catch (error) {
+      console.error(`[SecureStorage] Failed to get secret ${fullKey}:`, error);
+      throw error;
+    }
   }
 
   static async updateSecret(
@@ -104,13 +173,23 @@ export class SecureStorage {
     key: string,
     category: SecretCategoryType
   ): Promise<void> {
-    const { stronghold, client } = await initStronghold();
-    const store = client.getStore();
-
     const fullKey = buildKey(category, key);
-    await store.remove(fullKey);
-    await this.removeKeyFromMetadata(store, category, key);
-    await stronghold.save();
+    console.log(`[SecureStorage] Deleting secret: ${fullKey}`);
+
+    try {
+      const { stronghold, client } = await initStronghold();
+      const store = client.getStore();
+
+      await store.remove(fullKey);
+      await this.removeKeyFromMetadata(store, category, key);
+      await stronghold.save();
+      console.log(`[SecureStorage] Secret deleted successfully: ${fullKey}`);
+    } catch (error) {
+      console.error(`[SecureStorage] Failed to delete secret ${fullKey}:`, error);
+      throw new Error(
+        `Failed to delete secret: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
   }
 
   static async listKeys(category: SecretCategoryType): Promise<string[]> {
@@ -157,7 +236,13 @@ export class SecureStorage {
       const metadataData = Array.from(
         new TextEncoder().encode(JSON.stringify(metadata))
       );
-      await store.insert(metadataKey, metadataData);
+      try {
+        await store.insert(metadataKey, metadataData);
+        console.log(`[SecureStorage] Added key to metadata: ${metadataKey}`);
+      } catch (error) {
+        console.error(`[SecureStorage] Failed to add key to metadata ${metadataKey}:`, error);
+        throw error;
+      }
     }
   }
 
@@ -293,3 +378,6 @@ export const apiKeyHelpers = {
     return await SecureStorage.listApiKeyProviders();
   },
 };
+
+// No eager initialization - let Stronghold initialize lazily when first needed
+// This prevents blocking the splash screen for 38+ seconds on first run

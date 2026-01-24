@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { isTauri } from "@/lib/platform";
 import { useLLMStore } from "@/stores/llm";
@@ -16,6 +16,10 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
   const initializeSettings = useSettings((state) => state.initialize);
   const initializeTheme = useTheme((state) => state.initialize);
   const initializeLLM = useLLMStore((state) => state.initialize);
+  const loadApiKeyAsync = useLLMStore((state) => state.loadApiKeyAsync);
+
+  // Prevent double initialization in React StrictMode
+  const hasInitialized = useRef(false);
 
   // Check if running in browser (not Tauri)
   if (!isTauri()) {
@@ -23,18 +27,50 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
   }
 
   useEffect(() => {
+    // Skip if already initialized (React StrictMode causes double effect)
+    if (hasInitialized.current) {
+      console.log("[StoreInitializer] Skipping duplicate initialization (StrictMode)");
+      return;
+    }
+    hasInitialized.current = true;
+
     const init = async () => {
+      const totalStart = performance.now();
+      console.log("=== [StoreInitializer] Starting initialization ===");
       try {
+        let stepStart = performance.now();
+        console.log("[StoreInitializer] Initializing settings...");
         await initializeSettings();
+        console.log(`[StoreInitializer] Settings initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
+
+        stepStart = performance.now();
+        console.log("[StoreInitializer] Initializing theme...");
         initializeTheme();
+        console.log(`[StoreInitializer] Theme initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
+
+        stepStart = performance.now();
+        console.log("[StoreInitializer] Initializing LLM store...");
         await initializeLLM();
+        console.log(`[StoreInitializer] LLM store initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`);
 
         setIsInitialized(true);
+        const totalDuration = (performance.now() - totalStart).toFixed(2);
+        console.log(`[StoreInitializer] All stores initialized successfully ✓ (Total: ${totalDuration}ms)`);
 
         // Close splash screen and show main window
+        stepStart = performance.now();
         await invoke("close_splashscreen");
+        console.log(`[StoreInitializer] Splash screen closed (${(performance.now() - stepStart).toFixed(2)}ms)`);
+
+        // Load API key asynchronously in background (non-blocking)
+        // This allows the UI to show immediately while Stronghold initializes
+        // On first run, Stronghold initialization takes 38+ seconds due to Argon2 hashing
+        console.log("[StoreInitializer] Loading API key in background...");
+        loadApiKeyAsync("vercel-ai-gateway").catch((error) => {
+          console.warn("[StoreInitializer] Background API key load failed (this is normal on first run):", error);
+        });
       } catch (err) {
-        console.error("Failed to initialize stores:", err);
+        console.error("!!! [StoreInitializer] INITIALIZATION FAILED !!!", err);
         setError(err instanceof Error ? err : new Error("Unknown error"));
 
         // Still close splash screen on error to show error UI

@@ -54,8 +54,8 @@ sqlparser = "0.52"
 lru = "0.12"
 regex = "1.10"
 dirs = "5.0"
-argon2 = { package = "rust-argon2", version = "2.1" }
 ssh2 = "0.9"
+mysql_async = "0.35"
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
 tauri-plugin-autostart = "2.5.1"

@@ -1,12 +1,12 @@
 //! Database provider implementations.
 
+pub mod mysql;
 pub mod postgresql;
 pub mod sqlite;
 
 use std::sync::Arc;
 
 use super::config::ConnectionConfig;
-use super::error::DbError;
 use super::provider::{DatabaseProvider, DbResult};
 
 /// Factory for creating database providers based on configuration.
@@ -26,9 +26,11 @@ impl ProviderFactory {
                 provider.connect(config.clone()).await?;
                 Ok(Arc::new(provider))
             }
-            ConnectionConfig::MySQL(_) => Err(DbError::Unsupported(
-                "MySQL support not yet implemented".to_string(),
-            )),
+            ConnectionConfig::MySQL(ref _mysql_config) => {
+                let mut provider = mysql::MySQLProvider::new();
+                provider.connect(config.clone()).await?;
+                Ok(Arc::new(provider))
+            }
         }
     }
 }

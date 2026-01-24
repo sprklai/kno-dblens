@@ -5,7 +5,8 @@ use tauri::State;
 use crate::database::DbPool;
 use crate::database::config::{ConnectionConfig, PostgreSQLConfig, SQLiteConfig};
 use crate::database::metadata::DatabaseType;
-use crate::database::ssh::{SshConfig, SshTunnelService};
+use crate::database::ssh::{SshAuth, SshConfig, SshTunnelService};
+use crate::services::credential_store::{CredentialStore, CredentialError};
 use crate::services::workspace::{Workspace, WorkspaceManager};
 
 /// Response for workspace creation
@@ -333,4 +334,168 @@ pub fn disconnect_workspace_command(_workspace_id: String) -> Result<(), String>
     // In the current architecture, we don't maintain persistent connections
     // This command is included for API completeness and future enhancements
     Ok(())
+}
+
+/// Response for SSH credential operations
+#[derive(Debug, Serialize)]
+pub struct SshCredentialResult {
+    pub success: bool,
+    pub has_password: bool,
+    pub has_passphrase: bool,
+}
+
+/// Save SSH credentials to keyring for a workspace
+///
+/// This command extracts SSH credentials from the SshConfig and stores them securely.
+/// The password or passphrase is removed from the config before returning, so it
+/// can be safely stored in the workspace configuration.
+#[tauri::command]
+pub fn save_ssh_credentials_command(
+    workspace_id: String,
+    mut ssh_config: SshConfig,
+) -> Result<(SshConfig, SshCredentialResult), String> {
+    let store = CredentialStore::new();
+
+    let mut has_password = false;
+    let mut has_passphrase = false;
+
+    // Extract and save credentials based on auth type
+    match &ssh_config.auth {
+        SshAuth::Password { password } => {
+            store
+                .save_ssh_password(&workspace_id, password)
+                .map_err(|e| match e {
+                    CredentialError::KeyringError(ke) => {
+                        format!("Failed to access keyring: {}", ke)
+                    }
+                    CredentialError::NotFound(_, _) => {
+                        "Credential not found".to_string()
+                    }
+                    _ => format!("Failed to save SSH password: {}", e),
+                })?;
+            has_password = true;
+
+            // Clear password from config after saving
+            ssh_config.auth = SshAuth::Password {
+                password: String::new(),
+            };
+        }
+        SshAuth::PrivateKey { key_path, passphrase } => {
+            if let Some(pass) = passphrase {
+                store
+                    .save_ssh_passphrase(&workspace_id, pass)
+                    .map_err(|e| match e {
+                        CredentialError::KeyringError(ke) => {
+                            format!("Failed to access keyring: {}", ke)
+                        }
+                        CredentialError::NotFound(_, _) => {
+                            "Credential not found".to_string()
+                        }
+                        _ => format!("Failed to save SSH passphrase: {}", e),
+                    })?;
+                has_passphrase = true;
+            }
+
+            // Clear passphrase from config after saving
+            ssh_config.auth = SshAuth::PrivateKey {
+                key_path: key_path.clone(),
+                passphrase: None,
+            };
+        }
+    }
+
+    Ok((
+        ssh_config,
+        SshCredentialResult {
+            success: true,
+            has_password,
+            has_passphrase,
+        },
+    ))
+}
+
+/// Get SSH credentials from keyring for a workspace
+///
+/// This command retrieves SSH credentials from the keyring and returns them.
+/// The credentials can then be used to populate the SSH configuration.
+#[tauri::command]
+pub fn get_ssh_credentials_command(
+    workspace_id: String,
+) -> Result<SshCredentialResult, String> {
+    let store = CredentialStore::new();
+    let (has_password, has_passphrase) = store.ssh_credentials_exist(&workspace_id);
+
+    Ok(SshCredentialResult {
+        success: true,
+        has_password,
+        has_passphrase,
+    })
+}
+
+/// Retrieve SSH password from keyring for a workspace
+#[tauri::command]
+pub fn get_ssh_password_command(
+    workspace_id: String,
+) -> Result<String, String> {
+    let store = CredentialStore::new();
+    store
+        .get_ssh_password(&workspace_id)
+        .map_err(|e| match e {
+            CredentialError::NotFound(_, id) => {
+                format!("SSH password not found for workspace: {}", id)
+            }
+            _ => format!("Failed to get SSH password: {}", e),
+        })
+}
+
+/// Retrieve SSH passphrase from keyring for a workspace
+#[tauri::command]
+pub fn get_ssh_passphrase_command(
+    workspace_id: String,
+) -> Result<String, String> {
+    let store = CredentialStore::new();
+    store
+        .get_ssh_passphrase(&workspace_id)
+        .map_err(|e| match e {
+            CredentialError::NotFound(_, id) => {
+                format!("SSH passphrase not found for workspace: {}", id)
+            }
+            _ => format!("Failed to get SSH passphrase: {}", e),
+        })
+}
+
+/// Delete SSH credentials from keyring for a workspace
+///
+/// This command removes all SSH credentials (password and passphrase) from the keyring.
+#[tauri::command]
+pub fn delete_ssh_credentials_command(
+    workspace_id: String,
+) -> Result<SshCredentialResult, String> {
+    let store = CredentialStore::new();
+
+    // Delete password if it exists
+    let password_result = store.delete_ssh_password(&workspace_id);
+
+    // Delete passphrase if it exists
+    let passphrase_result = store.delete_ssh_passphrase(&workspace_id);
+
+    // Check results
+    let had_password = password_result.is_ok();
+    let had_passphrase = passphrase_result.is_ok();
+
+    // At least one should have been deleted if any existed
+    if !had_password && !had_passphrase {
+        // Try to check if credentials existed
+        let (has_password, has_passphrase) = store.ssh_credentials_exist(&workspace_id);
+        if has_password || has_passphrase {
+            return Err("Failed to delete SSH credentials".to_string());
+        }
+        // Credentials didn't exist, which is fine
+    }
+
+    Ok(SshCredentialResult {
+        success: true,
+        has_password: false,
+        has_passphrase: false,
+    })
 }
