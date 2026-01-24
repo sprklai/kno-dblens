@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::str::FromStr;
 use std::sync::Arc;
 use tauri::State;
 
@@ -127,11 +126,9 @@ pub async fn explain_table_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create schema agent with knowledge store
-    // TODO: Task 3 - Wire verbosity to SchemaInterpretationAgent
-    let _verbosity = verbosity; // Use verbosity when agent supports it
-    let schema_agent =
-        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
+    // Create schema agent with knowledge store and verbosity
+    let schema_agent = SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store)
+        .with_verbosity(verbosity);
 
     // Explain table
     let result = schema_agent

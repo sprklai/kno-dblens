@@ -12,6 +12,7 @@ use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::schema::{ExplainColumnPrompt, ExplainTablePrompt, IdentifyPatternsPrompt};
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
+use crate::ai::verbosity::Verbosity;
 use crate::database::error::DbError;
 use crate::services::knowledge_store::{EntityType, ExplanationData, KnowledgeStore};
 use crate::services::schema_snapshot::{EnrichedColumnMetadata, EnrichedTableMetadata};
@@ -86,10 +87,18 @@ pub struct InterpretationResult {
 /// The agent caches explanations using schema fingerprints for invalidation.
 /// When the schema changes (fingerprint changes), cached explanations are
 /// automatically invalidated.
+///
+/// # Verbosity
+///
+/// The agent uses a verbosity setting to control the detail level of explanations:
+/// - **Concise**: 1-2 sentences, essential purpose only
+/// - **Balanced**: 3-4 sentences, purpose and key details (default)
+/// - **Detailed**: 6-8 sentences, including usage patterns and edge cases
 pub struct SchemaInterpretationAgent<P: LLMProvider> {
     provider: Arc<P>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: SchemaInterpretationConfig,
+    verbosity: Verbosity,
 }
 
 impl<P: LLMProvider> SchemaInterpretationAgent<P> {
@@ -99,21 +108,32 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
             provider,
             knowledge_store: None,
             config: SchemaInterpretationConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
     /// Create a new agent with knowledge store for caching
-    pub fn with_knowledge_store(provider: Arc<P>, knowledge_store: Arc<KnowledgeStore>) -> Self {
+    pub fn with_knowledge_store(
+        provider: Arc<P>,
+        knowledge_store: Arc<KnowledgeStore>,
+    ) -> Self {
         Self {
             provider,
             knowledge_store: Some(knowledge_store),
             config: SchemaInterpretationConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
     /// Create a new agent with custom configuration
     pub fn with_config(mut self, config: SchemaInterpretationConfig) -> Self {
         self.config = config;
+        self
+    }
+
+    /// Set the verbosity level for explanations
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
         self
     }
 
@@ -160,7 +180,7 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
         }
 
         // Stage 2: Generate new explanation using multi-stage prompting
-        let prompt = ExplainTablePrompt::new(table.clone());
+        let prompt = ExplainTablePrompt::new(table.clone()).with_verbosity(self.verbosity);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)
@@ -240,7 +260,8 @@ impl<P: LLMProvider> SchemaInterpretationAgent<P> {
 
         // Generate new explanation
         let column_name = column.metadata.name.clone();
-        let prompt = ExplainColumnPrompt::new(table_name.clone(), column, related_columns);
+        let prompt = ExplainColumnPrompt::new(table_name.clone(), column, related_columns)
+            .with_verbosity(self.verbosity);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)
