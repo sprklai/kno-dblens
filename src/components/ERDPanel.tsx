@@ -30,18 +30,12 @@ const nodeTypes = {
 // Dagre layout configuration
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
-dagreGraph.setGraph({
-  rankdir: "TB", // Top to Bottom
-  nodesep: 80, // Horizontal spacing
-  ranksep: 120, // Vertical spacing
-  edgesep: 30, // Spacing between edges
-});
 
 // Get node dimensions based on content
 const getNodeDimensions = (
   columnCount: number
 ): { width: number; height: number } => {
-  const minWidth = 180;
+  const minWidth = 200;
   const headerHeight = 50;
   const columnRowHeight = 20;
 
@@ -57,12 +51,14 @@ const applyDagreLayout = (
   edges: Edge[],
   schema: any
 ): { nodes: Node[]; edges: Edge[] } => {
-  // Reset dagre graph
+  // Configure dagre for better ERD layout (Left to Right)
   dagreGraph.setGraph({
-    rankdir: "TB",
-    nodesep: 100,
-    ranksep: 150,
-    edgesep: 50,
+    rankdir: "LR", // Left to Right (better for ERD diagrams)
+    nodesep: 180, // Horizontal spacing between nodes
+    ranksep: 250, // Vertical spacing between ranks
+    edgesep: 80, // Spacing between parallel edges
+    marginx: 150, // Margin around the diagram
+    marginy: 150,
   });
 
   // Add nodes to dagre graph
@@ -93,6 +89,7 @@ const applyDagreLayout = (
         x: nodeWithPosition.x - nodeWithPosition.width / 2,
         y: nodeWithPosition.y - nodeWithPosition.height / 2,
       },
+      draggable: true, // Ensure nodes are draggable
     };
   });
 
