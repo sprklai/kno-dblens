@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -69,6 +70,7 @@ export function DatabaseOverviewPanel() {
   const schema = useSchemaStore((state) => state.schema);
 
   const [overview, setOverview] = useState<string | null>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,6 +110,7 @@ export function DatabaseOverviewPanel() {
       );
 
       setOverview(result.overview);
+      setConfidence(result.confidence);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -137,6 +140,7 @@ export function DatabaseOverviewPanel() {
         }
       );
       setOverview(result.overview);
+      setConfidence(result.confidence);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
