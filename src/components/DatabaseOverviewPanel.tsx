@@ -14,6 +14,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 interface DatabaseOverview {
   overview: string;
   from_cache: boolean;
+  confidence: number;
 }
 
 const markdownComponents: Components = {
