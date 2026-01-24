@@ -40,18 +40,29 @@ docker-compose -f docker-compose-ssh.yml down
 Each database has its own directory with:
 
 - `docker-compose.yml` - Standalone database configuration
+- `docker-compose-ssh.yml` - Database with SSH bastion host for tunnel testing
 - `init.sql` or `init.sh` - Database initialization script
 - `ssh_init.sql` - Simplified schema for SSH tunnel testing (PostgreSQL/MySQL)
+- `README.md` - Detailed testing guide for that database
 
 #### PostgreSQL
 
+**Standalone (direct access):**
 ```bash
 ./compose.sh postgres up      # Start
 ./compose.sh postgres down    # Stop
 ./compose.sh postgres logs    # View logs
 ```
-
 Direct access: `psql -h localhost -p 5433 -U testuser -d testdb`
+
+**SSH Tunnel Testing:**
+```bash
+cd postgres
+docker-compose -f docker-compose-ssh.yml up -d   # Start
+docker-compose -f docker-compose-ssh.yml down    # Stop
+./test-ssh-tunnel.sh                             # Run automated test
+```
+See [postgres/README.md](postgres/README.md) for detailed SSH tunnel testing guide.
 
 #### MySQL
 
