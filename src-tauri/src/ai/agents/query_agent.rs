@@ -19,6 +19,7 @@ use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::query::{CompareQueriesPrompt, ExplainQueryPrompt, OptimizeQueryPrompt};
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
+use crate::ai::verbosity::Verbosity;
 use crate::database::error::DbError;
 use crate::services::knowledge_store::{EntityType, ExplanationData, KnowledgeStore};
 
@@ -196,6 +197,7 @@ pub struct QueryExplanationAgent<P: LLMProvider> {
     provider: Arc<P>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: QueryExplanationConfig,
+    verbosity: Verbosity,
 }
 
 impl<P: LLMProvider> QueryExplanationAgent<P> {
@@ -205,6 +207,7 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
             provider,
             knowledge_store: None,
             config: QueryExplanationConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
@@ -214,12 +217,19 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
             provider,
             knowledge_store: Some(knowledge_store),
             config: QueryExplanationConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
     /// Create a new agent with custom configuration
     pub fn with_config(mut self, config: QueryExplanationConfig) -> Self {
         self.config = config;
+        self
+    }
+
+    /// Set the verbosity level for explanations
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
         self
     }
 
@@ -322,7 +332,7 @@ impl<P: LLMProvider> QueryExplanationAgent<P> {
         }
 
         // Generate new explanation
-        let prompt = ExplainQueryPrompt::new(sql.to_string(), context);
+        let prompt = ExplainQueryPrompt::new(sql.to_string(), context).with_verbosity(self.verbosity);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)
