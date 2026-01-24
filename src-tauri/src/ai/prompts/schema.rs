@@ -1,5 +1,6 @@
 use crate::ai::prompts::{PromptHelpers, PromptTemplate};
 use crate::ai::types::Message;
+use crate::ai::verbosity::Verbosity;
 use crate::services::schema_snapshot::{
     ColumnSemanticType, EnrichedColumnMetadata, EnrichedTableMetadata,
 };
@@ -24,11 +25,20 @@ Guidelines:
 /// Prompt for explaining a table's purpose
 pub struct ExplainTablePrompt {
     pub table: EnrichedTableMetadata,
+    pub verbosity: Verbosity,
 }
 
 impl ExplainTablePrompt {
     pub fn new(table: EnrichedTableMetadata) -> Self {
-        Self { table }
+        Self {
+            table,
+            verbosity: Verbosity::default(),
+        }
+    }
+
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
+        self
     }
 
     fn format_table_context(&self) -> String {
@@ -132,7 +142,10 @@ Format your response as:
 - [Observation 2 with evidence]
 - [Observation 3 with evidence]
 
-**Confidence**: [High/Medium/Low] - [Brief justification]"#
+**Confidence**: [High/Medium/Low] - [Brief justification]
+
+{}"#,
+            self.verbosity.suffix()
         );
 
         vec![
@@ -151,6 +164,7 @@ pub struct ExplainColumnPrompt {
     pub table_name: String,
     pub column: EnrichedColumnMetadata,
     pub related_columns: Vec<EnrichedColumnMetadata>,
+    pub verbosity: Verbosity,
 }
 
 impl ExplainColumnPrompt {
@@ -163,7 +177,13 @@ impl ExplainColumnPrompt {
             table_name,
             column,
             related_columns,
+            verbosity: Verbosity::default(),
         }
+    }
+
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
+        self
     }
 
     fn format_column_context(&self) -> String {
@@ -239,7 +259,8 @@ Based on the column details above, please:
 3. Note any patterns or conventions in the naming/type
 4. Cite specific evidence
 
-Keep your explanation concise (2-3 sentences) and cite evidence."#
+{}"#,
+            self.verbosity.suffix()
         );
 
         vec![
@@ -334,6 +355,7 @@ List your findings as clear, evidence-based observations."#
 mod tests {
     use super::*;
     use crate::database::metadata::{ColumnMetadata, IndexMetadata, TableMetadata, TableType};
+    use crate::services::schema_snapshot::TableRole;
 
     #[test]
     fn test_explain_table_prompt() {

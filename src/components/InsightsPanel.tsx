@@ -24,6 +24,16 @@ import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
+// Helper function to get current verbosity setting from app settings
+async function getVerbosity(): Promise<string> {
+  try {
+    const settings = await invoke<any>("get_app_settings");
+    return settings.explanationVerbosity ?? "balanced";
+  } catch {
+    return "balanced";
+  }
+}
+
 interface TableInsight {
   tableName: string;
   explanation: string | null;
@@ -135,6 +145,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
 
     // Get API key from Keychain once for all tables
     const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
+    const verbosity = await getVerbosity();
 
     let completed = 0;
 
@@ -157,6 +168,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
             tableName: table.tableName,
             model: currentModel,
             apiKey,
+            verbosity,
           }
         );
 

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::ai::agents::query_agent::QueryExplanationAgent;
+use crate::ai::verbosity::Verbosity;
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::create_provider_from_db;
@@ -64,8 +65,25 @@ pub async fn explain_table_command(
     provider_id: String,
     _model_id: String,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -104,9 +122,9 @@ pub async fn explain_table_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create schema agent with knowledge store
-    let schema_agent =
-        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
+    // Create schema agent with knowledge store and verbosity
+    let schema_agent = SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store)
+        .with_verbosity(verbosity);
 
     // Explain table
     let result = schema_agent
@@ -207,8 +225,25 @@ pub async fn explain_column_command(
     provider_id: String,
     _model_id: String,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<ColumnExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -254,9 +289,10 @@ pub async fn explain_column_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create schema agent with knowledge store
+    // Create schema agent with knowledge store and verbosity
     let schema_agent =
-        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
+        SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store)
+            .with_verbosity(verbosity);
 
     // Explain column
     let result = schema_agent
@@ -295,8 +331,24 @@ pub async fn explain_relationship_command(
     provider_id: String,
     _model_id: String,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<RelationshipExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -359,9 +411,10 @@ pub async fn explain_relationship_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create relationship agent with knowledge store
+    // Create relationship agent with knowledge store and verbosity
     let relationship_agent =
-        RelationshipInferenceAgent::with_knowledge_store(llm_provider, knowledge_store);
+        RelationshipInferenceAgent::with_knowledge_store(llm_provider, knowledge_store)
+            .with_verbosity(verbosity);
 
     // Explain relationship
     let result = relationship_agent
@@ -422,8 +475,25 @@ pub async fn explain_query_command(
     provider_id: String,
     _model_id: String,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<QueryExplanationResponse, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -455,8 +525,9 @@ pub async fn explain_query_command(
     // Create knowledge store for caching
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
-    // Create query agent with knowledge store
-    let query_agent = QueryExplanationAgent::with_knowledge_store(llm_provider, knowledge_store);
+    // Create query agent with knowledge store and verbosity
+    let query_agent = QueryExplanationAgent::with_knowledge_store(llm_provider, knowledge_store)
+        .with_verbosity(verbosity);
 
     // Explain query (with optional context about schema)
     let context = Some(format!(

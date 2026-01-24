@@ -1,5 +1,6 @@
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::types::Message;
+use crate::ai::verbosity::Verbosity;
 
 /// System prompt for query explanation
 const QUERY_SYSTEM_PROMPT: &str = r#"You are an expert at explaining SQL queries in clear, business-friendly language. Your role is to:
@@ -22,11 +23,21 @@ Guidelines:
 pub struct ExplainQueryPrompt {
     pub sql: String,
     pub context: Option<String>,
+    pub verbosity: Verbosity,
 }
 
 impl ExplainQueryPrompt {
     pub fn new(sql: String, context: Option<String>) -> Self {
-        Self { sql, context }
+        Self {
+            sql,
+            context,
+            verbosity: Verbosity::default(),
+        }
+    }
+
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
+        self
     }
 }
 
@@ -54,8 +65,13 @@ impl PromptTemplate for ExplainQueryPrompt {
 4. **Expected results**: What kind of data will be returned?
 5. **Performance notes**: Any potential performance considerations?
 
-Keep explanations clear and accessible to non-technical stakeholders."#,
+Keep explanations clear and accessible to non-technical stakeholders.
+
+"#,
         );
+
+        // Add verbosity suffix
+        user_prompt.push_str(self.verbosity.suffix());
 
         vec![
             Message::system(QUERY_SYSTEM_PROMPT),

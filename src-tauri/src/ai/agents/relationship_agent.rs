@@ -14,6 +14,7 @@ use crate::ai::prompts::relationship::{
 };
 use crate::ai::provider::LLMProvider;
 use crate::ai::types::CompletionRequest;
+use crate::ai::verbosity::Verbosity;
 use crate::database::error::DbError;
 use crate::database::metadata::{RelationshipMetadata, RelationshipType};
 use crate::services::knowledge_store::{EntityType, ExplanationData, KnowledgeStore};
@@ -113,6 +114,7 @@ pub struct RelationshipInferenceAgent {
     provider: Arc<dyn LLMProvider>,
     knowledge_store: Option<Arc<KnowledgeStore>>,
     config: RelationshipInferenceConfig,
+    verbosity: Verbosity,
 }
 
 impl RelationshipInferenceAgent {
@@ -122,6 +124,7 @@ impl RelationshipInferenceAgent {
             provider,
             knowledge_store: None,
             config: RelationshipInferenceConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
@@ -131,12 +134,19 @@ impl RelationshipInferenceAgent {
             provider,
             knowledge_store: Some(knowledge_store),
             config: RelationshipInferenceConfig::default(),
+            verbosity: Verbosity::default(),
         }
     }
 
     /// Create a new agent with custom configuration
     pub fn with_config(mut self, config: RelationshipInferenceConfig) -> Self {
         self.config = config;
+        self
+    }
+
+    /// Set the verbosity level for explanations
+    pub fn with_verbosity(mut self, verbosity: Verbosity) -> Self {
+        self.verbosity = verbosity;
         self
     }
 
@@ -199,7 +209,8 @@ impl RelationshipInferenceAgent {
             relationship.clone(),
             from_table_info,
             to_table_info,
-        );
+        )
+        .with_verbosity(self.verbosity);
         let messages = prompt.render();
 
         let request = CompletionRequest::new(&self.config.model, messages)

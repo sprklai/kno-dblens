@@ -5,6 +5,7 @@ pub mod prompts;
 pub mod provider;
 pub mod providers;
 pub mod types;
+pub mod verbosity;
 
 pub use agents::{QueryExplanationAgent, RelationshipInferenceAgent, SchemaInterpretationAgent};
 pub use cache::ExplanationCache;
@@ -13,3 +14,4 @@ pub use prompts::PromptTemplate;
 pub use provider::{LLMProvider, ProviderFactory};
 pub use providers::{OpenRouterProvider, VercelAIGatewayProvider};
 pub use types::{CompletionRequest, CompletionResponse, Message, MessageRole, StreamChunk};
+pub use verbosity::Verbosity;
