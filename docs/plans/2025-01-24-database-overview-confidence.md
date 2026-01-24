@@ -144,7 +144,7 @@ Ok(DatabaseOverview {
 interface DatabaseOverview {
   overview: string;
   from_cache: boolean;
-  confidence: number;  // NEW
+  confidence: number; // NEW
 }
 ```
 
@@ -163,11 +163,13 @@ import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 #### Update state setters in `loadOverview` and `handleRefresh`
 
 Change:
+
 ```typescript
 setOverview(result.overview);
 ```
 
 To:
+
 ```typescript
 setOverview(result.overview);
 setConfidence(result.confidence);
@@ -198,12 +200,12 @@ Update the header to include confidence indicator:
 
 ## Confidence Scoring
 
-| Level | Score | Description |
-|-------|-------|-------------|
-| High | 0.9 | Table names and patterns clearly indicate the database's purpose |
-| Medium | 0.6 | Table names suggest a purpose but with some ambiguity |
-| Low | 0.3 | Table names are generic or unclear |
-| Unknown | 0.5 | Default when no confidence statement found |
+| Level   | Score | Description                                                      |
+| ------- | ----- | ---------------------------------------------------------------- |
+| High    | 0.9   | Table names and patterns clearly indicate the database's purpose |
+| Medium  | 0.6   | Table names suggest a purpose but with some ambiguity            |
+| Low     | 0.3   | Table names are generic or unclear                               |
+| Unknown | 0.5   | Default when no confidence statement found                       |
 
 ## Testing
 

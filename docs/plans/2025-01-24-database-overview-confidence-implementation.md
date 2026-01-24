@@ -5,11 +5,13 @@
 **Goal:** Add confidence score to AI-Generated Overview panel, parsed from LLM response and displayed in header.
 
 **Architecture:**
+
 - Backend: Extract confidence from LLM response using existing `extract_confidence()` pattern from `schema_agent.rs`
 - Frontend: Display confidence using existing `ConfidenceIndicator` component in panel header
 - Data flow: LLM response → `extract_confidence()` → `OnboardingResult.confidence` → `DatabaseOverview.confidence` → React state → UI
 
 **Tech Stack:**
+
 - Rust: Tauri 2, serde serialization
 - TypeScript: React 19, Zustand state management
 - Existing: `ConfidenceIndicator` component, confidence parsing pattern
@@ -19,6 +21,7 @@
 ### Task 1: Add `confidence` field to `OnboardingResult` struct
 
 **Files:**
+
 - Modify: `src-tauri/src/ai/agents/onboarding_agent.rs:56-64`
 
 **Step 1: Update the struct definition**
@@ -42,6 +45,7 @@ pub struct OnboardingResult {
 **Step 2: Update all return statements that create `OnboardingResult`**
 
 Search for `Ok(OnboardingResult {` in the file and add `confidence: 0.8,` to each. There are multiple methods:
+
 - `generate_overview()` (line ~140)
 - `generate_database_overview()` (line ~300)
 - `identify_key_entities()` (line ~370)
@@ -67,6 +71,7 @@ git commit -m "feat: add confidence field to OnboardingResult struct"
 ### Task 2: Add `extract_confidence()` method to `OnboardingAgent`
 
 **Files:**
+
 - Modify: `src-tauri/src/ai/agents/onboarding_agent.rs`
 
 **Step 1: Add the method inside `impl<P: LLMProvider> OnboardingAgent<P>`**
@@ -134,6 +139,7 @@ git commit -m "feat: add extract_confidence method to OnboardingAgent"
 ### Task 3: Update `generate_database_overview()` to extract confidence
 
 **Files:**
+
 - Modify: `src-tauri/src/ai/agents/onboarding_agent.rs:198-305`
 
 **Step 1: Update the system prompt to request confidence**
@@ -205,6 +211,7 @@ git commit -m "feat: extract and return confidence in generate_database_overview
 ### Task 4: Update `DatabaseOverview` response struct in commands
 
 **Files:**
+
 - Modify: `src-tauri/src/commands/onboarding.rs:89-93`
 
 **Step 1: Add confidence field to struct**
@@ -252,6 +259,7 @@ git commit -m "feat: add confidence to DatabaseOverview response"
 ### Task 5: Update frontend `DatabaseOverview` interface
 
 **Files:**
+
 - Modify: `src/components/DatabaseOverviewPanel.tsx:14-17`
 
 **Step 1: Add confidence to interface**
@@ -281,6 +289,7 @@ git commit -m "feat: add confidence to DatabaseOverview interface"
 ### Task 6: Add confidence state and import ConfidenceIndicator
 
 **Files:**
+
 - Modify: `src/components/DatabaseOverviewPanel.tsx`
 
 **Step 1: Import ConfidenceIndicator**
@@ -304,8 +313,8 @@ const [confidence, setConfidence] = useState<number | null>(null);
 Find where `setOverview(result.overview)` is called in `loadOverview` (around line 109) and add:
 
 ```typescript
-      setOverview(result.overview);
-      setConfidence(result.confidence);
+setOverview(result.overview);
+setConfidence(result.confidence);
 ```
 
 **Step 4: Update state setters in `handleRefresh`**
@@ -313,8 +322,8 @@ Find where `setOverview(result.overview)` is called in `loadOverview` (around li
 Find where `setOverview(result.overview)` is called in `handleRefresh` (around line 138) and add:
 
 ```typescript
-      setOverview(result.overview);
-      setConfidence(result.confidence);
+setOverview(result.overview);
+setConfidence(result.confidence);
 ```
 
 **Step 5: Run type check**
@@ -334,6 +343,7 @@ git commit -m "feat: add confidence state to DatabaseOverviewPanel"
 ### Task 7: Add ConfidenceIndicator to panel header UI
 
 **Files:**
+
 - Modify: `src/components/DatabaseOverviewPanel.tsx:241-251`
 
 **Step 1: Update header to include confidence indicator**
@@ -341,22 +351,22 @@ git commit -m "feat: add confidence state to DatabaseOverviewPanel"
 Find the header `div` with "AI-Generated Overview" (around line 241-251) and replace with:
 
 ```tsx
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-              <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div>
-              <h2 className="font-semibold">AI-Generated Overview</h2>
-              <p className="text-xs text-muted-foreground">
-                Understanding your database structure
-              </p>
-            </div>
-          </div>
-          {confidence !== null && (
-            <ConfidenceIndicator confidence={confidence} size="sm" showLabel={false} />
-          )}
-        </div>
+<div className="flex items-center justify-between border-b border-border px-6 py-4">
+  <div className="flex items-center gap-3">
+    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+      <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+    </div>
+    <div>
+      <h2 className="font-semibold">AI-Generated Overview</h2>
+      <p className="text-xs text-muted-foreground">
+        Understanding your database structure
+      </p>
+    </div>
+  </div>
+  {confidence !== null && (
+    <ConfidenceIndicator confidence={confidence} size="sm" showLabel={false} />
+  )}
+</div>
 ```
 
 **Step 2: Run format check**
@@ -381,6 +391,7 @@ git commit -m "feat: display confidence indicator in overview panel header"
 ### Task 8: Manual testing
 
 **Files:**
+
 - None (manual testing)
 
 **Step 1: Run the application**
@@ -416,6 +427,7 @@ You can add a console.log temporarily to see the raw response and verify confide
 ### Task 9: Format code and final commit
 
 **Files:**
+
 - All modified files
 
 **Step 1: Run formatter**
@@ -451,6 +463,7 @@ This plan implements confidence scoring for the database overview in 9 tasks:
 9. ✅ Final polish
 
 **Files modified:**
+
 - `src-tauri/src/ai/agents/onboarding_agent.rs`
 - `src-tauri/src/commands/onboarding.rs`
 - `src/components/DatabaseOverviewPanel.tsx`
