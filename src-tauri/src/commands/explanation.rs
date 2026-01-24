@@ -1,8 +1,10 @@
 use serde::{Deserialize, Serialize};
+use std::str::FromStr;
 use std::sync::Arc;
 use tauri::State;
 
 use crate::ai::agents::query_agent::QueryExplanationAgent;
+use crate::ai::verbosity::Verbosity;
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
@@ -63,8 +65,25 @@ pub async fn explain_table_command(
     table_name: String,
     model: Option<String>,
     api_key: String,
+    verbosity: Option<String>,
     pool: State<'_, DbPool>,
 ) -> Result<TableExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool.get().map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Get workspace
@@ -109,6 +128,8 @@ pub async fn explain_table_command(
     let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
 
     // Create schema agent with knowledge store
+    // TODO: Task 3 - Wire verbosity to SchemaInterpretationAgent
+    let _verbosity = verbosity; // Use verbosity when agent supports it
     let schema_agent =
         SchemaInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store);
 
