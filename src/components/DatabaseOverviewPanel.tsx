@@ -5,7 +5,7 @@ import { Database, Loader2, RefreshCw, Sparkles, Table2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
@@ -61,6 +61,19 @@ const markdownComponents: Components = {
     </h3>
   ),
 };
+
+function getConfidenceBadge(confidence: number | null) {
+  if (confidence === null) {
+    return { label: "Loading...", variant: "secondary" as const };
+  }
+  if (confidence >= 0.8) {
+    return { label: "High Confidence", variant: "success" as const };
+  }
+  if (confidence >= 0.5) {
+    return { label: "Medium Confidence", variant: "warning" as const };
+  }
+  return { label: "Low Confidence", variant: "destructive" as const };
+}
 
 export function DatabaseOverviewPanel() {
   const activeWorkspaceId = useWorkspaceStore(
@@ -255,13 +268,12 @@ export function DatabaseOverviewPanel() {
                 </p>
               </div>
             </div>
-            {confidence !== null && (
-              <ConfidenceIndicator
-                confidence={confidence}
-                size="sm"
-                showLabel={false}
-              />
-            )}
+            <Badge
+              className="text-xs"
+              variant={getConfidenceBadge(confidence).variant}
+            >
+              {getConfidenceBadge(confidence).label}
+            </Badge>
           </div>
 
           <div className="p-6">
