@@ -8,6 +8,7 @@ import {
   Network,
   Sparkles,
   GitBranch,
+  Cable,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";
@@ -66,7 +67,7 @@ const tabs = [
   {
     id: "erd" as MainTab,
     label: "ERD",
-    icon: GitBranch,
+    icon: Cable,
   },
   {
     id: "chat" as MainTab,
