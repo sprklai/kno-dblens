@@ -41,15 +41,18 @@ export function ColumnList({ columns }: ColumnListProps) {
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   {column.is_primary_key && (
-                    <Key className="h-4 w-4 text-amber-500" />
+                    <Key
+                      className="h-4 w-4 text-amber-700 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
                   )}
-                  <span className="font-mono font-semibold text-cyan-600 dark:text-cyan-400">
+                  <span className="font-mono font-semibold type-code">
                     {column.name}
                   </span>
                 </div>
               </td>
               <td className="px-4 py-3">
-                <code className="rounded-md bg-purple-100 px-2 py-1 font-mono text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+                <code className="rounded-md bg-blue-100 px-2 py-1 font-mono text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                   {column.data_type}
                 </code>
               </td>

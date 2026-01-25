@@ -35,20 +35,22 @@ Enable users to configure multiple AI providers (OpenAI, Anthropic, Gemini, Open
 
 ### Provider Types
 
-| Type | Description | API Key Required | Examples |
-|------|-------------|------------------|----------|
-| `direct` | Direct provider API | Yes | OpenAI, Anthropic, Gemini |
-| `gateway` | AI gateway aggregating multiple providers | Yes | OpenRouter, Vercel AI Gateway |
-| `local` | Local LLM server | No | Ollama |
-| `custom` | User-defined provider | User-defined | Custom endpoints |
+| Type      | Description                               | API Key Required | Examples                      |
+| --------- | ----------------------------------------- | ---------------- | ----------------------------- |
+| `direct`  | Direct provider API                       | Yes              | OpenAI, Anthropic, Gemini     |
+| `gateway` | AI gateway aggregating multiple providers | Yes              | OpenRouter, Vercel AI Gateway |
+| `local`   | Local LLM server                          | No               | Ollama                        |
+| `custom`  | User-defined provider                     | User-defined     | Custom endpoints              |
 
 ### Gateway vs Direct Provider
 
 **Gateways** use prefixed model IDs: `{provider}/{model}`
+
 - `openrouter/anthropic/claude-3.5-sonnet`
 - `vercel_gateway/openai/gpt-4o`
 
 **Direct providers** use raw model IDs:
+
 - `gpt-4o`
 - `claude-3-5-sonnet-20241022`
 
@@ -76,7 +78,7 @@ export interface ProviderConfig {
   name: string;
   baseUrl: string;
   requiresApiKey: boolean;
-  type: 'direct' | 'gateway' | 'local' | 'custom';
+  type: "direct" | "gateway" | "local" | "custom";
   apiKeyLabel?: string;
   models: string[];
 }
@@ -84,140 +86,140 @@ export interface ProviderConfig {
 export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
   // === Direct Providers ===
   openai: {
-    id: 'openai',
-    name: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1',
+    id: "openai",
+    name: "OpenAI",
+    baseUrl: "https://api.openai.com/v1",
     requiresApiKey: true,
-    type: 'direct',
-    apiKeyLabel: 'OpenAI API Key',
+    type: "direct",
+    apiKeyLabel: "OpenAI API Key",
     models: [
       // Latest flagship (Jan 2025)
-      'gpt-5.2',
+      "gpt-5.2",
       // GPT 4.1 series
-      'gpt-4.1',
-      'gpt-4.1-mini',
+      "gpt-4.1",
+      "gpt-4.1-mini",
       // GPT-4o (legacy but supported)
-      'gpt-4o',
-      'gpt-4o-mini',
+      "gpt-4o",
+      "gpt-4o-mini",
       // Reasoning models
-      'o3',
-      'o3-mini',
-      'o4-mini'
-    ]
+      "o3",
+      "o3-mini",
+      "o4-mini",
+    ],
   },
 
   anthropic: {
-    id: 'anthropic',
-    name: 'Anthropic',
-    baseUrl: 'https://api.anthropic.com/v1',
+    id: "anthropic",
+    name: "Anthropic",
+    baseUrl: "https://api.anthropic.com/v1",
     requiresApiKey: true,
-    type: 'direct',
-    apiKeyLabel: 'Anthropic API Key',
+    type: "direct",
+    apiKeyLabel: "Anthropic API Key",
     models: [
       // Claude 4.5 series (latest - Oct/Nov 2025)
-      'claude-opus-4.5',
-      'claude-sonnet-4.5',
-      'claude-haiku-4.5',
+      "claude-opus-4.5",
+      "claude-sonnet-4.5",
+      "claude-haiku-4.5",
       // Claude 3.7 series (hybrid reasoning)
-      'claude-3.7-sonnet-20250219',
+      "claude-3.7-sonnet-20250219",
       // Claude 3.5 series (stable)
-      'claude-3.5-sonnet-20241022',
-      'claude-3.5-haiku-20241022'
-    ]
+      "claude-3.5-sonnet-20241022",
+      "claude-3.5-haiku-20241022",
+    ],
   },
 
   gemini: {
-    id: 'gemini',
-    name: 'Google Gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    id: "gemini",
+    name: "Google Gemini",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     requiresApiKey: true,
-    type: 'direct',
-    apiKeyLabel: 'Gemini API Key',
+    type: "direct",
+    apiKeyLabel: "Gemini API Key",
     models: [
       // Gemini 2.5 Series (Latest - May 2025)
-      'gemini-2.5-pro',
-      'gemini-2.5-pro-exp',
-      'gemini-2.5-flash',
-      'gemini-2.5-flash-exp',
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-flash-lite-exp',
-      'gemini-2.5-flash-preview-09-2025',
+      "gemini-2.5-pro",
+      "gemini-2.5-pro-exp",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-exp",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-flash-lite-exp",
+      "gemini-2.5-flash-preview-09-2025",
       // Gemini 3 Series
-      'gemini-3-flash',
-      'gemini-3-flash-exp',
+      "gemini-3-flash",
+      "gemini-3-flash-exp",
       // Gemini 2.0 Series
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-exp',
-      'gemini-2.0-flash-lite',
-      'gemini-2.0-flash-thinking',
-      'gemini-2.0-flash-live',
+      "gemini-2.0-flash",
+      "gemini-2.0-flash-exp",
+      "gemini-2.0-flash-lite",
+      "gemini-2.0-flash-thinking",
+      "gemini-2.0-flash-live",
       // Legacy
-      'gemini-1.5-pro',
-      'gemini-1.5-flash'
-    ]
+      "gemini-1.5-pro",
+      "gemini-1.5-flash",
+    ],
   },
 
   // === AI Gateways ===
   openrouter: {
-    id: 'openrouter',
-    name: 'OpenRouter',
-    baseUrl: 'https://openrouter.ai/api/v1',
+    id: "openrouter",
+    name: "OpenRouter",
+    baseUrl: "https://openrouter.ai/api/v1",
     requiresApiKey: true,
-    type: 'gateway',
-    apiKeyLabel: 'OpenRouter API Key',
+    type: "gateway",
+    apiKeyLabel: "OpenRouter API Key",
     models: [
       // Anthropic
-      'anthropic/claude-opus-4.5',
-      'anthropic/claude-sonnet-4.5',
-      'anthropic/claude-haiku-4.5',
-      'anthropic/claude-3.7-sonnet-20250219',
-      'anthropic/claude-3.5-sonnet',
+      "anthropic/claude-opus-4.5",
+      "anthropic/claude-sonnet-4.5",
+      "anthropic/claude-haiku-4.5",
+      "anthropic/claude-3.7-sonnet-20250219",
+      "anthropic/claude-3.5-sonnet",
       // OpenAI
-      'openai/gpt-5.2',
-      'openai/gpt-4.1',
-      'openai/gpt-4.1-mini',
-      'openai/gpt-4o',
-      'openai/o3-mini',
+      "openai/gpt-5.2",
+      "openai/gpt-4.1",
+      "openai/gpt-4.1-mini",
+      "openai/gpt-4o",
+      "openai/o3-mini",
       // Google
-      'google/gemini-2.5-pro',
-      'google/gemini-2.5-flash',
-      'google/gemini-3-flash',
-      'google/gemini-2.0-flash',
+      "google/gemini-2.5-pro",
+      "google/gemini-2.5-flash",
+      "google/gemini-3-flash",
+      "google/gemini-2.0-flash",
       // Other popular
-      'deepseek/deepseek-v3',
-      'deepseek/deepseek-r1',
-      'meta-llama/llama-4-maverick',
-      'qwen/qwen-3-coder'
-    ]
+      "deepseek/deepseek-v3",
+      "deepseek/deepseek-r1",
+      "meta-llama/llama-4-maverick",
+      "qwen/qwen-3-coder",
+    ],
   },
 
   vercel_gateway: {
-    id: 'vercel_gateway',
-    name: 'Vercel AI Gateway',
-    baseUrl: 'https://ai-gateway.vercel.sh/v1',
+    id: "vercel_gateway",
+    name: "Vercel AI Gateway",
+    baseUrl: "https://ai-gateway.vercel.sh/v1",
     requiresApiKey: true,
-    type: 'gateway',
-    apiKeyLabel: 'Vercel AI Gateway Key',
+    type: "gateway",
+    apiKeyLabel: "Vercel AI Gateway Key",
     models: [
-      'openai/gpt-5.2',
-      'openai/gpt-4.1',
-      'anthropic/claude-sonnet-4.5',
-      'anthropic/claude-opus-4.5',
-      'google/gemini-2.5-flash',
-      'google/gemini-2.0-flash',
-      'google/gemini-3-flash'
-    ]
+      "openai/gpt-5.2",
+      "openai/gpt-4.1",
+      "anthropic/claude-sonnet-4.5",
+      "anthropic/claude-opus-4.5",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.0-flash",
+      "google/gemini-3-flash",
+    ],
   },
 
   // === Local Provider ===
   ollama: {
-    id: 'ollama',
-    name: 'Ollama (Local)',
-    baseUrl: 'http://localhost:11434/v1',
+    id: "ollama",
+    name: "Ollama (Local)",
+    baseUrl: "http://localhost:11434/v1",
     requiresApiKey: false,
-    type: 'local',
-    models: [] // Discovered via Ollama's GET /api/tags
-  }
+    type: "local",
+    models: [], // Discovered via Ollama's GET /api/tags
+  },
 };
 
 // Helper to get models for a provider
@@ -227,7 +229,7 @@ export function getModelsForProvider(providerId: string): string[] {
 
 // Helper to check if provider is local (no API key)
 export function isLocalProvider(providerId: string): boolean {
-  return STANDARD_PROVIDERS[providerId]?.type === 'local';
+  return STANDARD_PROVIDERS[providerId]?.type === "local";
 }
 ```
 
@@ -268,7 +270,7 @@ Examples:
 ```typescript
 // src/lib/models.ts
 
-export type ProviderType = 'direct' | 'gateway' | 'local' | 'custom';
+export type ProviderType = "direct" | "gateway" | "local" | "custom";
 
 export interface AIProvider {
   id: string;
@@ -478,7 +480,10 @@ interface LLMState {
   saveApiKey: (providerId: string, key: string) => Promise<void>;
   removeApiKey: (providerId: string) => Promise<void>;
   checkApiKeyStatus: () => Promise<Record<string, boolean>>;
-  testProviderConnection: (providerId: string, modelId: string) => Promise<TestResult>;
+  testProviderConnection: (
+    providerId: string,
+    modelId: string
+  ) => Promise<TestResult>;
 }
 ```
 
@@ -636,27 +641,27 @@ impl LLMProvider for OpenAIProvider {
 
 ### Frontend Tauri Invokes
 
-| Command | Purpose | Returns |
-|---------|---------|---------|
-| `keychain_set` | Store API key | `void` |
-| `keychain_get` | Retrieve API key | `string` |
-| `keychain_delete` | Delete API key | `void` |
-| `keychain_exists` | Check if key exists | `boolean` |
+| Command                                 | Purpose                        | Returns                   |
+| --------------------------------------- | ------------------------------ | ------------------------- |
+| `keychain_set`                          | Store API key                  | `void`                    |
+| `keychain_get`                          | Retrieve API key               | `string`                  |
+| `keychain_delete`                       | Delete API key                 | `void`                    |
+| `keychain_exists`                       | Check if key exists            | `boolean`                 |
 | `get_providers_with_key_status_command` | List providers with key status | `ProviderWithKeyStatus[]` |
-| `add_custom_provider_command` | Add custom provider | `string` (provider ID) |
-| `delete_custom_provider_command` | Delete custom provider | `void` |
-| `test_provider_connection_command` | Test provider connectivity | `TestResult` |
-| `list_ollama_models_command` | Get Ollama model list | `string[]` |
+| `add_custom_provider_command`           | Add custom provider            | `string` (provider ID)    |
+| `delete_custom_provider_command`        | Delete custom provider         | `void`                    |
+| `test_provider_connection_command`      | Test provider connectivity     | `TestResult`              |
+| `list_ollama_models_command`            | Get Ollama model list          | `string[]`                |
 
 ### Existing Commands (Reused)
 
-| Command | Purpose |
-|---------|---------|
-| `configure_llm_provider_command` | Save selected provider/model |
-| `get_llm_provider_config_command` | Get current selection |
+| Command                             | Purpose                       |
+| ----------------------------------- | ----------------------------- |
+| `configure_llm_provider_command`    | Save selected provider/model  |
+| `get_llm_provider_config_command`   | Get current selection         |
 | `list_providers_and_models_command` | List all providers and models |
-| `add_custom_model_command` | Add custom model to provider |
-| `delete_model_command` | Delete custom model |
+| `add_custom_model_command`          | Add custom model to provider  |
+| `delete_model_command`              | Delete custom model           |
 
 ---
 
@@ -664,16 +669,16 @@ impl LLMProvider for OpenAIProvider {
 
 ### Scenarios
 
-| Scenario | Detection | Handling |
-|----------|-----------|----------|
-| No API keys configured | Check on AI feature use | Show banner, disable features |
-| Invalid API key | Test connection fails | Show error, allow re-entry |
-| Provider unreachable | HTTP error / timeout | Show error message |
-| Ollama not running | Connection refused | Show "Start Ollama" message |
-| Custom provider invalid URL | URL validation on save | Validate format before saving |
-| Model deprecated | API returns 404 | Remove from list, notify user |
-| Rate limit exceeded | 429 response | Show retry message |
-| Insufficient quota | 401/403 with quota info | Show quota error |
+| Scenario                    | Detection               | Handling                      |
+| --------------------------- | ----------------------- | ----------------------------- |
+| No API keys configured      | Check on AI feature use | Show banner, disable features |
+| Invalid API key             | Test connection fails   | Show error, allow re-entry    |
+| Provider unreachable        | HTTP error / timeout    | Show error message            |
+| Ollama not running          | Connection refused      | Show "Start Ollama" message   |
+| Custom provider invalid URL | URL validation on save  | Validate format before saving |
+| Model deprecated            | API returns 404         | Remove from list, notify user |
+| Rate limit exceeded         | 429 response            | Show retry message            |
+| Insufficient quota          | 401/403 with quota info | Show quota error              |
 
 ### Test Result Type
 
@@ -691,11 +696,13 @@ interface TestResult {
 ## Implementation Steps
 
 ### Phase 1: Foundation
+
 1. Create `src/lib/ai-providers.ts` with all provider definitions
 2. Write database migration for new providers
 3. Update type definitions in `src/lib/models.ts`
 
 ### Phase 2: Backend
+
 4. Implement `get_providers_with_key_status_command`
 5. Implement `test_provider_connection_command`
 6. Implement `list_ollama_models_command`
@@ -703,29 +710,34 @@ interface TestResult {
 8. Implement `delete_custom_provider_command`
 
 ### Phase 3: Provider Implementations
+
 9. Create `openai.rs` provider
 10. Create `anthropic.rs` provider
 11. Create `gemini.rs` provider
 12. Create `ollama.rs` provider with model discovery
 
 ### Phase 4: Frontend Store
+
 13. Update `llm.ts` store with multi-provider support
 14. Add `apiKeys` state management
 15. Add `hasAnyApiKey` derived state
 16. Add `checkApiKeyStatus` action
 
 ### Phase 5: UI Components
+
 17. Create `AISettingsTab.tsx`
 18. Create `ProviderCard.tsx`
 19. Create `AddProviderDialog.tsx`
 20. Create `ConfigureProviderBanner.tsx`
 
 ### Phase 6: Integration
+
 21. Update `settings.tsx` to include AI Providers tab
 22. Modify `provider-model-selector.tsx` to filter by API keys
 23. Add banner display logic in workspace routes
 
 ### Phase 7: Testing
+
 24. Test provider connection for each type
 25. Test API key save/load/delete operations
 26. Test custom provider add/delete

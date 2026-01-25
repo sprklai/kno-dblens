@@ -259,6 +259,17 @@ Based on the column details above, please:
 3. Note any patterns or conventions in the naming/type
 4. Cite specific evidence
 
+Format your response as:
+
+**Purpose**: [Brief explanation of what this column stores]
+
+**Key Details**:
+- [Detail 1 with evidence]
+- [Detail 2 with evidence]
+- [Detail 3 with evidence]
+
+**Confidence**: [High/Medium/Low] - [Brief justification]
+
 {}"#,
             self.verbosity.suffix()
         );

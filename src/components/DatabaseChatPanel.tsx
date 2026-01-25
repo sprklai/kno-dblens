@@ -40,7 +40,7 @@ const chatMarkdownComponents: Components = {
     const isInline = !className;
     if (isInline) {
       return (
-        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-400">
           {children}
         </code>
       );

@@ -7,6 +7,9 @@ import ReactMarkdown from "react-markdown";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { LoadingState } from "@/components/ui/loading-state";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -23,7 +26,7 @@ const markdownComponents: Components = {
     const isInline = !className;
     if (isInline) {
       return (
-        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+        <code className="type-code rounded-md px-1.5 py-0.5 font-mono text-sm font-semibold">
           {children}
         </code>
       );
@@ -45,7 +48,7 @@ const markdownComponents: Components = {
   ),
   li: ({ children }) => (
     <li className="flex items-start gap-3 text-foreground/90">
-      <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-500" />
+      <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-purple-700" />
       <span className="text-base leading-relaxed">{children}</span>
     </li>
   ),
@@ -63,7 +66,11 @@ const markdownComponents: Components = {
 };
 
 function getConfidenceBadge(confidence: number | null) {
-  if (confidence === null || confidence === undefined || Number.isNaN(confidence)) {
+  if (
+    confidence === null ||
+    confidence === undefined ||
+    Number.isNaN(confidence)
+  ) {
     return { label: null, variant: "secondary" as const };
   }
   const percentage = Math.round(confidence * 100);
@@ -184,7 +191,7 @@ export function DatabaseOverviewPanel() {
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <Database className="h-6 w-6 text-primary" />
+              <Database className="h-6 w-6 text-primary" aria-hidden="true" />
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">
@@ -202,9 +209,12 @@ export function DatabaseOverviewPanel() {
             disabled={isLoading}
           >
             {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2
+                className="mr-2 h-4 w-4 animate-spin"
+                aria-hidden="true"
+              />
             ) : (
-              <RefreshCw className="mr-2 h-4 w-4" />
+              <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
             Regenerate
           </Button>
@@ -218,7 +228,10 @@ export function DatabaseOverviewPanel() {
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                <Table2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <Table2
+                  className="h-5 w-5 text-blue-700 dark:text-blue-400"
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <p className="text-2xl font-bold">{tableCount}</p>
@@ -229,7 +242,10 @@ export function DatabaseOverviewPanel() {
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-                <Database className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                <Database
+                  className="h-5 w-5 text-purple-700 dark:text-purple-400"
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <p className="text-2xl font-bold">{viewCount}</p>
@@ -240,7 +256,10 @@ export function DatabaseOverviewPanel() {
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
-                <Sparkles className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                <Sparkles
+                  className="h-5 w-5 text-emerald-700 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <p className="text-2xl font-bold">
@@ -253,7 +272,10 @@ export function DatabaseOverviewPanel() {
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                <Database className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                <Database
+                  className="h-5 w-5 text-amber-700 dark:text-amber-400"
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <p className="text-2xl font-bold">
@@ -270,7 +292,10 @@ export function DatabaseOverviewPanel() {
           <div className="flex items-center justify-between border-b border-border px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-                <Sparkles className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                <Sparkles
+                  className="h-5 w-5 text-purple-700 dark:text-purple-400"
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <h2 className="font-semibold">AI-Generated Overview</h2>
@@ -291,26 +316,16 @@ export function DatabaseOverviewPanel() {
 
           <div className="p-6">
             {isLoading && !overview && (
-              <div className="flex flex-col items-center justify-center py-12">
-                <Loader2 className="h-10 w-10 animate-spin text-purple-500" />
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Analyzing your database structure...
-                </p>
-              </div>
+              <LoadingState message="Analyzing your database structure..." />
             )}
 
             {error && !overview && (
-              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-                <p className="text-sm text-destructive">{error}</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={handleRefresh}
-                >
-                  Try Again
-                </Button>
-              </div>
+              <ErrorState
+                title="Failed to Generate Overview"
+                message={error}
+                onRetry={handleRefresh}
+                retryLabel="Try Again"
+              />
             )}
 
             {overview && (
@@ -322,20 +337,15 @@ export function DatabaseOverviewPanel() {
             )}
 
             {!isLoading && !error && !overview && (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Database className="h-12 w-12 text-muted-foreground/50" />
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No overview available yet.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-4"
-                  onClick={handleRefresh}
-                >
-                  Generate Overview
-                </Button>
-              </div>
+              <EmptyState
+                icon={Database}
+                title="No overview available yet"
+                description="Generate an AI-powered overview of your database structure"
+                action={{
+                  label: "Generate Overview",
+                  onClick: handleRefresh,
+                }}
+              />
             )}
           </div>
         </div>

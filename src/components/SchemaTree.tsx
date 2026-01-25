@@ -89,7 +89,7 @@ export function SchemaTree() {
   if (error) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <AlertCircle className="h-8 w-8 text-destructive" />
+        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-destructive">
             Database Analysis Failed
@@ -104,7 +104,7 @@ export function SchemaTree() {
               activeWorkspaceId && refreshSchema(activeWorkspaceId)
             }
           >
-            <RefreshCw className="mr-2 h-4 w-4" />
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
             Retry
           </Button>
           <Button size="sm" variant="ghost" onClick={() => clearError()}>
@@ -118,7 +118,10 @@ export function SchemaTree() {
   if (isLoading && !schema) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2
+          className="h-8 w-8 animate-spin text-muted-foreground"
+          aria-hidden="true"
+        />
         <div>
           <p className="text-sm font-medium">
             Analyzing your database structure
@@ -134,7 +137,7 @@ export function SchemaTree() {
             cancelLoading();
           }}
         >
-          <XCircle className="mr-2 h-4 w-4" />
+          <XCircle className="mr-2 h-4 w-4" aria-hidden="true" />
           Cancel
         </Button>
       </div>
@@ -178,12 +181,12 @@ export function SchemaTree() {
             >
               {isLoading ? (
                 <>
-                  <XCircle className="h-4 w-4" />
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
                   <span className="sr-only">Cancel</span>
                 </>
               ) : (
                 <>
-                  <RefreshCw className="h-4 w-4" />
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   <span className="sr-only">Refresh</span>
                 </>
               )}
@@ -204,7 +207,11 @@ export function SchemaTree() {
             </p>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div
+            className="space-y-1"
+            role="tree"
+            aria-label="Database schema tree"
+          >
             {filteredTables.map((table) => {
               const isExpanded = expandedTables.has(table.name);
               const isSelected = selectedTableName === table.name;

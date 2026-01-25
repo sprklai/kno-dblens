@@ -17,9 +17,10 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { useExplanationConfig } from "@/hooks/use-explanation-config";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
-import { useExplanationConfig } from "@/hooks/use-explanation-config";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -40,9 +41,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
   );
-  const getExplanationConfig = useExplanationConfig(
-    activeWorkspaceId ?? ""
-  );
+  const getExplanationConfig = useExplanationConfig(activeWorkspaceId ?? "");
   const schema = useSchemaStore((state) => state.schema);
   const selectTable = useSchemaStore((state) => state.selectTable);
 
@@ -223,7 +222,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-900/30">
-              <Sparkles className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+              <Sparkles
+                className="h-6 w-6 text-purple-700 dark:text-purple-400"
+                aria-hidden="true"
+              />
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">
@@ -272,9 +274,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
         {isLoading ? (
-          <div className="flex h-full items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <LoadingState message="Analyzing database schema..." size="lg" />
         ) : (
           <div className="space-y-8">
             {/* Summary Stats */}
@@ -315,7 +315,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
             <div className="rounded-xl border border-border bg-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Sparkles className="h-5 w-5 text-purple-500" />
+                  <Sparkles
+                    className="h-5 w-5 text-purple-700 dark:text-purple-400"
+                    aria-hidden="true"
+                  />
                   <h2 className="font-semibold">Explanation Coverage</h2>
                 </div>
                 <span className="text-sm text-muted-foreground">
@@ -325,7 +328,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-purple-500 transition-all duration-500"
+                  className="h-full rounded-full bg-purple-700 transition-all duration-500"
                   style={{
                     width: `${totalTables > 0 ? (tablesWithExplanations.length / totalTables) * 100 : 0}%`,
                   }}
@@ -341,7 +344,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                   <div className="border-b border-border px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                        <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                        <AlertTriangle
+                          className="h-5 w-5 text-amber-700 dark:text-amber-400"
+                          aria-hidden="true"
+                        />
                       </div>
                       <div>
                         <h2 className="font-semibold">Issues Found</h2>
@@ -358,7 +364,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                     {tablesWithoutPrimaryKey.length > 0 && (
                       <div className="p-6">
                         <div className="mb-3 flex items-center gap-2">
-                          <Key className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                          <Key
+                            className="h-4 w-4 text-amber-700 dark:text-amber-400"
+                            aria-hidden="true"
+                          />
                           <h3 className="font-medium">
                             Tables Without Primary Key
                           </h3>
@@ -391,7 +400,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                     {isolatedTables.length > 0 && (
                       <div className="p-6">
                         <div className="mb-3 flex items-center gap-2">
-                          <Database className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                          <Database
+                            className="h-4 w-4 text-blue-600 dark:text-blue-400"
+                            aria-hidden="true"
+                          />
                           <h3 className="font-medium">Isolated Tables</h3>
                           <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                             {isolatedTables.length}
@@ -427,7 +439,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                 <div className="border-b border-border px-6 py-4">
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
-                      <Lightbulb className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                      <Lightbulb
+                        className="h-5 w-5 text-emerald-700 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div>
                       <h2 className="font-semibold">
@@ -557,13 +572,13 @@ const StatCard = memo(function StatCard({
   onClick,
 }: StatCardProps) {
   const colorClasses = {
-    blue: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    blue: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
     purple:
-      "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
+      "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
     emerald:
-      "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400",
+      "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
     amber:
-      "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
+      "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
   };
 
   const CardWrapper = onClick ? "button" : "div";

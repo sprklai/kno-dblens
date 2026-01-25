@@ -38,11 +38,17 @@ export function IndexList({ indexes }: IndexListProps) {
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   {index.is_primary ? (
-                    <Key className="h-4 w-4 text-amber-500" />
+                    <Key
+                      className="h-4 w-4 text-amber-700 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <Database className="h-4 w-4 text-blue-500" />
+                    <Database
+                      className="h-4 w-4 text-blue-700 dark:text-blue-400"
+                      aria-hidden="true"
+                    />
                   )}
-                  <span className="font-mono font-semibold text-cyan-600 dark:text-cyan-400">
+                  <span className="font-mono font-semibold type-code">
                     {index.name}
                   </span>
                 </div>
@@ -52,7 +58,7 @@ export function IndexList({ indexes }: IndexListProps) {
                   {index.columns.map((col) => (
                     <code
                       key={col}
-                      className="rounded-md bg-purple-100 px-2 py-1 font-mono text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                      className="rounded-md bg-blue-100 px-2 py-1 font-mono text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
                     >
                       {col}
                     </code>

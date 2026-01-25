@@ -120,11 +120,12 @@ export function CodeBlockCopyButton({
       className={cn("h-7 w-7 p-0", className)}
       onClick={handleCopy}
       type="button"
+      aria-label={copied ? "Copied to clipboard" : "Copy code to clipboard"}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-green-500" />
+        <Check className="h-3.5 w-3.5 text-green-700" aria-hidden="true" />
       ) : (
-        <Copy className="h-3.5 w-3.5" />
+        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}
       {children}
     </Button>

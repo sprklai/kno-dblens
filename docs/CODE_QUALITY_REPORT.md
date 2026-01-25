@@ -11,6 +11,7 @@
 This report tracks code quality improvements across the Kno codebase. As of 2025-01-25, **all Critical and Important issues have been resolved** through three focused sprints.
 
 **Summary Statistics:**
+
 - **Critical Issues**: 4/4 resolved ✅
 - **Important Issues**: 8/8 resolved ✅
 - **Code Quality Issues**: 2/6 addressed
@@ -23,10 +24,12 @@ This report tracks code quality improvements across the Kno codebase. As of 2025
 ### Sprint 1: Critical Issues (Complete ✅)
 
 #### 1. ✅ Missing Type Definition - Rust Backend
+
 **File**: `src-tauri/src/services/introspection.rs`
 **Status**: Fixed
 
 Added `TableData` to the import statement:
+
 ```rust
 use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 ```
@@ -36,11 +39,13 @@ use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 ---
 
 #### 2. ✅ Generic Argument Errors - Schema Agent
+
 **File**: `src-tauri/src/ai/agents/schema_agent.rs`
 **Lines**: 597, 603, 609, 615, 628
 **Status**: Fixed
 
 Removed generic parameters from test calls:
+
 ```rust
 // Before:
 SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(...)
@@ -54,11 +59,13 @@ SchemaInterpretationAgent::extract_confidence(...)
 ---
 
 #### 3. ✅ State Mutation During Render - Frontend
+
 **File**: `src/components/ai-elements/provider-model-selector.tsx`
 **Lines**: 48-51
 **Status**: Fixed
 
 Replaced setState during render with useEffect pattern:
+
 ```tsx
 // Before (anti-pattern):
 if (selectedProvider !== localProvider) {
@@ -76,11 +83,13 @@ useEffect(() => {
 ---
 
 #### 4. ✅ Unsafe `unwrap()` Pattern - SQLite Provider
+
 **File**: `src-tauri/src/database/providers/sqlite.rs`
 **Line**: 406-408
 **Status**: Already Fixed
 
 Verified safe `if let` pattern is in place:
+
 ```rust
 if let (Some(ref_table), Some(ref_columns)) =
     (constraint.referenced_table, constraint.referenced_columns)
@@ -94,12 +103,15 @@ if let (Some(ref_table), Some(ref_columns)) =
 ### Sprint 2: High Impact Issues (Complete ✅)
 
 #### 5. ✅ Duplicate `getVerbosity()` Function - Frontend
+
 **Files**:
+
 - `src/components/ExplanationPanel.tsx`
 - `src/components/InsightsPanel.tsx`
 - `src/stores/explanationStore.ts`
 
 **Solution**: Created shared utility in `src/lib/settings.ts`:
+
 ```typescript
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "@/lib/tauri/settings/types";
@@ -119,12 +131,15 @@ export async function getVerbosity(): Promise<string> {
 ---
 
 #### 6. ✅ Duplicate `extract_confidence()` Method - Backend
+
 **Files**:
+
 - `src-tauri/src/ai/agents/schema_agent.rs`
 - `src-tauri/src/ai/agents/query_agent.rs`
 - `src-tauri/src/ai/agents/relationship_agent.rs`
 
 **Solution**: Created `src-tauri/src/ai/utils.rs`:
+
 ```rust
 pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
     let content_lower = content.to_lowercase();
@@ -162,7 +177,9 @@ pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
 ---
 
 #### 7. ✅ Console.log Statements in Production Code
+
 **Files**:
+
 - `src/components/SettingsDialog.tsx`
 - `src/stores/llm.ts`
 - `src/lib/keychain-storage.ts`
@@ -174,7 +191,9 @@ pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
 ---
 
 #### 8. ✅ Type Safety: `invoke<any>` → Proper Types
+
 **Files**:
+
 - `src/lib/settings.ts` (newly created, already uses `invoke<Settings>`)
 
 **Note**: The `getVerbosity()` shared utility was implemented with proper typing from the start, using `invoke<Settings>` instead of `invoke<any>`.
@@ -182,9 +201,11 @@ pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
 ---
 
 #### 9. ✅ Repeated API Key Fetching Pattern
+
 **Files**: 12+ locations with identical pattern
 
 **Solution**: Created `src/hooks/use-explanation-config.ts`:
+
 ```typescript
 import { useCallback } from "react";
 import { KeychainStorage } from "@/lib/keychain-storage";
@@ -193,7 +214,9 @@ import { getVercelProvider } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function useExplanationConfig(workspaceId: string) {
-  const getWorkspaceModel = useWorkspaceStore((state) => state.getWorkspaceModel);
+  const getWorkspaceModel = useWorkspaceStore(
+    (state) => state.getWorkspaceModel
+  );
 
   return useCallback(async () => {
     const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
@@ -205,6 +228,7 @@ export function useExplanationConfig(workspaceId: string) {
 ```
 
 **Updated Files**:
+
 - `src/components/ExplanationPanel.tsx`
 - `src/components/InsightsPanel.tsx`
 
@@ -215,9 +239,11 @@ export function useExplanationConfig(workspaceId: string) {
 ### Sprint 3: Code Reduction (Complete ✅)
 
 #### 10. ✅ Massive Code Duplication - Mock Provider Implementation
+
 **File**: `src-tauri/src/services/introspection.rs`
 
 **Solution**: Created single shared `MockProvider` struct at top of test module:
+
 ```rust
 // Shared mock provider for all tests
 struct MockProvider;
@@ -235,10 +261,12 @@ impl DatabaseProvider for MockProvider {
 ---
 
 #### 11. ✅ Excessive Cognitive Complexity - Query Agent
+
 **File**: `src-tauri/src/ai/agents/query_agent.rs`
 **Lines**: 454-543 (analyze_statement function)
 
 **Solution**: Extracted `empty_query_structure()` helper:
+
 ```rust
 fn empty_query_structure(query_type: QueryType) -> QueryStructure {
     QueryStructure {
@@ -261,12 +289,15 @@ fn empty_query_structure(query_type: QueryType) -> QueryStructure {
 ---
 
 #### 12. ✅ Missing React.memo for Performance
+
 **Files**:
+
 - `src/components/InsightsPanel.tsx`
 - `src/components/InsightsPanel.tsx` (StatCard component)
 - `src/components/ai-elements/provider-model-selector.tsx`
 
 **Solution**: Wrapped components with `React.memo`:
+
 ```tsx
 // InsightsPanel
 export default memo(InsightsPanel);
@@ -287,10 +318,12 @@ export const ProviderModelSelector = memo(function ProviderModelSelector({ ... }
 ### Code Quality Issues
 
 #### 13. Hard-coded Magic Numbers
+
 **File**: `src-tauri/src/services/introspection.rs`
 **Lines**: 228, 242, 309
 
 **Suggested Fix**:
+
 ```rust
 const JUNCTION_TABLE_FK_COUNT: usize = 2;
 const JUNCTION_TABLE_MAX_COLUMNS: usize = 4;
@@ -300,16 +333,17 @@ const JUNCTION_TABLE_MAX_COLUMNS: usize = 4;
 
 #### 14. Large Files Requiring Refactoring
 
-| File | Lines | Issue |
-|------|-------|-------|
-| `src-tauri/src/services/introspection.rs` | 1,910 | Should be split into modules |
-| `src-tauri/src/ai/agents/query_agent.rs` | 1,170 | High complexity |
-| `src/components/TableDetailPanel.tsx` | 676 | Could split into sub-components |
-| `src/components/ConnectionDialogSimple.tsx` | 595 | Could extract form sections |
+| File                                        | Lines | Issue                           |
+| ------------------------------------------- | ----- | ------------------------------- |
+| `src-tauri/src/services/introspection.rs`   | 1,910 | Should be split into modules    |
+| `src-tauri/src/ai/agents/query_agent.rs`    | 1,170 | High complexity                 |
+| `src/components/TableDetailPanel.tsx`       | 676   | Could split into sub-components |
+| `src/components/ConnectionDialogSimple.tsx` | 595   | Could extract form sections     |
 
 ---
 
 #### 15. Inconsistent Error Message Formatting
+
 **Files**: All database provider files
 
 **Suggested Fix**: Standardize error message format across providers
@@ -317,6 +351,7 @@ const JUNCTION_TABLE_MAX_COLUMNS: usize = 4;
 ---
 
 #### 16. Unused Variable Warning
+
 **File**: `src-tauri/src/database/providers/postgresql.rs`
 **Line**: 291
 
@@ -326,11 +361,11 @@ const JUNCTION_TABLE_MAX_COLUMNS: usize = 4;
 
 ## Code Reduction Summary
 
-| Category | Issues Resolved | Lines Saved | Status |
-|----------|-----------------|-------------|--------|
-| Critical | 4 | ~60 | ✅ Complete |
-| Important | 8 | ~790 | ✅ Complete |
-| Code Quality | 0 | 0 | Pending |
+| Category     | Issues Resolved | Lines Saved | Status      |
+| ------------ | --------------- | ----------- | ----------- |
+| Critical     | 4               | ~60         | ✅ Complete |
+| Important    | 8               | ~790        | ✅ Complete |
+| Code Quality | 0               | 0           | Pending     |
 
 **Total code reduction: ~850 lines**
 
@@ -338,12 +373,12 @@ const JUNCTION_TABLE_MAX_COLUMNS: usize = 4;
 
 ## Verification Status
 
-| Check | Command | Status |
-|-------|---------|--------|
-| Backend compilation | `cargo check --lib` | ✅ Passes |
-| Backend tests | `cargo test --lib introspection` | ✅ 13/13 pass |
-| Frontend typecheck | `pnpm run check` | ✅ Passes |
-| Linting | `pnpm dlx ultracite check` | ✅ Passes |
+| Check               | Command                          | Status        |
+| ------------------- | -------------------------------- | ------------- |
+| Backend compilation | `cargo check --lib`              | ✅ Passes     |
+| Backend tests       | `cargo test --lib introspection` | ✅ 13/13 pass |
+| Frontend typecheck  | `pnpm run check`                 | ✅ Passes     |
+| Linting             | `pnpm dlx ultracite check`       | ✅ Passes     |
 
 ---
 

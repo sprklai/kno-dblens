@@ -16,8 +16,8 @@ import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 import { Evidence, EvidenceList } from "@/components/EvidenceCitation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useExplanationConfig } from "@/hooks/use-explanation-config";
+import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 
 interface Annotation {
@@ -72,7 +72,11 @@ export function ExplanationPanel({
     setError(null);
 
     try {
-      const { apiKey, model: modelId, verbosity } = await getExplanationConfig();
+      const {
+        apiKey,
+        model: modelId,
+        verbosity,
+      } = await getExplanationConfig();
 
       let result: ExplanationData;
 

@@ -64,19 +64,39 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
       case "table":
         const tableData = data as TableMetadata;
         if (tableData.table_type === "View") {
-          return <Eye className="h-4 w-4 text-blue-500" />;
+          return (
+            <Eye
+              className="h-4 w-4 text-blue-700 dark:text-blue-400"
+              aria-hidden="true"
+            />
+          );
         }
-        return <Table2 className="h-4 w-4 text-green-500" />;
+        return (
+          <Table2
+            className="h-4 w-4 text-green-700 dark:text-green-400"
+            aria-hidden="true"
+          />
+        );
       case "column":
         const columnData = data as ColumnMetadata;
         if (columnData.is_primary_key) {
-          return <Key className="h-4 w-4 text-yellow-500" />;
+          return (
+            <Key
+              className="h-4 w-4 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
+          );
         }
-        return <Type className="h-4 w-4 text-gray-500" />;
+        return <Type className="h-4 w-4 text-gray-500" aria-hidden="true" />;
       case "index":
-        return <Hash className="h-4 w-4 text-purple-500" />;
+        return (
+          <Hash
+            className="h-4 w-4 text-purple-700 dark:text-purple-400"
+            aria-hidden="true"
+          />
+        );
       default:
-        return <Database className="h-4 w-4" />;
+        return <Database className="h-4 w-4" aria-hidden="true" />;
     }
   };
 
@@ -191,7 +211,13 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
   const hasChildren = type === "table" && children;
 
   const nodeContent = (
-    <div className="w-full">
+    <div
+      className="w-full"
+      role="treeitem"
+      aria-expanded={hasChildren ? isExpanded : undefined}
+      aria-selected={isSelected}
+      tabIndex={isSelected ? 0 : -1}
+    >
       <div
         className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent ${
           isSelected ? "bg-accent" : ""
@@ -206,11 +232,15 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
               e.stopPropagation();
               onToggle?.();
             }}
+            aria-label={
+              isExpanded ? `Collapse ${getName()}` : `Expand ${getName()}`
+            }
+            tabIndex={-1}
           >
             {isExpanded ? (
-              <ChevronDown className="h-3 w-3" />
+              <ChevronDown className="h-3 w-3" aria-hidden="true" />
             ) : (
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className="h-3 w-3" aria-hidden="true" />
             )}
           </Button>
         )}
@@ -220,6 +250,7 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
           className="flex flex-1 items-center gap-2 text-left"
           type="button"
           onClick={onClick}
+          aria-label={`${type}: ${getName()}`}
         >
           {renderIcon()}
           <span className="flex-1 truncate text-sm font-medium">
@@ -230,7 +261,9 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
       </div>
 
       {hasChildren && isExpanded && (
-        <div className="ml-6 border-l border-border pl-2">{children}</div>
+        <div className="ml-6 border-l border-border pl-2" role="group">
+          {children}
+        </div>
       )}
     </div>
   );
@@ -247,20 +280,23 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
 
         {(type === "table" || type === "column") && onExplain && (
           <ContextMenuItem onClick={handleExplain}>
-            <Sparkles className="h-4 w-4 mr-2 text-primary" />
+            <Sparkles
+              className="h-4 w-4 mr-2 text-primary"
+              aria-hidden="true"
+            />
             Explain This
           </ContextMenuItem>
         )}
 
         {type === "table" && onViewDetails && (
           <ContextMenuItem onClick={onViewDetails}>
-            <Info className="h-4 w-4 mr-2" />
+            <Info className="h-4 w-4 mr-2" aria-hidden="true" />
             View Details
           </ContextMenuItem>
         )}
 
         <ContextMenuItem onClick={handleCopyName}>
-          <Copy className="h-4 w-4 mr-2" />
+          <Copy className="h-4 w-4 mr-2" aria-hidden="true" />
           {copySuccess ? "Copied!" : "Copy Name"}
         </ContextMenuItem>
       </ContextMenuContent>

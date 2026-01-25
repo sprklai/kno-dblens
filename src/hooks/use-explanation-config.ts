@@ -17,7 +17,9 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
  * @returns A callback function that returns the explanation configuration
  */
 export function useExplanationConfig(workspaceId: string) {
-  const getWorkspaceModel = useWorkspaceStore((state) => state.getWorkspaceModel);
+  const getWorkspaceModel = useWorkspaceStore(
+    (state) => state.getWorkspaceModel
+  );
 
   return useCallback(async () => {
     const apiKey = await KeychainStorage.getApiKey(getVercelProvider());

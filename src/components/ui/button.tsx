@@ -47,6 +47,48 @@ type ButtonProps = ComponentProps<typeof BaseButton> &
     className?: string;
   };
 
+/**
+ * Button component with accessibility support.
+ *
+ * ## Accessibility
+ *
+ * ### Icon-Only Buttons
+ * When using the `size="icon"` variant with no text content, you MUST provide
+ * an `aria-label` prop to make the button accessible to screen reader users:
+ *
+ * @example
+ * ```tsx
+ * // ✅ Correct - Icon button with aria-label
+ * <Button size="icon" aria-label="Close dialog">
+ *   <X className="h-4 w-4" />
+ * </Button>
+ *
+ * // ❌ Incorrect - Icon button without aria-label
+ * <Button size="icon">
+ *   <X className="h-4 w-4" />
+ * </Button>
+ * ```
+ *
+ * ### Decorative Icons
+ * When icons are purely decorative and already explained by surrounding text,
+ * mark them with `aria-hidden="true"` to hide from screen readers:
+ *
+ * @example
+ * ```tsx
+ * <Button>
+ *   <Search aria-hidden="true" className="h-4 w-4" />
+ *   <span>Search</span>
+ * </Button>
+ * ```
+ *
+ * ## Keyboard Navigation
+ * - Buttons are focusable and can be activated with Enter/Space
+ * - Focus styles are automatically applied via `focus-visible:ring-*` classes
+ * - Tab order follows DOM order
+ *
+ * @param {ButtonProps} props - Component props
+ * @returns {JSX.Element} Accessible button element
+ */
 export function Button({ className, variant, size, ...props }: ButtonProps) {
   return (
     <BaseButton

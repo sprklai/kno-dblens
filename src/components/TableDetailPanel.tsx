@@ -7,6 +7,7 @@ import {
   Info,
   Link2,
   Loader2,
+  Network,
   RefreshCw,
   Sparkles,
 } from "lucide-react";
@@ -26,7 +27,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
+import { LoadingState } from "@/components/ui/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useExplanationStore } from "@/stores/explanationStore";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -38,7 +42,7 @@ const markdownComponents: Components = {
     const isInline = !className;
     if (isInline) {
       return (
-        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-400">
           {children}
         </code>
       );
@@ -122,22 +126,16 @@ export function TableDetailPanel() {
     : null;
 
   if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <LoadingState message="Loading table details..." />;
   }
 
   if (!selectedTableDetails) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-center">
-        <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">
-            Select a table from the schema tree to view details
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        icon={Network}
+        title="Select a table from the schema tree"
+        description="Choose a table to view its columns, relationships, and AI explanation"
+      />
     );
   }
 
@@ -283,30 +281,20 @@ export function TableDetailPanel() {
               <div className="space-y-4">
                 {/* Loading state */}
                 {isExplaining && !currentExplanation && (
-                  <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card p-16">
-                    <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
-                    <span className="mt-5 text-sm font-medium text-muted-foreground">
-                      Generating AI explanation...
-                    </span>
-                  </div>
+                  <LoadingState
+                    message="Generating AI explanation..."
+                    size="lg"
+                  />
                 )}
 
                 {/* Error state */}
                 {explanationError && !currentExplanation && (
-                  <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6">
-                    <p className="text-sm font-medium text-destructive">
-                      {explanationError}
-                    </p>
-                    <Button
-                      className="mt-4"
-                      size="sm"
-                      variant="outline"
-                      onClick={handleRefreshExplanation}
-                    >
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Retry
-                    </Button>
-                  </div>
+                  <ErrorState
+                    title="Explanation Failed"
+                    message={explanationError}
+                    onRetry={handleRefreshExplanation}
+                    retryLabel="Retry"
+                  />
                 )}
 
                 {/* Explanation content */}
@@ -357,14 +345,21 @@ export function TableDetailPanel() {
                                 className="h-8 w-8"
                                 size="icon"
                                 variant="ghost"
+                                aria-label="Show help about AI explanations"
                               >
-                                <Info className="h-4 w-4 text-muted-foreground" />
+                                <Info
+                                  className="h-4 w-4 text-muted-foreground"
+                                  aria-hidden="true"
+                                />
                               </Button>
                             </DialogTrigger>
                             <DialogContent className="max-w-md">
                               <DialogHeader>
                                 <DialogTitle className="flex items-center gap-2">
-                                  <Sparkles className="h-5 w-5 text-purple-500" />
+                                  <Sparkles
+                                    className="h-5 w-5 text-purple-700"
+                                    aria-hidden="true"
+                                  />
                                   About AI Explanations
                                 </DialogTitle>
                                 <DialogDescription>
@@ -473,7 +468,7 @@ export function TableDetailPanel() {
               <div className="space-y-6">
                 <div>
                   <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Columns className="h-4 w-4 text-cyan-500" />
+                    <Columns className="h-4 w-4 text-cyan-800" />
                     Columns ({columns.length})
                     <HoverCard
                       content={
@@ -625,7 +620,7 @@ export function TableDetailPanel() {
 
                 <div className="rounded-lg border border-border bg-card p-5">
                   <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Columns className="h-4 w-4 text-cyan-500" />
+                    <Columns className="h-4 w-4 text-cyan-800" />
                     Schema Information
                   </h3>
                   <dl className="space-y-3 text-sm">
@@ -633,7 +628,7 @@ export function TableDetailPanel() {
                       <dt className="font-medium text-muted-foreground">
                         Columns
                       </dt>
-                      <dd className="rounded-md bg-cyan-100 px-2.5 py-1 font-mono font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+                      <dd className="rounded-md bg-cyan-100 px-2.5 py-1 font-mono font-semibold text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400">
                         {columns.length}
                       </dd>
                     </div>

@@ -66,7 +66,7 @@ export function RelationshipList({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Button
-                  className="h-auto p-0 font-mono text-base font-semibold text-amber-600 hover:text-amber-700 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
+                  className="h-auto p-0 font-mono text-base font-semibold text-amber-700 hover:text-amber-800 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
                   variant="link"
                   onClick={() => onNavigateToTable?.(relatedTable)}
                 >
@@ -74,11 +74,14 @@ export function RelationshipList({
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <code className="rounded-md bg-cyan-100 px-2 py-1 font-mono text-xs font-medium text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+                <code className="type-code rounded-md px-2 py-1 font-mono text-xs font-medium">
                   {localColumn}
                 </code>
-                <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                <code className="rounded-md bg-cyan-100 px-2 py-1 font-mono text-xs font-medium text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+                <ArrowRight
+                  className="h-3 w-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <code className="type-code rounded-md px-2 py-1 font-mono text-xs font-medium">
                   {relatedColumn}
                 </code>
               </div>
@@ -86,12 +89,12 @@ export function RelationshipList({
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            <Badge className="bg-purple-100 font-mono text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-900/50">
+            <Badge className="bg-blue-100 font-mono text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50">
               {renderRelationshipType(rel.relationship_type)}
             </Badge>
             {rel.is_explicit ? (
               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50">
-                <Link2 className="mr-1.5 h-3 w-3" />
+                <Link2 className="mr-1.5 h-3 w-3" aria-hidden="true" />
                 Foreign Key
               </Badge>
             ) : (
@@ -99,7 +102,7 @@ export function RelationshipList({
                 className="border-orange-300 text-orange-700 dark:border-orange-700 dark:text-orange-400"
                 variant="outline"
               >
-                <TrendingUp className="mr-1.5 h-3 w-3" />
+                <TrendingUp className="mr-1.5 h-3 w-3" aria-hidden="true" />
                 Inferred
                 {rel.confidence !== null && (
                   <span className="ml-1 font-mono">
