@@ -13,7 +13,9 @@
 pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
     let content_lower = content.to_lowercase();
 
-    if content_lower.contains("confidence: high")
+    // Check for High confidence patterns
+    if content_lower.contains("**confidence**: high")
+        || content_lower.contains("confidence: high")
         || content_lower.contains("confidence**: high")
         || content_lower.contains("high confidence")
         || content_lower.contains("confidence:** high")
@@ -21,7 +23,9 @@ pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
         return 0.9;
     }
 
-    if content_lower.contains("confidence: medium")
+    // Check for Medium confidence patterns
+    if content_lower.contains("**confidence**: medium")
+        || content_lower.contains("confidence: medium")
         || content_lower.contains("confidence**: medium")
         || content_lower.contains("medium confidence")
         || content_lower.contains("confidence:** medium")
@@ -29,7 +33,9 @@ pub fn extract_confidence_from_llm_response(content: &str) -> f32 {
         return 0.6;
     }
 
-    if content_lower.contains("confidence: low")
+    // Check for Low confidence patterns
+    if content_lower.contains("**confidence**: low")
+        || content_lower.contains("confidence: low")
         || content_lower.contains("confidence**: low")
         || content_lower.contains("low confidence")
         || content_lower.contains("confidence:** low")

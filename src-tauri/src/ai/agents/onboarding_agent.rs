@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
+
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::onboarding::{
     GenerateOverviewPrompt, GenerateQuickStartPrompt, IdentifyKeyEntitiesPrompt,
@@ -143,7 +144,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -161,6 +162,9 @@ impl<P: LLMProvider> OnboardingAgent<P> {
 
         let response = self.provider.complete(request).await?;
 
+        // Extract confidence from the response
+        let confidence = Self::extract_confidence(&response.content);
+
         // Cache the result
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -170,7 +174,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -183,7 +187,7 @@ impl<P: LLMProvider> OnboardingAgent<P> {
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence,
         })
     }
 
@@ -274,7 +278,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                 patterns
                     .iter()
                     .map(|p| format!("{:?}", p))
-                    .collect::<Vec<_>>()
+                    .collect::<Vec<String>>()
                     .join(", ")
             }
         );
@@ -350,7 +354,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -366,6 +370,9 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
 
         let response = self.provider.complete(request).await?;
 
+        // Extract confidence from the response
+        let confidence = Self::extract_confidence(&response.content);
+
         // Cache the result
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -375,7 +382,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -388,7 +395,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence,
         })
     }
 
@@ -425,7 +432,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -441,6 +448,9 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
 
         let response = self.provider.complete(request).await?;
 
+        // Extract confidence from the response
+        let confidence = Self::extract_confidence(&response.content);
+
         // Cache the result
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -450,7 +460,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -463,7 +473,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence,
         })
     }
 
@@ -502,7 +512,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -519,6 +529,9 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
 
         let response = self.provider.complete(request).await?;
 
+        // Extract confidence from the response
+        let confidence = Self::extract_confidence(&response.content);
+
         // Cache the result
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -528,7 +541,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                     entity_id: entity_id.clone(),
                     explanation: response.content.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -541,7 +554,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: response.content,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence,
         })
     }
 
@@ -583,7 +596,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                         documentation: cached.explanation,
                         from_cache: true,
                         fingerprint: Some(fingerprint.to_string()),
-                        confidence: 0.8,
+                        confidence: cached.confidence.unwrap_or(0.5),
                     });
                 }
             }
@@ -635,6 +648,12 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             quick_start.documentation
         );
 
+        // Calculate average confidence from all sections
+        let avg_confidence = (overview.confidence
+            + key_entities.confidence
+            + exploration.confidence
+            + quick_start.confidence) / 4.0;
+
         // Cache the full documentation
         if self.config.enable_caching {
             if let Some(ref store) = self.knowledge_store {
@@ -644,7 +663,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
                     entity_id: entity_id.clone(),
                     explanation: full_documentation.clone(),
                     evidence: None,
-                    confidence: Some(0.8),
+                    confidence: Some(avg_confidence),
                     fingerprint: fingerprint.to_string(),
                     created_at: Utc::now().to_rfc3339(),
                 };
@@ -657,7 +676,7 @@ Do NOT include statistics like table counts or row counts. Focus only on high-le
             documentation: full_documentation,
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
-            confidence: 0.8,
+            confidence: avg_confidence,
         })
     }
 
