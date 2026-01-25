@@ -166,7 +166,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
           {
             workspaceId: activeWorkspaceId,
             tableName: table.tableName,
-            model: currentModel,
+            providerId: getVercelProvider(),
+            modelId: currentModel,
             apiKey,
             verbosity,
           }

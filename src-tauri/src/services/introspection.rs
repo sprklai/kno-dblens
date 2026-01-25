@@ -646,6 +646,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -718,6 +730,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 
@@ -801,6 +825,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -878,6 +914,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -954,6 +1002,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 
@@ -1036,6 +1096,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 
@@ -1154,6 +1226,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 
@@ -1275,6 +1359,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -1386,6 +1482,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -1485,6 +1593,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 
@@ -1600,6 +1720,18 @@ mod tests {
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
             }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
+            }
         }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
@@ -1696,6 +1828,18 @@ mod tests {
             }
             async fn version(&self) -> DbResult<String> {
                 Ok("3.40.0".to_string())
+            }
+            async fn query_table(
+                &self,
+                _table: &str,
+                _limit: usize,
+                _offset: usize,
+            ) -> DbResult<TableData> {
+                Ok(TableData {
+                    columns: vec![],
+                    rows: vec![],
+                    total_count: 0,
+                })
             }
         }
 

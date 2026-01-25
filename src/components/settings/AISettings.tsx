@@ -77,9 +77,9 @@ export function AISettings({
     try {
       const result = await invoke<TestResult>("test_llm_provider_command", {
         config: {
-          provider_id: selectedProvider,
-          model_id: selectedModel,
-          api_key: localApiKey,
+          providerId: selectedProvider,
+          modelId: selectedModel,
+          apiKey: localApiKey,
         },
       });
       setTestResult(result);

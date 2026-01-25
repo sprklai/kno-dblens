@@ -319,7 +319,7 @@ Keep it practical and action-oriented."#,
 mod tests {
     use super::*;
     use crate::database::metadata::{TableMetadata, TableType};
-    use crate::services::schema_snapshot::EnrichedColumnMetadata;
+    
 
     #[test]
     fn test_generate_overview_prompt() {

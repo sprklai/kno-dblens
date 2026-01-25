@@ -33,8 +33,8 @@ export function ProviderModelSelector({
 
   // Convert models to SelectOptions
   const modelOptions: SelectOption[] = availableModels.map((model) => ({
-    value: model.model_id,
-    label: model.display_name,
+    value: model.modelId,
+    label: model.displayName,
   }));
 
   // When provider changes, update local state and reset model

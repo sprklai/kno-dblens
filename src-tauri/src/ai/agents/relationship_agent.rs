@@ -716,25 +716,25 @@ mod tests {
     #[test]
     fn test_confidence_extraction() {
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_confidence(
+            RelationshipInferenceAgent::extract_confidence(
                 "**Confidence**: High - very certain"
             ),
             0.9
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_confidence(
+            RelationshipInferenceAgent::extract_confidence(
                 "Confidence: Medium - somewhat certain"
             ),
             0.6
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_confidence(
+            RelationshipInferenceAgent::extract_confidence(
                 "Low confidence due to ambiguity"
             ),
             0.3
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_confidence(
+            RelationshipInferenceAgent::extract_confidence(
                 "No confidence mentioned"
             ),
             0.5
@@ -744,25 +744,25 @@ mod tests {
     #[test]
     fn test_cardinality_extraction() {
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_cardinality(
+            RelationshipInferenceAgent::extract_cardinality(
                 "This is a one-to-many relationship"
             ),
             Some(RelationshipType::OneToMany)
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_cardinality(
+            RelationshipInferenceAgent::extract_cardinality(
                 "Many-to-one cardinality"
             ),
             Some(RelationshipType::ManyToOne)
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_cardinality(
+            RelationshipInferenceAgent::extract_cardinality(
                 "One to one relationship"
             ),
             Some(RelationshipType::OneToOne)
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_cardinality("No cardinality"),
+            RelationshipInferenceAgent::extract_cardinality("No cardinality"),
             None
         );
     }
@@ -770,17 +770,17 @@ mod tests {
     #[test]
     fn test_lifecycle_extraction() {
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_lifecycle(
+            RelationshipInferenceAgent::extract_lifecycle(
                 "Deleting would cascade"
             ),
             Some("CASCADE".to_string())
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_lifecycle("Restrict deletion"),
+            RelationshipInferenceAgent::extract_lifecycle("Restrict deletion"),
             Some("RESTRICT".to_string())
         );
         assert_eq!(
-            RelationshipInferenceAgent::<MockLLMProvider>::extract_lifecycle("No lifecycle info"),
+            RelationshipInferenceAgent::extract_lifecycle("No lifecycle info"),
             None
         );
     }
@@ -794,7 +794,7 @@ mod tests {
 - `parent_id` -> `posts` (confidence: Low, reason: Self-referential pattern)"#;
 
         let relationships =
-            RelationshipInferenceAgent::<MockLLMProvider>::parse_implicit_relationships(content);
+            RelationshipInferenceAgent::parse_implicit_relationships(content);
 
         assert_eq!(relationships.len(), 3);
         assert_eq!(relationships[0].column_name, "user_id");

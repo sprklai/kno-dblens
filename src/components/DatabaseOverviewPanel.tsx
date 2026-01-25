@@ -63,8 +63,8 @@ const markdownComponents: Components = {
 };
 
 function getConfidenceBadge(confidence: number | null) {
-  if (confidence === null) {
-    return { label: "Loading...", variant: "secondary" as const };
+  if (confidence === null || confidence === undefined || Number.isNaN(confidence)) {
+    return { label: null, variant: "secondary" as const };
   }
   const percentage = Math.round(confidence * 100);
   if (confidence >= 0.8) {
@@ -106,8 +106,8 @@ export function DatabaseOverviewPanel() {
     setError(null);
 
     try {
-      // First try to get cached overview with confidence
-      const cached = await invoke<DatabaseOverview | null>(
+      // First try to get cached overview (returns string or null)
+      const cached = await invoke<string | null>(
         "get_database_overview_command",
         {
           workspaceId: activeWorkspaceId,
@@ -115,8 +115,8 @@ export function DatabaseOverviewPanel() {
       );
 
       if (cached) {
-        setOverview(cached.overview);
-        setConfidence(cached.confidence);
+        setOverview(cached);
+        setConfidence(null); // Cached data doesn't include confidence
         setIsLoading(false);
         return;
       }
@@ -279,12 +279,14 @@ export function DatabaseOverviewPanel() {
                 </p>
               </div>
             </div>
-            <Badge
-              className="text-xs"
-              variant={getConfidenceBadge(confidence).variant}
-            >
-              {getConfidenceBadge(confidence).label}
-            </Badge>
+            {getConfidenceBadge(confidence).label && (
+              <Badge
+                className="text-xs"
+                variant={getConfidenceBadge(confidence).variant}
+              >
+                {getConfidenceBadge(confidence).label}
+              </Badge>
+            )}
           </div>
 
           <div className="p-6">

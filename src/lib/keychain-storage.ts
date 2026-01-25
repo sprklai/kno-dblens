@@ -58,7 +58,37 @@ export class KeychainStorage {
       );
       return value;
     } catch (error) {
-      console.error(`[KeychainStorage] Failed to get key ${key}:`, error);
+      // Extract error message from various error formats
+      let errorMessage = "";
+      let errorForLog = error;
+
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === "object" && error !== null) {
+        // Tauri errors are objects with a message property
+        const errObj = error as Record<string, unknown>;
+        errorMessage = (errObj.message as string) || JSON.stringify(error);
+        errorForLog = errorMessage; // Log just the message string, not the whole object
+      } else if (typeof error === "string") {
+        errorMessage = error;
+        errorForLog = errorMessage;
+      } else {
+        errorMessage = String(error);
+      }
+
+      // Check if this is an expected "no entry" error (happens on first run)
+      const isNoEntryError =
+        errorMessage.includes("No entry") ||
+        errorMessage.includes("No matching entry") ||
+        errorMessage.includes("No error");
+
+      if (isNoEntryError) {
+        console.warn(
+          `[KeychainStorage] Key not found (expected on first run): ${key}`
+        );
+      } else {
+        console.error(`[KeychainStorage] Failed to get key ${key}:`, errorForLog);
+      }
       throw error;
     }
   }
@@ -106,7 +136,8 @@ export class KeychainStorage {
       );
       return exists;
     } catch (error) {
-      console.error(`[KeychainStorage] Failed to check key ${key}:`, error);
+      // exists() failing is not a critical error - just log as debug and return false
+      console.debug(`[KeychainStorage] Failed to check key ${key}:`, error);
       return false;
     }
   }

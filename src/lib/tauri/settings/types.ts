@@ -2,6 +2,10 @@ export type Theme = "light" | "dark" | "system";
 
 export type LogLevel = "error" | "warn" | "info" | "debug" | "trace";
 
+/**
+ * Full Settings interface matching backend Settings struct.
+ * Backend uses #[serde(rename_all = "camelCase")]
+ */
 export interface Settings {
   theme: Theme;
   sidebarExpanded: boolean;
@@ -10,6 +14,17 @@ export interface Settings {
   enableLogging: boolean;
   logLevel: LogLevel;
   enableNotifications: boolean;
+  notifyGeneral: boolean;
+  notifyReminders: boolean;
+  notifyUpdates: boolean;
+  notifyAlerts: boolean;
+  notifyActivity: boolean;
+  llmModel: string;
+  useCloudLLM: boolean;
+  explanationVerbosity: string;
 }
 
+/**
+ * Partial update for settings, matching backend SettingsUpdate struct.
+ */
 export type SettingsUpdate = Partial<Settings>;

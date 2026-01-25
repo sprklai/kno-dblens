@@ -4,31 +4,34 @@
  */
 
 /**
- * AI Provider configuration from backend
+ * AI Provider configuration from backend.
+ * Backend uses #[serde(rename_all = "camelCase")] for AIProviderData.
  */
 export interface AIProvider {
   id: string;
   name: string;
-  base_url: string;
-  requires_api_key: boolean;
-  is_active: boolean;
+  baseUrl: string;
+  requiresApiKey: boolean;
+  isActive: boolean;
 }
 
 /**
- * AI Model configuration from backend
+ * AI Model configuration from backend.
+ * Backend uses #[serde(rename_all = "camelCase")] for AIModelData.
  */
 export interface AIModel {
   id: string;
-  provider_id: string;
-  model_id: string; // Actual ID for API calls
-  display_name: string;
-  context_limit?: number;
-  is_custom: boolean;
-  is_active: boolean;
+  providerId: string;
+  modelId: string; // Actual ID for API calls
+  displayName: string;
+  contextLimit?: number;
+  isCustom: boolean;
+  isActive: boolean;
 }
 
 /**
- * Provider with its associated models (loaded from backend)
+ * Provider with its associated models (loaded from backend).
+ * Backend uses #[serde(rename_all = "camelCase")] for ProviderWithModels.
  */
 export interface ProviderWithModels extends AIProvider {
   models: AIModel[];
@@ -139,9 +142,9 @@ export function getProviderName(modelId: string): string {
  */
 export function aiModelToOption(model: AIModel): ModelOption {
   return {
-    value: model.model_id,
-    label: model.display_name,
-    provider: model.provider_id,
+    value: model.modelId,
+    label: model.displayName,
+    provider: model.providerId,
   };
 }
 
@@ -156,7 +159,7 @@ export function findModelById(
   modelId: string
 ): AIModel | undefined {
   for (const provider of providers) {
-    const model = provider.models.find((m) => m.model_id === modelId);
+    const model = provider.models.find((m) => m.modelId === modelId);
     if (model) {
       return model;
     }
@@ -189,20 +192,20 @@ export function getModelsByProvider(
 
 /**
  * Parse provider and model ID from a combined string
- * Handles both formats: "provider_id/model_id" and just "model_id"
+ * Handles both formats: "providerId/modelId" and just "modelId"
  * @param combined - Combined string or just model ID
- * @returns Object with provider_id and model_id
+ * @returns Object with providerId and modelId
  */
 export function parseProviderModel(combined: string): {
-  provider_id: string;
-  model_id: string;
+  providerId: string;
+  modelId: string;
 } {
   const parts = combined.split("/");
   if (parts.length >= 2 && isKnownProvider(parts[0])) {
-    return { provider_id: parts[0], model_id: parts.slice(1).join("/") };
+    return { providerId: parts[0], modelId: parts.slice(1).join("/") };
   }
   // Default to vercel-ai-gateway for legacy format
-  return { provider_id: DEFAULT_PROVIDER, model_id: combined };
+  return { providerId: DEFAULT_PROVIDER, modelId: combined };
 }
 
 /**

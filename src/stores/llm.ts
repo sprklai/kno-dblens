@@ -9,30 +9,32 @@ import {
 } from "@/lib/models";
 
 /**
- * LLM provider configuration stored in the frontend
- * API keys are stored in the OS keychain, not in this config
+ * LLM provider configuration stored in the frontend.
+ * Matches backend LLMProviderConfigResponse which uses camelCase.
+ * API keys are stored in the OS keychain, not in this config.
  */
 export interface LLMProviderConfig {
-  provider_id: string;
-  model_id: string;
-  api_key: string;
-  // Backward compatibility: alias for model_id
+  providerId: string;
+  modelId: string;
+  apiKey: string;
+  // Backward compatibility: alias for modelId
   model: string;
 }
 
 /**
- * Helper to create LLMProviderConfig with backward compatibility
+ * Helper to create LLMProviderConfig with backward compatibility.
+ * Note: Backend uses camelCase for serialization.
  */
 function createConfig(
-  provider_id: string,
-  model_id: string,
-  api_key: string
+  providerId: string,
+  modelId: string,
+  apiKey: string
 ): LLMProviderConfig {
   return {
-    provider_id,
-    model_id,
-    api_key,
-    model: model_id, // Alias for backward compatibility
+    providerId,
+    modelId,
+    apiKey,
+    model: modelId, // Alias for backward compatibility
   };
 }
 
@@ -106,19 +108,19 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     try {
       // Get provider and model from backend (SQLite)
       const configResponse = await invoke<{
-        provider_id: string;
-        model_id: string;
+        providerId: string;
+        modelId: string;
       }>("get_llm_provider_config_command");
 
       console.log(
-        `[LLMStore] Config from backend: ${configResponse.provider_id}/${configResponse.model_id}`
+        `[LLMStore] Config from backend: ${configResponse.providerId}/${configResponse.modelId}`
       );
 
       // Initialize with empty API key - will load asynchronously later
       // This prevents blocking the splash screen on first run
       const newConfig = createConfig(
-        configResponse.provider_id,
-        configResponse.model_id,
+        configResponse.providerId,
+        configResponse.modelId,
         ""
       );
       set({ config: newConfig, isLoading: false });
@@ -162,25 +164,25 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   loadApiKeyAsync: async () => {
     const { config } = get();
     if (!config) {
-      console.warn("[LLMStore] No config, skipping API key load");
+      console.debug("[LLMStore] No config, skipping API key load");
       return;
     }
 
     set({ isLoadingApiKey: true });
-    console.log(`[LLMStore] Loading API key for ${config.provider_id}...`);
+    console.log(`[LLMStore] Loading API key for ${config.providerId}...`);
 
     try {
       const keyStart = performance.now();
-      const apiKey = await KeychainStorage.getApiKey(config.provider_id);
+      const apiKey = await KeychainStorage.getApiKey(config.providerId);
       console.log(
         `[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`
       );
 
-      set({ config: { ...config, api_key: apiKey }, isLoadingApiKey: false });
+      set({ config: { ...config, apiKey: apiKey }, isLoadingApiKey: false });
     } catch (error) {
-      console.warn(
-        `[LLMStore] API key not found for ${config.provider_id}:`,
-        error
+      // This is expected on first run when no API key has been saved yet
+      console.debug(
+        `[LLMStore] No API key saved yet for ${config.providerId} (expected on first run)`
       );
       set({ isLoadingApiKey: false });
     }
@@ -189,19 +191,19 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   setConfig: (config) => {
     const current = get().config;
     if (current) {
-      // Merge with existing config, use `model` to set `model_id` if not provided
+      // Merge with existing config, use `model` to set `modelId` if not provided
       const merged = createConfig(
-        config.provider_id || current.provider_id,
-        config.model_id || config.model || current.model_id,
-        config.api_key ?? current.api_key
+        config.providerId || current.providerId,
+        config.modelId || config.model || current.modelId,
+        config.apiKey ?? current.apiKey
       );
       set({ config: merged });
     } else {
       // Create new config from partial, use defaults for missing fields
       const newConfig = createConfig(
-        config.provider_id || DEFAULT_PROVIDER,
-        config.model_id || config.model || DEFAULT_MODEL,
-        config.api_key || ""
+        config.providerId || DEFAULT_PROVIDER,
+        config.modelId || config.model || DEFAULT_MODEL,
+        config.apiKey || ""
       );
       set({ config: newConfig });
     }
@@ -213,9 +215,9 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       throw new Error("No configuration set");
     }
 
-    await KeychainStorage.setApiKey(config.provider_id, apiKey);
-    set({ config: { ...config, api_key: apiKey } });
-    console.log(`[LLMStore] API key saved for ${config.provider_id}`);
+    await KeychainStorage.setApiKey(config.providerId, apiKey);
+    set({ config: { ...config, apiKey: apiKey } });
+    console.log(`[LLMStore] API key saved for ${config.providerId}`);
   },
 
   getApiKey: async (providerId: string) => {
@@ -228,9 +230,9 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       throw new Error("No configuration set");
     }
 
-    await KeychainStorage.deleteApiKey(config.provider_id);
-    set({ config: { ...config, api_key: "" } });
-    console.log(`[LLMStore] API key deleted for ${config.provider_id}`);
+    await KeychainStorage.deleteApiKey(config.providerId);
+    set({ config: { ...config, apiKey: "" } });
+    console.log(`[LLMStore] API key deleted for ${config.providerId}`);
   },
 
   hasApiKey: async (providerId: string) => {
@@ -284,10 +286,10 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       set({
         config: {
           ...config,
-          provider_id: providerId,
-          model_id: modelId,
+          providerId: providerId,
+          modelId: modelId,
           // Keep existing API key if provider hasn't changed, otherwise clear it
-          api_key: config.provider_id === providerId ? config.api_key : "",
+          apiKey: config.providerId === providerId ? config.apiKey : "",
           model: modelId, // Update alias as well
         },
       });
@@ -307,9 +309,9 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       );
 
       const { config } = get();
-      if (config && config.provider_id === provider) {
+      if (config && config.providerId === provider) {
         set({
-          config: { ...config, api_key: apiKey, model: config.model_id },
+          config: { ...config, apiKey: apiKey, model: config.modelId },
           isLoadingApiKey: false,
         });
       } else {
@@ -325,8 +327,8 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   saveApiKeyForProvider: async (provider: string, apiKey: string) => {
     await KeychainStorage.setApiKey(provider, apiKey);
     const { config } = get();
-    if (config && config.provider_id === provider) {
-      set({ config: { ...config, api_key: apiKey, model: config.model_id } });
+    if (config && config.providerId === provider) {
+      set({ config: { ...config, apiKey: apiKey, model: config.modelId } });
     }
     console.log(`[LLMStore] API key saved for ${provider} (legacy)`);
   },

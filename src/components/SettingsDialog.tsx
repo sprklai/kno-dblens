@@ -43,10 +43,10 @@ export function SettingsDialog({
 
   // Selected provider and model
   const [selectedProvider, setSelectedProvider] = useState(
-    llmConfig?.provider_id ?? DEFAULT_PROVIDER
+    llmConfig?.providerId ?? DEFAULT_PROVIDER
   );
   const [selectedModel, setSelectedModel] = useState(
-    llmConfig?.model_id ?? DEFAULT_MODEL
+    llmConfig?.modelId ?? DEFAULT_MODEL
   );
 
   // Add custom model dialog state
@@ -68,15 +68,15 @@ export function SettingsDialog({
 
   // Sync selected provider/model when llmConfig changes (handles async load timing)
   useEffect(() => {
-    if (llmConfig?.provider_id) {
-      setSelectedProvider(llmConfig.provider_id);
+    if (llmConfig?.providerId) {
+      setSelectedProvider(llmConfig.providerId);
     }
-    if (llmConfig?.model_id) {
-      setSelectedModel(llmConfig.model_id);
+    if (llmConfig?.modelId) {
+      setSelectedModel(llmConfig.modelId);
     }
-  }, [llmConfig?.provider_id, llmConfig?.model_id]);
+  }, [llmConfig?.providerId, llmConfig?.modelId]);
 
-  const apiKey = llmConfig?.api_key ?? "";
+  const apiKey = llmConfig?.apiKey ?? "";
 
   // Get provider name for display
   const getProviderName = (providerId: string) => {
@@ -99,7 +99,7 @@ export function SettingsDialog({
 
   const handleApiKeyChange = async (newApiKey: string) => {
     // Optimistic UI: update state immediately
-    setLLMConfig({ api_key: newApiKey });
+    setLLMConfig({ apiKey: newApiKey });
 
     // Show success message immediately
     if (newApiKey) {
@@ -158,9 +158,9 @@ export function SettingsDialog({
     setUseCloudLLM(enabled);
     try {
       await invoke("update_app_settings", {
-        settings: {
-          use_cloud_llm: enabled,
-          explanation_verbosity: explanationVerbosity,
+        update: {
+          useCloudLLM: enabled,
+          explanationVerbosity: explanationVerbosity,
         },
       });
     } catch (error) {
@@ -174,9 +174,9 @@ export function SettingsDialog({
     setExplanationVerbosity(verbosity);
     try {
       await invoke("update_app_settings", {
-        settings: {
-          use_cloud_llm: useCloudLLM,
-          explanation_verbosity: verbosity,
+        update: {
+          useCloudLLM: useCloudLLM,
+          explanationVerbosity: verbosity,
         },
       });
     } catch (error) {

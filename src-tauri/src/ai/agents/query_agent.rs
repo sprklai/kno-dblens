@@ -1140,9 +1140,9 @@ mod tests {
 
     #[test]
     fn test_hash_query() {
-        let hash1 = QueryExplanationAgent::<MockLLMProvider>::hash_query("SELECT * FROM users");
-        let hash2 = QueryExplanationAgent::<MockLLMProvider>::hash_query("SELECT * FROM users");
-        let hash3 = QueryExplanationAgent::<MockLLMProvider>::hash_query("SELECT * FROM orders");
+        let hash1 = QueryExplanationAgent::hash_query("SELECT * FROM users");
+        let hash2 = QueryExplanationAgent::hash_query("SELECT * FROM users");
+        let hash3 = QueryExplanationAgent::hash_query("SELECT * FROM orders");
 
         assert_eq!(hash1, hash2);
         assert_ne!(hash1, hash3);
@@ -1151,19 +1151,19 @@ mod tests {
     #[test]
     fn test_confidence_extraction() {
         assert_eq!(
-            QueryExplanationAgent::<MockLLMProvider>::extract_confidence("High confidence result"),
+            QueryExplanationAgent::extract_confidence("High confidence result"),
             0.9
         );
         assert_eq!(
-            QueryExplanationAgent::<MockLLMProvider>::extract_confidence("Medium confidence"),
+            QueryExplanationAgent::extract_confidence("Medium confidence"),
             0.6
         );
         assert_eq!(
-            QueryExplanationAgent::<MockLLMProvider>::extract_confidence("Low confidence"),
+            QueryExplanationAgent::extract_confidence("Low confidence"),
             0.3
         );
         assert_eq!(
-            QueryExplanationAgent::<MockLLMProvider>::extract_confidence("No confidence mentioned"),
+            QueryExplanationAgent::extract_confidence("No confidence mentioned"),
             0.5
         );
     }

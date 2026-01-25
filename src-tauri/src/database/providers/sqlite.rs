@@ -517,6 +517,8 @@ impl DatabaseProvider for SQLiteProvider {
         Ok(version)
     }
 
+
+
     async fn query_table(
         &self,
         table: &str,

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 // Helper function to get current verbosity setting from app settings
 async function getVerbosity(): Promise<string> {
@@ -75,6 +76,7 @@ export function ExplanationPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const getWorkspaceModel = useWorkspaceStore((state) => state.getWorkspaceModel);
 
   const fetchExplanation = useCallback(async () => {
     setIsLoading(true);
@@ -83,6 +85,7 @@ export function ExplanationPanel({
     try {
       // Get API key from Keychain
       const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
+      const model = getWorkspaceModel(workspaceId);
       const verbosity = await getVerbosity();
 
       let result: ExplanationData;
@@ -92,6 +95,8 @@ export function ExplanationPanel({
           result = await invoke<ExplanationData>("explain_table_command", {
             workspaceId,
             tableName: entityName,
+            providerId: getVercelProvider(),
+            modelId: model,
             apiKey,
             verbosity,
           });
@@ -106,6 +111,8 @@ export function ExplanationPanel({
             workspaceId,
             tableName: parentEntityName,
             columnName: entityName,
+            providerId: getVercelProvider(),
+            modelId: model,
             apiKey,
             verbosity,
           });
@@ -124,6 +131,8 @@ export function ExplanationPanel({
               toTable: parts[1],
               fromColumn: parts[2],
               toColumn: parts[3],
+              providerId: getVercelProvider(),
+              modelId: model,
               apiKey,
               verbosity,
             }
@@ -141,7 +150,7 @@ export function ExplanationPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [entityType, entityName, parentEntityName, workspaceId]);
+  }, [entityType, entityName, parentEntityName, workspaceId, getWorkspaceModel]);
 
   const handleCopyToClipboard = async () => {
     if (!explanation) return;

@@ -46,3 +46,4 @@ src/routeTree.gen.ts
 target
 .tanstack
 target
+dockertests
