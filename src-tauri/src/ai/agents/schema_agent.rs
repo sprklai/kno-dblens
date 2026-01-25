@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
+use crate::ai::extract_confidence_from_llm_response;
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::schema::{ExplainColumnPrompt, ExplainTablePrompt, IdentifyPatternsPrompt};
 use crate::ai::provider::LLMProvider;
@@ -190,7 +191,7 @@ impl SchemaInterpretationAgent {
         let response = self.provider.complete(request).await?;
 
         // Stage 3: Extract confidence and evidence
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
         let evidence = Self::extract_evidence(&response.content, &table);
 
         // Stage 4: Cache the result
@@ -270,7 +271,7 @@ impl SchemaInterpretationAgent {
 
         let response = self.provider.complete(request).await?;
 
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
         let evidence = vec![format!("column:{}.{}", table_name, column_name)];
 
         // Cache the result
@@ -346,7 +347,7 @@ impl SchemaInterpretationAgent {
 
         let response = self.provider.complete(request).await?;
 
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
         let evidence: Vec<String> = table_names
             .iter()
             .map(|name| format!("table:{}", name))
@@ -377,50 +378,6 @@ impl SchemaInterpretationAgent {
             from_cache: false,
             fingerprint: Some(fingerprint.to_string()),
         })
-    }
-
-    /// Extract confidence score from LLM response
-    ///
-    /// Looks for patterns like:
-    /// - "**Confidence**: High"
-    /// - "Confidence: Medium"
-    /// - "High confidence"
-    ///
-    /// Returns a score between 0.0 and 1.0:
-    /// - High: 0.9
-    /// - Medium: 0.6
-    /// - Low: 0.3
-    /// - Unknown: 0.5 (default)
-    fn extract_confidence(content: &str) -> f32 {
-        let content_lower = content.to_lowercase();
-
-        // Look for explicit confidence statements
-        if content_lower.contains("confidence: high")
-            || content_lower.contains("confidence**: high")
-            || content_lower.contains("high confidence")
-            || content_lower.contains("confidence:** high")
-        {
-            return 0.9;
-        }
-
-        if content_lower.contains("confidence: medium")
-            || content_lower.contains("confidence**: medium")
-            || content_lower.contains("medium confidence")
-            || content_lower.contains("confidence:** medium")
-        {
-            return 0.6;
-        }
-
-        if content_lower.contains("confidence: low")
-            || content_lower.contains("confidence**: low")
-            || content_lower.contains("low confidence")
-            || content_lower.contains("confidence:** low")
-        {
-            return 0.3;
-        }
-
-        // Default to medium confidence if not specified
-        0.5
     }
 
     /// Extract evidence citations from the LLM response
@@ -594,27 +551,19 @@ mod tests {
     #[test]
     fn test_confidence_extraction() {
         assert_eq!(
-            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
-                "**Confidence**: High - very certain"
-            ),
+            extract_confidence_from_llm_response("**Confidence**: High - very certain"),
             0.9
         );
         assert_eq!(
-            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
-                "Confidence: Medium - somewhat certain"
-            ),
+            extract_confidence_from_llm_response("Confidence: Medium - somewhat certain"),
             0.6
         );
         assert_eq!(
-            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
-                "Low confidence due to ambiguity"
-            ),
+            extract_confidence_from_llm_response("Low confidence due to ambiguity"),
             0.3
         );
         assert_eq!(
-            SchemaInterpretationAgent::<MockLLMProvider>::extract_confidence(
-                "No confidence mentioned"
-            ),
+            extract_confidence_from_llm_response("No confidence mentioned"),
             0.5
         );
     }
@@ -624,8 +573,7 @@ mod tests {
         let table = create_test_table();
         let content = "The `id` column is the primary key. The `email` column stores user emails.";
 
-        let evidence =
-            SchemaInterpretationAgent::<MockLLMProvider>::extract_evidence(content, &table);
+        let evidence = SchemaInterpretationAgent::extract_evidence(content, &table);
 
         assert!(evidence.contains(&"table:users".to_string()));
         assert!(evidence.contains(&"column:users.id".to_string()));

@@ -2,11 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
 import { KeychainStorage } from "@/lib/keychain-storage";
+import { getVerbosity } from "@/lib/settings";
 import { getVercelProvider } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-// Verbosity levels for AI explanations
-type ExplanationVerbosity = "concise" | "balanced" | "detailed";
 
 interface TableExplanation {
   table_name: string;
@@ -107,16 +105,6 @@ interface ExplanationState {
   clearCurrentExplanation: () => void;
   clearCache: (workspaceId: string) => Promise<void>;
   clearError: () => void;
-}
-
-// Helper function to get current verbosity setting from app settings
-async function getVerbosity(): Promise<ExplanationVerbosity> {
-  try {
-    const settings = await invoke<any>("get_app_settings");
-    return settings.explanationVerbosity ?? "balanced";
-  } catch {
-    return "balanced";
-  }
 }
 
 export const useExplanationStore = create<ExplanationState>((set, get) => ({

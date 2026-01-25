@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
+use crate::ai::extract_confidence_from_llm_response;
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::relationship::{
     ExplainRelationshipNetworkPrompt, ExplainRelationshipPrompt, InferImplicitRelationshipsPrompt,
@@ -220,7 +221,7 @@ impl RelationshipInferenceAgent {
         let response = self.provider.complete(request).await?;
 
         // Extract metadata from response
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
         let cardinality = Self::extract_cardinality(&response.content);
         let lifecycle = Self::extract_lifecycle(&response.content);
         let evidence = vec![
@@ -392,7 +393,7 @@ impl RelationshipInferenceAgent {
 
         let response = self.provider.complete(request).await?;
 
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
 
         // Cache the result
         if self.config.enable_caching {
@@ -421,37 +422,6 @@ impl RelationshipInferenceAgent {
             cardinality: None,
             lifecycle: None,
         })
-    }
-
-    /// Extract confidence score from LLM response
-    fn extract_confidence(content: &str) -> f32 {
-        let content_lower = content.to_lowercase();
-
-        if content_lower.contains("confidence: high")
-            || content_lower.contains("confidence**: high")
-            || content_lower.contains("high confidence")
-            || content_lower.contains("confidence:** high")
-        {
-            return 0.9;
-        }
-
-        if content_lower.contains("confidence: medium")
-            || content_lower.contains("confidence**: medium")
-            || content_lower.contains("medium confidence")
-            || content_lower.contains("confidence:** medium")
-        {
-            return 0.6;
-        }
-
-        if content_lower.contains("confidence: low")
-            || content_lower.contains("confidence**: low")
-            || content_lower.contains("low confidence")
-            || content_lower.contains("confidence:** low")
-        {
-            return 0.3;
-        }
-
-        0.5
     }
 
     /// Extract cardinality from LLM response
@@ -716,25 +686,25 @@ mod tests {
     #[test]
     fn test_confidence_extraction() {
         assert_eq!(
-            RelationshipInferenceAgent::extract_confidence(
+            extract_confidence_from_llm_response(
                 "**Confidence**: High - very certain"
             ),
             0.9
         );
         assert_eq!(
-            RelationshipInferenceAgent::extract_confidence(
+            extract_confidence_from_llm_response(
                 "Confidence: Medium - somewhat certain"
             ),
             0.6
         );
         assert_eq!(
-            RelationshipInferenceAgent::extract_confidence(
+            extract_confidence_from_llm_response(
                 "Low confidence due to ambiguity"
             ),
             0.3
         );
         assert_eq!(
-            RelationshipInferenceAgent::extract_confidence(
+            extract_confidence_from_llm_response(
                 "No confidence mentioned"
             ),
             0.5

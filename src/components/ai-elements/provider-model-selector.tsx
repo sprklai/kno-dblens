@@ -1,5 +1,5 @@
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { memo, useEffect, useState } from "react";
 
 import type { ProviderWithModels } from "@/lib/models";
 
@@ -16,7 +16,7 @@ export interface ProviderModelSelectorProps {
   disabled?: boolean;
 }
 
-export function ProviderModelSelector({
+export const ProviderModelSelector = memo(function ProviderModelSelector({
   providers,
   selectedProvider,
   selectedModel,
@@ -45,10 +45,10 @@ export function ProviderModelSelector({
     onModelChange("");
   };
 
-  // When provider changes externally, sync local state
-  if (selectedProvider !== localProvider) {
+  // Sync local state when provider changes externally
+  useEffect(() => {
     setLocalProvider(selectedProvider);
-  }
+  }, [selectedProvider]);
 
   // Provider options
   const providerOptions: SelectOption[] = providers.map((provider) => ({
@@ -98,4 +98,4 @@ export function ProviderModelSelector({
       </div>
     </div>
   );
-}
+});

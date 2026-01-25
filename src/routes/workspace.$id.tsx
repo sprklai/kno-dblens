@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  Cable,
   Check,
   Database,
   FileText,
@@ -7,8 +8,6 @@ import {
   MessageSquare,
   Network,
   Sparkles,
-  GitBranch,
-  Cable,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";

@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::database::metadata::*;
-use crate::database::provider::{DatabaseProvider, DbResult};
+use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 use crate::services::schema_snapshot::*;
 
 #[cfg(test)]
@@ -582,83 +582,83 @@ mod tests {
         }
     }
 
+    // Shared mock provider for all tests
+    struct MockProvider;
+    #[async_trait]
+    impl DatabaseProvider for MockProvider {
+        async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
+            Ok(())
+        }
+        async fn disconnect(&mut self) -> DbResult<()> {
+            Ok(())
+        }
+        async fn test_connection(&self) -> DbResult<bool> {
+            Ok(true)
+        }
+        async fn is_read_only(&self) -> DbResult<bool> {
+            Ok(true)
+        }
+        async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
+            Ok(vec![])
+        }
+        async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
+            Ok(vec![])
+        }
+        async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
+            Ok(vec![])
+        }
+        async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
+            Ok(vec![])
+        }
+        async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
+            Ok(vec![])
+        }
+        async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
+            Ok(TableStats {
+                table_name: table.to_string(),
+                row_count: 100,
+                size_bytes: Some(1024),
+                last_modified: None,
+            })
+        }
+        async fn get_column_stats(
+            &self,
+            table: &str,
+            column: &str,
+        ) -> DbResult<ColumnStats> {
+            Ok(ColumnStats {
+                table_name: table.to_string(),
+                column_name: column.to_string(),
+                null_count: 0,
+                distinct_count: Some(100),
+                min_value: None,
+                max_value: None,
+            })
+        }
+        fn provider_type(&self) -> DatabaseType {
+            DatabaseType::SQLite
+        }
+        async fn version(&self) -> DbResult<String> {
+            Ok("3.40.0".to_string())
+        }
+        async fn query_table(
+            &self,
+            _table: &str,
+            _limit: usize,
+            _offset: usize,
+        ) -> DbResult<TableData> {
+            Ok(TableData {
+                columns: vec![],
+                rows: vec![],
+                total_count: 0,
+            })
+        }
+    }
+
     #[test]
     fn test_column_semantic_type_inference_primary_key() {
         let _config = IntrospectionConfig::default();
         let fk_columns: HashSet<String> = HashSet::new();
-
-        // Mock provider for testing
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
@@ -672,78 +672,6 @@ mod tests {
     fn test_column_semantic_type_inference_timestamps() {
         let _config = IntrospectionConfig::default();
         let fk_columns: HashSet<String> = HashSet::new();
-
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
@@ -767,78 +695,6 @@ mod tests {
     fn test_column_semantic_type_inference_soft_delete() {
         let fk_columns: HashSet<String> = HashSet::new();
 
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test is_deleted detection
@@ -856,78 +712,6 @@ mod tests {
     fn test_column_semantic_type_inference_user_tracking() {
         let fk_columns: HashSet<String> = HashSet::new();
 
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test created_by detection
@@ -944,78 +728,6 @@ mod tests {
     #[test]
     fn test_column_semantic_type_inference_status_enum() {
         let fk_columns: HashSet<String> = HashSet::new();
-
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
@@ -1038,78 +750,6 @@ mod tests {
     #[test]
     fn test_table_role_inference_junction() {
         let _fk_columns: HashSet<String> = HashSet::new();
-
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
@@ -1168,78 +808,6 @@ mod tests {
     #[test]
     fn test_table_role_inference_transactional() {
         let _fk_columns: HashSet<String> = HashSet::new();
-
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
 
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
@@ -1301,78 +869,6 @@ mod tests {
     fn test_table_role_inference_configuration() {
         let _fk_columns: HashSet<String> = HashSet::new();
 
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Create a config table with low row count and no timestamps
@@ -1424,78 +920,6 @@ mod tests {
 
     #[test]
     fn test_case_style_detection() {
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test snake_case detection
@@ -1536,78 +960,6 @@ mod tests {
 
     #[test]
     fn test_table_plurality_detection() {
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test plural detection
@@ -1662,78 +1014,6 @@ mod tests {
 
     #[test]
     fn test_timestamp_pattern_detection() {
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test *_at pattern detection
@@ -1771,78 +1051,6 @@ mod tests {
 
     #[test]
     fn test_schema_pattern_detection() {
-        struct MockProvider;
-        #[async_trait]
-        impl DatabaseProvider for MockProvider {
-            async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
-                Ok(())
-            }
-            async fn disconnect(&mut self) -> DbResult<()> {
-                Ok(())
-            }
-            async fn test_connection(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn is_read_only(&self) -> DbResult<bool> {
-                Ok(true)
-            }
-            async fn get_tables(&self) -> DbResult<Vec<TableMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_columns(&self, _table: &str) -> DbResult<Vec<ColumnMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_constraints(&self, _table: &str) -> DbResult<Vec<ConstraintMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_indexes(&self, _table: &str) -> DbResult<Vec<IndexMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_relationships(&self) -> DbResult<Vec<RelationshipMetadata>> {
-                Ok(vec![])
-            }
-            async fn get_table_stats(&self, table: &str) -> DbResult<TableStats> {
-                Ok(TableStats {
-                    table_name: table.to_string(),
-                    row_count: 100,
-                    size_bytes: Some(1024),
-                    last_modified: None,
-                })
-            }
-            async fn get_column_stats(
-                &self,
-                table: &str,
-                column: &str,
-            ) -> DbResult<ColumnStats> {
-                Ok(ColumnStats {
-                    table_name: table.to_string(),
-                    column_name: column.to_string(),
-                    null_count: 0,
-                    distinct_count: Some(100),
-                    min_value: None,
-                    max_value: None,
-                })
-            }
-            fn provider_type(&self) -> DatabaseType {
-                DatabaseType::SQLite
-            }
-            async fn version(&self) -> DbResult<String> {
-                Ok("3.40.0".to_string())
-            }
-            async fn query_table(
-                &self,
-                _table: &str,
-                _limit: usize,
-                _offset: usize,
-            ) -> DbResult<TableData> {
-                Ok(TableData {
-                    columns: vec![],
-                    rows: vec![],
-                    total_count: 0,
-                })
-            }
-        }
-
         let service = IntrospectionService::new(Arc::new(MockProvider));
 
         // Test pattern detection with soft deletes, timestamps, and user tracking

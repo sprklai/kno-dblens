@@ -13,26 +13,16 @@ import {
   Table2,
   Zap,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { KeychainStorage } from "@/lib/keychain-storage";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
+import { useExplanationConfig } from "@/hooks/use-explanation-config";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-// Helper function to get current verbosity setting from app settings
-async function getVerbosity(): Promise<string> {
-  try {
-    const settings = await invoke<any>("get_app_settings");
-    return settings.explanationVerbosity ?? "balanced";
-  } catch {
-    return "balanced";
-  }
-}
 
 interface TableInsight {
   tableName: string;
@@ -50,15 +40,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
   );
-  const getWorkspaceModel = useWorkspaceStore(
-    (state) => state.getWorkspaceModel
+  const getExplanationConfig = useExplanationConfig(
+    activeWorkspaceId ?? ""
   );
   const schema = useSchemaStore((state) => state.schema);
   const selectTable = useSchemaStore((state) => state.selectTable);
-
-  const currentModel = activeWorkspaceId
-    ? getWorkspaceModel(activeWorkspaceId)
-    : null;
 
   const [insights, setInsights] = useState<TableInsight[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -137,15 +123,13 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     cancelRef.current = false;
     setProgress({ completed: 0, total: tablesToGenerate.length });
 
-    const modelName = currentModel ? getModelShortName(currentModel) : "AI";
+    // Get explanation config once for all tables
+    const { apiKey, model: modelId, verbosity } = await getExplanationConfig();
+    const modelName = getModelShortName(modelId);
     toastIdRef.current = toast.loading(
       `Generating with ${modelName}... (0/${tablesToGenerate.length})`,
       { duration: Number.POSITIVE_INFINITY }
     );
-
-    // Get API key from Keychain once for all tables
-    const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-    const verbosity = await getVerbosity();
 
     let completed = 0;
 
@@ -167,7 +151,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
             workspaceId: activeWorkspaceId,
             tableName: table.tableName,
             providerId: getVercelProvider(),
-            modelId: currentModel,
+            modelId,
             apiKey,
             verbosity,
           }
@@ -553,6 +537,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   );
 }
 
+export default memo(InsightsPanel);
+
 interface StatCardProps {
   icon: React.ElementType;
   label: string;
@@ -562,7 +548,7 @@ interface StatCardProps {
   onClick?: () => void;
 }
 
-function StatCard({
+const StatCard = memo(function StatCard({
   icon: Icon,
   label,
   value,
@@ -614,4 +600,4 @@ function StatCard({
       </div>
     </CardWrapper>
   );
-}
+});

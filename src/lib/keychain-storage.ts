@@ -18,18 +18,12 @@ export class KeychainStorage {
    * @param value - The secret value to store
    */
   static async set(key: string, value: string): Promise<void> {
-    const startTime = performance.now();
-    console.log(`[KeychainStorage] Setting key: ${key}`);
-
     try {
       await invoke("keychain_set", {
         service: SERVICE_NAME,
         key,
         value,
       });
-      console.log(
-        `[KeychainStorage] Key set successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
-      );
     } catch (error) {
       console.error(`[KeychainStorage] Failed to set key ${key}:`, error);
       throw new Error(
@@ -45,22 +39,15 @@ export class KeychainStorage {
    * @throws Error if key not found
    */
   static async get(key: string): Promise<string> {
-    const startTime = performance.now();
-    console.log(`[KeychainStorage] Getting key: ${key}`);
-
     try {
       const value = await invoke<string>("keychain_get", {
         service: SERVICE_NAME,
         key,
       });
-      console.log(
-        `[KeychainStorage] Key retrieved successfully: ${key}, length: ${value.length} (${(performance.now() - startTime).toFixed(2)}ms)`
-      );
       return value;
     } catch (error) {
       // Extract error message from various error formats
       let errorMessage = "";
-      let errorForLog = error;
 
       if (error instanceof Error) {
         errorMessage = error.message;
@@ -68,10 +55,8 @@ export class KeychainStorage {
         // Tauri errors are objects with a message property
         const errObj = error as Record<string, unknown>;
         errorMessage = (errObj.message as string) || JSON.stringify(error);
-        errorForLog = errorMessage; // Log just the message string, not the whole object
       } else if (typeof error === "string") {
         errorMessage = error;
-        errorForLog = errorMessage;
       } else {
         errorMessage = String(error);
       }
@@ -87,7 +72,7 @@ export class KeychainStorage {
           `[KeychainStorage] Key not found (expected on first run): ${key}`
         );
       } else {
-        console.error(`[KeychainStorage] Failed to get key ${key}:`, errorForLog);
+        console.error(`[KeychainStorage] Failed to get key ${key}:`, error);
       }
       throw error;
     }
@@ -98,17 +83,11 @@ export class KeychainStorage {
    * @param key - Unique identifier for the secret
    */
   static async delete(key: string): Promise<void> {
-    const startTime = performance.now();
-    console.log(`[KeychainStorage] Deleting key: ${key}`);
-
     try {
       await invoke("keychain_delete", {
         service: SERVICE_NAME,
         key,
       });
-      console.log(
-        `[KeychainStorage] Key deleted successfully: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
-      );
     } catch (error) {
       console.error(`[KeychainStorage] Failed to delete key ${key}:`, error);
       throw new Error(
@@ -123,21 +102,14 @@ export class KeychainStorage {
    * @returns true if key exists, false otherwise
    */
   static async exists(key: string): Promise<boolean> {
-    const startTime = performance.now();
-    console.log(`[KeychainStorage] Checking existence of key: ${key}`);
-
     try {
       const exists = await invoke<boolean>("keychain_exists", {
         service: SERVICE_NAME,
         key,
       });
-      console.log(
-        `[KeychainStorage] Key ${exists ? "exists" : "does not exist"}: ${key} (${(performance.now() - startTime).toFixed(2)}ms)`
-      );
       return exists;
-    } catch (error) {
-      // exists() failing is not a critical error - just log as debug and return false
-      console.debug(`[KeychainStorage] Failed to check key ${key}:`, error);
+    } catch {
+      // exists() failing is not a critical error - just return false
       return false;
     }
   }

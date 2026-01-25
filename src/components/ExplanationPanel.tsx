@@ -1,12 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   AlertCircle,
+  CheckCircle2,
   Copy,
   Download,
   Loader2,
   RefreshCw,
   Sparkles,
-  CheckCircle2,
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -16,20 +16,9 @@ import { ConfidenceIndicator } from "@/components/ConfidenceIndicator";
 import { Evidence, EvidenceList } from "@/components/EvidenceCitation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { KeychainStorage } from "@/lib/keychain-storage";
 import { cn } from "@/lib/utils";
+import { useExplanationConfig } from "@/hooks/use-explanation-config";
 import { getVercelProvider } from "@/stores/llm";
-import { useWorkspaceStore } from "@/stores/workspace-store";
-
-// Helper function to get current verbosity setting from app settings
-async function getVerbosity(): Promise<string> {
-  try {
-    const settings = await invoke<any>("get_app_settings");
-    return settings.explanationVerbosity ?? "balanced";
-  } catch {
-    return "balanced";
-  }
-}
 
 interface Annotation {
   id: string;
@@ -76,17 +65,14 @@ export function ExplanationPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const getWorkspaceModel = useWorkspaceStore((state) => state.getWorkspaceModel);
+  const getExplanationConfig = useExplanationConfig(workspaceId);
 
   const fetchExplanation = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
-      // Get API key from Keychain
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-      const model = getWorkspaceModel(workspaceId);
-      const verbosity = await getVerbosity();
+      const { apiKey, model: modelId, verbosity } = await getExplanationConfig();
 
       let result: ExplanationData;
 
@@ -96,7 +82,7 @@ export function ExplanationPanel({
             workspaceId,
             tableName: entityName,
             providerId: getVercelProvider(),
-            modelId: model,
+            modelId: modelId,
             apiKey,
             verbosity,
           });
@@ -112,7 +98,7 @@ export function ExplanationPanel({
             tableName: parentEntityName,
             columnName: entityName,
             providerId: getVercelProvider(),
-            modelId: model,
+            modelId: modelId,
             apiKey,
             verbosity,
           });
@@ -132,7 +118,7 @@ export function ExplanationPanel({
               fromColumn: parts[2],
               toColumn: parts[3],
               providerId: getVercelProvider(),
-              modelId: model,
+              modelId: modelId,
               apiKey,
               verbosity,
             }
@@ -150,7 +136,7 @@ export function ExplanationPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [entityType, entityName, parentEntityName, workspaceId, getWorkspaceModel]);
+  }, [entityType, entityName, parentEntityName, getExplanationConfig]);
 
   const handleCopyToClipboard = async () => {
     if (!explanation) return;

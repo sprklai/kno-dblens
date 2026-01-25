@@ -15,6 +15,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use uuid::Uuid;
 
+use crate::ai::extract_confidence_from_llm_response;
 use crate::ai::prompts::PromptTemplate;
 use crate::ai::prompts::query::{CompareQueriesPrompt, ExplainQueryPrompt, OptimizeQueryPrompt};
 use crate::ai::provider::LLMProvider;
@@ -341,7 +342,7 @@ impl QueryExplanationAgent {
 
         let response = self.provider.complete(request).await?;
 
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
 
         // Cache the result
         if self.config.enable_caching {
@@ -407,7 +408,7 @@ impl QueryExplanationAgent {
 
         let response = self.provider.complete(request).await?;
 
-        let confidence = Self::extract_confidence(&response.content);
+        let confidence = extract_confidence_from_llm_response(&response.content);
 
         Ok(QueryComparison {
             query1_structure: structure1,
@@ -451,94 +452,33 @@ impl QueryExplanationAgent {
         Ok(response.content)
     }
 
+    /// Create an empty QueryStructure with the given query type
+    fn empty_query_structure(query_type: QueryType) -> QueryStructure {
+        QueryStructure {
+            tables: vec![],
+            columns: vec![],
+            joins: vec![],
+            has_where: false,
+            has_group_by: false,
+            has_order_by: false,
+            has_limit: false,
+            has_aggregations: false,
+            has_subqueries: false,
+            query_type,
+        }
+    }
+
     /// Analyze a SQL statement and extract its structure
     fn analyze_statement(&self, statement: &Statement) -> Result<QueryStructure, DbError> {
         match statement {
             Statement::Query(query) => self.analyze_query(query),
-            Statement::Insert(_) => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::Insert,
-            }),
-            Statement::Update { .. } => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::Update,
-            }),
-            Statement::Delete(_) => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::Delete,
-            }),
-            Statement::CreateTable(_) => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::CreateTable,
-            }),
-            Statement::AlterTable { .. } => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::AlterTable,
-            }),
-            Statement::Drop { .. } => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::DropTable,
-            }),
-            _ => Ok(QueryStructure {
-                tables: vec![],
-                columns: vec![],
-                joins: vec![],
-                has_where: false,
-                has_group_by: false,
-                has_order_by: false,
-                has_limit: false,
-                has_aggregations: false,
-                has_subqueries: false,
-                query_type: QueryType::Other,
-            }),
+            Statement::Insert(_) => Ok(Self::empty_query_structure(QueryType::Insert)),
+            Statement::Update { .. } => Ok(Self::empty_query_structure(QueryType::Update)),
+            Statement::Delete(_) => Ok(Self::empty_query_structure(QueryType::Delete)),
+            Statement::CreateTable(_) => Ok(Self::empty_query_structure(QueryType::CreateTable)),
+            Statement::AlterTable { .. } => Ok(Self::empty_query_structure(QueryType::AlterTable)),
+            Statement::Drop { .. } => Ok(Self::empty_query_structure(QueryType::DropTable)),
+            _ => Ok(Self::empty_query_structure(QueryType::Other)),
         }
     }
 
@@ -796,34 +736,6 @@ impl QueryExplanationAgent {
         let mut hasher = Sha256::new();
         hasher.update(sql.as_bytes());
         hex::encode(hasher.finalize())[..16].to_string()
-    }
-
-    /// Extract confidence score from LLM response
-    fn extract_confidence(content: &str) -> f32 {
-        let content_lower = content.to_lowercase();
-
-        if content_lower.contains("confidence: high")
-            || content_lower.contains("confidence**: high")
-            || content_lower.contains("high confidence")
-        {
-            return 0.9;
-        }
-
-        if content_lower.contains("confidence: medium")
-            || content_lower.contains("confidence**: medium")
-            || content_lower.contains("medium confidence")
-        {
-            return 0.6;
-        }
-
-        if content_lower.contains("confidence: low")
-            || content_lower.contains("confidence**: low")
-            || content_lower.contains("low confidence")
-        {
-            return 0.3;
-        }
-
-        0.5
     }
 
     /// Clear cached explanations for a workspace
@@ -1151,19 +1063,19 @@ mod tests {
     #[test]
     fn test_confidence_extraction() {
         assert_eq!(
-            QueryExplanationAgent::extract_confidence("High confidence result"),
+            extract_confidence_from_llm_response("High confidence result"),
             0.9
         );
         assert_eq!(
-            QueryExplanationAgent::extract_confidence("Medium confidence"),
+            extract_confidence_from_llm_response("Medium confidence"),
             0.6
         );
         assert_eq!(
-            QueryExplanationAgent::extract_confidence("Low confidence"),
+            extract_confidence_from_llm_response("Low confidence"),
             0.3
         );
         assert_eq!(
-            QueryExplanationAgent::extract_confidence("No confidence mentioned"),
+            extract_confidence_from_llm_response("No confidence mentioned"),
             0.5
         );
     }

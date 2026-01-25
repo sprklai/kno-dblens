@@ -102,19 +102,12 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   isLoadingProviders: false,
 
   initialize: async () => {
-    const startTime = performance.now();
-    console.log("[LLMStore] Starting initialization...");
-
     try {
       // Get provider and model from backend (SQLite)
       const configResponse = await invoke<{
         providerId: string;
         modelId: string;
       }>("get_llm_provider_config_command");
-
-      console.log(
-        `[LLMStore] Config from backend: ${configResponse.providerId}/${configResponse.modelId}`
-      );
 
       // Initialize with empty API key - will load asynchronously later
       // This prevents blocking the splash screen on first run
@@ -124,11 +117,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
         ""
       );
       set({ config: newConfig, isLoading: false });
-
-      const totalDuration = (performance.now() - startTime).toFixed(2);
-      console.log(
-        `[LLMStore] Initialization complete (Total: ${totalDuration}ms)`
-      );
     } catch (error) {
       console.warn(
         "[LLMStore] Failed to load config from backend, using defaults:",
@@ -142,17 +130,10 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
   loadProvidersAndModels: async () => {
     set({ isLoadingProviders: true });
-    console.log("[LLMStore] Loading providers and models...");
 
     try {
       const providers = await invoke<ProviderWithModels[]>(
         "list_providers_and_models_command"
-      );
-      console.log(
-        `[LLMStore] Loaded ${providers.length} providers with ${providers.reduce(
-          (sum, p) => sum + p.models.length,
-          0
-        )} total models`
       );
       set({ providersWithModels: providers, isLoadingProviders: false });
     } catch (error) {
@@ -164,26 +145,16 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   loadApiKeyAsync: async () => {
     const { config } = get();
     if (!config) {
-      console.debug("[LLMStore] No config, skipping API key load");
       return;
     }
 
     set({ isLoadingApiKey: true });
-    console.log(`[LLMStore] Loading API key for ${config.providerId}...`);
 
     try {
-      const keyStart = performance.now();
       const apiKey = await KeychainStorage.getApiKey(config.providerId);
-      console.log(
-        `[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`
-      );
-
       set({ config: { ...config, apiKey: apiKey }, isLoadingApiKey: false });
-    } catch (error) {
+    } catch {
       // This is expected on first run when no API key has been saved yet
-      console.debug(
-        `[LLMStore] No API key saved yet for ${config.providerId} (expected on first run)`
-      );
       set({ isLoadingApiKey: false });
     }
   },
@@ -217,7 +188,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
     await KeychainStorage.setApiKey(config.providerId, apiKey);
     set({ config: { ...config, apiKey: apiKey } });
-    console.log(`[LLMStore] API key saved for ${config.providerId}`);
   },
 
   getApiKey: async (providerId: string) => {
@@ -232,7 +202,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
     await KeychainStorage.deleteApiKey(config.providerId);
     set({ config: { ...config, apiKey: "" } });
-    console.log(`[LLMStore] API key deleted for ${config.providerId}`);
   },
 
   hasApiKey: async (providerId: string) => {
@@ -249,10 +218,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     modelId: string,
     displayName: string
   ) => {
-    console.log(
-      `[LLMStore] Adding custom model: ${providerId}/${modelId} (${displayName})`
-    );
-
     await invoke("add_custom_model_command", {
       providerId,
       modelId,
@@ -264,8 +229,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   },
 
   deleteModel: async (modelId: string) => {
-    console.log(`[LLMStore] Deleting model: ${modelId}`);
-
     await invoke("delete_model_command", { modelId });
 
     // Reload providers and models to get the updated list
@@ -273,8 +236,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   },
 
   saveProviderConfig: async (providerId: string, modelId: string) => {
-    console.log(`[LLMStore] Saving provider config: ${providerId}/${modelId}`);
-
     await invoke("configure_llm_provider_command", {
       providerId,
       modelId,
@@ -299,14 +260,9 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   // Backward compatibility: Load API key for a specific provider
   loadApiKeyAsyncForProvider: async (provider: string) => {
     set({ isLoadingApiKey: true });
-    console.log(`[LLMStore] Loading API key for ${provider}... (legacy)`);
 
     try {
-      const keyStart = performance.now();
       const apiKey = await KeychainStorage.getApiKey(provider);
-      console.log(
-        `[LLMStore] API key retrieved successfully, length: ${apiKey.length} (${(performance.now() - keyStart).toFixed(2)}ms)`
-      );
 
       const { config } = get();
       if (config && config.providerId === provider) {
@@ -330,7 +286,6 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     if (config && config.providerId === provider) {
       set({ config: { ...config, apiKey: apiKey, model: config.modelId } });
     }
-    console.log(`[LLMStore] API key saved for ${provider} (legacy)`);
   },
 }));
 
