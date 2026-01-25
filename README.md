@@ -13,43 +13,43 @@ A local-first desktop application that helps users understand, explain, and onbo
 
 ### Completed
 
-- ✅ **Phase 1.1**: Database Provider Abstraction ([docs](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md))
+- ✅ **Phase 1.1**: Database Provider Abstraction ([docs](docs/phases/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md))
   - Core trait interface for database operations
   - SQLite provider with full schema introspection
   - Connection pool management and configuration
   - Comprehensive metadata structures
-- ✅ **Phase 1.2**: SQLite Provider Implementation ([docs](docs/PHASE_1.2_SQLITE_PROVIDER.md))
+- ✅ **Phase 1.2**: SQLite Provider Implementation ([docs](docs/phases/PHASE_1.2_SQLITE_PROVIDER.md))
   - Complete SQLite provider with all introspection methods
   - Connection lifecycle management
   - Read-only mode enforcement
   - Lightweight statistics gathering
-- ✅ **Phase 1.3**: Schema Introspection Engine ([docs](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md))
+- ✅ **Phase 1.3**: Schema Introspection Engine ([docs](docs/phases/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md))
   - Table role inference (junction, audit, config, transactional)
   - Column semantic detection (timestamps, soft deletes, user tracking)
   - Implicit relationship inference with confidence scoring
   - Naming convention and pattern detection
   - Docker-based test environment
-- ✅ **Phase 1.4**: Schema Fingerprinting & Change Detection ([docs](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md))
+- ✅ **Phase 1.4**: Schema Fingerprinting & Change Detection ([docs](docs/phases/PHASE_1.4_SCHEMA_FINGERPRINTING.md))
   - SHA-256 cryptographic fingerprinting
   - Table-level granularity for efficient cache invalidation
   - Detailed schema diff computation
   - Change detection with 100% test coverage
-- ✅ **Phase 1.5**: Workspace Management ([docs](docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md))
+- ✅ **Phase 1.5**: Workspace Management ([docs](docs/phases/PHASE_1.5_WORKSPACE_MANAGEMENT.md))
   - Workspace CRUD operations with UUID-based IDs
   - Schema snapshot storage and retrieval
   - Cascade deletion of related data
   - 3/3 tests passing
-- ✅ **Phase 1.6**: Knowledge Store ([docs](docs/PHASE_1.6_KNOWLEDGE_STORE.md))
+- ✅ **Phase 1.6**: Knowledge Store ([docs](docs/phases/PHASE_1.6_KNOWLEDGE_STORE.md))
   - Explanation caching with fingerprint validation
   - User annotation storage
   - Cache invalidation logic
   - 5/5 tests passing
-- ✅ **Phase 1.7**: Credential Store ([docs](docs/PHASE_1.7_CREDENTIAL_STORE.md))
+- ✅ **Phase 1.7**: Credential Store ([docs](docs/phases/PHASE_1.7_CREDENTIAL_STORE.md))
   - OS-native keychain integration (macOS, Windows, Linux)
   - Secure API key storage for Vercel AI Gateway
   - Memory-safe credential handling with zeroize
   - 6/6 tests passing
-- ✅ **Phase 1.8**: Database Migrations ([docs](docs/PHASE_1.8_DATABASE_MIGRATIONS.md))
+- ✅ **Phase 1.8**: Database Migrations ([docs](docs/phases/PHASE_1.8_DATABASE_MIGRATIONS.md))
   - All migrations verified and documented
   - 4 tables with proper indexes and foreign keys
   - Complete rollback scripts
@@ -80,14 +80,14 @@ All AI integration components are now implemented:
 
 ### Phase 2 Details
 
-- ✅ **Phase 2.1**: LLM Provider Abstraction ([docs](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md))
+- ✅ **Phase 2.1**: LLM Provider Abstraction ([docs](docs/phases/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md))
   - LLMProvider trait for multiple AI providers
   - Message types (CompletionRequest, CompletionResponse)
   - Context window management with token estimation
   - Streaming response support
   - 7/7 tests passing
 
-- ✅ **Phase 2.2**: Vercel AI Gateway Provider ([docs](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md))
+- ✅ **Phase 2.2**: Vercel AI Gateway Provider ([docs](docs/phases/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md))
   - Production-ready HTTP client with retry logic
   - Streaming support via Server-Sent Events (SSE)
   - Multi-provider access (OpenAI, Anthropic, Google, xAI)
@@ -95,7 +95,7 @@ All AI integration components are now implemented:
   - Secure API key storage integration
   - 6/6 tests passing
 
-- ✅ **Phase 2.3**: Prompt Template System ([docs](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md))
+- ✅ **Phase 2.3**: Prompt Template System ([docs](docs/phases/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md))
   - PromptTemplate trait for structured prompts
   - Schema prompts (tables, columns, patterns)
   - Relationship prompts (explicit, implicit, network)
@@ -103,7 +103,7 @@ All AI integration components are now implemented:
   - Onboarding prompts (overview, key entities, quick start)
   - 24/24 tests passing
 
-- ✅ **Phase 2.4**: Schema Interpretation Agent ([docs](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md))
+- ✅ **Phase 2.4**: Schema Interpretation Agent ([docs](docs/phases/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md))
   - Multi-stage table explanation with evidence linking
   - Column interpretation with context
   - Pattern identification across database
@@ -111,7 +111,7 @@ All AI integration components are now implemented:
   - Fingerprint-based cache invalidation
   - 6/6 tests passing
 
-- ✅ **Phase 2.5**: Relationship Inference Agent ([docs](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md))
+- ✅ **Phase 2.5**: Relationship Inference Agent ([docs](docs/phases/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md))
   - Explicit relationship explanation with cardinality
   - Lifecycle behavior detection (cascade, restrict)
   - Implicit relationship inference from naming patterns
@@ -119,7 +119,7 @@ All AI integration components are now implemented:
   - Configurable confidence filtering
   - 9/9 tests passing
 
-- ✅ **Phase 2.6**: Query Explanation Agent ([docs](docs/PHASE_2.6_QUERY_EXPLANATION_AGENT.md))
+- ✅ **Phase 2.6**: Query Explanation Agent ([docs](docs/phases/PHASE_2.6_QUERY_EXPLANATION_AGENT.md))
   - SQL parser integration (sqlparser-rs)
   - Query structure analysis (tables, joins, filters, aggregations)
   - Semantic query explanation
@@ -127,7 +127,7 @@ All AI integration components are now implemented:
   - Optimization suggestions
   - 17/17 tests passing
 
-- ✅ **Phase 2.7**: Onboarding Documentation Synthesis Agent ([docs](docs/PHASE_2.7_ONBOARDING_AGENT.md))
+- ✅ **Phase 2.7**: Onboarding Documentation Synthesis Agent ([docs](docs/phases/PHASE_2.7_ONBOARDING_AGENT.md))
   - Database overview generation
   - Key entity identification
   - Exploration path suggestions
@@ -135,7 +135,7 @@ All AI integration components are now implemented:
   - Fingerprint-based caching
   - 6/6 tests passing
 
-- ✅ **Phase 2.8**: Explanation Cache ([docs](docs/PHASE_2.8_EXPLANATION_CACHE.md))
+- ✅ **Phase 2.8**: Explanation Cache ([docs](docs/phases/PHASE_2.8_EXPLANATION_CACHE.md))
   - Two-tier caching (in-memory LRU + persistent KnowledgeStore)
   - Configurable cache size (default 1000 entries)
   - Cache statistics tracking (hits, misses, hit rate)
@@ -155,7 +155,7 @@ All AI integration components are now implemented:
   - Connection testing and validation
   - Form validation and error handling
 
-- ✅ **Phase 3.2**: Schema Explorer ([docs](docs/PHASE_3.2_SCHEMA_EXPLORER.md))
+- ✅ **Phase 3.2**: Schema Explorer ([docs](docs/phases/PHASE_3.2_SCHEMA_EXPLORER.md))
   - SchemaTree component with search and filtering
   - SchemaTreeNode with expand/collapse and context menu
   - TableDetailPanel with tabs for columns, relationships, and stats
@@ -173,7 +173,7 @@ All AI integration components are now implemented:
   - Loading, error, and cached states
   - Integration with backend explanation commands
 
-- ✅ **Phase 3.4**: Query Understanding ([docs](docs/PHASE_3.4_QUERY_UNDERSTANDING.md))
+- ✅ **Phase 3.4**: Query Understanding ([docs](docs/phases/PHASE_3.4_QUERY_UNDERSTANDING.md))
   - QueryInput with CodeMirror SQL editor
   - SQL syntax highlighting and autocomplete
   - QueryStructure component for visual query breakdown
@@ -182,7 +182,7 @@ All AI integration components are now implemented:
   - Read-only validation and query history
   - Structural and semantic diff visualization
 
-- ✅ **Phase 3.5**: Onboarding Dashboard ([docs](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md))
+- ✅ **Phase 3.5**: Onboarding Dashboard ([docs](docs/phases/PHASE_3.5_ONBOARDING_DASHBOARD.md))
   - OnboardingDashboard component with tabbed interface
   - KeyEntitiesList for displaying important entities
   - PatternsList for detected schema patterns
@@ -191,7 +191,7 @@ All AI integration components are now implemented:
   - Automatic data fetching and regeneration
   - Loading, error, and success states
 
-- ✅ **Phase 3.6**: Settings ([docs](docs/PHASE_3.6_SETTINGS.md))
+- ✅ **Phase 3.6**: Settings ([docs](docs/phases/PHASE_3.6_SETTINGS.md))
   - SettingsDialog with tabbed interface (AI Provider, Privacy, Cache)
   - VercelAISettings for API key and model configuration
   - PrivacySettings for cloud AI toggle and verbosity control
@@ -201,7 +201,7 @@ All AI integration components are now implemented:
   - Privacy notice and cache information sections
   - API key persistence on app restart via LLM store initialization
 
-- ✅ **Phase 3.7**: State Management ([docs](docs/PHASE_3.7_STATE_MANAGEMENT.md))
+- ✅ **Phase 3.7**: State Management ([docs](docs/phases/PHASE_3.7_STATE_MANAGEMENT.md))
   - Workspace Store for workspace CRUD and connection management
   - Schema Store for schema metadata, search, and filtering
   - Explanation Store for AI-generated explanations and annotations
@@ -211,7 +211,7 @@ All AI integration components are now implemented:
   - Map/Set-based efficient lookups
   - Consistent error handling and loading states
 
-- ✅ **Phase 3.8**: Routing ([docs](docs/PHASE_3.8_ROUTING.md))
+- ✅ **Phase 3.8**: Routing ([docs](docs/phases/PHASE_3.8_ROUTING.md))
   - TanStack Router file-based routing
   - Home route with connection dialog and auto-navigation
   - Workspace routes (schema explorer, table details, query, onboarding)
@@ -238,7 +238,7 @@ All frontend UI components are now implemented:
 
 ### Completed
 
-- ✅ **Phase 4.1**: Database Commands ([docs](docs/PHASE_4.1_DATABASE_COMMANDS.md))
+- ✅ **Phase 4.1**: Database Commands ([docs](docs/phases/PHASE_4.1_DATABASE_COMMANDS.md))
   - create_workspace_command - Create workspace and connect to SQLite
   - list_workspaces_command - List all workspaces
   - switch_workspace_command - Switch workspace and update timestamp
@@ -247,7 +247,7 @@ All frontend UI components are now implemented:
   - disconnect_workspace_command - Disconnect from workspace
   - Read-only enforcement and connection testing
 
-- ✅ **Phase 4.2**: Schema Commands ([docs](docs/PHASE_4.2_SCHEMA_COMMANDS.md))
+- ✅ **Phase 4.2**: Schema Commands ([docs](docs/phases/PHASE_4.2_SCHEMA_COMMANDS.md))
   - get_schema_metadata_command - Complete schema snapshot
   - get_table_details_command - Detailed table information
   - get_relationships_command - All relationships (explicit and inferred)
@@ -255,7 +255,7 @@ All frontend UI components are now implemented:
   - Advanced search algorithm (exact, starts-with, contains, fuzzy)
   - Fingerprint-based caching for performance
 
-- ✅ **Phase 4.3**: Explanation Commands ([docs](docs/PHASE_4.3_EXPLANATION_COMMANDS.md))
+- ✅ **Phase 4.3**: Explanation Commands ([docs](docs/phases/PHASE_4.3_EXPLANATION_COMMANDS.md))
   - explain_table_command - AI explanation of table purpose and role
   - explain_column_command - AI explanation of column meaning
   - explain_relationship_command - AI explanation of table relationships
@@ -264,7 +264,7 @@ All frontend UI components are now implemented:
   - Multi-stage LLM prompting with evidence extraction
   - Confidence scoring and fingerprint-based caching
 
-- ✅ **Phase 4.4**: Onboarding Commands ([docs](docs/PHASE_4.4_ONBOARDING_COMMANDS.md))
+- ✅ **Phase 4.4**: Onboarding Commands ([docs](docs/phases/PHASE_4.4_ONBOARDING_COMMANDS.md))
   - generate_onboarding_summary_command - Generate comprehensive onboarding documentation
   - Database overview generation
   - Key entity identification with importance scores
@@ -273,7 +273,7 @@ All frontend UI components are now implemented:
   - Quick start guide with example queries
   - Markdown-formatted output
 
-- ✅ **Phase 4.5**: Knowledge Commands ([docs](docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md))
+- ✅ **Phase 4.5**: Knowledge Commands ([docs](docs/phases/PHASE_4.5_KNOWLEDGE_COMMANDS.md))
   - save_annotation_command - Save user annotations for schema entities
   - get_annotations_command - Retrieve annotations by entity ID
   - clear_cache_command - Clear all cached explanations
@@ -292,7 +292,7 @@ Remaining IPC commands to implement:
 
 **Status**: Implementation complete (~90% of implementation)
 
-See [planssh.md](planssh.md) for detailed implementation plan and [docs/SSH_TUNNEL.md](docs/SSH_TUNNEL.md) for usage documentation.
+See [implementation/POSTGRESQL_IMPLEMENTATION.md](docs/implementation/POSTGRESQL_IMPLEMENTATION.md) for PostgreSQL implementation details and [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage.
 
 **Completed Components:**
 
@@ -321,7 +321,7 @@ See [planssh.md](planssh.md) for detailed implementation plan and [docs/SSH_TUNN
 
 ## Supabase Database Integration (Planned)
 
-**Status**: Planned for post-MVP - See [planssh.md](planssh.md) Phase 6
+**Status**: Planned for post-MVP - See [plans/TASKS_SUPABASE.md](docs/plans/TASKS_SUPABASE.md) for implementation details
 
 Supabase integration will add specialized support for Supabase-hosted PostgreSQL databases with SSH tunneling capabilities.
 
@@ -403,7 +403,7 @@ cargo test --lib -- --nocapture
 - AI agents and prompts - 86 tests
 - Commands - 2 tests
 
-See [Phase 5.1 Documentation](docs/PHASE_5.1_BACKEND_UNIT_TESTS.md) for detailed test information.
+See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for detailed test information.
 
 ## Documentation
 
@@ -414,42 +414,42 @@ See [Phase 5.1 Documentation](docs/PHASE_5.1_BACKEND_UNIT_TESTS.md) for detailed
 
 #### Phase 1: Backend Infrastructure
 
-- [Phase 1.1: Database Provider Abstraction](docs/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
-- [Phase 1.2: SQLite Provider](docs/PHASE_1.2_SQLITE_PROVIDER.md)
-- [Phase 1.3: Schema Introspection Engine](docs/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
-- [Phase 1.4: Schema Fingerprinting](docs/PHASE_1.4_SCHEMA_FINGERPRINTING.md)
-- [Phase 1.5: Workspace Management](docs/PHASE_1.5_WORKSPACE_MANAGEMENT.md)
-- [Phase 1.6: Knowledge Store](docs/PHASE_1.6_KNOWLEDGE_STORE.md)
-- [Phase 1.7: Credential Store](docs/PHASE_1.7_CREDENTIAL_STORE.md)
-- [Phase 1.8: Database Migrations](docs/PHASE_1.8_DATABASE_MIGRATIONS.md)
+- [Phase 1.1: Database Provider Abstraction](docs/phases/PHASE_1.1_DATABASE_PROVIDER_ABSTRACTION.md)
+- [Phase 1.2: SQLite Provider](docs/phases/PHASE_1.2_SQLITE_PROVIDER.md)
+- [Phase 1.3: Schema Introspection Engine](docs/phases/PHASE_1.3_SCHEMA_INTROSPECTION_ENGINE.md)
+- [Phase 1.4: Schema Fingerprinting](docs/phases/PHASE_1.4_SCHEMA_FINGERPRINTING.md)
+- [Phase 1.5: Workspace Management](docs/phases/PHASE_1.5_WORKSPACE_MANAGEMENT.md)
+- [Phase 1.6: Knowledge Store](docs/phases/PHASE_1.6_KNOWLEDGE_STORE.md)
+- [Phase 1.7: Credential Store](docs/phases/PHASE_1.7_CREDENTIAL_STORE.md)
+- [Phase 1.8: Database Migrations](docs/phases/PHASE_1.8_DATABASE_MIGRATIONS.md)
 
 #### Phase 2: AI Integration
 
-- [Phase 2.1: LLM Provider Abstraction](docs/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
-- [Phase 2.2: Vercel AI Gateway Provider](docs/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
-- [Phase 2.3: Prompt Template System](docs/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
-- [Phase 2.4: Schema Interpretation Agent](docs/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md)
-- [Phase 2.5: Relationship Inference Agent](docs/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md)
-- [Phase 2.6: Query Explanation Agent](docs/PHASE_2.6_QUERY_EXPLANATION_AGENT.md)
-- [Phase 2.7: Onboarding Documentation Agent](docs/PHASE_2.7_ONBOARDING_AGENT.md)
-- [Phase 2.8: Explanation Cache](docs/PHASE_2.8_EXPLANATION_CACHE.md)
+- [Phase 2.1: LLM Provider Abstraction](docs/phases/PHASE_2.1_LLM_PROVIDER_ABSTRACTION.md)
+- [Phase 2.2: Vercel AI Gateway Provider](docs/phases/PHASE_2.2_VERCEL_AI_GATEWAY_PROVIDER.md)
+- [Phase 2.3: Prompt Template System](docs/phases/PHASE_2.3_PROMPT_TEMPLATE_SYSTEM.md)
+- [Phase 2.4: Schema Interpretation Agent](docs/phases/PHASE_2.4_SCHEMA_INTERPRETATION_AGENT.md)
+- [Phase 2.5: Relationship Inference Agent](docs/phases/PHASE_2.5_RELATIONSHIP_INFERENCE_AGENT.md)
+- [Phase 2.6: Query Explanation Agent](docs/phases/PHASE_2.6_QUERY_EXPLANATION_AGENT.md)
+- [Phase 2.7: Onboarding Documentation Agent](docs/phases/PHASE_2.7_ONBOARDING_AGENT.md)
+- [Phase 2.8: Explanation Cache](docs/phases/PHASE_2.8_EXPLANATION_CACHE.md)
 
 #### Phase 3: Frontend UI
 
-- [Phase 3.2: Schema Explorer](docs/PHASE_3.2_SCHEMA_EXPLORER.md)
-- [Phase 3.4: Query Understanding](docs/PHASE_3.4_QUERY_UNDERSTANDING.md)
-- [Phase 3.5: Onboarding Dashboard](docs/PHASE_3.5_ONBOARDING_DASHBOARD.md)
-- [Phase 3.6: Settings](docs/PHASE_3.6_SETTINGS.md)
-- [Phase 3.7: State Management](docs/PHASE_3.7_STATE_MANAGEMENT.md)
-- [Phase 3.8: Routing](docs/PHASE_3.8_ROUTING.md)
+- [Phase 3.2: Schema Explorer](docs/phases/PHASE_3.2_SCHEMA_EXPLORER.md)
+- [Phase 3.4: Query Understanding](docs/phases/PHASE_3.4_QUERY_UNDERSTANDING.md)
+- [Phase 3.5: Onboarding Dashboard](docs/phases/PHASE_3.5_ONBOARDING_DASHBOARD.md)
+- [Phase 3.6: Settings](docs/phases/PHASE_3.6_SETTINGS.md)
+- [Phase 3.7: State Management](docs/phases/PHASE_3.7_STATE_MANAGEMENT.md)
+- [Phase 3.8: Routing](docs/phases/PHASE_3.8_ROUTING.md)
 
 #### Phase 4: IPC Commands
 
-- [Phase 4.1: Database Commands](docs/PHASE_4.1_DATABASE_COMMANDS.md)
-- [Phase 4.2: Schema Commands](docs/PHASE_4.2_SCHEMA_COMMANDS.md)
-- [Phase 4.3: Explanation Commands](docs/PHASE_4.3_EXPLANATION_COMMANDS.md)
-- [Phase 4.4: Onboarding Commands](docs/PHASE_4.4_ONBOARDING_COMMANDS.md)
-- [Phase 4.5: Knowledge Commands](docs/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
+- [Phase 4.1: Database Commands](docs/phases/PHASE_4.1_DATABASE_COMMANDS.md)
+- [Phase 4.2: Schema Commands](docs/phases/PHASE_4.2_SCHEMA_COMMANDS.md)
+- [Phase 4.3: Explanation Commands](docs/phases/PHASE_4.3_EXPLANATION_COMMANDS.md)
+- [Phase 4.4: Onboarding Commands](docs/phases/PHASE_4.4_ONBOARDING_COMMANDS.md)
+- [Phase 4.5: Knowledge Commands](docs/phases/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
 
 ## Tech Stack
 
