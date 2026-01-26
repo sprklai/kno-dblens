@@ -292,7 +292,7 @@ Remaining IPC commands to implement:
 
 **Status**: Implementation complete (~90% of implementation)
 
-See [implementation/POSTGRESQL_IMPLEMENTATION.md](docs/implementation/POSTGRESQL_IMPLEMENTATION.md) for PostgreSQL implementation details and [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage.
+See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and [database/DATABASE_CONNECTION_METHODS.md](docs/database/DATABASE_CONNECTION_METHODS.md) for all connection methods.
 
 **Completed Components:**
 
@@ -450,6 +450,15 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 - [Phase 4.3: Explanation Commands](docs/phases/PHASE_4.3_EXPLANATION_COMMANDS.md)
 - [Phase 4.4: Onboarding Commands](docs/phases/PHASE_4.4_ONBOARDING_COMMANDS.md)
 - [Phase 4.5: Knowledge Commands](docs/phases/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
+
+### Database Documentation
+
+- [Database Connection Methods](docs/database/DATABASE_CONNECTION_METHODS.md) - Local, Docker, remote, and SSH tunnel connections
+- [Database Connection Problems](docs/database/DATABASE_CONNECTION_PROBLEMS.md) - Common issues and solutions
+- [Testing Database Connections](docs/database/TESTING_DATABASE_CONNECTIONS.md) - Comprehensive testing procedures
+- [Giant Database Handling](docs/database/GIANT_DATABASE_HANDLING.md) - Strategies for large-scale databases
+- [MongoDB & Document Databases](docs/database/MONGODB_DOCUMENT_DATABASES.md) - MongoDB integration design and effort estimation
+- [PostgreSQL Support](docs/database/PostgreSQL-Support.md) - PostgreSQL implementation details
 
 ## Tech Stack
 

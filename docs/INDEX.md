@@ -132,6 +132,11 @@ Phase-by-phase implementation documentation covering the complete development ro
 | File | Description | Topic |
 |------|-------------|-------|
 | `PostgreSQL-Support.md` | PostgreSQL database support | Database |
+| `DATABASE_CONNECTION_METHODS.md` | Comprehensive connection methods guide | Connections |
+| `DATABASE_CONNECTION_PROBLEMS.md` | Common problems and solutions | Troubleshooting |
+| `TESTING_DATABASE_CONNECTIONS.md` | Testing procedures for all database types | Testing |
+| `GIANT_DATABASE_HANDLING.md` | Strategies for large-scale databases | Performance |
+| `MONGODB_DOCUMENT_DATABASES.md` | MongoDB and document database integration design | Architecture |
 
 ---
 
@@ -223,12 +228,14 @@ Phase-by-phase implementation documentation covering the complete development ro
 |----------|-------|
 | Phase Documentation (1.x-5.x) | 32 files |
 | Feature Documentation | 12 files |
+| Database Documentation | 6 files |
+| Network Documentation | 1 file |
 | Implementation Details | 2 files |
 | Debugging Guides | 2 files |
 | UI Fixes | 2 files |
 | Plans | 6 files |
 | Testing | 1 file |
-| **Total docs/** | ~57 files |
+| **Total docs/** | ~64 files |
 
 ---
 
@@ -251,9 +258,12 @@ Phase-by-phase implementation documentation covering the complete development ro
 3. See `docs/testing/` for test procedures
 
 ### For Database Providers
-1. `PostgreSQL-Support.md` - PostgreSQL implementation
-2. `SSH_TUNNEL.md` - SSH tunneling
-3. `docs/implementation/` - Provider architecture
+1. `DATABASE_CONNECTION_METHODS.md` - All connection methods (local, Docker, remote, SSH)
+2. `DATABASE_CONNECTION_PROBLEMS.md` - Troubleshooting connection issues
+3. `TESTING_DATABASE_CONNECTIONS.md` - Testing procedures
+4. `GIANT_DATABASE_HANDLING.md` - Large database strategies
+5. `PostgreSQL-Support.md` - PostgreSQL implementation
+6. `SSH_TUNNEL.md` - SSH tunneling
 
 ---
 
