@@ -5,12 +5,14 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Settings,
   Trash2,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
+import { EditConnectionDialog } from "@/components/EditConnectionDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +38,7 @@ import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
 import { SidebarSkeleton } from "@/components/ui/sidebar/sidebar-skeleton";
 import { SIDEBAR_BOTTOM_ITEMS } from "@/constants/sidebar";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import type { Workspace } from "@/types/workspace";
 import { updateSettings } from "@/lib/tauri/settings";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/stores/settings";
@@ -53,6 +56,8 @@ export function Sidebar() {
 
   const [expanded, setExpanded] = useState(true);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
+  const [showEditConnectionDialog, setShowEditConnectionDialog] = useState(false);
+  const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
   );
@@ -158,6 +163,10 @@ export function Sidebar() {
                     console.error("Failed to rename workspace:", error)
                   );
                 }}
+                onEdit={() => {
+                  setWorkspaceToEdit(workspace.id);
+                  setShowEditConnectionDialog(true);
+                }}
               />
             ))}
           </div>
@@ -201,16 +210,31 @@ export function Sidebar() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Edit Connection Dialog */}
+      {workspaceToEdit && workspaces.find((ws) => ws.id === workspaceToEdit) && (
+        <EditConnectionDialog
+          open={showEditConnectionDialog}
+          onOpenChange={(open) => {
+            setShowEditConnectionDialog(open);
+            if (!open) {
+              setWorkspaceToEdit(null);
+            }
+          }}
+          workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
+        />
+      )}
     </>
   );
 }
 
 interface DatabaseItemProps {
-  workspace: { id: string; name: string };
+  workspace: Workspace;
   isActive: boolean;
   expanded: boolean;
   onDelete: () => void;
   onRename: (newName: string) => void;
+  onEdit: () => void;
 }
 
 function DatabaseItem({
@@ -219,6 +243,7 @@ function DatabaseItem({
   expanded,
   onDelete,
   onRename,
+  onEdit,
 }: DatabaseItemProps) {
   const switchWorkspace = useWorkspaceStore((state) => state.switchWorkspace);
   const navigate = useNavigate();
@@ -354,7 +379,7 @@ function DatabaseItem({
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuContent align="end" className="w-44">
             <DropdownMenuItem
               className="cursor-pointer"
               onClick={(e) => {
@@ -364,6 +389,16 @@ function DatabaseItem({
             >
               <Pencil className="mr-2 h-4 w-4" />
               Rename
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit();
+              }}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Edit Connection
             </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"

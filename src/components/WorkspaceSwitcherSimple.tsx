@@ -1,7 +1,8 @@
-import { Check, ChevronDown, Database, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Database, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
+import { EditConnectionDialog } from "@/components/EditConnectionDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +28,8 @@ export function WorkspaceSwitcherSimple() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =
     useWorkspaceStore();
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
+  const [showEditConnectionDialog, setShowEditConnectionDialog] = useState(false);
+  const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
   );
@@ -91,21 +94,41 @@ export function WorkspaceSwitcherSimple() {
                     </span>
                   </div>
                 </div>
-                <button
-                  className="rounded-sm p-1 hover:bg-destructive/10"
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setWorkspaceToDelete(workspace.id);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setWorkspaceToEdit(workspace.id);
+                      setShowEditConnectionDialog(true);
+                    }}
+                    title="Edit connection"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setWorkspaceToDelete(workspace.id);
+                    }}
+                    title="Delete workspace"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </DropdownMenuItem>
             ))}
 
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowConnectionDialog(true);
+              }}
+            >
               <Plus className="h-4 w-4" />
               New Connection
             </DropdownMenuItem>
@@ -140,6 +163,19 @@ export function WorkspaceSwitcherSimple() {
           open={showConnectionDialog}
           onOpenChange={setShowConnectionDialog}
         />
+
+        {workspaceToEdit && activeWorkspace && (
+          <EditConnectionDialog
+            open={showEditConnectionDialog}
+            onOpenChange={(open) => {
+              setShowEditConnectionDialog(open);
+              if (!open) {
+                setWorkspaceToEdit(null);
+              }
+            }}
+            workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
+          />
+        )}
       </>
     );
   }

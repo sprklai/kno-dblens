@@ -11,6 +11,7 @@ use crate::database::models::workspace::{
     NewSchemaSnapshotRecord, NewWorkspace, SchemaSnapshotRecord,
 };
 use crate::database::schema::{schema_snapshots, workspaces};
+use crate::services::credential_store::CredentialStore;
 use crate::services::schema_fingerprint::SchemaFingerprint;
 use crate::services::schema_snapshot::SchemaSnapshot;
 
@@ -100,6 +101,9 @@ impl WorkspaceManager {
                         DbError::Serialization(format!("Failed to deserialize config: {}", e))
                     })?;
 
+                // Load credentials from keyring
+                let connection_config = self.load_credentials_for_workspace(&record.id, connection_config)?;
+
                 Ok(Workspace {
                     id: record.id,
                     name: record.name,
@@ -127,6 +131,9 @@ impl WorkspaceManager {
             .map_err(|e| {
             DbError::Serialization(format!("Failed to deserialize config: {}", e))
         })?;
+
+        // Load credentials from keyring
+        let connection_config = self.load_credentials_for_workspace(workspace_id, connection_config)?;
 
         Ok(Workspace {
             id: record.id,
@@ -167,6 +174,145 @@ impl WorkspaceManager {
         let mut conn = self.db_pool.get()?;
 
         diesel::delete(workspaces::table.find(workspace_id)).execute(&mut conn)?;
+
+        Ok(())
+    }
+
+    /// Update workspace connection configuration
+    ///
+    /// This method updates the connection configuration for a workspace while preserving
+    /// the workspace's ID, name, and timestamps. It also handles saving new credentials
+    /// to the keyring and cleaning up old ones.
+    pub fn update_connection(
+        &self,
+        workspace_id: &str,
+        new_config: ConnectionConfig,
+        new_name: Option<String>,
+    ) -> Result<Workspace, DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        // Get the existing workspace to compare configurations
+        let existing_workspace = self.get_workspace(workspace_id)?;
+
+        // Determine new database type from config
+        let new_database_type = new_config.database_type();
+
+        // Serialize the new config (password is skipped by serialization)
+        let config_json = serde_json::to_string(&new_config)
+            .map_err(|e| DbError::Serialization(format!("Failed to serialize config: {}", e)))?;
+
+        // Build the update
+        use crate::database::schema::workspaces::dsl;
+
+        // Execute the update with optional name change
+        if let Some(name) = new_name {
+            diesel::update(dsl::workspaces.find(workspace_id))
+                .set((
+                    dsl::database_type.eq(new_database_type.to_string()),
+                    dsl::connection_config.eq(config_json),
+                    dsl::name.eq(name),
+                ))
+                .execute(&mut conn)?;
+        } else {
+            diesel::update(dsl::workspaces.find(workspace_id))
+                .set((
+                    dsl::database_type.eq(new_database_type.to_string()),
+                    dsl::connection_config.eq(config_json),
+                ))
+                .execute(&mut conn)?;
+        }
+
+        // Save new credentials to keyring
+        self.save_new_credentials_for_update(workspace_id, &new_config)?;
+
+        // Delete old SSH credentials if the old config had SSH but new one doesn't
+        let had_old_ssh = matches!(
+            existing_workspace.connection_config,
+            ConnectionConfig::PostgreSQL(ref pg) if pg.ssh_tunnel.is_some()
+        ) || matches!(
+            existing_workspace.connection_config,
+            ConnectionConfig::MySQL(ref mysql) if mysql.ssh_tunnel.is_some()
+        );
+
+        let has_new_ssh = matches!(
+            new_config,
+            ConnectionConfig::PostgreSQL(ref pg) if pg.ssh_tunnel.is_some()
+        ) || matches!(
+            new_config,
+            ConnectionConfig::MySQL(ref mysql) if mysql.ssh_tunnel.is_some()
+        );
+
+        if had_old_ssh && !has_new_ssh {
+            let store = CredentialStore::new();
+            let _ = store.delete_ssh_password(workspace_id);
+            let _ = store.delete_ssh_passphrase(workspace_id);
+        }
+
+        // Return the updated workspace
+        self.get_workspace(workspace_id)
+    }
+
+    /// Save credentials from a ConnectionConfig to the keyring during update
+    fn save_new_credentials_for_update(
+        &self,
+        workspace_id: &str,
+        config: &ConnectionConfig,
+    ) -> Result<(), DbError> {
+        let store = CredentialStore::new();
+
+        match config {
+            ConnectionConfig::PostgreSQL(pg_config) => {
+                if let Some(ref password) = pg_config.password {
+                    if !password.is_empty() {
+                        store.save_database_password(workspace_id, password)
+                            .map_err(|e| DbError::Config(format!("Failed to save database password: {}", e)))?;
+                    }
+                }
+                if let Some(ref ssh_config) = pg_config.ssh_tunnel {
+                    self.save_ssh_credentials_for_update(workspace_id, ssh_config)?;
+                }
+            }
+            ConnectionConfig::MySQL(mysql_config) => {
+                if let Some(ref password) = mysql_config.password {
+                    if !password.is_empty() {
+                        store.save_database_password(workspace_id, password)
+                            .map_err(|e| DbError::Config(format!("Failed to save database password: {}", e)))?;
+                    }
+                }
+                if let Some(ref ssh_config) = mysql_config.ssh_tunnel {
+                    self.save_ssh_credentials_for_update(workspace_id, ssh_config)?;
+                }
+            }
+            ConnectionConfig::SQLite(_) => {}
+        }
+
+        Ok(())
+    }
+
+    /// Save SSH credentials to keyring during update
+    fn save_ssh_credentials_for_update(
+        &self,
+        workspace_id: &str,
+        ssh_config: &crate::database::ssh::SshConfig,
+    ) -> Result<(), DbError> {
+        let store = CredentialStore::new();
+
+        match &ssh_config.auth {
+            crate::database::ssh::SshAuth::Password { password } => {
+                if !password.is_empty() {
+                    store.save_ssh_password(workspace_id, password)
+                        .map_err(|e| DbError::Config(format!("Failed to save SSH password: {}", e)))?;
+                }
+            }
+            crate::database::ssh::SshAuth::PrivateKey { passphrase, .. } => {
+                if let Some(pass) = passphrase {
+                    if !pass.is_empty() {
+                        store.save_ssh_passphrase(workspace_id, pass)
+                            .map_err(|e| DbError::Config(format!("Failed to save SSH passphrase: {}", e)))?;
+                    }
+                }
+            }
+        }
 
         Ok(())
     }
@@ -251,6 +397,69 @@ impl WorkspaceManager {
     pub fn get_database_summary(&self, workspace_id: &str) -> Result<Option<String>, DbError> {
         let workspace = self.get_workspace(workspace_id)?;
         Ok(workspace.database_summary)
+    }
+
+    /// Load credentials from keyring into a ConnectionConfig
+    ///
+    /// This function restores database passwords and SSH credentials from the keyring
+    /// into a ConnectionConfig that was deserialized from the database (where sensitive
+    /// fields are excluded from serialization).
+    fn load_credentials_for_workspace(
+        &self,
+        workspace_id: &str,
+        mut config: ConnectionConfig,
+    ) -> Result<ConnectionConfig, DbError> {
+        let store = CredentialStore::new();
+
+        match &mut config {
+            ConnectionConfig::PostgreSQL(pg_config) => {
+                // Try to load database password from keyring
+                if let Ok(password) = store.get_database_password(workspace_id) {
+                    pg_config.password = Some(password);
+                }
+
+                // Try to load SSH password/passphrase from keyring
+                if let Some(ssh_config) = &mut pg_config.ssh_tunnel {
+                    self.load_ssh_credentials(workspace_id, ssh_config)?;
+                }
+            }
+            ConnectionConfig::MySQL(mysql_config) => {
+                // Try to load database password from keyring
+                if let Ok(password) = store.get_database_password(workspace_id) {
+                    mysql_config.password = Some(password);
+                }
+
+                // Try to load SSH password/passphrase from keyring
+                if let Some(ssh_config) = &mut mysql_config.ssh_tunnel {
+                    self.load_ssh_credentials(workspace_id, ssh_config)?;
+                }
+            }
+            ConnectionConfig::SQLite(_) => {
+                // SQLite doesn't need credentials
+            }
+        }
+
+        Ok(config)
+    }
+
+    /// Load SSH credentials from keyring into an SshConfig
+    fn load_ssh_credentials(&self, workspace_id: &str, ssh_config: &mut crate::database::ssh::SshConfig) -> Result<(), DbError> {
+        let store = CredentialStore::new();
+
+        match &mut ssh_config.auth {
+            crate::database::ssh::SshAuth::Password { password } => {
+                if let Ok(stored_password) = store.get_ssh_password(workspace_id) {
+                    *password = stored_password;
+                }
+            }
+            crate::database::ssh::SshAuth::PrivateKey { passphrase, .. } => {
+                if let Ok(stored_passphrase) = store.get_ssh_passphrase(workspace_id) {
+                    *passphrase = Some(stored_passphrase);
+                }
+            }
+        }
+
+        Ok(())
     }
 }
 

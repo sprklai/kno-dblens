@@ -268,6 +268,45 @@ impl CredentialStore {
             self.credential_exists(CredentialType::SshPassphrase, workspace_id),
         )
     }
+
+    /// Save database password to keyring
+    ///
+    /// # Arguments
+    /// * `workspace_id` - Workspace identifier for the credential
+    /// * `password` - Database password to store
+    ///
+    /// # Example
+    /// ```no_run
+    /// use local_ts_lib::services::credential_store::CredentialStore;
+    ///
+    /// let store = CredentialStore::new();
+    /// store.save_database_password("workspace-123", "my-db-password")
+    ///     .expect("Failed to save database password");
+    /// ```
+    pub fn save_database_password(&self, workspace_id: &str, password: &str) -> Result<(), CredentialError> {
+        self.save_credentials(CredentialType::DatabasePassword, workspace_id, password)
+    }
+
+    /// Get database password from keyring
+    ///
+    /// # Arguments
+    /// * `workspace_id` - Workspace identifier for the credential
+    ///
+    /// # Returns
+    /// The database password as a String, or an error if not found
+    pub fn get_database_password(&self, workspace_id: &str) -> Result<String, CredentialError> {
+        self.get_credentials(CredentialType::DatabasePassword, workspace_id)
+    }
+
+    /// Delete database password from keyring
+    pub fn delete_database_password(&self, workspace_id: &str) -> Result<(), CredentialError> {
+        self.delete_credentials(CredentialType::DatabasePassword, workspace_id)
+    }
+
+    /// Check if database password exists for a workspace
+    pub fn database_password_exists(&self, workspace_id: &str) -> bool {
+        self.credential_exists(CredentialType::DatabasePassword, workspace_id)
+    }
 }
 
 #[cfg(test)]
@@ -492,6 +531,60 @@ mod tests {
 
         // Try to get SSH passphrase that doesn't exist
         let result = store.get_ssh_passphrase(&workspace_id);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_save_and_get_database_password() {
+        let store = CredentialStore::new();
+        let workspace_id = test_username("db_password");
+        let password = "test_db_password";
+
+        // Save database password
+        store
+            .save_database_password(&workspace_id, password)
+            .expect("Failed to save database password");
+
+        // Retrieve database password
+        let retrieved = store
+            .get_database_password(&workspace_id)
+            .expect("Failed to get database password");
+
+        assert_eq!(retrieved, password);
+
+        // Cleanup
+        let _ = store.delete_database_password(&workspace_id);
+    }
+
+    #[test]
+    fn test_delete_database_password() {
+        let store = CredentialStore::new();
+        let workspace_id = test_username("delete_db");
+
+        // Save database password
+        store
+            .save_database_password(&workspace_id, "password")
+            .expect("Failed to save database password");
+
+        // Verify it exists
+        assert!(store.database_password_exists(&workspace_id));
+
+        // Delete database password
+        store
+            .delete_database_password(&workspace_id)
+            .expect("Failed to delete database password");
+
+        // Verify it's deleted
+        assert!(!store.database_password_exists(&workspace_id));
+    }
+
+    #[test]
+    fn test_get_nonexistent_database_password() {
+        let store = CredentialStore::new();
+        let workspace_id = test_username("nonexistent_db");
+
+        // Try to get database password that doesn't exist
+        let result = store.get_database_password(&workspace_id);
         assert!(result.is_err());
     }
 }

@@ -1,0 +1,1741 @@
+
+> kno@0.1.0 tauri /home/rakesh/RD/NSRTech/Tauri/dblens
+> tauri dev
+
+
+> kno@0.1.0 dev /home/rakesh/RD/NSRTech/Tauri/dblens
+> concurrently -k "pnpm run watch-routes" "vite"
+
+[0] 
+[0] > kno@0.1.0 watch-routes /home/rakesh/RD/NSRTech/Tauri/dblens
+[0] > tsr watch
+[0] 
+[2026-01-25][14:47:47][INFO][local_ts_lib::plugins::logging] Application started
+[2026-01-25][14:47:47][DEBUG][local_ts_lib::plugins::logging] App identifier: com.sprklai.kno
+[2026-01-25][14:47:47][INFO][local_ts_lib::database] Initializing database at: /home/rakesh/.local/share/com.sprklai.kno/local.db
+[2026-01-25][14:47:47][INFO][local_ts_lib::database] Database initialized successfully
+[0] TSR: Watching routes (/home/rakesh/RD/NSRTech/Tauri/dblens/src/routes)...
+[1] error when starting dev server:
+[1] Error: Port 1420 is already in use
+[1]     at Server.onError$1 (file:///home/rakesh/RD/NSRTech/Tauri/dblens/node_modules/.pnpm/vite@7.3.1_jiti@2.6.1_lightningcss@1.30.2_tsx@4.21.0/node_modules/vite/dist/node/chunks/config.js:14933:28)
+[1]     at Server.emit (node:events:508:20)
+[1]     at emitErrorNT (node:net:1976:8)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[1] vite exited with code 1
+--> Sending SIGTERM to other processes..
+[0]  ELIFECYCLE  Command failed.
+[0] pnpm run watch-routes exited with code SIGTERM
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new: epoll_fd=33, event_fd=67, timer_fd=Some(77)
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, Some(0ns))
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=Some(0ns)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=0
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 500 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 750 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 1000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 2500 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 5000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 10000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 500 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 750 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, Some(0ns))
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=Some(0ns)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 1000 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, Some(0ns))
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=Some(0ns)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=0
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 500 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 750 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 1000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 2500 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 5000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 10000 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=78, ev=Event { key: 1, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=78
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 500 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::connection_manager] Creating new provider for workspace: c6dc1f98-fe0e-4509-8bfc-5b6ceb0864da
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] MySQL connection attempt:
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Host: localhost
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Database: testdb
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Username: testuser
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Password: ***
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSL: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSH Tunnel: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Effective connection parameters:
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Host: localhost
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Using non-TLS connection
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Creating connection pool...
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Attempting to get test connection from pool...
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 500 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling] Poller::notify()
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] notify: epoll_fd=33, event_fd=67
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=78
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=78, ev=Event { key: 1, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=78
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=80, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 250 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=80
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Executing test query SELECT 1...
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Test query successful
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Connected to MySQL database at localhost:3307/testdb
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=78
+[2026-01-25][14:47:49][DEBUG][local_ts_lib::database::connection_manager] Reusing cached provider for workspace: c6dc1f98-fe0e-4509-8bfc-5b6ceb0864da (age: 55.529615ms, idle: 686ns)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=80, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=80
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=28
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=28, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=28
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=78, ev=Event { key: 0, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] add: epoll_fd=33, fd=79, ev=Event { key: 1, readable: false, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: false, writable: true }
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=78
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::reactor] writable: fd=79
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 75 us
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 100 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: notified
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=1
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 1 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] new events: epoll_fd=33, res=2
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=67, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::reactor] react: 2 ready wakers
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: sleeping for 50 us
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: notified
+[2026-01-25][14:47:49][TRACE][async_io::driver] main_loop: waiting on I/O
+[2026-01-25][14:47:49][TRACE][async_io::reactor] process_timers: 0 ready wakers
+[2026-01-25][14:47:49][TRACE][polling] Poller::wait(_, None)
+[2026-01-25][14:47:49][TRACE][polling::epoll] wait: epoll_fd=33, timeout=None
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=79, ev=Event { key: 1, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=78, ev=Event { key: 0, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][polling::epoll] modify: epoll_fd=33, fd=77, ev=Event { key: 18446744073709551615, readable: true, writable: false }
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: sleep until notification
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on()
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=79
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] MySQL connection attempt:
+[2026-01-25][14:47:49][TRACE][polling::epoll] remove: epoll_fd=33, fd=78
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Host: localhost
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] MySQL connection attempt:
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Host: localhost
+[2026-01-25][14:47:49][TRACE][async_io::driver] block_on: completed
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Database: testdb
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Database: testdb
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Username: testuser
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Password: ***
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSL: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSH Tunnel: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Effective connection parameters:
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Host: localhost
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Username: testuser
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Using non-TLS connection
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Creating connection pool...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Attempting to get test connection from pool...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Password: ***
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSL: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   SSH Tunnel: false
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Effective connection parameters:
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Host: localhost
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql]   Effective Port: 3307
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Using non-TLS connection
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Creating connection pool...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Attempting to get test connection from pool...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Executing test query SELECT 1...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Executing test query SELECT 1...
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Test query successful
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Connected to MySQL database at localhost:3307/testdb
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Test query successful
+[2026-01-25][14:47:49][INFO][local_ts_lib::database::providers::mysql] Connected to MySQL database at localhost:3307/testdb

@@ -3,6 +3,8 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
+  Eye,
+  EyeOff,
   FolderOpen,
   Loader2,
 } from "lucide-react";
@@ -41,6 +43,8 @@ export function SshTunnelConfig({
     success: boolean;
     message: string;
   } | null>(null);
+  const [showSshPassword, setShowSshPassword] = useState(false);
+  const [showSshPassphrase, setShowSshPassphrase] = useState(false);
 
   // Local state for form fields
   const [sshHost, setSshHost] = useState(config?.host || "");
@@ -240,16 +244,33 @@ export function SshTunnelConfig({
           {authMethod === "password" && (
             <div className="grid gap-2">
               <Label htmlFor="ssh-password">SSH Password</Label>
-              <Input
-                id="ssh-password"
-                placeholder="Enter SSH password"
-                type="password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  updateConfig({ password: e.target.value });
-                }}
-              />
+              <div className="relative">
+                <Input
+                  id="ssh-password"
+                  placeholder="Enter SSH password"
+                  type={showSshPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    updateConfig({ password: e.target.value });
+                  }}
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowSshPassword(!showSshPassword)}
+                  tabIndex={-1}
+                >
+                  {showSshPassword ? (
+                    <EyeOff className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <Eye className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </Button>
+              </div>
               <p className="text-xs text-muted-foreground">
                 Your password will be stored securely in the system keyring
               </p>
@@ -284,16 +305,33 @@ export function SshTunnelConfig({
                 <Label htmlFor="ssh-passphrase">
                   Passphrase (if key is encrypted)
                 </Label>
-                <Input
-                  id="ssh-passphrase"
-                  placeholder="Enter passphrase (optional)"
-                  type="password"
-                  value={passphrase}
-                  onChange={(e) => {
-                    setPassphrase(e.target.value);
-                    updateConfig({ passphrase: e.target.value });
-                  }}
-                />
+                <div className="relative">
+                  <Input
+                    id="ssh-passphrase"
+                    placeholder="Enter passphrase (optional)"
+                    type={showSshPassphrase ? "text" : "password"}
+                    value={passphrase}
+                    onChange={(e) => {
+                      setPassphrase(e.target.value);
+                      updateConfig({ passphrase: e.target.value });
+                    }}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowSshPassphrase(!showSshPassphrase)}
+                    tabIndex={-1}
+                  >
+                    {showSshPassphrase ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
                 <p className="text-xs text-muted-foreground">
                   Leave empty if your private key is not encrypted
                 </p>

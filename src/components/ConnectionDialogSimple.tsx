@@ -1,5 +1,6 @@
+import { invoke } from "@tauri-apps/api/core";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -92,6 +93,7 @@ export function ConnectionDialogSimple({
   } | null>(null);
   const [useSshTunnel, setUseSshTunnel] = useState(false);
   const [sshConfig, setSshConfig] = useState<SshConfig | undefined>();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -248,14 +250,16 @@ export function ConnectionDialogSimple({
 
   const onSubmit = async (data: ConnectionFormData) => {
     try {
+      let workspaceId: string;
+
       if (data.databaseType === "SQLite") {
-        await createWorkspace({
+        workspaceId = await createWorkspace({
           name: data.name,
           databaseType: "SQLite",
           dbPath: data.dbPath ?? "",
         });
       } else {
-        await createWorkspace({
+        workspaceId = await createWorkspace({
           name: data.name,
           databaseType: data.databaseType,
           host: data.host ?? "",
@@ -265,6 +269,25 @@ export function ConnectionDialogSimple({
           password: data.password,
           sshTunnel: useSshTunnel ? sshConfig : undefined,
         });
+
+        // Save connection details to Tauri store for PostgreSQL/MySQL
+        try {
+          await invoke("save_connection_details_command", {
+            workspaceId,
+            databaseType: data.databaseType,
+            host: data.host ?? null,
+            port: data.port ?? null,
+            database: data.database ?? null,
+            username: data.username ?? null,
+            sshEnabled: useSshTunnel || null,
+            sshHost: sshConfig?.host ?? null,
+            sshPort: sshConfig?.port ?? null,
+            sshUsername: sshConfig?.username ?? null,
+          });
+        } catch (error) {
+          console.error("Failed to save connection details:", error);
+          // Don't fail the creation if store save fails
+        }
       }
 
       reset();
@@ -292,7 +315,7 @@ export function ConnectionDialogSimple({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[550px]">
+      <DialogContent className="max-w-[95vw] sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New Database Connection</DialogTitle>
           <DialogDescription>
@@ -363,6 +386,9 @@ export function ConnectionDialogSimple({
                       type="number"
                       {...register("port", { valueAsNumber: true })}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for Docker test)
+                    </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">
                         {errors.port.message}
@@ -375,7 +401,7 @@ export function ConnectionDialogSimple({
                   <Label htmlFor="database">Database Name</Label>
                   <Input
                     id="database"
-                    placeholder="my_database"
+                    placeholder="testdb"
                     {...register("database")}
                   />
                   {errors.database && (
@@ -402,12 +428,29 @@ export function ConnectionDialogSimple({
 
                   <div className="space-y-2">
                     <Label htmlFor="password">Password (optional)</Label>
-                    <Input
-                      id="password"
-                      placeholder="Password"
-                      type="password"
-                      {...register("password")}
-                    />
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        placeholder="Password"
+                        type={showPassword ? "text" : "password"}
+                        {...register("password")}
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -464,6 +507,9 @@ export function ConnectionDialogSimple({
                       type="number"
                       {...register("port", { valueAsNumber: true })}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker test)
+                    </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">
                         {errors.port.message}
@@ -476,7 +522,7 @@ export function ConnectionDialogSimple({
                   <Label htmlFor="database">Database Name</Label>
                   <Input
                     id="database"
-                    placeholder="my_database"
+                    placeholder="testdb"
                     {...register("database")}
                   />
                   {errors.database && (
@@ -503,12 +549,29 @@ export function ConnectionDialogSimple({
 
                   <div className="space-y-2">
                     <Label htmlFor="password">Password (optional)</Label>
-                    <Input
-                      id="password"
-                      placeholder="Password"
-                      type="password"
-                      {...register("password")}
-                    />
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        placeholder="Password"
+                        type={showPassword ? "text" : "password"}
+                        {...register("password")}
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>

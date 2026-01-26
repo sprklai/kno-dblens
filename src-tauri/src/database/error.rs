@@ -52,6 +52,9 @@ pub enum DbError {
 
     #[error("SSH key error: {0}")]
     SshKey(String),
+
+    #[error("Error: {0}")]
+    Other(String),
 }
 
 // Implement Serialize for DbError so it can be returned from Tauri commands

@@ -68,9 +68,9 @@ For detailed information about test databases and connection parameters, see [th
 
 | Database   | Host      | Port | Database              | User     | Password |
 | ---------- | --------- | ---- | --------------------- | -------- | -------- |
-| PostgreSQL | localhost | 5433 | test_introspection    | testuser | testpass |
-| MySQL      | localhost | 3307 | test_introspection    | testuser | testpass |
-| SQLite     | -         | -    | test_introspection.db | -        | -        |
+| PostgreSQL | localhost | 5433 | testdb    | testuser | testpass |
+| MySQL      | localhost | 3307 | testdb    | testuser | testpass |
+| SQLite     | -         | -    | testdb.db | -        | -        |
 
 #### SSH Tunnel Tests (requires docker-compose-ssh.yml)
 

@@ -281,6 +281,9 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Use 'public' schema by default (PostgreSQL default schema)
+        let schema_name = "public";
+
         let query = r#"
             SELECT
                 c.column_name,
@@ -306,26 +309,30 @@ impl DatabaseProvider for PostgreSQLProvider {
                 AND c.table_name = pk.table_name
                 AND c.column_name = pk.column_name
             WHERE c.table_name = $1
+              AND c.table_schema = $2
             ORDER BY c.ordinal_position
         "#;
 
         let rows = client
-            .query(query, &[&table])
+            .query(query, &[&table, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query columns: {}", e)))?;
 
         let mut columns = Vec::new();
         for row in rows {
             let is_nullable: String = row.get("is_nullable");
+            let column_default: Option<String> = row.get("column_default");
+            let comment: Option<String> = row.get("comment");
+            let is_primary_key: bool = row.get("is_primary_key");
 
             columns.push(ColumnMetadata {
                 name: row.get("column_name"),
                 table_name: row.get("table_name"),
                 data_type: row.get("data_type"),
                 is_nullable: is_nullable == "YES",
-                is_primary_key: row.get("is_primary_key"),
-                default_value: row.get("column_default"),
-                comment: row.get("comment"),
+                is_primary_key,
+                default_value: column_default,
+                comment,
                 ordinal_position: row.get::<_, i32>("ordinal_position"),
             });
         }
@@ -339,6 +346,9 @@ impl DatabaseProvider for PostgreSQLProvider {
             .get()
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        // Use 'public' schema by default (PostgreSQL default schema)
+        let schema_name = "public";
 
         let query = r#"
             SELECT
@@ -357,12 +367,13 @@ impl DatabaseProvider for PostgreSQLProvider {
                 AND tc.table_schema = ccu.table_schema
                 AND tc.constraint_type = 'FOREIGN KEY'
             WHERE tc.table_name = $1
+              AND tc.table_schema = $2
             GROUP BY tc.constraint_name, tc.table_name, tc.constraint_type, ccu.table_name
             ORDER BY tc.constraint_name
         "#;
 
         let rows = client
-            .query(query, &[&table])
+            .query(query, &[&table, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query constraints: {}", e)))?;
 
@@ -410,6 +421,9 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Use 'public' schema by default (PostgreSQL default schema)
+        let schema_name = "public";
+
         let query = r#"
             SELECT
                 i.indexname as index_name,
@@ -422,27 +436,32 @@ impl DatabaseProvider for PostgreSQLProvider {
             JOIN pg_index idx ON idx.indexrelid = c.oid
             JOIN pg_attribute a ON a.attrelid = idx.indrelid AND a.attnum = ANY(idx.indkey)
             WHERE i.tablename = $1
+              AND i.schemaname = $2
             GROUP BY i.indexname, i.tablename, idx.indisunique, idx.indisprimary
             ORDER BY i.indexname
         "#;
 
         let rows = client
-            .query(query, &[&table])
+            .query(query, &[&table, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query indexes: {}", e)))?;
 
         let mut indexes = Vec::new();
         for row in rows {
+            let index_name: String = row.get("index_name");
+            let is_primary: bool = row.get("is_primary");
+            let is_unique: bool = row.get("is_unique");
+
             // Try to get columns as Option<Vec<String>> first to handle NULL from array_agg
             let columns: Option<Vec<String>> = row.try_get("columns").ok();
             let columns = columns.unwrap_or_default();
 
             indexes.push(IndexMetadata {
-                name: row.get("index_name"),
+                name: index_name,
                 table_name: row.get("table_name"),
-                is_unique: row.get("is_unique"),
+                is_unique,
                 columns,
-                is_primary: row.get("is_primary"),
+                is_primary,
             });
         }
 

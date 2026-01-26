@@ -1,14 +1,11 @@
 -- MySQL Test Database Schema
--- Creates both test_introspection (with 1000 rows) and testdb (with sample data)
+-- Creates tables in testdb with comprehensive test data
 -- This schema mirrors the PostgreSQL test database for consistency
 
--- Create testdb database for compatibility with SSH testing
-CREATE DATABASE IF NOT EXISTS testdb;
-GRANT ALL PRIVILEGES ON testdb.* TO 'testuser'@'%';
-FLUSH PRIVILEGES;
+-- Note: testdb database is automatically created by MYSQL_DATABASE environment variable
 
 -- ============================================================================
--- Create tables in test_introspection (current database, with 1000 rows)
+-- Create tables in testdb (current database)
 -- ============================================================================
 
 -- TRANSACTIONAL TABLES
@@ -122,7 +119,7 @@ CREATE TABLE user_activity_log (
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_deleted_at ON users(deleted_at);
 
--- SAMPLE DATA (1000 rows) for test_introspection
+-- SAMPLE DATA for testdb
 INSERT INTO users (email, username, password_hash, is_active, created_at, updated_at, deleted_at) VALUES
 ('user1@example.com', 'user1', '$2a$10$abcdef...', TRUE, '2024-01-01 10:00:00', '2024-01-01 10:00:00', NULL),
 ('user2@example.com', 'user2', '$2a$10$ghijkl...', TRUE, '2024-01-02 11:00:00', '2024-01-02 11:00:00', NULL),

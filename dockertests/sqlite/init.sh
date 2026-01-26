@@ -6,7 +6,7 @@ set -e
 echo "Installing SQLite..."
 apk add --no-cache sqlite
 
-DB_FILE="/data/test_introspection.db"
+DB_FILE="/data/testdb.db"
 
 echo "Creating test database at $DB_FILE..."
 

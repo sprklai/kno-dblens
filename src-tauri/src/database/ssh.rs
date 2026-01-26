@@ -22,14 +22,28 @@ pub enum SshAuth {
     /// Password-based authentication.
     Password {
         #[serde(skip_serializing)]
+        #[serde(default = "default_empty_string")]
         password: String,
     },
     /// Private key-based authentication.
     PrivateKey {
         key_path: PathBuf,
         #[serde(skip_serializing)]
+        #[serde(default)]
         passphrase: Option<String>,
     },
+}
+
+impl Default for SshAuth {
+    fn default() -> Self {
+        SshAuth::Password {
+            password: String::new(),
+        }
+    }
+}
+
+fn default_empty_string() -> String {
+    String::new()
 }
 
 impl Drop for SshAuth {
@@ -48,16 +62,62 @@ impl Drop for SshAuth {
 }
 
 /// SSH tunnel configuration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct SshConfig {
     pub host: String,
     #[serde(default = "default_ssh_port")]
     pub port: u16,
     pub username: String,
-    #[serde(skip_serializing)]
+    #[serde(default)]
     pub auth: SshAuth,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub local_port: Option<u16>,
+}
+
+/// Implement custom serialization to exclude password from JSON
+impl serde::Serialize for SshConfig {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+
+        let mut state = serializer.serialize_struct("SshConfig", 4)?;
+        state.serialize_field("host", &self.host)?;
+        state.serialize_field("port", &self.port)?;
+        state.serialize_field("username", &self.username)?;
+
+        // Serialize auth without the actual password
+        match &self.auth {
+            SshAuth::Password { .. } => {
+                // Send placeholder that indicates password auth without the actual password
+                let placeholder = serde_json::json!({"type":"Password"});
+                state.serialize_field("auth", &placeholder)?;
+            }
+            SshAuth::PrivateKey { key_path, .. } => {
+                // Send key_path without passphrase
+                let partial = serde_json::json!({"type":"PrivateKey","key_path":key_path});
+                state.serialize_field("auth", &partial)?;
+            }
+        }
+
+        if let Some(local_port) = &self.local_port {
+            state.serialize_field("local_port", local_port)?;
+        }
+        state.end()
+    }
+}
+
+impl Default for SshConfig {
+    fn default() -> Self {
+        Self {
+            host: String::new(),
+            port: 22,
+            username: String::new(),
+            auth: SshAuth::default(),
+            local_port: None,
+        }
+    }
 }
 
 fn default_ssh_port() -> u16 {
@@ -149,7 +209,7 @@ impl SshTunnelService {
         };
 
         // Test SSH connection first
-        Self::test_ssh_connection(config).await?;
+        Self::test_ssh_connection(config, remote_host, remote_port).await?;
 
         log::info!("SSH authentication successful");
 
@@ -159,6 +219,9 @@ impl SshTunnelService {
 
         log::info!("SSH tunnel listening on 127.0.0.1:{}", local_port);
 
+        // Create ready-notification channel to synchronize tunnel thread startup
+        let (ready_tx, ready_rx) = oneshot::channel();
+        
         // Create shutdown channel
         let (shutdown_tx, mut shutdown_rx) = oneshot::channel();
         let shutdown_flag = Arc::new(AtomicBool::new(false));
@@ -173,6 +236,13 @@ impl SshTunnelService {
         // Spawn tunnel thread
         let thread_handle = thread::spawn(move || {
             listener.set_nonblocking(true).ok();
+
+            // Signal that the tunnel thread is ready to accept connections
+            if let Err(_) = ready_tx.send(()) {
+                log::error!("Failed to send ready signal for tunnel thread");
+                return;
+            }
+            log::info!("SSH tunnel thread ready to accept connections on 127.0.0.1:{}", local_port);
 
             loop {
                 // Check shutdown signal
@@ -233,6 +303,25 @@ impl SshTunnelService {
             log::info!("SSH tunnel thread exiting");
         });
 
+        // Wait for tunnel thread to be ready before returning
+        log::info!("Waiting for SSH tunnel thread to become ready...");
+        match tokio::time::timeout(
+            std::time::Duration::from_secs(2),
+            ready_rx
+        ).await {
+            Ok(Ok(())) => {
+                log::info!("SSH tunnel thread is ready and accepting connections");
+            }
+            Ok(Err(_)) => {
+                return Err(DbError::SshTunnel("Tunnel thread ready channel closed unexpectedly".to_string()));
+            }
+            Err(_) => {
+                return Err(DbError::SshTunnel("Tunnel thread startup timeout (2s)".to_string()));
+            }
+        }
+        
+        log::info!("SSH tunnel successfully established on 127.0.0.1:{}", local_port);
+
         Ok(SshTunnel {
             local_port,
             remote_host: remote_host_for_tunnel,
@@ -243,14 +332,89 @@ impl SshTunnelService {
         })
     }
 
-    /// Test SSH connection without creating a tunnel.
-    pub async fn test_ssh_connection(config: &SshConfig) -> Result<(), DbError> {
+    /// Test SSH authentication only (without TCP forwarding test).
+    ///
+    /// Use this for quick credential validation before setting up a full connection.
+    pub async fn test_ssh_authentication(config: &SshConfig) -> Result<(), DbError> {
+        log::info!(
+            "Testing SSH authentication to {}@{}:{}",
+            config.username, config.host, config.port
+        );
+
+        let mut session = Self::create_session(config).await?;
+        Self::authenticate(&mut session, config).await?;
+
+        log::info!("SSH authentication successful");
+        Ok(())
+    }
+
+    /// Test SSH connection and TCP forwarding capability without creating a tunnel.
+    ///
+    /// This verifies:
+    /// 1. SSH authentication works
+    /// 2. TCP forwarding is enabled on the SSH server
+    /// 3. The remote host:port is reachable from the SSH server
+    pub async fn test_ssh_connection(
+        config: &SshConfig,
+        remote_host: &str,
+        remote_port: u16,
+    ) -> Result<(), DbError> {
         log::info!("Testing SSH connection to {}@{}:{}", config.username, config.host, config.port);
 
         let mut session = Self::create_session(config).await?;
         Self::authenticate(&mut session, config).await?;
 
         log::info!("SSH connection test successful");
+
+        // Test TCP forwarding capability
+        log::info!(
+            "Testing TCP forwarding to {}:{}",
+            remote_host,
+            remote_port
+        );
+        
+        Self::test_tcp_forwarding(&session, remote_host, remote_port)?;
+        
+        log::info!("TCP forwarding test successful");
+        Ok(())
+    }
+
+    /// Test if TCP forwarding is available by attempting to open a direct-tcpip channel.
+    fn test_tcp_forwarding(
+        session: &Session,
+        remote_host: &str,
+        remote_port: u16,
+    ) -> Result<(), DbError> {
+        // Try to open a channel - this will fail if TCP forwarding is disabled
+        let _channel = session
+            .channel_direct_tcpip(remote_host, remote_port, None)
+            .map_err(|e| {
+                // Parse the error to provide specific guidance
+                let error_str = e.to_string();
+                
+                if error_str.contains("administratively prohibited")
+                    || error_str.contains("Channel open failure") {
+                    DbError::SshTunnel(format!(
+                        "SSH server refused TCP forwarding to {}:{} (administratively prohibited).\n\
+                        This is typically caused by SSH server configuration restrictions.",
+                        remote_host, remote_port
+                    ))
+                } else if error_str.contains("Unknown channel")
+                    || error_str.contains("not supported") {
+                    DbError::SshTunnel(format!(
+                        "SSH server does not support TCP forwarding.\n\
+                        The 'direct-tcpip' channel type is disabled or not implemented."
+                    ))
+                } else {
+                    DbError::SshTunnel(format!(
+                        "Failed to open TCP forwarding channel: {}",
+                        e
+                    ))
+                }
+            })?;
+
+        // Channel opened successfully - TCP forwarding is available
+        // Note: The channel will be closed when dropped
         Ok(())
     }
 

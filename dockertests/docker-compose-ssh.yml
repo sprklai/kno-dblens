@@ -1,19 +1,13 @@
 services:
   # SSH Bastion Host for testing SSH tunneling
   ssh-bastion:
-    image: linuxserver/openssh-server:latest
+    build:
+      context: ./ssh-bastion
+      dockerfile: Dockerfile
     container_name: kno-ssh-bastion
     hostname: ssh-bastion
-    environment:
-      - PASSWORD=password
-      - USER_NAME=kno
-      - PUBLIC_KEY_DIR=/config/ssh-host-keys
-      - SUDO_ACCESS=true
     ports:
-      - "2222:2222"
-    volumes:
-      - ./ssh-keys/authorized_keys:/config/authorized_keys
-      - ./ssh-keys/ssh_host_rsa_key.pub:/config/ssh-host-keys/ssh_host_rsa_key.pub:ro
+      - "2222:22"
     networks:
       - kno-test
     healthcheck:

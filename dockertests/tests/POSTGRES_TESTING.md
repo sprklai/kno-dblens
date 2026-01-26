@@ -12,7 +12,7 @@ The PostgreSQL test container is configured in `docker-compose-postgres.yml`.
 | -------- | --------------------------------------------------- |
 | Host     | `localhost`                                         |
 | Port     | **5433** (not 5432 - this is the host port mapping) |
-| Database | `test_introspection`                                |
+| Database | `testdb`                                |
 | Username | `testuser`                                          |
 | Password | `testpass`                                          |
 
@@ -43,13 +43,13 @@ docker-compose -f docker-compose-postgres.yml logs -f postgres-test
 ### From Inside the Container
 
 ```bash
-docker exec kno-postgres-test psql -U testuser -d test_introspection -c "SELECT 1;"
+docker exec kno-postgres-test psql -U testuser -d testdb -c "SELECT 1;"
 ```
 
 ### From the Host Machine
 
 ```bash
-psql -h localhost -p 5433 -U testuser -d test_introspection -c "SELECT 1;"
+psql -h localhost -p 5433 -U testuser -d testdb -c "SELECT 1;"
 ```
 
 Expected output:
@@ -63,7 +63,7 @@ Expected output:
 
 ## Test Database Schema
 
-The test database (`test_introspection`) includes the following tables:
+The test database (`testdb`) includes the following tables:
 
 | Table               | Description                                               |
 | ------------------- | --------------------------------------------------------- |
@@ -104,7 +104,7 @@ The schema is defined in `postgres/init-postgres.sql` and includes:
    - **Workspace Name**: `PostgreSQL Test` (or any name you prefer)
    - **Host**: `localhost`
    - **Port**: `5433`
-   - **Database**: `test_introspection`
+   - **Database**: `testdb`
    - **Username**: `testuser`
    - **Password**: `testpass`
 
@@ -128,7 +128,7 @@ Example log output:
 INFO PostgreSQL connection attempt:
 INFO   Host: localhost
 INFO   Port: 5433
-INFO   Database: test_introspection
+INFO   Database: testdb
 INFO   Username: testuser
 INFO   Password: ***
 INFO   SSL: false
@@ -142,7 +142,7 @@ INFO Connection pool created successfully
 INFO Attempting to get test connection from pool...
 INFO Executing test query SELECT 1...
 INFO Test query successful
-INFO Connected to PostgreSQL database at localhost:5433/test_introspection
+INFO Connected to PostgreSQL database at localhost:5433/testdb
 ```
 
 ## Troubleshooting
@@ -184,7 +184,7 @@ Verify the credentials match those in `docker-compose-postgres.yml`:
 
 - Username: `testuser`
 - Password: `testpass`
-- Database: `test_introspection`
+- Database: `testdb`
 
 ### Database Not Found
 

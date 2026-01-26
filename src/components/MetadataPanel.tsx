@@ -8,8 +8,10 @@ import {
   FolderOpen,
   HardDrive,
   Info,
+  Lock,
   Pencil,
   Server,
+  Shield,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,6 +21,20 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
+interface ConnectionDetails {
+  workspaceId: string;
+  databaseType: string;
+  host?: string;
+  port?: number;
+  database?: string;
+  username?: string;
+  sshEnabled?: boolean;
+  sshHost?: string;
+  sshPort?: number;
+  sshUsername?: string;
+  lastUpdated: string;
+}
+
 export function MetadataPanel() {
   const workspaces = useWorkspaceStore((state) => state.workspaces);
   const activeWorkspaceId = useWorkspaceStore(
@@ -26,6 +42,8 @@ export function MetadataPanel() {
   );
 
   const [fileSize, setFileSize] = useState<number | null>(null);
+  const [connectionDetails, setConnectionDetails] =
+    useState<ConnectionDetails | null>(null);
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState("");
   const renameWorkspace = useWorkspaceStore((state) => state.renameWorkspace);
@@ -57,6 +75,24 @@ export function MetadataPanel() {
 
     fetchFileSize();
   }, [activeWorkspaceId, activeWorkspace]);
+
+  useEffect(() => {
+    async function fetchConnectionDetails() {
+      if (!activeWorkspaceId) return;
+
+      try {
+        const result = await invoke<ConnectionDetails | null>(
+          "load_connection_details_command",
+          { workspaceId: activeWorkspaceId }
+        );
+        setConnectionDetails(result);
+      } catch {
+        setConnectionDetails(null);
+      }
+    }
+
+    fetchConnectionDetails();
+  }, [activeWorkspaceId]);
 
   const handleStartEdit = () => {
     if (activeWorkspace) {
@@ -91,7 +127,7 @@ export function MetadataPanel() {
 
   const connectionConfig = activeWorkspace.connection_config;
 
-  const getConnectionDetails = () => {
+  const getConnectionInfo = () => {
     if (connectionConfig.SQLite) {
       return {
         type: "SQLite",
@@ -129,7 +165,7 @@ export function MetadataPanel() {
     };
   };
 
-  const connectionDetails = getConnectionDetails();
+  const connectionInfo = getConnectionInfo();
 
   const formatDate = (dateString: string) => {
     try {
@@ -218,7 +254,7 @@ export function MetadataPanel() {
                       <h2 className="font-semibold">{activeWorkspace.name}</h2>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {connectionDetails.type} Database
+                      {connectionInfo.type} Database
                     </p>
                   </div>
                 </div>
@@ -240,14 +276,14 @@ export function MetadataPanel() {
               <MetadataRow
                 icon={HardDrive}
                 label="Database Type"
-                value={connectionDetails.type}
+                value={connectionInfo.type}
               />
 
               {/* Location */}
               <MetadataRow
-                icon={connectionDetails.icon}
-                label={connectionDetails.locationType}
-                value={connectionDetails.location}
+                icon={connectionInfo.icon}
+                label={connectionInfo.locationType}
+                value={connectionInfo.location}
                 mono
               />
 
@@ -265,12 +301,12 @@ export function MetadataPanel() {
               )}
 
               {/* Username (PostgreSQL/MySQL) */}
-              {"username" in connectionDetails &&
-                connectionDetails.username && (
+              {"username" in connectionInfo &&
+                connectionInfo.username && (
                   <MetadataRow
                     icon={Server}
                     label="Username"
-                    value={connectionDetails.username}
+                    value={connectionInfo.username}
                   />
                 )}
 
@@ -284,6 +320,107 @@ export function MetadataPanel() {
               )}
             </div>
           </div>
+
+          {/* Connection Details Card (from Tauri store) */}
+          {connectionDetails && (
+            <div className="rounded-xl border border-border bg-card">
+              <div className="border-b border-border px-6 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
+                    <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div>
+                    <h2 className="font-semibold">Connection Details</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Saved connection information
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="divide-y divide-border">
+                {/* Database Type */}
+                <MetadataRow
+                  icon={HardDrive}
+                  label="Database Type"
+                  value={connectionDetails.databaseType}
+                />
+
+                {/* Host (for PostgreSQL/MySQL) */}
+                {connectionDetails.host && (
+                  <MetadataRow
+                    icon={Server}
+                    label="Host"
+                    value={connectionDetails.host}
+                    mono
+                  />
+                )}
+
+                {/* Port (for PostgreSQL/MySQL) */}
+                {connectionDetails.port && (
+                  <MetadataRow
+                    icon={Server}
+                    label="Port"
+                    value={connectionDetails.port.toString()}
+                  />
+                )}
+
+                {/* Database Name (for PostgreSQL/MySQL) */}
+                {connectionDetails.database && (
+                  <MetadataRow
+                    icon={Database}
+                    label="Database"
+                    value={connectionDetails.database}
+                    mono
+                  />
+                )}
+
+                {/* Username (for PostgreSQL/MySQL) */}
+                {connectionDetails.username && (
+                  <MetadataRow
+                    icon={Server}
+                    label="Username"
+                    value={connectionDetails.username}
+                  />
+                )}
+
+                {/* SSH Tunnel Status */}
+                {connectionDetails.sshEnabled !== undefined && (
+                  <MetadataRow
+                    icon={Lock}
+                    label="SSH Tunnel"
+                    value={connectionDetails.sshEnabled ? "Enabled" : "Disabled"}
+                  />
+                )}
+
+                {/* SSH Host (if enabled) */}
+                {connectionDetails.sshEnabled && connectionDetails.sshHost && (
+                  <MetadataRow
+                    icon={Shield}
+                    label="SSH Host"
+                    value={`${connectionDetails.sshHost}:${connectionDetails.sshPort ?? 22}`}
+                    mono
+                  />
+                )}
+
+                {/* SSH Username (if enabled) */}
+                {connectionDetails.sshEnabled && connectionDetails.sshUsername && (
+                  <MetadataRow
+                    icon={Server}
+                    label="SSH Username"
+                    value={connectionDetails.sshUsername}
+                  />
+                )}
+
+                {/* Last Updated */}
+                <MetadataRow
+                  icon={Clock}
+                  label="Last Updated"
+                  value={formatDate(connectionDetails.lastUpdated)}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Timestamps Card */}
           <div className="rounded-xl border border-border bg-card">

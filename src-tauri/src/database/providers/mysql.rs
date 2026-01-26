@@ -202,16 +202,22 @@ impl DatabaseProvider for MySQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        let query = r#"
+        // Get the current database name from config
+        let database_name = self.config.as_ref()
+            .map(|c| c.database.as_str())
+            .unwrap_or("testdb");
+
+        let database_escaped = database_name.replace('`', "``");
+        let query = format!(r#"
             SELECT
                 TABLE_NAME as table_name,
                 TABLE_SCHEMA as table_schema,
                 TABLE_TYPE as table_type,
                 TABLE_COMMENT as comment
             FROM information_schema.TABLES
-            WHERE TABLE_SCHEMA NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys')
+            WHERE TABLE_SCHEMA = '{}'
             ORDER BY TABLE_SCHEMA, TABLE_NAME
-        "#;
+        "#, database_escaped);
 
         let rows: Vec<Row> = conn
             .query(query)
@@ -247,7 +253,7 @@ impl DatabaseProvider for MySQLProvider {
                 name: table_name,
                 schema: Some(table_schema),
                 table_type,
-                comment: row.get("comment"),
+                comment: row.get::<Option<String>, _>("comment").unwrap_or(None),
                 row_count,
             });
         }
@@ -262,8 +268,14 @@ impl DatabaseProvider for MySQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Get the current database name from config
+        let database_name = self.config.as_ref()
+            .map(|c| c.database.as_str())
+            .unwrap_or("testdb");
+
         // Note: Using format! for table name - table names should be validated before use
         let table_escaped = table.replace('`', "``");
+        let database_escaped = database_name.replace('`', "``");
         let query = format!(r#"
             SELECT
                 COLUMN_NAME as column_name,
@@ -275,9 +287,10 @@ impl DatabaseProvider for MySQLProvider {
                 COLUMN_COMMENT as comment,
                 COLUMN_KEY as column_key
             FROM information_schema.COLUMNS
-            WHERE TABLE_NAME = '{}'
+            WHERE TABLE_SCHEMA = '{}'
+              AND TABLE_NAME = '{}'
             ORDER BY ORDINAL_POSITION
-        "#, table_escaped);
+        "#, database_escaped, table_escaped);
 
         let rows: Vec<Row> = conn
             .query(query)
@@ -286,17 +299,26 @@ impl DatabaseProvider for MySQLProvider {
 
         let mut columns = Vec::new();
         for row in rows {
-            let is_nullable: String = row.get("is_nullable").unwrap();
+            // IS_NULLABLE can be NULL in some edge cases, treat as "NO" if NULL
+            let is_nullable: Option<String> = row.get("is_nullable");
             let column_key: Option<String> = row.get("column_key");
+
+            // Get nullable fields - mysql_async handles NULL automatically when using Option<String>
+            let default_value: Option<String> = row
+                .get::<Option<String>, _>("column_default")
+                .unwrap_or(None);
+            let comment: Option<String> = row
+                .get::<Option<String>, _>("comment")
+                .unwrap_or(None);
 
             columns.push(ColumnMetadata {
                 name: row.get("column_name").unwrap(),
                 table_name: row.get("table_name").unwrap(),
                 data_type: row.get("data_type").unwrap(),
-                is_nullable: is_nullable == "YES",
+                is_nullable: is_nullable.as_deref() == Some("YES"),
                 is_primary_key: column_key.as_deref() == Some("PRI"),
-                default_value: row.get("column_default"),
-                comment: row.get("comment"),
+                default_value,
+                comment,
                 ordinal_position: row.get::<u32, _>("ordinal_position").unwrap() as i32,
             });
         }
@@ -311,7 +333,13 @@ impl DatabaseProvider for MySQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Get the current database name from config
+        let database_name = self.config.as_ref()
+            .map(|c| c.database.as_str())
+            .unwrap_or("testdb");
+
         let table_escaped = table.replace('`', "``");
+        let database_escaped = database_name.replace('`', "``");
         let query = format!(r#"
             SELECT
                 k.CONSTRAINT_NAME as constraint_name,
@@ -329,11 +357,12 @@ impl DatabaseProvider for MySQLProvider {
             LEFT JOIN information_schema.TABLE_CONSTRAINTS c
                 ON k.CONSTRAINT_NAME = c.CONSTRAINT_NAME
                 AND k.TABLE_SCHEMA = c.TABLE_SCHEMA
-            WHERE k.TABLE_NAME = '{}'
+            WHERE k.TABLE_SCHEMA = '{}'
+              AND k.TABLE_NAME = '{}'
                 AND k.CONSTRAINT_NAME IS NOT NULL
             GROUP BY k.CONSTRAINT_NAME, k.TABLE_NAME, c.CONSTRAINT_TYPE, k.REFERENCED_TABLE_NAME
             ORDER BY k.CONSTRAINT_NAME
-        "#, table_escaped);
+        "#, database_escaped, table_escaped);
 
         let rows: Vec<Row> = conn
             .query(query)
@@ -342,11 +371,11 @@ impl DatabaseProvider for MySQLProvider {
 
         let mut constraints = Vec::new();
         for row in rows {
-            let constraint_type_str: String = row.get("constraint_type").unwrap();
-            let constraint_type = match constraint_type_str.as_str() {
-                "PRIMARY KEY" => ConstraintType::PrimaryKey,
-                "FOREIGN KEY" => ConstraintType::ForeignKey,
-                "UNIQUE" => ConstraintType::Unique,
+            let constraint_type_str: Option<String> = row.get("constraint_type");
+            let constraint_type = match constraint_type_str.as_deref() {
+                Some("PRIMARY KEY") => ConstraintType::PrimaryKey,
+                Some("FOREIGN KEY") => ConstraintType::ForeignKey,
+                Some("UNIQUE") => ConstraintType::Unique,
                 _ => continue,
             };
 
@@ -381,7 +410,13 @@ impl DatabaseProvider for MySQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Get the current database name from config
+        let database_name = self.config.as_ref()
+            .map(|c| c.database.as_str())
+            .unwrap_or("testdb");
+
         let table_escaped = table.replace('`', "``");
+        let database_escaped = database_name.replace('`', "``");
         let query = format!(r#"
             SELECT
                 INDEX_NAME as index_name,
@@ -389,10 +424,11 @@ impl DatabaseProvider for MySQLProvider {
                 NOT NON_UNIQUE as is_unique,
                 GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) as columns
             FROM information_schema.STATISTICS
-            WHERE TABLE_NAME = '{}'
+            WHERE TABLE_SCHEMA = '{}'
+              AND TABLE_NAME = '{}'
             GROUP BY INDEX_NAME, TABLE_NAME, NON_UNIQUE
             ORDER BY INDEX_NAME
-        "#, table_escaped);
+        "#, database_escaped, table_escaped);
 
         let rows: Vec<Row> = conn
             .query(query)

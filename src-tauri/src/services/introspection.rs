@@ -7,11 +7,13 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::database::metadata::*;
-use crate::database::provider::{DatabaseProvider, DbResult, TableData};
+use crate::database::provider::{DatabaseProvider, DbResult};
 use crate::services::schema_snapshot::*;
 
 #[cfg(test)]
 use crate::database::config::ConnectionConfig;
+#[cfg(test)]
+use crate::database::provider::TableData;
 
 /// Configuration for the introspection service.
 #[derive(Debug, Clone)]
@@ -115,11 +117,17 @@ impl IntrospectionService {
             let semantic_type = self.infer_column_semantic_type(&column, &fk_columns);
             let is_foreign_key = fk_columns.contains(&column.name);
 
-            let column_stats = self
-                .provider
-                .get_column_stats(&table.name, &column.name)
-                .await
-                .ok();
+            // Skip column stats for MySQL during schema analysis due to performance issues
+            // Column stats require individual queries per column which is too slow for MySQL
+            let database_type = self.provider.provider_type();
+            let column_stats = if matches!(database_type, crate::database::metadata::DatabaseType::MySQL) {
+                None // Skip for MySQL to avoid timeout
+            } else {
+                self.provider
+                    .get_column_stats(&table.name, &column.name)
+                    .await
+                    .ok()
+            };
 
             enriched_columns.push(EnrichedColumnMetadata {
                 metadata: column,
@@ -536,7 +544,6 @@ impl IntrospectionService {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use crate::database::metadata::*;
 
     fn create_test_column(
         name: &str,

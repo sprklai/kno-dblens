@@ -49,9 +49,21 @@ interface WorkspaceState {
 
   // Actions
   loadWorkspaces: () => Promise<void>;
-  createWorkspace: (params: CreateWorkspaceParams) => Promise<void>;
+  createWorkspace: (params: CreateWorkspaceParams) => Promise<string>;
   switchWorkspace: (id: string) => Promise<void>;
   renameWorkspace: (id: string, newName: string) => Promise<void>;
+  updateWorkspaceConnection: (params: {
+    workspaceId: string;
+    name?: string;
+    databaseType?: "PostgreSQL" | "MySQL";
+    dbPath?: string;
+    host?: string;
+    port?: number;
+    database?: string;
+    username?: string;
+    password?: string;
+    sshTunnel?: SshConfig;
+  }) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
   testConnection: (
     params: TestConnectionParams
@@ -162,6 +174,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         connectionStatus: "connected",
         isLoading: false,
       }));
+
+      return newWorkspace.id;
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : String(error),
@@ -234,6 +248,61 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       set((state) => ({
         workspaces: state.workspaces.map((ws) =>
           ws.id === id ? updatedWorkspace : ws
+        ),
+        isLoading: false,
+      }));
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+      });
+      throw error;
+    }
+  },
+
+  updateWorkspaceConnection: async (params: {
+    workspaceId: string;
+    name?: string;
+    databaseType?: "PostgreSQL" | "MySQL";
+    dbPath?: string;
+    host?: string;
+    port?: number;
+    database?: string;
+    username?: string;
+    password?: string;
+    sshTunnel?: SshConfig;
+  }) => {
+    set({ isLoading: true, error: null });
+    try {
+      const workspace = await invoke<WorkspaceResponse>(
+        "update_workspace_connection_command",
+        {
+          workspaceId: params.workspaceId,
+          new_name: params.name ?? null,
+          database_type: params.databaseType ?? null,
+          db_path: params.dbPath ?? null,
+          host: params.host ?? null,
+          port: params.port ?? null,
+          database: params.database ?? null,
+          username: params.username ?? null,
+          password: params.password ?? null,
+          ssh_tunnel: params.sshTunnel ?? null,
+        }
+      );
+
+      const updatedWorkspace: Workspace = {
+        id: workspace.id,
+        name: workspace.name,
+        database_type: workspace.database_type,
+        connection_config:
+          workspace.connection_config as Workspace["connection_config"],
+        created_at: workspace.created_at,
+        last_accessed: workspace.last_accessed,
+      };
+
+      set((state) => ({
+        workspaces: state.workspaces.map((ws) =>
+          ws.id === params.workspaceId ? updatedWorkspace : ws
         ),
         isLoading: false,
       }));

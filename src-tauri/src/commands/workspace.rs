@@ -1,6 +1,7 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use tauri::State;
+use tauri::{AppHandle, State};
+use serde_json;
 
 use crate::database::DbPool;
 use crate::database::config::{ConnectionConfig, PostgreSQLConfig, SQLiteConfig};
@@ -78,6 +79,10 @@ pub fn create_workspace_command(
     // Determine database type from parameters or default to SQLite
     let db_type = database_type.as_deref().unwrap_or("SQLite");
 
+    // Clone password and ssh_tunnel for saving to keyring after workspace creation
+    let password_for_keyring = password.clone();
+    let ssh_tunnel_for_keyring = ssh_tunnel.clone();
+
     let config = match db_type {
         "SQLite" => {
             let path = db_path.ok_or("SQLite requires db_path parameter")?;
@@ -121,10 +126,28 @@ pub fn create_workspace_command(
         _ => return Err(format!("Unsupported database type: {}", db_type)),
     };
 
-    workspace_manager
+    // Create the workspace first to get the workspace_id
+    let workspace = workspace_manager
         .create_workspace(name, config)
-        .map(WorkspaceResponse::from)
-        .map_err(|e| format!("Failed to create workspace: {}", e))
+        .map_err(|e| format!("Failed to create workspace: {}", e))?;
+
+    let workspace_id = &workspace.id;
+
+    // Save database password to keyring if provided
+    if let Some(db_password) = &password_for_keyring {
+        let store = CredentialStore::new();
+        if let Err(e) = store.save_database_password(workspace_id, db_password) {
+            // Log the error but don't fail the workspace creation
+            eprintln!("Warning: Failed to save database password to keyring: {}", e);
+        }
+    }
+
+    // Save SSH credentials to keyring if provided
+    if let Some(ssh_config) = &ssh_tunnel_for_keyring {
+        save_ssh_credentials_for_workspace(workspace_id, ssh_config)?;
+    }
+
+    Ok(WorkspaceResponse::from(workspace))
 }
 
 /// List all workspaces
@@ -176,6 +199,117 @@ pub fn rename_workspace_command(
         .rename_workspace(&workspace_id, new_name)
         .map(WorkspaceResponse::from)
         .map_err(|e| format!("Failed to rename workspace: {}", e))
+}
+
+/// Update workspace connection configuration
+#[tauri::command]
+pub fn update_workspace_connection_command(
+    workspace_id: String,
+    pool: State<'_, DbPool>,
+    // Workspace name (optional)
+    new_name: Option<String>,
+    // SQLite parameters
+    db_path: Option<String>,
+    // Network database parameters
+    database_type: Option<String>,
+    host: Option<String>,
+    port: Option<u16>,
+    database: Option<String>,
+    username: Option<String>,
+    password: Option<String>,
+    ssh_tunnel: Option<SshConfig>,
+) -> Result<WorkspaceResponse, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Determine database type from parameters or get from existing workspace
+    let db_type = database_type.as_deref();
+    
+    let config = if let Some(dt) = db_type {
+        match dt {
+            "SQLite" => {
+                let path = db_path.ok_or("SQLite requires db_path parameter")?;
+                ConnectionConfig::SQLite(SQLiteConfig {
+                    path: PathBuf::from(path),
+                    read_only: true,
+                })
+            }
+            "PostgreSQL" => {
+                let host = host.ok_or("PostgreSQL requires host parameter")?;
+                let port = port.unwrap_or(5432);
+                let database = database.ok_or("PostgreSQL requires database parameter")?;
+                let username = username.ok_or("PostgreSQL requires username parameter")?;
+                
+                ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+                    host,
+                    port,
+                    database,
+                    username,
+                    password,
+                    use_ssl: false,
+                    ssh_tunnel,
+                })
+            }
+            "MySQL" => {
+                let host = host.ok_or("MySQL requires host parameter")?;
+                let port = port.unwrap_or(3306);
+                let database = database.ok_or("MySQL requires database parameter")?;
+                let username = username.ok_or("MySQL requires username parameter")?;
+                
+                ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
+                    host,
+                    port,
+                    database,
+                    username,
+                    password,
+                    use_ssl: false,
+                    ssh_tunnel,
+                })
+            }
+            _ => return Err(format!("Unsupported database type: {}", dt)),
+        }
+    } else {
+        // No database type change, keep existing config but update credentials
+        let existing_workspace = workspace_manager
+            .get_workspace(&workspace_id)
+            .map_err(|e| format!("Failed to get workspace: {}", e))?;
+        
+        match &existing_workspace.connection_config {
+            ConnectionConfig::SQLite(sqlite) => {
+                let path = db_path.unwrap_or_else(|| sqlite.path.to_string_lossy().to_string());
+                ConnectionConfig::SQLite(SQLiteConfig {
+                    path: PathBuf::from(path),
+                    read_only: sqlite.read_only,
+                })
+            }
+            ConnectionConfig::PostgreSQL(pg) => {
+                ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+                    host: host.unwrap_or_else(|| pg.host.clone()),
+                    port: port.unwrap_or(pg.port),
+                    database: database.unwrap_or_else(|| pg.database.clone()),
+                    username: username.unwrap_or_else(|| pg.username.clone()),
+                    password: password.or_else(|| pg.password.clone()),
+                    use_ssl: pg.use_ssl,
+                    ssh_tunnel: ssh_tunnel.or_else(|| pg.ssh_tunnel.clone()),
+                })
+            }
+            ConnectionConfig::MySQL(mysql) => {
+                ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
+                    host: host.unwrap_or_else(|| mysql.host.clone()),
+                    port: port.unwrap_or(mysql.port),
+                    database: database.unwrap_or_else(|| mysql.database.clone()),
+                    username: username.unwrap_or_else(|| mysql.username.clone()),
+                    password: password.or_else(|| mysql.password.clone()),
+                    use_ssl: mysql.use_ssl,
+                    ssh_tunnel: ssh_tunnel.or_else(|| mysql.ssh_tunnel.clone()),
+                })
+            }
+        }
+    };
+
+    workspace_manager
+        .update_connection(&workspace_id, config, new_name)
+        .map(WorkspaceResponse::from)
+        .map_err(|e| format!("Failed to update workspace connection: {}", e))
 }
 
 /// Delete a workspace
@@ -314,7 +448,7 @@ pub async fn test_connection_command(
 pub async fn test_ssh_connection_command(
     ssh_config: SshConfig,
 ) -> Result<ConnectionTestResult, String> {
-    match SshTunnelService::test_ssh_connection(&ssh_config).await {
+    match SshTunnelService::test_ssh_authentication(&ssh_config).await {
         Ok(_) => Ok(ConnectionTestResult {
             success: true,
             error: None,
@@ -342,6 +476,33 @@ pub struct SshCredentialResult {
     pub success: bool,
     pub has_password: bool,
     pub has_passphrase: bool,
+}
+
+/// Helper function to save SSH credentials to keyring for a workspace
+///
+/// This is used internally when creating workspaces with SSH tunnel configuration.
+fn save_ssh_credentials_for_workspace(
+    workspace_id: &str,
+    ssh_config: &SshConfig,
+) -> Result<(), String> {
+    let store = CredentialStore::new();
+
+    match &ssh_config.auth {
+        SshAuth::Password { password } => {
+            store
+                .save_ssh_password(workspace_id, password)
+                .map_err(|e| format!("Failed to save SSH password: {}", e))?;
+        }
+        SshAuth::PrivateKey { passphrase, .. } => {
+            if let Some(pass) = passphrase {
+                store
+                    .save_ssh_passphrase(workspace_id, pass)
+                    .map_err(|e| format!("Failed to save SSH passphrase: {}", e))?;
+            }
+        }
+    }
+
+    Ok(())
 }
 
 /// Save SSH credentials to keyring for a workspace
@@ -498,4 +659,223 @@ pub fn delete_ssh_credentials_command(
         has_password: false,
         has_passphrase: false,
     })
+}
+
+/// Response for database password operations
+#[derive(Debug, Serialize)]
+pub struct DatabasePasswordResult {
+    pub success: bool,
+    pub has_password: bool,
+}
+
+/// Update database password for an existing workspace
+///
+/// This command allows updating the database password stored in the keyring
+/// for an existing workspace. Use this after migrating workspaces or when
+/// passwords have changed.
+#[tauri::command]
+pub fn update_workspace_password_command(
+    workspace_id: String,
+    _pool: State<'_, DbPool>,
+    password: String,
+) -> Result<DatabasePasswordResult, String> {
+    let store = CredentialStore::new();
+
+    // Save the new password to keyring
+    store
+        .save_database_password(&workspace_id, &password)
+        .map_err(|e| format!("Failed to save database password: {}", e))?;
+
+    Ok(DatabasePasswordResult {
+        success: true,
+        has_password: true,
+    })
+}
+
+/// Check if a workspace has a database password stored in the keyring
+///
+/// This command helps identify workspaces that need password migration.
+/// Returns true if the password exists in the keyring, false otherwise.
+#[tauri::command]
+pub fn has_database_password_command(
+    workspace_id: String,
+) -> Result<DatabasePasswordResult, String> {
+    let store = CredentialStore::new();
+    let has_password = store.database_password_exists(&workspace_id);
+
+    Ok(DatabasePasswordResult {
+        success: true,
+        has_password,
+    })
+}
+
+/// Get workspaces that need password migration
+///
+/// This command returns a list of workspace IDs for PostgreSQL and MySQL workspaces
+/// that don't have their database passwords stored in the keyring.
+/// These workspaces were created before the password migration was implemented.
+#[tauri::command]
+pub fn get_workspaces_needing_password_migration(
+    pool: State<'_, DbPool>,
+) -> Result<Vec<String>, String> {
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+    let workspaces = workspace_manager
+        .list_workspaces()
+        .map_err(|e| format!("Failed to list workspaces: {}", e))?;
+
+    let store = CredentialStore::new();
+    let mut needs_migration = Vec::new();
+
+    for workspace in workspaces {
+        // Only check PostgreSQL and MySQL workspaces
+        match workspace.database_type {
+            DatabaseType::PostgreSQL | DatabaseType::MySQL => {
+                if !store.database_password_exists(&workspace.id) {
+                    needs_migration.push(workspace.id);
+                }
+            }
+            DatabaseType::SQLite => {
+                // SQLite doesn't need password migration
+            }
+        }
+    }
+
+    Ok(needs_migration)
+}
+
+/// Delete database password from keyring for a workspace
+#[tauri::command]
+pub fn delete_database_password_command(
+    workspace_id: String,
+) -> Result<DatabasePasswordResult, String> {
+    let store = CredentialStore::new();
+
+    store
+        .delete_database_password(&workspace_id)
+        .map_err(|e| format!("Failed to delete database password: {}", e))?;
+
+    Ok(DatabasePasswordResult {
+        success: true,
+        has_password: false,
+    })
+}
+
+/// Connection details saved in store for a workspace
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionDetails {
+    pub workspace_id: String,
+    pub database_type: String,
+    pub host: Option<String>,
+    pub port: Option<u16>,
+    pub database: Option<String>,
+    pub username: Option<String>,
+    pub ssh_enabled: Option<bool>,
+    pub ssh_host: Option<String>,
+    pub ssh_port: Option<u16>,
+    pub ssh_username: Option<String>,
+    pub last_updated: String,
+}
+
+/// Save connection details to Tauri store for a workspace
+#[tauri::command]
+pub async fn save_connection_details_command(
+    app_handle: AppHandle,
+    workspace_id: String,
+    database_type: String,
+    host: Option<String>,
+    port: Option<u16>,
+    database: Option<String>,
+    username: Option<String>,
+    ssh_enabled: Option<bool>,
+    ssh_host: Option<String>,
+    ssh_port: Option<u16>,
+    ssh_username: Option<String>,
+) -> Result<(), String> {
+    use tauri::Manager;
+
+    let store_path = app_handle
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| format!("Failed to get app data dir: {}", e))?
+        .join("connection_details.json");
+
+    let store_result = tauri_plugin_store::StoreBuilder::new(&app_handle, store_path).build();
+    let store = store_result.map_err(|e| format!("Failed to create store: {}", e))?;
+
+    let details = ConnectionDetails {
+        workspace_id: workspace_id.clone(),
+        database_type,
+        host,
+        port,
+        database,
+        username,
+        ssh_enabled,
+        ssh_host,
+        ssh_port,
+        ssh_username,
+        last_updated: chrono::Utc::now().to_rfc3339(),
+    };
+
+    // Serialize to JSON value for storage
+    let json_value = serde_json::to_value(&details)
+        .map_err(|e| format!("Failed to serialize connection details: {}", e))?;
+
+    store.set(workspace_id, json_value);
+    store
+        .save()
+        .map_err(|e| format!("Failed to save store: {}", e))?;
+
+    Ok(())
+}
+
+/// Load connection details from Tauri store for a workspace
+#[tauri::command]
+pub async fn load_connection_details_command(
+    app_handle: AppHandle,
+    workspace_id: String,
+) -> Result<Option<ConnectionDetails>, String> {
+    use tauri::Manager;
+
+    let store_path = app_handle
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| format!("Failed to get app data dir: {}", e))?
+        .join("connection_details.json");
+
+    let store_result = tauri_plugin_store::StoreBuilder::new(&app_handle, store_path).build();
+    let store = store_result.map_err(|e| format!("Failed to create store: {}", e))?;
+
+    if let Some(json_value) = store.get(&workspace_id) {
+        let details: ConnectionDetails = serde_json::from_value(json_value.clone())
+            .map_err(|e| format!("Failed to deserialize connection details: {}", e))?;
+        Ok(Some(details))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Delete connection details from Tauri store for a workspace
+#[tauri::command]
+pub async fn delete_connection_details_command(
+    app_handle: AppHandle,
+    workspace_id: String,
+) -> Result<(), String> {
+    use tauri::Manager;
+
+    let store_path = app_handle
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| format!("Failed to get app data dir: {}", e))?
+        .join("connection_details.json");
+
+    let store_result = tauri_plugin_store::StoreBuilder::new(&app_handle, store_path).build();
+    let store = store_result.map_err(|e| format!("Failed to create store: {}", e))?;
+
+    store.delete(&workspace_id);
+    store
+        .save()
+        .map_err(|e| format!("Failed to save store: {}", e))?;
+
+    Ok(())
 }

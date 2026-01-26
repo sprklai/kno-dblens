@@ -2,7 +2,7 @@
 
 This file provides a comprehensive index of all markdown documentation in the Kno project.
 
-**Last Updated**: 2025-01-25
+**Last Updated**: 2025-01-26
 
 ---
 
@@ -195,6 +195,7 @@ Phase-by-phase implementation documentation covering the complete development ro
 | `2025-01-24-database-overview-confidence-implementation.md` | Database overview confidence implementation | 2025-01-24 |
 | `2025-01-24-explanation-verbosity-design.md` | Explanation verbosity design | 2025-01-24 |
 | `2025-01-24-explanation-verbosity-implementation.md` | Explanation verbosity implementation | 2025-01-24 |
+| `2025-01-26-enterprise-caching-strategy-design.md` | Enterprise-grade caching strategy (tauri-store, offline, SWR) | 2025-01-26 |
 
 ---
 
@@ -225,9 +226,9 @@ Phase-by-phase implementation documentation covering the complete development ro
 | Implementation Details | 2 files |
 | Debugging Guides | 2 files |
 | UI Fixes | 2 files |
-| Plans | 5 files |
+| Plans | 6 files |
 | Testing | 1 file |
-| **Total docs/** | ~56 files |
+| **Total docs/** | ~57 files |
 
 ---
 
