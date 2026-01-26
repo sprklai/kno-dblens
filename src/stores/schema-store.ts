@@ -9,10 +9,14 @@ import type {
 import {
   cacheSchema,
   getCachedSchema,
+  isSchemaStale,
 } from "@/lib/store";
 
 // Schema loading timeout in milliseconds (30 seconds)
 const SCHEMA_LOADING_TIMEOUT = 30000;
+
+// Time after which cached schema is considered stale (24 hours)
+const STALE_AFTER = 24 * 60 * 60 * 1000;
 
 interface SchemaState {
   // Schema data
@@ -32,6 +36,7 @@ interface SchemaState {
   lastSchemaSource: "backend" | "cache" | null;
   cachedAt: number | null;
   offlineNotice: string | null;
+  staleFlag: boolean;
 
   // Actions
   loadSchema: (workspaceId: string) => Promise<void>;
@@ -46,6 +51,95 @@ interface SchemaState {
   clearError: () => void;
   cancelLoading: () => void;
   getCacheStaleness: (workspaceId: string) => Promise<"fresh" | "stale" | "very-stale" | null>;
+}
+
+// Helper function to fetch schema from backend (blocking)
+async function fetchSchemaFromBackend(
+  workspaceId: string,
+  setCallback: (partial: Partial<SchemaState>) => void
+): Promise<void> {
+  // Create a timeout promise
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => {
+      reject(
+        new Error(
+          `Database analysis timed out after ${SCHEMA_LOADING_TIMEOUT / 1000} seconds. ` +
+            "The database may be too large or the connection may be slow. " +
+            "Try again or check your database connection."
+        )
+      );
+    }, SCHEMA_LOADING_TIMEOUT);
+  });
+
+  // Race between the actual schema loading and the timeout
+  const schema = await Promise.race([
+    invoke<SchemaSnapshot>("get_schema_metadata_command", {
+      workspaceId,
+    }),
+    timeoutPromise,
+  ]);
+
+  // Cache the successfully loaded schema
+  try {
+    const fingerprint = JSON.stringify({
+      tableCount: schema.tables.length,
+      columnCount: schema.columns.length,
+      relationshipCount: schema.relationships.length,
+    });
+    await cacheSchema(workspaceId, schema, fingerprint);
+  } catch (cacheError) {
+    // Don't fail if caching fails, just log it
+    console.error("Failed to cache schema:", cacheError);
+  }
+
+  setCallback({
+    schema,
+    isLoading: false,
+    selectedTableName: null,
+    selectedTableDetails: null,
+    isOffline: false,
+    lastSchemaSource: "backend",
+    cachedAt: Date.now(),
+    staleFlag: false,
+  });
+}
+
+// Helper function to revalidate schema in background (non-blocking)
+async function revalidateSchemaInBackground(
+  workspaceId: string
+): Promise<void> {
+  try {
+    const freshSchema = await invoke<SchemaSnapshot>(
+      "get_schema_metadata_command",
+      {
+        workspaceId,
+      }
+    );
+
+    // Cache the fresh schema
+    try {
+      const fingerprint = JSON.stringify({
+        tableCount: freshSchema.tables.length,
+        columnCount: freshSchema.columns.length,
+        relationshipCount: freshSchema.relationships.length,
+      });
+      await cacheSchema(workspaceId, freshSchema, fingerprint);
+    } catch (cacheError) {
+      console.error("Failed to cache fresh schema:", cacheError);
+    }
+
+    // Update store with fresh data
+    useSchemaStore.setState({
+      schema: freshSchema,
+      staleFlag: false,
+      lastSchemaSource: "backend",
+      cachedAt: Date.now(),
+    });
+  } catch (error) {
+    // Background refresh failed - cached data still valid
+    console.warn("Background schema refresh failed:", error);
+    // Don't update state on failure - keep showing cached data
+  }
 }
 
 export const useSchemaStore = create<SchemaState>((set, get) => ({
@@ -66,92 +160,43 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   lastSchemaSource: null,
   cachedAt: null,
   offlineNotice: null,
+  staleFlag: false,
 
-  // Load schema metadata for a workspace
+  // Load schema metadata for a workspace (with stale-while-revalidate)
   loadSchema: async (workspaceId: string) => {
     set({ isLoading: true, error: null, offlineNotice: null });
 
-    // Create a timeout promise
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => {
-        reject(
-          new Error(
-            `Database analysis timed out after ${SCHEMA_LOADING_TIMEOUT / 1000} seconds. ` +
-              "The database may be too large or the connection may be slow. " +
-              "Try again or check your database connection."
-          )
-        );
-      }, SCHEMA_LOADING_TIMEOUT);
-    });
-
     try {
-      // First tier: Try to load from backend
-      let schema: SchemaSnapshot;
-      let source: "backend" | "cache";
-      let cachedAt: number | null = null;
+      // Check cache first (instant)
+      const cached = await getCachedSchema(workspaceId);
+      const isStale = cached ? await isSchemaStale(workspaceId) : false;
+      const cacheAge = cached ? Date.now() - cached.cachedAt : Infinity;
+      const shouldRevalidate = isStale || cacheAge > STALE_AFTER;
 
-      try {
-        schema = await Promise.race([
-          invoke<SchemaSnapshot>("get_schema_metadata_command", {
-            workspaceId,
-          }),
-          timeoutPromise,
-        ]);
-        source = "backend";
+      if (cached) {
+        // Return cached data immediately (SWR pattern)
+        set({
+          schema: cached.schema,
+          isLoading: false,
+          selectedTableName: null,
+          selectedTableDetails: null,
+          isOffline: false,
+          lastSchemaSource: "cache",
+          cachedAt: cached.cachedAt,
+          staleFlag: shouldRevalidate,
+        });
 
-        // Cache the successfully loaded schema
-        try {
-          // Generate a simple fingerprint from the schema
-          const fingerprint = JSON.stringify({
-            tableCount: schema.tables.length,
-            columnCount: schema.columns.length,
-            relationshipCount: schema.relationships.length,
-          });
-          await cacheSchema(workspaceId, schema, fingerprint);
-          cachedAt = Date.now();
-        } catch (cacheError) {
-          // Don't fail if caching fails, just log it
-          console.error("Failed to cache schema:", cacheError);
-          cachedAt = Date.now();
+        // Revalidate in background if stale
+        if (shouldRevalidate) {
+          // Fire-and-forget background refresh
+          revalidateSchemaInBackground(workspaceId);
         }
-      } catch (backendError) {
-        // Second tier: Fall back to cache
-        console.warn("Backend failed, trying cache:", backendError);
 
-        try {
-          const cachedEntry = await getCachedSchema(workspaceId);
-          if (!cachedEntry) {
-            throw new Error("No cached schema found");
-          }
-          schema = cachedEntry.schema;
-          source = "cache";
-          cachedAt = cachedEntry.cachedAt;
-
-          // Set offline notice
-          set({
-            offlineNotice: "Using cached schema - database connection unavailable",
-          });
-        } catch (cacheError) {
-          // Third tier: Both failed
-          const errorMessage =
-            backendError instanceof Error
-              ? backendError.message
-              : String(backendError);
-          throw new Error(
-            `Failed to load schema from backend and cache: ${errorMessage}`
-          );
-        }
+        return;
       }
 
-      set({
-        schema,
-        isLoading: false,
-        selectedTableName: null,
-        selectedTableDetails: null,
-        isOffline: source === "cache",
-        lastSchemaSource: source,
-        cachedAt,
-      });
+      // No cache - fetch from backend (blocking)
+      await fetchSchemaFromBackend(workspaceId, set);
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : String(error),
@@ -159,6 +204,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         isOffline: false,
         lastSchemaSource: null,
         cachedAt: null,
+        staleFlag: false,
       });
       throw error;
     }
@@ -295,6 +341,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         lastSchemaSource: "backend",
         cachedAt: Date.now(),
         offlineNotice: null,
+        staleFlag: false,
       });
     } catch (error) {
       set({
