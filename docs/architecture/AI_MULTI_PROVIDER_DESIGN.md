@@ -2,6 +2,7 @@
 
 **Date:** 2025-01-25
 **Status:** Design Phase - Ready for Implementation
+**Version:** 2.0 - Provider-Agnostic Design
 
 ---
 
@@ -9,18 +10,21 @@
 
 Enable users to configure multiple AI providers (OpenAI, Anthropic, Gemini, OpenRouter, Vercel AI Gateway, Ollama, and custom providers) with per-provider API key management. Only providers with saved API keys appear in the model selector.
 
+**Key Architectural Principle:** Provider-agnostic design where all providers (gateways, direct APIs, local servers) are treated identically at the protocol level using OpenAI-compatible endpoints.
+
 ---
 
 ## Table of Contents
 
 1. [Architecture](#architecture)
-2. [Provider Definitions](#provider-definitions)
-3. [Data Model](#data-model)
-4. [Frontend Components](#frontend-components)
-5. [Backend Implementation](#backend-implementation)
-6. [API Reference](#api-reference)
-7. [Error Handling](#error-handling)
-8. [Implementation Steps](#implementation-steps)
+2. [Provider Abstraction](#provider-abstraction)
+3. [Provider Definitions](#provider-definitions)
+4. [Data Model](#data-model)
+5. [Frontend Components](#frontend-components)
+6. [Backend Implementation](#backend-implementation)
+7. [API Reference](#api-reference)
+8. [Error Handling](#error-handling)
+9. [Implementation Steps](#implementation-steps)
 
 ---
 
@@ -28,33 +32,173 @@ Enable users to configure multiple AI providers (OpenAI, Anthropic, Gemini, Open
 
 ### Design Principles
 
-1. **Provider-Agnostic**: AI gateways and direct providers unified at API level
-2. **Secure Storage**: API keys stored in OS keychain, never in database
-3. **Progressive Disclosure**: Only show providers with saved API keys
-4. **YAGNI**: Pre-defined providers + custom option, no over-engineering
+1. **Protocol-Agnostic**: All providers use OpenAI-compatible HTTP endpoints
+2. **Type-Agnostic**: No distinction between "gateway", "direct", or "local" in code
+3. **Authentication-Agnostic**: Some providers require API keys, some don't (like Ollama)
+4. **Secure Storage**: API keys stored in OS keychain, never in database
+5. **Progressive Disclosure**: Only show providers with saved API keys
+6. **YAGNI**: Pre-defined providers + custom option, no over-engineering
 
-### Provider Types
+### What "Provider-Agnostic" Means
 
-| Type      | Description                               | API Key Required | Examples                      |
-| --------- | ----------------------------------------- | ---------------- | ----------------------------- |
-| `direct`  | Direct provider API                       | Yes              | OpenAI, Anthropic, Gemini     |
-| `gateway` | AI gateway aggregating multiple providers | Yes              | OpenRouter, Vercel AI Gateway |
-| `local`   | Local LLM server                          | No               | Ollama                        |
-| `custom`  | User-defined provider                     | User-defined     | Custom endpoints              |
+**Traditional Approach (What We're NOT Doing):**
+```rust
+enum ProviderType {
+    Direct,    // Special handling
+    Gateway,   // Special handling
+    Local,     // Special handling
+}
 
-### Gateway vs Direct Provider
+// Different code paths for each type
+match provider_type {
+    Direct => call_direct_api(),
+    Gateway => call_gateway_with_prefix(),
+    Local => call_local_no_auth(),
+}
+```
 
-**Gateways** use prefixed model IDs: `{provider}/{model}`
+**Our Approach (Provider-Agnostic):**
+```rust
+// All providers are the same
+struct Provider {
+    id: String,
+    name: String,
+    base_url: String,
+    requires_api_key: bool,
+    // No "type" field needed!
+}
 
-- `openrouter/anthropic/claude-3.5-sonnet`
-- `vercel_gateway/openai/gpt-4o`
+// Single code path for all
+fn call_provider(provider: &Provider, model: &str, prompt: &str) {
+    let client = Client::new()
+        .with_base_url(&provider.base_url)
+        .with_api_key_optional(provider.api_key);
 
-**Direct providers** use raw model IDs:
+    client.chat().create(request).await;
+}
+```
 
-- `gpt-4o`
-- `claude-3-5-sonnet-20241022`
+### Model ID Formats by Provider
 
-Both are OpenAI-compatible at the protocol level.
+| Provider | Model ID Format | Example |
+|----------|----------------|---------|
+| OpenAI | `{model}` | `gpt-4o` |
+| Anthropic | `{model}` | `claude-sonnet-4.5` |
+| Gemini | `{model}` | `gemini-2.5-pro` |
+| OpenRouter | `{provider}/{model}` | `anthropic/claude-sonnet-4.5` |
+| Vercel | `{provider}/{model}` | `openai/gpt-4o` |
+| Ollama | `{model}` | `llama3` |
+| Custom | (user-defined) | (varies) |
+
+**Key Point:** The model ID format is just a string convention. The protocol doesn't care.
+
+### Provider Characteristics
+
+| Provider | Base URL | API Key | Notes |
+|----------|----------|---------|-------|
+| OpenAI | `https://api.openai.com/v1` | Required | Direct provider |
+| Anthropic | `https://api.anthropic.com/v1` | Required | Direct provider |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | Required | Direct provider |
+| OpenRouter | `https://openrouter.ai/api/v1` | Required | Gateway |
+| Vercel | `https://ai-gateway.vercel.sh/v1` | Required | Gateway |
+| Ollama | `http://localhost:11434/v1` | Not required | Local server |
+| Custom | User-defined | Optional | User-defined endpoint |
+
+**All providers use the same OpenAI-compatible protocol.** The only differences are:
+- Base URL (endpoint)
+- API Key (some don't require it)
+- Model list (provider-specific)
+
+---
+
+## Provider Abstraction
+
+### LLMProvider Trait
+
+All providers implement the same trait:
+
+```rust
+#[async_trait]
+pub trait LLMProvider: Send + Sync {
+    async fn complete(&self, prompt: &str, model: &str) -> Result<String, String>;
+    async fn stream(&self, prompt: &str, model: &str) -> Result<Pin<Box<dyn Stream>>>;
+    fn context_limit(&self, model: &str) -> usize;
+    fn supports_tools(&self) -> bool;
+    fn provider_name(&self) -> &str;
+}
+```
+
+**Key Point:** This trait doesn't care if the provider is "direct", "gateway", or "local". It only cares about the OpenAI-compatible protocol.
+
+### Provider Implementation Pattern
+
+All providers follow the same structure:
+
+```rust
+pub struct AnyProvider {
+    api_key: Option<String>,  // None for Ollama
+    base_url: String,
+}
+
+#[async_trait]
+impl LLMProvider for AnyProvider {
+    async fn complete(&self, prompt: &str, model: &str) -> Result<String, String> {
+        let client = Client::new()
+            .with_base_url(&self.base_url);
+
+        let client = if let Some(key) = &self.api_key {
+            client.with_api_key(key)
+        } else {
+            client // No auth for Ollama, etc.
+        };
+
+        let request = CreateChatCompletionRequest {
+            model: model.to_string(),
+            messages: vec![ChatCompletionMessage::user {
+                content: prompt.to_string(),
+                name: None,
+            }],
+            ..Default::default()
+        };
+
+        let response = client.chat().create(request).await
+            .map_err(|e| e.to_string())?;
+
+        Ok(response.choices[0].message.content.clone())
+    }
+
+    fn context_limit(&self, model: &str) -> usize {
+        // Provider-specific mapping
+        match model {
+            "gpt-4o" => 128000,
+            "claude-opus-4.5" => 200000,
+            "gemini-2.5-pro" => 1000000,
+            _ => 128000,
+        }
+    }
+}
+```
+
+**All providers use this exact same structure.** Only the `context_limit()` mapping differs.
+
+### Ollama: The Exception That Proves the Rule
+
+Ollama is "local" and doesn't require an API key, but at the protocol level:
+
+```rust
+// Ollama uses OpenAI-compatible endpoint
+pub struct OllamaProvider {
+    base_url: String, // http://localhost:11434/v1
+    // No api_key field!
+}
+
+// Implementation is IDENTICAL to other providers
+// The only difference: api_key is None instead of Some(...)
+```
+
+**Conclusion:** Even "local" providers are just remote providers with:
+- `base_url = "http://localhost:11434/v1"`
+- `api_key = None`
 
 ---
 
@@ -78,30 +222,21 @@ export interface ProviderConfig {
   name: string;
   baseUrl: string;
   requiresApiKey: boolean;
-  type: "direct" | "gateway" | "local" | "custom";
-  apiKeyLabel?: string;
   models: string[];
 }
 
 export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
-  // === Direct Providers ===
   openai: {
     id: "openai",
     name: "OpenAI",
     baseUrl: "https://api.openai.com/v1",
     requiresApiKey: true,
-    type: "direct",
-    apiKeyLabel: "OpenAI API Key",
     models: [
-      // Latest flagship (Jan 2025)
       "gpt-5.2",
-      // GPT 4.1 series
       "gpt-4.1",
       "gpt-4.1-mini",
-      // GPT-4o (legacy but supported)
       "gpt-4o",
       "gpt-4o-mini",
-      // Reasoning models
       "o3",
       "o3-mini",
       "o4-mini",
@@ -113,16 +248,11 @@ export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
     name: "Anthropic",
     baseUrl: "https://api.anthropic.com/v1",
     requiresApiKey: true,
-    type: "direct",
-    apiKeyLabel: "Anthropic API Key",
     models: [
-      // Claude 4.5 series (latest - Oct/Nov 2025)
       "claude-opus-4.5",
       "claude-sonnet-4.5",
       "claude-haiku-4.5",
-      // Claude 3.7 series (hybrid reasoning)
       "claude-3.7-sonnet-20250219",
-      // Claude 3.5 series (stable)
       "claude-3.5-sonnet-20241022",
       "claude-3.5-haiku-20241022",
     ],
@@ -133,59 +263,41 @@ export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
     name: "Google Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     requiresApiKey: true,
-    type: "direct",
-    apiKeyLabel: "Gemini API Key",
     models: [
-      // Gemini 2.5 Series (Latest - May 2025)
       "gemini-2.5-pro",
       "gemini-2.5-pro-exp",
       "gemini-2.5-flash",
       "gemini-2.5-flash-exp",
       "gemini-2.5-flash-lite",
-      "gemini-2.5-flash-lite-exp",
-      "gemini-2.5-flash-preview-09-2025",
-      // Gemini 3 Series
       "gemini-3-flash",
       "gemini-3-flash-exp",
-      // Gemini 2.0 Series
       "gemini-2.0-flash",
       "gemini-2.0-flash-exp",
-      "gemini-2.0-flash-lite",
-      "gemini-2.0-flash-thinking",
-      "gemini-2.0-flash-live",
-      // Legacy
       "gemini-1.5-pro",
       "gemini-1.5-flash",
     ],
   },
 
-  // === AI Gateways ===
   openrouter: {
     id: "openrouter",
     name: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
     requiresApiKey: true,
-    type: "gateway",
-    apiKeyLabel: "OpenRouter API Key",
     models: [
-      // Anthropic
       "anthropic/claude-opus-4.5",
       "anthropic/claude-sonnet-4.5",
       "anthropic/claude-haiku-4.5",
       "anthropic/claude-3.7-sonnet-20250219",
       "anthropic/claude-3.5-sonnet",
-      // OpenAI
       "openai/gpt-5.2",
       "openai/gpt-4.1",
       "openai/gpt-4.1-mini",
       "openai/gpt-4o",
       "openai/o3-mini",
-      // Google
       "google/gemini-2.5-pro",
       "google/gemini-2.5-flash",
       "google/gemini-3-flash",
       "google/gemini-2.0-flash",
-      // Other popular
       "deepseek/deepseek-v3",
       "deepseek/deepseek-r1",
       "meta-llama/llama-4-maverick",
@@ -198,8 +310,6 @@ export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
     name: "Vercel AI Gateway",
     baseUrl: "https://ai-gateway.vercel.sh/v1",
     requiresApiKey: true,
-    type: "gateway",
-    apiKeyLabel: "Vercel AI Gateway Key",
     models: [
       "openai/gpt-5.2",
       "openai/gpt-4.1",
@@ -211,13 +321,11 @@ export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
     ],
   },
 
-  // === Local Provider ===
   ollama: {
     id: "ollama",
     name: "Ollama (Local)",
     baseUrl: "http://localhost:11434/v1",
     requiresApiKey: false,
-    type: "local",
     models: [], // Discovered via Ollama's GET /api/tags
   },
 };
@@ -229,7 +337,7 @@ export function getModelsForProvider(providerId: string): string[] {
 
 // Helper to check if provider is local (no API key)
 export function isLocalProvider(providerId: string): boolean {
-  return STANDARD_PROVIDERS[providerId]?.type === "local";
+  return !STANDARD_PROVIDERS[providerId]?.requiresApiKey ?? false;
 }
 ```
 
@@ -239,17 +347,24 @@ export function isLocalProvider(providerId: string): boolean {
 
 ### Database Schema
 
-```sql
--- Add to ai_providers table
-ALTER TABLE ai_providers ADD COLUMN provider_type TEXT NOT NULL DEFAULT 'direct';
-ALTER TABLE ai_providers ADD COLUMN api_key_label TEXT;
+**Important:** No schema changes needed! The existing `ai_providers` table is already sufficient.
 
--- Valid values for provider_type:
--- 'direct' - Direct provider (OpenAI, Anthropic, Gemini)
--- 'gateway' - AI gateway (OpenRouter, Vercel)
--- 'local' - Local provider (Ollama)
--- 'custom' - User-defined provider
+```sql
+-- Existing schema (NO CHANGES NEEDED)
+CREATE TABLE ai_providers (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    base_url TEXT NOT NULL,
+    requires_api_key INTEGER NOT NULL DEFAULT 1,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- No provider_type column needed!
+-- All providers are treated identically.
 ```
+
+**Key Point:** We don't need a `provider_type` column because all providers use the same OpenAI-compatible protocol. The "type" is just documentation metadata, not a functional requirement.
 
 ### Keychain Storage Format
 
@@ -262,6 +377,7 @@ Examples:
   api_key:anthropic      → sk-ant-...
   api_key:openrouter     → sk-or-...
   api_key:vercel_gateway → eyJ...
+  api_key:ollama         → (not stored, Ollama doesn't require API key)
   api_key:custom_xyz     → (user's custom key)
 ```
 
@@ -270,16 +386,13 @@ Examples:
 ```typescript
 // src/lib/models.ts
 
-export type ProviderType = "direct" | "gateway" | "local" | "custom";
-
 export interface AIProvider {
   id: string;
   name: string;
   baseUrl: string;
   requiresApiKey: boolean;
-  providerType: ProviderType;
-  apiKeyLabel?: string;
   isActive: boolean;
+  // No providerType field - not needed!
 }
 
 export interface ProviderWithKeyStatus extends AIProvider {
@@ -295,6 +408,13 @@ export interface AIModel {
   contextLimit?: number;
   isCustom: boolean;
   isActive: boolean;
+}
+
+export interface TestResult {
+  success: boolean;
+  latency?: number;
+  error?: string;
+  model?: string;
 }
 ```
 
@@ -494,32 +614,35 @@ interface LLMState {
 ### Database Migration
 
 ```sql
--- migrations/2025-01-25-000000_add_ai_providers/up.sql
+-- migrations/2025-01-26-000000_add_ai_providers_extended/up.sql
 
--- Add provider type and label columns
-ALTER TABLE ai_providers ADD COLUMN provider_type TEXT NOT NULL DEFAULT 'direct';
-ALTER TABLE ai_providers ADD COLUMN api_key_label TEXT;
+-- NO SCHEMA CHANGES NEEDED!
+-- The existing ai_providers table is already sufficient.
 
--- Update existing providers
+-- Update existing providers (if needed)
 UPDATE ai_providers SET
-  provider_type = 'gateway',
-  api_key_label = 'OpenRouter API Key'
+  name = 'OpenRouter',
+  base_url = 'https://openrouter.ai/api/v1'
 WHERE id = 'openrouter';
 
 UPDATE ai_providers SET
-  provider_type = 'gateway',
-  api_key_label = 'Vercel AI Gateway Key'
+  name = 'Vercel AI Gateway',
+  base_url = 'https://ai-gateway.vercel.sh/v1'
 WHERE id = 'vercel_gateway';
 
--- Insert standard providers
-INSERT INTO ai_providers (id, name, base_url, requires_api_key, provider_type, api_key_label, is_active, created_at)
+-- Insert new standard providers
+INSERT INTO ai_providers (id, name, base_url, requires_api_key, is_active, created_at)
 VALUES
-  ('openai', 'OpenAI', 'https://api.openai.com/v1', 1, 'direct', 'OpenAI API Key', 1, datetime('now')),
-  ('anthropic', 'Anthropic', 'https://api.anthropic.com/v1', 1, 'direct', 'Anthropic API Key', 1, datetime('now')),
-  ('gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 1, 'direct', 'Gemini API Key', 1, datetime('now')),
-  ('ollama', 'Ollama (Local)', 'http://localhost:11434/v1', 0, 'local', NULL, 1, datetime('now'));
+  ('openai', 'OpenAI', 'https://api.openai.com/v1', 1, 1, datetime('now')),
+  ('anthropic', 'Anthropic', 'https://api.anthropic.com/v1', 1, 1, datetime('now')),
+  ('gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/openai', 1, 1, datetime('now')),
+  ('ollama', 'Ollama (Local)', 'http://localhost:11434/v1', 0, 1, datetime('now'))
+ON CONFLICT(id) DO UPDATE SET
+  name = excluded.name,
+  base_url = excluded.base_url,
+  requires_api_key = excluded.requires_api_key;
 
--- Insert models for new providers (see ai-providers.ts for full list)
+-- Insert models (see ai-providers.ts for full list)
 -- ... model INSERT statements ...
 ```
 
