@@ -4,7 +4,7 @@ import { create } from "zustand";
 
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { DEFAULT_MODEL } from "@/lib/models";
-import { getVercelProvider } from "@/stores/llm";
+import { useLLMStore } from "@/stores/llm";
 
 export interface ChatMessage {
   id: string;
@@ -368,14 +368,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
       set({ streamUnlisten: unlisten });
 
-      // Get API key from KeychainStorage
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
+      // Get provider ID and API key from LLM store
+      const llmConfig = useLLMStore.getState().config;
+      const providerId = llmConfig?.providerId || "vercel-ai-gateway";
+      const apiKey = await KeychainStorage.getApiKey(providerId);
 
       // Call the backend command
       await invoke("database_chat_command", {
         workspaceId,
         sessionId: activeSession.id,
         message,
+        providerId,
         model: modelToUse,
         apiKey,
       });

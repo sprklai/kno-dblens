@@ -3,8 +3,7 @@ import { create } from "zustand";
 
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVerbosity } from "@/lib/settings";
-import { getVercelProvider } from "@/stores/llm";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { getVercelProvider, useLLMStore } from "@/stores/llm";
 
 interface TableExplanation {
   table_name: string;
@@ -136,9 +135,10 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
 
     try {
       // Get API key from Keychain
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-      const getWorkspaceModel = useWorkspaceStore.getState().getWorkspaceModel;
-      const model = getWorkspaceModel(workspaceId);
+      const providerId = getVercelProvider();
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      const config = useLLMStore.getState().config;
+      const model = config?.modelId || "openai/gpt-4o";
       const verbosity = await getVerbosity();
 
       const explanation = await invoke<TableExplanation>(
@@ -146,7 +146,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         {
           workspaceId,
           tableName,
-          providerId: getVercelProvider(),
+          providerId,
           modelId: model,
           apiKey,
           verbosity,
@@ -193,9 +193,10 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
 
     try {
       // Get API key from Keychain
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-      const getWorkspaceModel = useWorkspaceStore.getState().getWorkspaceModel;
-      const model = getWorkspaceModel(workspaceId);
+      const providerId = getVercelProvider();
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      const config = useLLMStore.getState().config;
+      const model = config?.modelId || "openai/gpt-4o";
       const verbosity = await getVerbosity();
 
       const explanation = await invoke<ColumnExplanation>(
@@ -204,7 +205,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
           workspaceId,
           tableName,
           columnName,
-          providerId: getVercelProvider(),
+          providerId,
           modelId: model,
           apiKey,
           verbosity,
@@ -252,9 +253,10 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
       }
 
       // Get API key from Keychain
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-      const getWorkspaceModel = useWorkspaceStore.getState().getWorkspaceModel;
-      const model = getWorkspaceModel(workspaceId);
+      const providerId = getVercelProvider();
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      const config = useLLMStore.getState().config;
+      const model = config?.modelId || "openai/gpt-4o";
       const verbosity = await getVerbosity();
 
       const explanation = await invoke<RelationshipExplanation>(
@@ -265,7 +267,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
           toTable: parts[1],
           fromColumn: parts[2],
           toColumn: parts[3],
-          providerId: getVercelProvider(),
+          providerId,
           modelId: model,
           apiKey,
           verbosity,
@@ -308,9 +310,10 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
 
     try {
       // Get API key from Keychain
-      const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-      const getWorkspaceModel = useWorkspaceStore.getState().getWorkspaceModel;
-      const model = getWorkspaceModel(workspaceId);
+      const providerId = getVercelProvider();
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      const config = useLLMStore.getState().config;
+      const model = config?.modelId || "openai/gpt-4o";
       const verbosity = await getVerbosity();
 
       const explanation = await invoke<QueryExplanation>(
@@ -318,7 +321,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         {
           workspaceId,
           query,
-          providerId: getVercelProvider(),
+          providerId,
           modelId: model,
           apiKey,
           verbosity,

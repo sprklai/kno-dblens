@@ -2,29 +2,27 @@ import { useCallback } from "react";
 
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVerbosity } from "@/lib/settings";
-import { getVercelProvider } from "@/stores/llm";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { getVercelProvider, useLLMStore } from "@/stores/llm";
 
 /**
  * Hook to fetch AI explanation configuration for a workspace.
  *
  * Returns a memoized callback that fetches:
  * - API key from the OS keychain
- * - Model configuration for the workspace
+ * - Model configuration (global from LLM store)
  * - Current verbosity setting from app settings
  *
  * @param workspaceId - The workspace ID to get configuration for
  * @returns A callback function that returns the explanation configuration
  */
-export function useExplanationConfig(workspaceId: string) {
-  const getWorkspaceModel = useWorkspaceStore(
-    (state) => state.getWorkspaceModel
-  );
+export function useExplanationConfig(_workspaceId: string) {
+  const config = useLLMStore((state) => state.config);
 
   return useCallback(async () => {
-    const apiKey = await KeychainStorage.getApiKey(getVercelProvider());
-    const model = getWorkspaceModel(workspaceId);
+    const providerId = getVercelProvider();
+    const apiKey = await KeychainStorage.getApiKey(providerId);
+    const model = config?.modelId || "openai/gpt-4o";
     const verbosity = await getVerbosity();
     return { apiKey, model, verbosity };
-  }, [workspaceId, getWorkspaceModel]);
+  }, [config]);
 }

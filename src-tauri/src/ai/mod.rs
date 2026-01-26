@@ -1,6 +1,7 @@
 pub mod agents;
 pub mod cache;
 pub mod context;
+pub mod model_registry;
 pub mod prompts;
 pub mod provider;
 pub mod providers;

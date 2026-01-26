@@ -91,6 +91,27 @@ function WorkspaceHeader() {
 function RootLayout() {
   const navigate = useNavigate();
   const [aiModelOpen, setAiModelOpen] = useState(false);
+  const { workspaces, activeWorkspaceId } = useWorkspaceStore();
+
+  const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+  
+  const getDatabaseName = () => {
+    if (!activeWorkspace) return "No Database";
+    
+    const config = activeWorkspace.connection_config;
+    
+    if (activeWorkspace.database_type === "SQLite" && config.SQLite?.path) {
+      // Extract filename from path for SQLite
+      const path = config.SQLite.path;
+      return path.split(/[/\\]/).pop() || path;
+    } else if (activeWorkspace.database_type === "PostgreSQL" && config.PostgreSQL?.database) {
+      return config.PostgreSQL.database;
+    } else if (activeWorkspace.database_type === "MySQL" && config.MySQL?.database) {
+      return config.MySQL.database;
+    }
+    
+    return activeWorkspace.name || "Unknown Database";
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -112,18 +133,18 @@ function RootLayout() {
           data-tauri-drag-region
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
-          <div className="text-sm font-medium">Kno</div>
+          <div className="text-xl font-bold">{getDatabaseName()}</div>
           <div className="flex items-center gap-2">
             <WorkspaceHeader />
             <AIModelQuickAccessTrigger onClick={() => setAiModelOpen(true)} />
-            <Button
+            {/* <Button
               variant="ghost"
               size="icon"
               onClick={() => navigate({ to: "/settings" })}
               title="Settings"
             >
               <Settings className="h-4 w-4" />
-            </Button>
+            </Button> */}
           </div>
         </div>
         <div className="flex-1 overflow-auto p-4 pt-6 md:p-6">

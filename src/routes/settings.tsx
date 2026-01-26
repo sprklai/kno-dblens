@@ -51,7 +51,7 @@ function SettingsPage() {
           <Settings className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl">AI Settings</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Settings</h1>
           <p className="text-sm text-muted-foreground">
             Configure your AI providers and model settings
           </p>
@@ -60,13 +60,13 @@ function SettingsPage() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full">
-          <TabsTrigger value="ai" className="flex-1">
+          <TabsTrigger value="ai" className="flex-1 font-bold">
             AI Provider
           </TabsTrigger>
-          <TabsTrigger value="app" className="flex-1">
+          <TabsTrigger value="app" className="flex-1 font-bold">
             App Settings
           </TabsTrigger>
-          <TabsTrigger value="advanced" className="flex-1">
+          <TabsTrigger value="advanced" className="flex-1 font-bold">
             Advanced
           </TabsTrigger>
         </TabsList>

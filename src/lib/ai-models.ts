@@ -1,178 +1,207 @@
 /**
  * AI Model Lists
  *
- * Model lists for each AI provider. This file is designed to be easily updatable
- * as models are added, removed, or deprecated.
+ * This file imports model definitions from models.json, which serves as the
+ * single source of truth for all AI model configurations.
  *
- * To add a new model:
- * 1. Find your provider section below
- * 2. Add the model ID to the array
- * 3. The model will be available immediately (no database changes needed for standard providers)
+ * To add/update models:
+ * 1. Edit models.json at the project root
+ * 2. The changes will be reflected automatically in both frontend and backend
  *
- * To remove a model:
- * 1. Find and remove the model ID from its provider's array
- * 2. The model will no longer appear in the UI selector
+ * Note: For custom providers, models are managed via the settings UI and
+ * stored in the database.
  *
- * Note: For custom providers, models are managed via the settings UI and stored in the database.
+ * Ollama models are discovered dynamically at runtime.
  */
+
+import modelDefinitions from '../../models.json';
+
+export type ModelDefinition = {
+  id: string;
+  displayName: string;
+  contextLimit: number;
+};
+
+export type ProviderDefinition = {
+  name: string;
+  baseUrl: string;
+  requiresApiKey: boolean;
+  models: ModelDefinition[];
+};
+
+export type ModelRegistry = {
+  [providerId: string]: ProviderDefinition;
+};
+
+/**
+ * Type guard to check if imported value is valid ModelRegistry
+ */
+function isValidModelRegistry(obj: unknown): obj is ModelRegistry {
+  if (typeof obj !== 'object' || obj === null) {
+    return false;
+  }
+
+  const registry = obj as Record<string, unknown>;
+  for (const providerId in registry) {
+    const provider = registry[providerId];
+    if (
+      typeof provider !== 'object' ||
+      provider === null ||
+      !('name' in provider) ||
+      !('baseUrl' in provider) ||
+      !('requiresApiKey' in provider) ||
+      !('models' in provider) ||
+      !Array.isArray(provider.models)
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Validate and export model definitions
+ */
+if (!isValidModelRegistry(modelDefinitions)) {
+  throw new Error('Invalid model definitions in models.json');
+}
+
+/**
+ * Base model definitions from models.json
+ */
+const BASE_MODELS: ModelRegistry = modelDefinitions;
+
+/**
+ * Provider categories
+ */
+export const AI_GATEWAY_PROVIDERS = ["vercel-ai-gateway", "openrouter"] as const;
+export const AI_PROVIDERS = ["openai", "anthropic", "gemini"] as const;
+export const LOCAL_PROVIDERS = ["ollama"] as const;
+
+/**
+ * All provider IDs
+ */
+export const ALL_PROVIDER_IDS = [
+  ...AI_GATEWAY_PROVIDERS,
+  ...AI_PROVIDERS,
+  ...LOCAL_PROVIDERS,
+] as const;
+
+/**
+ * Runtime Ollama models (updated dynamically via discovery)
+ */
+let ollamaModels: ModelDefinition[] = [];
+
+/**
+ * Get the current model definitions (including dynamic Ollama models)
+ */
+export function getModels(): ModelRegistry {
+  return {
+    ...BASE_MODELS,
+    ollama: {
+      ...BASE_MODELS.ollama,
+      models: ollamaModels.length > 0 ? ollamaModels : BASE_MODELS.ollama.models,
+    },
+  };
+}
+
+/**
+ * Export MODELS as a getter that returns the current state
+ * This ensures Ollama models are always up-to-date
+ */
+export const MODELS = new Proxy({} as ModelRegistry, {
+  get(_target, prop: string) {
+    const models = getModels();
+    return models[prop as keyof typeof models];
+  },
+  ownKeys() {
+    return Object.keys(getModels());
+  },
+  getOwnPropertyDescriptor() {
+    return {
+      enumerable: true,
+      configurable: true,
+    };
+  },
+}) as ModelRegistry;
+
+/**
+ * Update Ollama models dynamically
+ * Called after Ollama model discovery
+ */
+export function updateOllamaModels(models: ModelDefinition[]): void {
+  ollamaModels = models;
+  console.log(`[ai-models] Updated Ollama models: ${models.length} models available`);
+}
+
+/**
+ * Get current Ollama models
+ */
+export function getOllamaModels(): ModelDefinition[] {
+  return ollamaModels;
+}
+
+/**
+ * Check if Ollama has any models
+ */
+export function hasOllamaModels(): boolean {
+  return ollamaModels.length > 0;
+}
 
 /**
  * OpenAI Models
- *
- * Documentation: https://platform.openai.com/docs/models
- *
- * Context limits:
- * - GPT-5.2: 200K tokens
- * - GPT-4.1: 128K tokens
- * - GPT-4o: 128K tokens
- * - O3/O4: 200K tokens
  */
-export const OPENAI_MODELS: string[] = [
-  // Latest flagship (Jan 2025)
-  "gpt-5.2",
-  // GPT 4.1 series
-  "gpt-4.1",
-  "gpt-4.1-mini",
-  // GPT-4o (legacy but supported)
-  "gpt-4o",
-  "gpt-4o-mini",
-  // Reasoning models
-  "o3",
-  "o3-mini",
-  "o4-mini",
-];
+export const OPENAI_MODELS: string[] = BASE_MODELS.openai.models.map((m) => m.id);
 
 /**
  * Anthropic/Claude Models
- *
- * Documentation: https://platform.claude.com/docs/en/about-claude/models/overview
- *
- * Context limits:
- * - Claude 4.x: 200K tokens (all Claude 4 models)
- * - Claude 3.x: 200K tokens (all Claude 3 models)
  */
-export const ANTHROPIC_MODELS: string[] = [
-  // Claude 4.5 series (latest - Oct/Nov 2025)
-  "claude-opus-4.5",
-  "claude-sonnet-4.5",
-  "claude-haiku-4.5",
-  // Claude 3.7 series (hybrid reasoning)
-  "claude-3.7-sonnet-20250219",
-  // Claude 3.5 series (stable)
-  "claude-3.5-sonnet-20241022",
-  "claude-3.5-haiku-20241022",
-];
+export const ANTHROPIC_MODELS: string[] = BASE_MODELS.anthropic.models.map((m) => m.id);
 
 /**
  * Google Gemini Models
- *
- * Documentation: https://ai.google.dev/gemini-api/docs/models
- *
- * Context limits:
- * - Gemini 2.5: 1M tokens
- * - Gemini 3.0: 1M tokens
- * - Gemini 2.0: 1M tokens
- * - Gemini 1.5: 1M tokens
  */
-export const GEMINI_MODELS: string[] = [
-  // Gemini 2.5 Series (Latest - May 2025)
-  "gemini-2.5-pro",
-  "gemini-2.5-pro-exp",
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-exp",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash-lite-exp",
-  "gemini-2.5-flash-preview-09-2025",
-  // Gemini 3 Series
-  "gemini-3-flash",
-  "gemini-3-flash-exp",
-  // Gemini 2.0 Series
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-exp",
-  "gemini-2.0-flash-lite",
-  "gemini-2.0-flash-thinking",
-  "gemini-2.0-flash-live",
-  // Legacy
-  "gemini-1.5-pro",
-  "gemini-1.5-flash",
-];
+export const GEMINI_MODELS: string[] = BASE_MODELS.gemini.models.map((m) => m.id);
 
 /**
  * OpenRouter Models
- *
- * Documentation: https://openrouter.ai/models
- *
- * OpenRouter provides access to 100+ models from various providers.
- * Model IDs use the format: {provider}/{model}
- *
- * Note: This list includes popular models only. The full OpenRouter catalog
- * is available at https://openrouter.ai/models
  */
-export const OPENROUTER_MODELS: string[] = [
-  // Anthropic
-  "anthropic/claude-opus-4.5",
-  "anthropic/claude-sonnet-4.5",
-  "anthropic/claude-haiku-4.5",
-  "anthropic/claude-3.7-sonnet-20250219",
-  "anthropic/claude-3.5-sonnet",
-  // OpenAI
-  "openai/gpt-5.2",
-  "openai/gpt-4.1",
-  "openai/gpt-4.1-mini",
-  "openai/gpt-4o",
-  "openai/o3-mini",
-  // Google
-  "google/gemini-2.5-pro",
-  "google/gemini-2.5-flash",
-  "google/gemini-3-flash",
-  "google/gemini-2.0-flash",
-  // Other popular
-  "deepseek/deepseek-v3",
-  "deepseek/deepseek-r1",
-  "meta-llama/llama-4-maverick",
-  "qwen/qwen-3-coder",
-];
+export const OPENROUTER_MODELS: string[] = BASE_MODELS.openrouter.models.map((m) => m.id);
 
 /**
  * Vercel AI Gateway Models
- *
- * Documentation: https://vercel.com/docs/ai-gateway
- *
- * Vercel AI Gateway provides unified access to multiple providers.
- * Model IDs use the format: {provider}/{model}
- *
- * Note: This is a curated list of popular models. You can add any model
- * that's supported by the underlying providers.
  */
-export const VERCEL_GATEWAY_MODELS: string[] = [
-  "openai/gpt-5.2",
-  "openai/gpt-4.1",
-  "anthropic/claude-sonnet-4.5",
-  "anthropic/claude-opus-4.5",
-  "google/gemini-2.5-flash",
-  "google/gemini-2.0-flash",
-  "google/gemini-3-flash",
-];
+export const VERCEL_GATEWAY_MODELS: string[] = BASE_MODELS['vercel-ai-gateway'].models.map((m) => m.id);
 
 /**
- * Ollama Models
- *
- * Documentation: https://ollama.com/library
- *
- * Ollama models are discovered dynamically via Ollama's API:
- * GET http://localhost:11434/api/tags
- *
- * This array is intentionally empty. Models are loaded at runtime based on
- * what the user has installed locally.
- *
- * To add models to Ollama, run:
- *   ollama pull <model-name>
- *
- * Popular models:
- *   - llama3
- *   - llama2
- *   - mistral
- *   - codellama
- *   - deepseek-coder
+ * Ollama Models (dynamic)
  */
-export const OLLAMA_MODELS: string[] = [];
+export const OLLAMA_MODELS: string[] = []; // Populated dynamically
+
+/**
+ * Get display name for a model
+ */
+export function getModelDisplayName(providerId: string, modelId: string): string {
+  const provider = getModels()[providerId];
+  if (!provider) return modelId;
+
+  const model = provider.models.find((m) => m.id === modelId);
+  return model?.displayName || modelId;
+}
+
+/**
+ * Get context limit for a model
+ */
+export function getModelContextLimit(providerId: string, modelId: string): number {
+  const provider = getModels()[providerId];
+  if (!provider) return 128000;
+
+  const model = provider.models.find((m) => m.id === modelId);
+  return model?.contextLimit || 128000;
+}
+
+/**
+ * Re-export for backward compatibility
+ */
+export default MODELS;

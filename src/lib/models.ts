@@ -50,7 +50,7 @@ export interface ProviderWithKeyStatus extends AIProvider {
  */
 export interface TestResult {
   success: boolean;
-  latency?: number;
+  latencyMs?: number;
   error?: string;
   model?: string;
 }

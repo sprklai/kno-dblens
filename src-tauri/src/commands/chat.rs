@@ -5,8 +5,7 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::ai::prompts::chat::{ChatHistoryMessage, DatabaseChatPrompt};
 use crate::ai::prompts::PromptTemplate;
-use crate::ai::provider::LLMProvider;
-use crate::ai::providers::vercel_gateway::{VercelAIGatewayConfig, VercelAIGatewayProvider};
+use crate::ai::providers::create_provider_from_db;
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::connection_manager::ConnectionManager;
 use crate::database::models::chat::ChatTag;
@@ -248,13 +247,14 @@ pub fn remove_tag_from_session_command(
 // ===== Chat with Streaming =====
 
 /// Database chat command with streaming response
-/// API key is now provided as a parameter (stored in Stronghold on frontend)
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]
 pub async fn database_chat_command(
     app_handle: AppHandle,
     workspace_id: String,
     session_id: String,
     message: String,
+    provider_id: String,
     model: String,
     api_key: String,
     pool: State<'_, DbPool>,
@@ -288,10 +288,9 @@ pub async fn database_chat_command(
         .await
         .map_err(|e| format!("Failed to analyze schema: {}", e))?;
 
-    // Create LLM provider
-    let llm_config = VercelAIGatewayConfig::new(&api_key).with_default_model(&model);
-
-    let llm_provider = VercelAIGatewayProvider::new(llm_config)
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key)
+        .await
         .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     // Get existing messages for context
@@ -381,10 +380,11 @@ pub async fn database_chat_command(
         let pool_clone = pool.inner().clone();
         let session_id_clone = session_id.clone();
         let message_clone = message.clone();
+        let provider_id_clone = provider_id.clone();
         let api_key_clone = api_key.clone();
 
         tokio::spawn(async move {
-            if let Ok(title) = generate_chat_title(&api_key_clone, &message_clone).await {
+            if let Ok(title) = generate_chat_title(&pool_clone, &provider_id_clone, &api_key_clone, &message_clone).await {
                 let chat_store = ChatStore::new(pool_clone);
                 let _ = chat_store.update_session_title(&session_id_clone, &title);
             }
@@ -395,11 +395,14 @@ pub async fn database_chat_command(
 }
 
 /// Generate a short title for a chat based on the first message
-async fn generate_chat_title(api_key: &str, first_message: &str) -> Result<String, String> {
-    let llm_config = VercelAIGatewayConfig::new(api_key)
-        .with_default_model("google/gemini-3-flash");
-
-    let llm_provider = VercelAIGatewayProvider::new(llm_config)
+async fn generate_chat_title(
+    pool: &DbPool,
+    provider_id: &str,
+    api_key: &str,
+    first_message: &str,
+) -> Result<String, String> {
+    let llm_provider = create_provider_from_db(pool, provider_id, api_key)
+        .await
         .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
     let messages = vec![

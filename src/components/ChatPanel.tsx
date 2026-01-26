@@ -13,6 +13,7 @@ import { DatabaseChatMessage } from "@/components/DatabaseChatMessage";
 import { Button } from "@/components/ui/button";
 import { getModelShortName } from "@/lib/models";
 import { useChatStore } from "@/stores/chat-store";
+import { useLLMStore } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 const EMPTY_MESSAGES: never[] = [];
@@ -21,9 +22,7 @@ export function ChatPanel() {
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
   );
-  const getWorkspaceModel = useWorkspaceStore(
-    (state) => state.getWorkspaceModel
-  );
+  const config = useLLMStore((state) => state.config);
 
   const activeSession = useChatStore((state) => state.activeSession);
   const messages = useChatStore(
@@ -36,10 +35,8 @@ export function ChatPanel() {
   const sendMessage = useChatStore((state) => state.sendMessage);
   const clearError = useChatStore((state) => state.clearError);
 
-  // Use workspace-level model
-  const selectedModel = activeWorkspaceId
-    ? getWorkspaceModel(activeWorkspaceId)
-    : null;
+  // Use global model from LLM store
+  const selectedModel = config?.modelId || null;
 
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);

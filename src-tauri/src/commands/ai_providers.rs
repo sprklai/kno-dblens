@@ -2,13 +2,15 @@ use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
-use crate::ai::providers::create_provider_from_db;
+use crate::ai::provider::LLMProvider;
+use crate::ai::providers::openai_compatible::{OpenAICompatibleConfig, OpenAICompatibleProvider};
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::ai_provider::{
     AIModel, AIModelData, AIProvider, AIProviderData, ProviderWithModels,
 };
 use crate::database::{DbError, DbPool};
 use crate::database::schema::{ai_models, ai_providers};
+use crate::ai::model_registry::get_all_standard_models;
 
 /// Service name for keychain storage (consistent across the app)
 const KEYCHAIN_SERVICE: &str = "com.sprklai.kno";
@@ -170,10 +172,18 @@ pub async fn test_provider_connection_command(
         .first::<AIModel>(&mut conn)
         .map_err(|e| format!("Failed to load model: {}", e))?;
 
-    // Create the provider instance using our generic OpenAI-compatible provider
-    let provider_instance = create_provider_from_db(&pool, &provider_id, effective_api_key)
-        .await
+    // Create the provider instance specifically for testing with the test model
+    // We don't use create_provider_from_db here because that loads the default model from settings
+    // Instead, we create the provider directly with the test model we want to use
+    let config = OpenAICompatibleConfig::with_model(
+        effective_api_key,
+        &provider.base_url,
+        &model.model_id,
+    );
+
+    let provider_instance = OpenAICompatibleProvider::new(config, &provider.id)
         .map_err(|e| format!("Failed to create provider: {}", e))?;
+    let provider_instance = std::sync::Arc::new(provider_instance);
 
     // Record start time
     let start = std::time::Instant::now();
@@ -345,6 +355,33 @@ pub fn reactivate_provider_command(
     ))
 }
 
+/// Update provider details
+///
+/// Allows updating the base URL and other settings for a provider.
+/// Useful for configuring custom AI gateway URLs.
+#[tauri::command]
+pub fn update_provider_command(
+    pool: State<'_, DbPool>,
+    provider_id: String,
+    base_url: String,
+) -> Result<(), String> {
+    let mut conn = pool
+        .get()
+        .map_err(|e| format!("Database error: {}", e))?;
+
+    // Update the provider
+    let updated = diesel::update(ai_providers::table.filter(ai_providers::id.eq(&provider_id)))
+        .set(ai_providers::base_url.eq(&base_url))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to update provider: {}", e))?;
+
+    if updated == 0 {
+        return Err(format!("Provider not found: {}", provider_id));
+    }
+
+    Ok(())
+}
+
 /// Check if an API key exists in the keychain for a provider
 ///
 /// Note: We use the frontend KeychainStorage key format: api_key:provider
@@ -363,6 +400,71 @@ async fn check_api_key_exists(provider_id: &str) -> Result<bool, String> {
         Err(keyring::Error::NoEntry) => Ok(false),
         Err(e) => Err(format!("Failed to check keychain: {}", e)),
     }
+}
+
+/// Reset and re-seed all standard models
+///
+/// This command:
+/// 1. Deletes all non-custom models from the database
+/// 2. Re-seeds models from models.json
+/// 3. Returns the count of seeded models
+///
+/// Useful when models.json has been updated and you need to refresh the database.
+#[tauri::command]
+pub fn reset_and_seed_models_command(
+    pool: State<'_, DbPool>,
+) -> Result<usize, String> {
+    let mut conn = pool
+        .get()
+        .map_err(|e| format!("Database error: {}", e))?;
+
+    // Delete all non-custom models (is_custom = 0)
+    let deleted_count = diesel::delete(
+        ai_models::table.filter(ai_models::is_custom.eq(0))
+    )
+    .execute(&mut conn)
+    .map_err(|e| format!("Failed to delete old models: {}", e))?;
+
+    println!("[ModelRegistry] Deleted {} old model(s)", deleted_count);
+
+    // Re-seed from models.json
+    let standard_models = get_all_standard_models();
+    let mut seeded_count = 0;
+
+    for model in standard_models {
+        use crate::database::models::ai_provider::NewAIModel;
+
+        let new_model = NewAIModel::new(
+            model.id,
+            &model.provider_id,
+            &model.model_id,
+            &model.display_name,
+            Some(model.context_limit),
+            false, // is_custom
+        );
+
+        let result = diesel::insert_into(ai_models::table)
+            .values(&new_model)
+            .execute(&mut conn);
+
+        match result {
+            Ok(_) => {
+                println!(
+                    "[ModelRegistry] Seeded model: {} ({})",
+                    model.display_name, model.model_id
+                );
+                seeded_count += 1;
+            }
+            Err(e) => {
+                println!(
+                    "[ModelRegistry] Warning: Failed to insert model {}: {}",
+                    model.model_id, e
+                );
+            }
+        }
+    }
+
+    Ok(seeded_count)
 }
 
 #[cfg(test)]

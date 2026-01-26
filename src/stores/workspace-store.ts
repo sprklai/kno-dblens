@@ -8,8 +8,6 @@ import type {
   WorkspaceResponse,
 } from "@/types/workspace";
 
-import { DEFAULT_MODEL } from "@/lib/models";
-
 type CreateWorkspaceParams =
   | { name: string; databaseType: "SQLite"; dbPath: string }
   | {
@@ -41,11 +39,6 @@ interface WorkspaceState {
   connectionStatus: "connected" | "disconnected" | "connecting";
   isLoading: boolean;
   error: string | null;
-
-  // Workspace-level AI model selection (per workspace)
-  workspaceModels: Record<string, string>;
-  getWorkspaceModel: (workspaceId: string) => string;
-  setWorkspaceModel: (workspaceId: string, model: string) => void;
 
   // Actions
   loadWorkspaces: () => Promise<void>;
@@ -79,20 +72,6 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   connectionStatus: "disconnected",
   isLoading: false,
   error: null,
-  workspaceModels: {},
-
-  getWorkspaceModel: (workspaceId: string) => {
-    return get().workspaceModels[workspaceId] || DEFAULT_MODEL;
-  },
-
-  setWorkspaceModel: (workspaceId: string, model: string) => {
-    set((state) => ({
-      workspaceModels: {
-        ...state.workspaceModels,
-        [workspaceId]: model,
-      },
-    }));
-  },
 
   loadWorkspaces: async () => {
     set({ isLoading: true, error: null });

@@ -11,13 +11,6 @@ import {
 } from "@/lib/models";
 
 /**
- * Provider test result from backend
- */
-interface ProviderTestResult extends TestResult {
-  latencyMs?: number;
-}
-
-/**
  * LLM provider configuration stored in the frontend.
  * API keys are stored in the OS keychain, cached in memory for all providers.
  */
@@ -78,10 +71,7 @@ interface LLMStore {
   testProviderConnection: (
     providerId: string,
     apiKey: string
-  ) => Promise<ProviderTestResult>;
-
-  // Reactivate a provider
-  reactivateProvider: (providerId: string) => Promise<string>;
+  ) => Promise<TestResult>;
 
   // Load API key for a specific provider (cached in memory)
   loadApiKeyForProvider: (providerId: string) => Promise<void>;
@@ -111,6 +101,12 @@ interface LLMStore {
   // Delete a custom model
   deleteModel: (modelId: string) => Promise<void>;
 
+  // Seed standard AI models to database
+  seedStandardModels: () => Promise<number>;
+
+  // Reset and re-seed all standard models (clears old models first)
+  resetAndSeedModels: () => Promise<number>;
+
   // Save provider + model configuration to backend
   saveProviderConfig: (providerId: string, modelId: string) => Promise<void>;
 
@@ -124,6 +120,9 @@ interface LLMStore {
     baseUrl: string,
     requiresApiKey: boolean
   ) => Promise<void>;
+
+  // Update provider details
+  updateProvider: (providerId: string, baseUrl: string) => Promise<void>;
 }
 
 export const useLLMStore = create<LLMStore>((set, get) => ({
@@ -201,7 +200,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
   testProviderConnection: async (providerId: string, apiKey: string) => {
     try {
-      const result = await invoke<ProviderTestResult>(
+      const result = await invoke<TestResult>(
         "test_provider_connection_command",
         { providerId, apiKey }
       );
@@ -374,37 +373,14 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   },
 
   discoverOllamaModels: async () => {
-    try {
-      const addedCount = await invoke<number>(
-        "discover_ollama_models_command"
-      );
-
-      // Reload providers to get new models (don't let this failure hide the success)
-      try {
-        await get().loadProvidersAndModels();
-      } catch (reloadError) {
-        console.warn("[LLMStore] Failed to reload providers after Ollama discovery, but discovery succeeded:", reloadError);
-        // Continue anyway - the discovery succeeded, even if reload failed
-      }
-
-      return addedCount;
-    } catch (error) {
-      console.error("[LLMStore] Ollama model discovery failed:", error);
-      throw error; // Re-throw to let the UI handle it
-    }
-  },
-
-  reactivateProvider: async (providerId: string) => {
-    const result = await invoke<string>(
-      "reactivate_provider_command",
-      { providerId }
+    const addedCount = await invoke<number>(
+      "discover_ollama_models_command"
     );
 
-    // Reload providers to show the reactivated provider
+    // Reload providers to get new models
     await get().loadProvidersAndModels();
-    await get().loadProvidersWithKeyStatus();
 
-    return result;
+    return addedCount;
   },
 
   addCustomProvider: async (
@@ -417,6 +393,30 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     console.log("Adding custom provider:", { id, name, baseUrl, requiresApiKey });
     // For now, just reload providers
     await get().loadProvidersAndModels();
+  },
+
+  updateProvider: async (providerId: string, baseUrl: string) => {
+    await invoke("update_provider_command", {
+      providerId,
+      baseUrl,
+    });
+    // Reload providers to get the updated provider
+    await get().loadProvidersAndModels();
+    await get().loadProvidersWithKeyStatus();
+  },
+
+  seedStandardModels: async () => {
+    const insertedCount = await invoke<number>("seed_ai_models_command");
+    // Reload providers to get the newly seeded models
+    await get().loadProvidersAndModels();
+    return insertedCount;
+  },
+
+  resetAndSeedModels: async () => {
+    const seededCount = await invoke<number>("reset_and_seed_models_command");
+    // Reload providers to get the newly seeded models
+    await get().loadProvidersAndModels();
+    return seededCount;
   },
 }));
 

@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
+use crate::ai::model_registry::seed_standard_models;
 use crate::ai::providers::{create_provider, ProviderType};
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::settings::SettingsUpdate;
@@ -127,6 +128,18 @@ pub async fn test_llm_provider_command(config: LLMProviderConfig) -> Result<Test
             model: None,
         }),
     }
+}
+
+/// Seed standard AI models into the database
+///
+/// This command seeds all standard AI models defined in the model_registry
+/// module into the database. It uses INSERT OR IGNORE to skip models
+/// that already exist.
+///
+/// Returns the number of models that were actually inserted.
+#[tauri::command]
+pub fn seed_ai_models_command(pool: State<'_, DbPool>) -> Result<usize, String> {
+    seed_standard_models(&pool)
 }
 
 #[cfg(test)]

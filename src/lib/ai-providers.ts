@@ -1,23 +1,15 @@
 /**
  * AI Provider Definitions
  *
- * Provider-agnostic design where all providers use OpenAI-compatible endpoints.
- * The only differences between providers are:
- * - Base URL (endpoint)
- * - API Key requirement (some don't require it, like Ollama)
- * - Model list (provider-specific, imported from ai-models.ts)
+ * This file imports provider definitions from models.json, which serves as the
+ * single source of truth for all AI provider configurations.
  *
- * To add/update models: Edit src/lib/ai-models.ts
+ * To add/update providers or models:
+ * 1. Edit models.json at the project root
+ * 2. The changes will be reflected automatically in both frontend and backend
  */
 
-import {
-  OPENAI_MODELS,
-  ANTHROPIC_MODELS,
-  GEMINI_MODELS,
-  OPENROUTER_MODELS,
-  VERCEL_GATEWAY_MODELS,
-  OLLAMA_MODELS,
-} from "./ai-models";
+import { MODELS } from "./ai-models";
 
 export interface ProviderConfig {
   id: string;
@@ -30,58 +22,23 @@ export interface ProviderConfig {
 /**
  * Standard AI providers with their base URLs and model lists
  *
- * Note: All providers use OpenAI-compatible protocol. The "type" distinction
- * (direct, gateway, local) is only for documentation - not used in code.
+ * This is dynamically generated from models.json to ensure consistency
+ * across the entire application.
+ *
+ * Note: All providers use OpenAI-compatible protocol.
  */
-export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = {
-  openai: {
-    id: "openai",
-    name: "OpenAI",
-    baseUrl: "https://api.openai.com/v1",
-    requiresApiKey: true,
-    models: OPENAI_MODELS,
-  },
-
-  anthropic: {
-    id: "anthropic",
-    name: "Anthropic",
-    baseUrl: "https://api.anthropic.com/v1",
-    requiresApiKey: true,
-    models: ANTHROPIC_MODELS,
-  },
-
-  gemini: {
-    id: "gemini",
-    name: "Google Gemini",
-    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    requiresApiKey: true,
-    models: GEMINI_MODELS,
-  },
-
-  openrouter: {
-    id: "openrouter",
-    name: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    requiresApiKey: true,
-    models: OPENROUTER_MODELS,
-  },
-
-  vercel_gateway: {
-    id: "vercel_gateway",
-    name: "Vercel AI Gateway",
-    baseUrl: "https://ai-gateway.vercel.sh/v1",
-    requiresApiKey: true,
-    models: VERCEL_GATEWAY_MODELS,
-  },
-
-  ollama: {
-    id: "ollama",
-    name: "Ollama (Local)",
-    baseUrl: "http://localhost:11434/v1",
-    requiresApiKey: false,
-    models: OLLAMA_MODELS, // Discovered via Ollama's GET /api/tags
-  },
-};
+export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = Object.fromEntries(
+  Object.entries(MODELS).map(([id, provider]) => [
+    id,
+    {
+      id,
+      name: provider.name,
+      baseUrl: provider.baseUrl,
+      requiresApiKey: provider.requiresApiKey,
+      models: provider.models.map((m) => m.id),
+    },
+  ])
+);
 
 /**
  * Get models for a specific provider
@@ -103,4 +60,11 @@ export function isLocalProvider(providerId: string): boolean {
  */
 export function getProviderBaseUrl(providerId: string): string {
   return STANDARD_PROVIDERS[providerId]?.baseUrl || "";
+}
+
+/**
+ * Get provider configuration by ID
+ */
+export function getProviderConfig(providerId: string): ProviderConfig | undefined {
+  return STANDARD_PROVIDERS[providerId];
 }

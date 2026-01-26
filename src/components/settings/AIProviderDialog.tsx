@@ -670,7 +670,7 @@ export function AIProviderDialog({
             </div>
             {(customModels[selectedProvider] || []).length > 0 && (
               <div className="space-y-1 mt-2">
-                <div className="text-xs text-muted-foreground font-medium">
+                <div className="text-xs text-muted-foreground font-bold">
                   Custom Models:
                 </div>
                 <div className="space-y-1">
