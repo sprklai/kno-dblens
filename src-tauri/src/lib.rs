@@ -48,6 +48,9 @@ pub fn run() {
                 None,
             ))?;
 
+            // Initialize store plugin for persistent settings
+            app.handle().plugin(tauri_plugin_store::Builder::new().build())?;
+
             // Initialize database and manage the connection pool
             let pool = database::init(app.handle())?;
             app.manage(pool.clone());
@@ -74,6 +77,7 @@ pub fn run() {
             commands::workspace::list_workspaces_command,
             commands::workspace::switch_workspace_command,
             commands::workspace::rename_workspace_command,
+            commands::workspace::update_workspace_connection_command,
             commands::workspace::delete_workspace_command,
             commands::workspace::test_connection_command,
             commands::workspace::test_ssh_connection_command,
@@ -83,6 +87,9 @@ pub fn run() {
             commands::workspace::get_ssh_password_command,
             commands::workspace::get_ssh_passphrase_command,
             commands::workspace::delete_ssh_credentials_command,
+            commands::workspace::save_connection_details_command,
+            commands::workspace::load_connection_details_command,
+            commands::workspace::delete_connection_details_command,
             commands::schema::get_schema_metadata_command,
             commands::schema::get_table_details_command,
             commands::schema::get_relationships_command,
@@ -121,6 +128,11 @@ pub fn run() {
             commands::chat::delete_chat_tag_command,
             commands::chat::add_tag_to_session_command,
             commands::chat::remove_tag_from_session_command,
+            commands::store::get_store_command,
+            commands::store::cache_schema_command,
+            commands::store::get_cached_schema_command,
+            commands::store::invalidate_schema_command,
+            commands::store::is_schema_stale_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

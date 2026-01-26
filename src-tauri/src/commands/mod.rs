@@ -8,5 +8,6 @@ pub mod notifications;
 pub mod onboarding;
 pub mod schema;
 pub mod settings;
+pub mod store;
 pub mod window;
 pub mod workspace;
