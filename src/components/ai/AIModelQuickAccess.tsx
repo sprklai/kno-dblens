@@ -1,0 +1,117 @@
+import { Brain } from "lucide-react";
+import { useEffect } from "react";
+
+import {
+  ModelSelectorDialog,
+  ModelSelectorContent,
+  ModelSelector,
+  ModelSelectorInput,
+  ModelSelectorList,
+  ModelSelectorGroup,
+  ModelSelectorItem,
+  ModelSelectorEmpty,
+  ModelSelectorLogo,
+  ModelSelectorName,
+} from "@/components/ai-elements/model-selector";
+import { Button } from "@/components/ui/button";
+import { useLLMStore } from "@/stores/llm";
+
+interface AIModelQuickAccessProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function AIModelQuickAccess({
+  open,
+  onOpenChange,
+}: AIModelQuickAccessProps) {
+  const {
+    providersWithModels,
+    config,
+    saveProviderConfig,
+    loadProvidersAndModels,
+  } = useLLMStore();
+
+  // Load providers on mount if not already loaded
+  useEffect(() => {
+    if (providersWithModels.length === 0) {
+      loadProvidersAndModels();
+    }
+  }, [providersWithModels.length, loadProvidersAndModels]);
+
+  const handleModelSelect = async (providerId: string, modelId: string) => {
+    await saveProviderConfig(providerId, modelId);
+    onOpenChange(false);
+  };
+
+  const selectedProviderId = config?.providerId ?? "";
+  const selectedModelId = config?.modelId ?? "";
+
+  return (
+    <ModelSelectorDialog open={open} onOpenChange={onOpenChange}>
+      <ModelSelectorContent>
+        <ModelSelector>
+          <ModelSelectorInput placeholder="Search models..." />
+          <ModelSelectorList>
+            {providersWithModels.length > 0 ? (
+              providersWithModels.map((provider) => (
+                <ModelSelectorGroup key={provider.id} heading={provider.name}>
+                  {provider.models.map((model) => {
+                    const isSelected =
+                      selectedProviderId === provider.id &&
+                      selectedModelId === model.modelId;
+
+                    return (
+                      <ModelSelectorItem
+                        key={model.modelId}
+                        value={model.modelId}
+                        onSelect={() =>
+                          handleModelSelect(provider.id, model.modelId)
+                        }
+                      >
+                        <ModelSelectorLogo provider={provider.id as any} />
+                        <ModelSelectorName>
+                          {model.displayName}
+                        </ModelSelectorName>
+                        {isSelected && (
+                          <span className="ml-auto text-xs text-muted-foreground">
+                            ✓
+                          </span>
+                        )}
+                      </ModelSelectorItem>
+                    );
+                  })}
+                </ModelSelectorGroup>
+              ))
+            ) : (
+              <ModelSelectorEmpty>No models found</ModelSelectorEmpty>
+            )}
+          </ModelSelectorList>
+        </ModelSelector>
+      </ModelSelectorContent>
+    </ModelSelectorDialog>
+  );
+}
+
+export function AIModelQuickAccessTrigger({
+  onClick,
+}: {
+  onClick: () => void;
+}) {
+  const { providersWithModels, config } = useLLMStore();
+
+  const currentModel = providersWithModels
+    .flatMap((p) => p.models)
+    .find((m) => m.modelId === config?.modelId);
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={onClick}
+      title={`AI Model: ${currentModel?.displayName || "None"}`}
+    >
+      <Brain className="h-4 w-4" />
+    </Button>
+  );
+}
