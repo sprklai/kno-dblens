@@ -19,6 +19,10 @@ function getSystemTheme(): "light" | "dark" {
     : "light";
 }
 
+/**
+ * Applies theme to DOM by adding/removing 'dark' class
+ * Returns the resolved theme (light or dark)
+ */
 function applyThemeToDOM(theme: Theme): "light" | "dark" {
   const resolved = theme === "system" ? getSystemTheme() : theme;
   const root = document.documentElement;
@@ -54,16 +58,7 @@ export const useTheme = create<ThemeStore>((set) => ({
       set({ theme: settings.theme, resolvedTheme: resolved });
     }
 
-    const handleChange = () => {
-      const currentTheme = useTheme.getState().theme;
-      if (currentTheme === "system") {
-        const resolved = applyThemeToDOM("system");
-        set({ resolvedTheme: resolved });
-      }
-    };
-
-    // Listen for system theme changes
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    mediaQuery.addEventListener("change", handleChange);
+    // Note: System theme change listener is now handled by ThemeProvider component
+    // This initialize() is called during StoreInitializer setup
   },
 }));

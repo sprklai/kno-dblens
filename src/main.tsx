@@ -5,6 +5,7 @@ import ReactDOM from "react-dom/client";
 import { Toaster } from "sonner";
 
 import { StoreInitializer } from "@/components/store-initializer";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 import { routeTree } from "./routeTree.gen";
 import "./styles/globals.css";
@@ -23,8 +24,10 @@ declare module "@tanstack/react-router" {
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <StoreInitializer>
-      <RouterProvider router={router} />
-      <Toaster position={"bottom-right"} />
+      <ThemeProvider>
+        <RouterProvider router={router} />
+        <Toaster position={"bottom-right"} />
+      </ThemeProvider>
     </StoreInitializer>
   </React.StrictMode>
 );
