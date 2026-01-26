@@ -1,23 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import type { LogLevel } from "@/lib/tauri/settings/types";
-
-import { AIProviderDialog } from "@/components/settings/AIProviderDialog";
-import { SettingRow } from "@/components/setting-row";
-import { SettingsSection } from "@/components/settings-section";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { LOG_LEVEL_OPTIONS, THEME_OPTIONS } from "@/constants/settings";
-import { useHandleSettings } from "@/hooks/use-handle-settings";
+import { Settings } from "lucide-react";
 import { useState } from "react";
+
+import { AdvancedSettingsTab } from "@/components/settings/AdvancedSettingsTab";
+import { AISettingsTab } from "@/components/settings/AISettingsTab";
+import { AppSettingsTab } from "@/components/settings/AppSettingsTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useHandleSettings } from "@/hooks/use-handle-settings";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
 function SettingsPage() {
-  const [showAIProviderDialog, setShowAIProviderDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState("ai");
 
   const {
     theme,
@@ -48,156 +44,54 @@ function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-xl font-bold sm:text-2xl">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
-          Configure your application preferences here.
-        </p>
+    <div className="mx-auto w-full max-w-4xl space-y-6 sm:space-y-8">
+      {/* Header with icon */}
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <Settings className="h-5 w-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold sm:text-2xl">AI Settings</h1>
+          <p className="text-sm text-muted-foreground">
+            Configure your AI providers and model settings
+          </p>
+        </div>
       </div>
 
-      {/* Appearance Section */}
-      <SettingsSection
-        title="Appearance"
-        description="Customize how the application looks"
-      >
-        <SettingRow
-          label="Theme"
-          description="Select your preferred color scheme"
-        >
-          <Select
-            value={theme}
-            onValueChange={(value) => handleUpdateSetting("theme", value)}
-            options={THEME_OPTIONS}
-            disabled={isSaving}
-            className="w-full sm:w-40"
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="w-full">
+          <TabsTrigger value="ai" className="flex-1">
+            AI Provider
+          </TabsTrigger>
+          <TabsTrigger value="app" className="flex-1">
+            App Settings
+          </TabsTrigger>
+          <TabsTrigger value="advanced" className="flex-1">
+            Advanced
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="ai" className="mt-6">
+          <AISettingsTab />
+        </TabsContent>
+
+        <TabsContent value="app" className="mt-6">
+          <AppSettingsTab
+            theme={theme}
+            settings={settings}
+            isSaving={isSaving}
+            onUpdateSetting={handleUpdateSetting}
+            onAutostartChange={handleAutostartChange}
+            onTrayVisibilityChange={handleTrayVisibilityChange}
+            onNotificationChange={handleNotificationChange}
+            autostartEnabled={autostartEnabled}
           />
-        </SettingRow>
+        </TabsContent>
 
-        <SettingRow
-          label="Sidebar Expanded"
-          description="Keep the sidebar expanded by default"
-          htmlFor="sidebar-expanded"
-        >
-          <Switch
-            id="sidebar-expanded"
-            checked={settings.sidebarExpanded}
-            onCheckedChange={(checked) =>
-              handleUpdateSetting("sidebarExpanded", checked)
-            }
-            disabled={isSaving}
-          />
-        </SettingRow>
-      </SettingsSection>
-
-      {/* Behavior Section */}
-      <SettingsSection
-        title="Behavior"
-        description="Control how the application behaves"
-      >
-        <SettingRow
-          label="Show in System Tray"
-          description="Show the application icon in the system tray"
-          htmlFor="show-in-tray"
-        >
-          <Switch
-            id="show-in-tray"
-            checked={settings.showInTray}
-            onCheckedChange={handleTrayVisibilityChange}
-            disabled={isSaving}
-          />
-        </SettingRow>
-
-        <SettingRow
-          label="Launch at Login"
-          description="Automatically start when you log in"
-          htmlFor="launch-at-login"
-        >
-          <Switch
-            id="launch-at-login"
-            checked={autostartEnabled}
-            onCheckedChange={handleAutostartChange}
-            disabled={isSaving}
-          />
-        </SettingRow>
-      </SettingsSection>
-
-      {/* Notifications Section */}
-      <SettingsSection
-        title="Notifications"
-        description="Configure notification preferences"
-      >
-        <SettingRow
-          label="Enable Notifications"
-          description="Allow the app to send you notifications"
-          htmlFor="enable-notifications"
-        >
-          <Switch
-            id="enable-notifications"
-            checked={settings.enableNotifications}
-            onCheckedChange={handleNotificationChange}
-            disabled={isSaving}
-          />
-        </SettingRow>
-      </SettingsSection>
-
-      {/* AI Provider Configuration */}
-      <SettingsSection
-        title="AI Provider"
-        description="Configure your AI provider and model settings"
-      >
-        <SettingRow
-          label="Configure AI Provider"
-          description="Open the AI provider and model configuration dialog"
-        >
-          <Button
-            variant="outline"
-            onClick={() => setShowAIProviderDialog(true)}
-          >
-            Configure
-          </Button>
-        </SettingRow>
-      </SettingsSection>
-
-      {/* Developer Section */}
-      <SettingsSection
-        title="Developer"
-        description="Advanced settings for debugging and development"
-      >
-        <SettingRow
-          label="Enable Logging"
-          description="Enable detailed application logging"
-          htmlFor="enable-logging"
-        >
-          <Switch
-            id="enable-logging"
-            checked={settings.enableLogging}
-            onCheckedChange={(checked) =>
-              handleUpdateSetting("enableLogging", checked)
-            }
-            disabled={isSaving}
-          />
-        </SettingRow>
-
-        <SettingRow
-          label="Log Level"
-          description="Set the minimum log level to record"
-        >
-          <Select<LogLevel>
-            value={settings.logLevel}
-            onValueChange={(value) => handleUpdateSetting("logLevel", value)}
-            options={LOG_LEVEL_OPTIONS}
-            disabled={isSaving || !settings.enableLogging}
-            className="w-full sm:w-40"
-          />
-        </SettingRow>
-      </SettingsSection>
-
-      {/* AI Provider Dialog */}
-      <AIProviderDialog
-        open={showAIProviderDialog}
-        onOpenChange={setShowAIProviderDialog}
-      />
+        <TabsContent value="advanced" className="mt-6">
+          <AdvancedSettingsTab />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

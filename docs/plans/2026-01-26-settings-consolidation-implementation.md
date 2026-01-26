@@ -5,12 +5,14 @@
 **Goal:** Consolidate two settings access points into a coherent UX with bottom-left full settings page and top-right AI quick access.
 
 **Architecture:**
+
 - Replace top-right Settings button with AI model quick access (Brain icon)
 - Convert settings page to tabbed interface (AI + App Settings)
 - Remove SettingsDialog modal, consolidate functionality into full page
 - Leverage existing ProviderModelSelector and ModelSelector components
 
 **Tech Stack:**
+
 - React 19, TypeScript, TanStack Router
 - Zustand stores (llmStore, workspaceStore, new appSettingsStore)
 - Radix UI Tabs, shadcn/ui components
@@ -21,6 +23,7 @@
 ## Prerequisites
 
 Read these files for context:
+
 - `docs/plans/2026-01-26-settings-consolidation-design.md` - Complete design rationale
 - `src/components/ai-elements/provider-model-selector.tsx` - Existing provider/model selector
 - `src/components/ai-elements/model-selector.tsx` - Existing model selector dialog
@@ -32,18 +35,19 @@ Read these files for context:
 ## Task 1: Create App Settings Store
 
 **Files:**
+
 - Create: `src/stores/appSettingsStore.ts`
 
 **Step 1: Write the store structure and TypeScript interfaces**
 
 ```typescript
 // src/stores/appSettingsStore.ts
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export interface AppSettings {
   // Appearance
-  theme: 'light' | 'dark' | 'system';
+  theme: "light" | "dark" | "system";
   sidebarExpanded: boolean;
 
   // Behavior
@@ -55,30 +59,32 @@ export interface AppSettings {
 
   // Privacy & Data
   cloudLlmEnabled: boolean;
-  explanationVerbosity: 'concise' | 'standard' | 'detailed';
+  explanationVerbosity: "concise" | "standard" | "detailed";
 }
 
 interface AppSettingsActions {
-  setTheme: (theme: AppSettings['theme']) => void;
+  setTheme: (theme: AppSettings["theme"]) => void;
   setSidebarExpanded: (expanded: boolean) => void;
   setSystemTray: (enabled: boolean) => void;
   setLaunchAtLogin: (enabled: boolean) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setCloudLlmEnabled: (enabled: boolean) => void;
-  setExplanationVerbosity: (verbosity: AppSettings['explanationVerbosity']) => void;
+  setExplanationVerbosity: (
+    verbosity: AppSettings["explanationVerbosity"]
+  ) => void;
   resetSettings: () => void;
 }
 
 type AppSettingsStore = AppSettings & AppSettingsActions;
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system',
+  theme: "system",
   sidebarExpanded: true,
   systemTray: true,
   launchAtLogin: false,
   notificationsEnabled: true,
   cloudLlmEnabled: true,
-  explanationVerbosity: 'standard',
+  explanationVerbosity: "standard",
 };
 
 export const useAppSettingsStore = create<AppSettingsStore>()(
@@ -90,14 +96,16 @@ export const useAppSettingsStore = create<AppSettingsStore>()(
       setSidebarExpanded: (sidebarExpanded) => set({ sidebarExpanded }),
       setSystemTray: (systemTray) => set({ systemTray }),
       setLaunchAtLogin: (launchAtLogin) => set({ launchAtLogin }),
-      setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
+      setNotificationsEnabled: (notificationsEnabled) =>
+        set({ notificationsEnabled }),
       setCloudLlmEnabled: (cloudLlmEnabled) => set({ cloudLlmEnabled }),
-      setExplanationVerbosity: (explanationVerbosity) => set({ explanationVerbosity }),
+      setExplanationVerbosity: (explanationVerbosity) =>
+        set({ explanationVerbosity }),
 
       resetSettings: () => set(DEFAULT_SETTINGS),
     }),
     {
-      name: 'app-settings-storage',
+      name: "app-settings-storage",
     }
   )
 );
@@ -125,6 +133,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 2: Create AI Settings Tab Component
 
 **Files:**
+
 - Create: `src/components/settings/AISettingsTab.tsx`
 
 **Step 1: Write the AI settings tab component**
@@ -232,6 +241,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 3: Create App Settings Tab Component
 
 **Files:**
+
 - Create: `src/components/settings/AppSettingsTab.tsx`
 
 **Step 1: Write the app settings tab component**
@@ -433,6 +443,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 4: Update Settings Page with Tabbed Layout
 
 **Files:**
+
 - Modify: `src/routes/settings.tsx`
 
 **Step 1: Read current settings page structure**
@@ -511,6 +522,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 5: Create AI Model Quick Access Component
 
 **Files:**
+
 - Create: `src/components/ai/AIModelQuickAccess.tsx`
 
 **Step 1: Write the quick access wrapper component**
@@ -629,6 +641,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 6: Update Root Layout to Use AI Quick Access
 
 **Files:**
+
 - Modify: `src/routes/__root.tsx`
 
 **Step 1: Read current root layout**
@@ -685,6 +698,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 7: Remove Deprecated SettingsDialog Component
 
 **Files:**
+
 - Delete: `src/components/SettingsDialog.tsx`
 
 **Step 1: Verify no remaining imports**
@@ -718,6 +732,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 8: Update Sidebar Constants (If Needed)
 
 **Files:**
+
 - Check: `src/constants/sidebar.ts`
 - Check: `src/components/ui/sidebar.tsx`
 
@@ -750,6 +765,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 9: Add Responsive Design Styles
 
 **Files:**
+
 - Modify: `src/routes/settings.tsx`
 
 **Step 1: Add responsive container classes**
@@ -772,6 +788,7 @@ Update TabsList:
 
 Run: `pnpm run tauri dev`
 Test at various viewport widths:
+
 - Desktop (≥1024px): Centered with max-width
 - Tablet (768-1023px): Full width with padding
 - Mobile (<768px): Full width with smaller padding
@@ -793,6 +810,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 10: Integrate App Settings with Theme Provider
 
 **Files:**
+
 - Modify: Theme provider location (check for theme context/provider)
 
 **Step 1: Find theme provider**
@@ -848,24 +866,25 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 11: Add Keyboard Shortcut for Model Selector
 
 **Files:**
+
 - Modify: `src/routes/__root.tsx` or create global keyboard hook
 
 **Step 1: Add keyboard effect**
 
 ```typescript
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 // In __root.tsx component
 useEffect(() => {
   const handleKeyDown = (e: KeyboardEvent) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
       setModelSelectorOpen(true);
     }
   };
 
-  window.addEventListener('keydown', handleKeyDown);
-  return () => window.removeEventListener('keydown', handleKeyDown);
+  window.addEventListener("keydown", handleKeyDown);
+  return () => window.removeEventListener("keydown", handleKeyDown);
 }, []);
 ```
 
@@ -890,6 +909,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 12: Write Integration Tests
 
 **Files:**
+
 - Create: `src/routes/__root__/settings.test.tsx`
 
 **Step 1: Write test for settings page tabs**
@@ -944,6 +964,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ## Task 13: Final Testing and Verification
 
 **Files:**
+
 - Manual testing checklist
 
 **Step 1: Complete testing checklist**
@@ -951,6 +972,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 Run: `pnpm run tauri dev`
 
 Verify each item:
+
 - [ ] Bottom-left Settings gear navigates to /settings
 - [ ] Settings page has two tabs: AI and App Settings
 - [ ] AI tab shows provider/model selector and API key input
@@ -1010,6 +1032,7 @@ This implementation plan consolidates two settings access points into:
 ---
 
 **Implementation complete when:**
+
 - ✅ All tasks completed
 - ✅ TypeScript compilation passes
 - ✅ All tests pass
@@ -1017,6 +1040,7 @@ This implementation plan consolidates two settings access points into:
 - ✅ No console errors in dev mode
 
 **Next steps after implementation:**
+
 1. User testing with real workflows
 2. Analytics on which access points are used more
 3. Iterate based on feedback

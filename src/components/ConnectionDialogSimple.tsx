@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { invoke } from "@tauri-apps/api/core";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -387,7 +387,8 @@ export function ConnectionDialogSimple({
                       {...register("port", { valueAsNumber: true })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for Docker test)
+                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for
+                      Docker test)
                     </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">
@@ -508,7 +509,8 @@ export function ConnectionDialogSimple({
                       {...register("port", { valueAsNumber: true })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker test)
+                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker
+                      test)
                     </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">

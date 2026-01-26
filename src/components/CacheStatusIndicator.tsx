@@ -1,5 +1,6 @@
-import { CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+
+import { CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -88,9 +89,7 @@ export function CacheStatusIndicator({
       <p className="font-medium">{config.ariaLabel}</p>
       <p className="text-xs opacity-80">{config.description}</p>
       {source === "cache" && (
-        <p className="text-xs opacity-60">
-          Source: Cache (not from database)
-        </p>
+        <p className="text-xs opacity-60">Source: Cache (not from database)</p>
       )}
     </div>
   );

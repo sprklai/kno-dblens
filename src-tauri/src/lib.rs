@@ -121,6 +121,8 @@ pub fn run() {
             commands::ai_providers::test_provider_connection_command,
             commands::ai_providers::add_custom_model_command,
             commands::ai_providers::delete_model_command,
+            commands::ai_providers::reactivate_provider_command,
+            commands::ollama::discover_ollama_models_command,
             commands::chat::database_chat_command,
             commands::chat::get_available_models_command,
             commands::chat::create_chat_session_command,

@@ -11,12 +11,14 @@
 Implement a provider-agnostic AI configuration system supporting multiple AI providers through a unified OpenAI-compatible protocol interface. All providers (gateways, direct APIs, local servers) are treated identically at the architecture level, with differences only in endpoint URLs and authentication requirements.
 
 **Key Architectural Principle:**
+
 - **Protocol Agnostic:** All providers use OpenAI-compatible HTTP endpoints
 - **Type Agnostic:** No distinction between "gateway", "direct", or "local" in core design
 - **Authentication Agnostic:** Some providers require API keys, some don't (like Ollama)
 - **Storage Agnostic:** All providers use the same database schema and keychain format
 
 **Implementation Scope:**
+
 - Full implementation of 7+ providers with unified interface
 - Test connection functionality
 - Ollama integration with model discovery
@@ -101,31 +103,34 @@ Implement a provider-agnostic AI configuration system supporting multiple AI pro
 ### 1.3 Key Design Principles
 
 **1. Protocol Unification**
+
 - All providers use OpenAI-compatible HTTP endpoints
 - Same request/response format for all providers
 - Streaming via Server-Sent Events (SSE) where supported
 
 **2. Configuration Simplification**
+
 - Provider = Base URL + (Optional) API Key
 - Model IDs are provider-specific strings
 - No special handling for "gateway" vs "direct" vs "local"
 
 **3. Storage Unification**
+
 - Single database schema for all providers
 - Single keychain format: `api_key:{providerId}`
 - Provider metadata includes all necessary info
 
 **4. Model ID Format**
 
-| Provider | Model ID Format | Example |
-|----------|----------------|---------|
-| OpenAI | `{model}` | `gpt-4o` |
-| Anthropic | `{model}` | `claude-sonnet-4.5` |
-| Gemini | `{model}` | `gemini-2.5-pro` |
+| Provider   | Model ID Format      | Example                       |
+| ---------- | -------------------- | ----------------------------- |
+| OpenAI     | `{model}`            | `gpt-4o`                      |
+| Anthropic  | `{model}`            | `claude-sonnet-4.5`           |
+| Gemini     | `{model}`            | `gemini-2.5-pro`              |
 | OpenRouter | `{provider}/{model}` | `anthropic/claude-sonnet-4.5` |
-| Vercel | `{provider}/{model}` | `openai/gpt-4o` |
-| Ollama | `{model}` | `llama3` |
-| Custom | (user-defined) | (varies) |
+| Vercel     | `{provider}/{model}` | `openai/gpt-4o`               |
+| Ollama     | `{model}`            | `llama3`                      |
+| Custom     | (user-defined)       | (varies)                      |
 
 ---
 
@@ -134,6 +139,7 @@ Implement a provider-agnostic AI configuration system supporting multiple AI pro
 ### 2.1 What "Provider-Agnostic" Means
 
 **Traditional Approach (What We're NOT Doing):**
+
 ```rust
 enum ProviderType {
     Direct,    // Special handling
@@ -150,6 +156,7 @@ match provider_type {
 ```
 
 **Our Approach (Provider-Agnostic):**
+
 ```rust
 // All providers are the same
 struct Provider {
@@ -180,13 +187,13 @@ fn call_provider(provider: &Provider, model: &str, prompt: &str) {
 
 ### 2.3 The Only Differences Between Providers
 
-| Aspect | Varies By Provider | Impact |
-|--------|-------------------|--------|
-| Base URL | Yes | HTTP endpoint |
-| API Key Required | Yes | Keychain lookup |
-| Model List | Yes | UI dropdown |
-| Context Limits | Yes | Prompt truncation |
-| Streaming Support | Maybe | Feature detection |
+| Aspect            | Varies By Provider | Impact            |
+| ----------------- | ------------------ | ----------------- |
+| Base URL          | Yes                | HTTP endpoint     |
+| API Key Required  | Yes                | Keychain lookup   |
+| Model List        | Yes                | UI dropdown       |
+| Context Limits    | Yes                | Prompt truncation |
+| Streaming Support | Maybe              | Feature detection |
 
 **Everything else is identical.**
 
@@ -298,6 +305,7 @@ pub struct OllamaProvider {
 ```
 
 **Conclusion:** Even "local" providers are just remote providers with:
+
 - `base_url = "http://localhost:11434/v1"`
 - `api_key = None`
 
@@ -305,14 +313,14 @@ pub struct OllamaProvider {
 
 ## 4. Implementation Phases
 
-| Phase | Focus | Estimated Files | Dependencies |
-|-------|-------|----------------|--------------|
-| 1 | Foundation & Data Model | 4 files | None |
-| 2 | Backend Providers | 5 files | Phase 1 |
-| 3 | Backend Commands | 2 files | Phase 2 |
-| 4 | Frontend Foundation | 3 files | Phase 1 |
-| 5 | UI Components | 7 files | Phase 4 |
-| 6 | Integration & Testing | 5 files | All phases |
+| Phase | Focus                   | Estimated Files | Dependencies |
+| ----- | ----------------------- | --------------- | ------------ |
+| 1     | Foundation & Data Model | 4 files         | None         |
+| 2     | Backend Providers       | 5 files         | Phase 1      |
+| 3     | Backend Commands        | 2 files         | Phase 2      |
+| 4     | Frontend Foundation     | 3 files         | Phase 1      |
+| 5     | UI Components           | 7 files         | Phase 4      |
+| 6     | Integration & Testing   | 5 files         | All phases   |
 
 **Total:** 26 files to create/modify
 
@@ -440,6 +448,7 @@ export function getProviderBaseUrl(providerId: string): string {
 ```
 
 **Actions:**
+
 - Define `ProviderConfig` interface (no `type` field)
 - Add all 6 standard providers with full model lists
 - Export helper functions for provider metadata
@@ -539,6 +548,7 @@ ON CONFLICT(id) DO NOTHING;
 **Key Change:** No `provider_type` column added. The existing schema is already sufficient.
 
 **Actions:**
+
 - Update existing providers (OpenRouter, Vercel)
 - Insert 4 new providers (OpenAI, Anthropic, Gemini, Ollama)
 - Insert all models for each provider (~40 models total)
@@ -587,6 +597,7 @@ export interface TestResult {
 **Key Change:** Removed `ProviderType` union type. Not needed for agnostic design.
 
 **Actions:**
+
 - Remove `ProviderType` if it exists
 - Add `ProviderWithKeyStatus` interface
 - Add `TestResult` interface for connection testing
@@ -622,6 +633,7 @@ pub struct ProviderWithKeyStatus {
 **Key Change:** No `provider_type` field added. The struct is already correct.
 
 **Actions:**
+
 - Add `ProviderWithKeyStatus` struct
 - No changes needed to `AIProvider` struct
 - Update Diesel query implementations if needed
@@ -1216,6 +1228,7 @@ pub struct TestResult {
 **File:** `src-tauri/src/commands/llm.rs` (MODIFY)
 
 **Actions:**
+
 - Review `test_llm_provider_command` for compatibility
 - Ensure it works with new provider factory
 - No major changes expected
@@ -1242,7 +1255,10 @@ interface LLMState {
   // New Actions
   loadProvidersWithKeyStatus: () => Promise<void>;
   checkApiKeyStatus: () => Promise<Record<string, boolean>>;
-  testProviderConnection: (providerId: string, modelId: string) => Promise<TestResult>;
+  testProviderConnection: (
+    providerId: string,
+    modelId: string
+  ) => Promise<TestResult>;
   listOllamaModels: () => Promise<string[]>;
 }
 
@@ -1256,7 +1272,7 @@ export const useLLMStore = create<LLMState>((set, get) => ({
   // New actions
   loadProvidersWithKeyStatus: async () => {
     const providers = await invoke<ProviderWithKeyStatus[]>(
-      'get_providers_with_key_status_command'
+      "get_providers_with_key_status_command"
     );
     set({ configuredProviders: providers });
     set({ hasAnyApiKey: providers.some((p) => p.hasApiKey) });
@@ -1267,8 +1283,8 @@ export const useLLMStore = create<LLMState>((set, get) => ({
     const status: Record<string, boolean> = {};
 
     for (const provider of providers) {
-      const exists = await invoke<boolean>('keychain_exists', {
-        service: 'com.sprklai.kno',
+      const exists = await invoke<boolean>("keychain_exists", {
+        service: "com.sprklai.kno",
         key: `api_key:${provider.id}`,
       });
       status[provider.id] = exists;
@@ -1278,19 +1294,20 @@ export const useLLMStore = create<LLMState>((set, get) => ({
   },
 
   testProviderConnection: async (providerId: string, modelId: string) => {
-    return await invoke<TestResult>('test_provider_connection_command', {
+    return await invoke<TestResult>("test_provider_connection_command", {
       providerId,
       modelId,
     });
   },
 
   listOllamaModels: async () => {
-    return await invoke<string[]>('list_ollama_models_command');
+    return await invoke<string[]>("list_ollama_models_command");
   },
 }));
 ```
 
 **Actions:**
+
 - Add `hasAnyApiKey` state
 - Add `configuredProviders` state
 - Add new actions for provider management
@@ -1357,6 +1374,7 @@ export function ProviderModelSelector() {
 **Key Change:** Simplified filtering. No need to check `providerType`. Just check `hasApiKey`.
 
 **Actions:**
+
 - Import `configuredProviders` from store
 - Filter by `hasApiKey` only
 - Show "no provider configured" alert when empty
@@ -1366,7 +1384,7 @@ export function ProviderModelSelector() {
 
 ## 9. Phase 5: UI Components
 
-*(Components remain largely the same as the original plan. Key differences noted below.)*
+_(Components remain largely the same as the original plan. Key differences noted below.)_
 
 ### 9.1 AI Settings Tab
 
@@ -1431,6 +1449,7 @@ export function ProviderCard({ provider }: ProviderCardProps) {
 ### 9.3 Other Components
 
 The remaining components are unchanged from the original plan:
+
 - `ProviderList.tsx` - Same
 - `ProviderIcon.tsx` - Same
 - `ApiKeyInput.tsx` - Same
@@ -1481,16 +1500,19 @@ url = "2.5"
 ### 10.3 Testing Strategy
 
 **Unit Tests:**
+
 - Test provider factory with each provider ID
 - Test context limit mappings
 - Test Ollama model parsing
 
 **Integration Tests:**
+
 - Test database migration
 - Test keychain operations
 - Test connection testing (with/without API keys)
 
 **Manual Tests:**
+
 - Add API key for each provider type
 - Test connection for each
 - Verify provider appears in selector
@@ -1503,13 +1525,13 @@ url = "2.5"
 
 ### 11.1 Technical Risks
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| **Protocol differences** | High | All providers claim OpenAI-compatible; test each |
-| **Ollama connection issues** | Medium | Graceful error handling; clear user guidance |
-| **Keychain access failures** | High | Fallback to encrypted file; log errors |
-| **Migration conflicts** | Medium | Test on backup DB; use transactions |
-| **Model list staleness** | Low | Easy to update; no API dependency |
+| Risk                         | Impact | Mitigation                                       |
+| ---------------------------- | ------ | ------------------------------------------------ |
+| **Protocol differences**     | High   | All providers claim OpenAI-compatible; test each |
+| **Ollama connection issues** | Medium | Graceful error handling; clear user guidance     |
+| **Keychain access failures** | High   | Fallback to encrypted file; log errors           |
+| **Migration conflicts**      | Medium | Test on backup DB; use transactions              |
+| **Model list staleness**     | Low    | Easy to update; no API dependency                |
 
 ### 11.2 Security Considerations
 
@@ -1555,12 +1577,14 @@ url = "2.5"
 ## Implementation Checklist
 
 ### Phase 1: Foundation
+
 - [ ] Create `src/lib/ai-providers.ts` (no `type` field)
 - [ ] Create database migration (no schema changes)
 - [ ] Update `src/lib/models.ts` (remove `ProviderType`)
 - [ ] Update `src-tauri/src/database/models/ai_provider.rs` (add `ProviderWithKeyStatus`)
 
 ### Phase 2: Backend Providers
+
 - [ ] Create `src-tauri/src/ai/providers/openai.rs`
 - [ ] Create `src-tauri/src/ai/providers/anthropic.rs`
 - [ ] Create `src-tauri/src/ai/providers/gemini.rs`
@@ -1569,17 +1593,20 @@ url = "2.5"
 - [ ] Update `src-tauri/src/ai/providers/mod.rs` factory
 
 ### Phase 3: Backend Commands
+
 - [ ] Create `src-tauri/src/commands/provider.rs`
 - [ ] Update `src-tauri/src/commands/mod.rs`
 - [ ] Update `src-tauri/src/main.rs` command registration
 - [ ] Update `src-tauri/Cargo.toml` dependencies
 
 ### Phase 4: Frontend Foundation
+
 - [ ] Update `src/stores/llm.ts`
 - [ ] Update `src/components/ai-elements/provider-model-selector.tsx`
 - [ ] Verify `src/lib/keychain-storage.ts`
 
 ### Phase 5: UI Components
+
 - [ ] Create `src/components/settings/AISettingsTab.tsx`
 - [ ] Create `src/components/settings/ProviderList.tsx`
 - [ ] Create `src/components/settings/ProviderCard.tsx`
@@ -1591,6 +1618,7 @@ url = "2.5"
 - [ ] Update `src/routes/settings.tsx`
 
 ### Phase 6: Integration & Testing
+
 - [ ] Run database migration
 - [ ] Test backend commands
 - [ ] Test frontend store

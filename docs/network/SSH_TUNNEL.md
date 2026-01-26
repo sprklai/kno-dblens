@@ -136,13 +136,14 @@ Uses an SSH private key file. The key path is the path to the private key file o
 3. **Check network**: Ensure firewall allows SSH connections (port 22)
 4. **Check private key**: Ensure private key file exists and has correct permissions
 5. **Test authentication separately**:
+
    ```bash
    # Test password auth
    ssh -p 2222 kno@localhost
-   
+
    # Test private key auth (no passphrase)
    ssh -p 2222 -i ~/.ssh/id_rsa user@host
-   
+
    # Test private key auth (with passphrase)
    ssh -p 2222 -i ~/.ssh/id_rsa user@host
    # Enter passphrase when prompted
@@ -235,6 +236,7 @@ Kno supports standard OpenSSH key formats:
 - **PEM format** - Older format, still supported
 
 **Unsupported formats**:
+
 - PuTTY PPK files (convert with `puttygen`)
 - SSH.com keys
 

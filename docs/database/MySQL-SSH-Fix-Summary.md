@@ -3,18 +3,21 @@
 ## Problem Report
 
 User reported MySQL connection failure through SSH tunnel:
+
 ```
-Failed to connect: Provider error: Failed to get test connection: 
-Error occurred while creating a new object: error communicating with the server 
+Failed to connect: Provider error: Failed to get test connection:
+Error occurred while creating a new object: error communicating with the server
 Connection details: 127.0.0.1:34491/testdb (user: testuser)
 ```
 
 ## Investigation Process
 
 ### Step 1: Verify SSH Tunnel Works
+
 SSH tunnel was established successfully (got port 34491).
 
 ### Step 2: Verify MySQL Access from SSH Bastion
+
 ```bash
 docker exec kno-ssh-bastion sh -c 'mysql -h mysql -utestuser -ptestpass testdb -e "SELECT 1"'
 # Output: ERROR 2026 (HY000): TLS/SSL error: Certificate verification failure
@@ -23,6 +26,7 @@ docker exec kno-ssh-bastion sh -c 'mysql -h mysql -utestuser -ptestpass testdb -
 **Root Cause Identified**: MySQL client was trying to use SSL by default and failing on certificate verification.
 
 ### Step 3: Test with SSL Disabled
+
 ```bash
 docker exec kno-ssh-bastion sh -c 'mysql -h mysql -utestuser -ptestpass testdb --skip-ssl -e "SELECT 1"'
 # Output: 1
@@ -33,6 +37,7 @@ docker exec kno-ssh-bastion sh -c 'mysql -h mysql -utestuser -ptestpass testdb -
 ### Step 4: Identify Code Issue
 
 The MySQL provider was using incorrect SSL parameters:
+
 - **Incorrect**: `?ssl_mode=DISABLED` / `?ssl_mode=REQUIRED`
 - **Correct**: `?require_ssl=true` (or omit for disabled)
 
@@ -102,12 +107,14 @@ docker exec kno-ssh-bastion sh -c 'mysql -h mysql -utestuser -ptestpass testdb -
 ### Connection Details (from dockertests/README.md)
 
 **SSH Bastion:**
+
 - Host: localhost
 - Port: 2222
 - Username: kno
 - Password: password
 
 **MySQL Database:**
+
 - Host: mysql (internal hostname)
 - Port: 3306
 - Database: testdb

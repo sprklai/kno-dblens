@@ -25,7 +25,9 @@ interface AppSettingsActions {
   setLaunchAtLogin: (enabled: boolean) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setCloudLlmEnabled: (enabled: boolean) => void;
-  setExplanationVerbosity: (verbosity: AppSettings["explanationVerbosity"]) => void;
+  setExplanationVerbosity: (
+    verbosity: AppSettings["explanationVerbosity"]
+  ) => void;
   resetSettings: () => void;
 }
 

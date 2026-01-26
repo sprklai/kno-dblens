@@ -17,12 +17,12 @@ This document covers all supported database connection methods in Kno, including
 
 Kno supports multiple database connection methods:
 
-| Method | Use Case | Databases | Complexity |
-|--------|----------|-----------|------------|
-| **Local File** | Development, local SQLite files | SQLite | Simple |
-| **Direct TCP** | Local/Docker databases | PostgreSQL, MySQL | Simple |
-| **SSH Tunnel** | Remote databases behind firewalls | PostgreSQL, MySQL | Moderate |
-| **Connection Pooler** | Cloud databases (Supabase, Neon, etc.) | PostgreSQL | Simple |
+| Method                | Use Case                               | Databases         | Complexity |
+| --------------------- | -------------------------------------- | ----------------- | ---------- |
+| **Local File**        | Development, local SQLite files        | SQLite            | Simple     |
+| **Direct TCP**        | Local/Docker databases                 | PostgreSQL, MySQL | Simple     |
+| **SSH Tunnel**        | Remote databases behind firewalls      | PostgreSQL, MySQL | Moderate   |
+| **Connection Pooler** | Cloud databases (Supabase, Neon, etc.) | PostgreSQL        | Simple     |
 
 ---
 
@@ -33,18 +33,21 @@ Kno supports multiple database connection methods:
 **Supported Databases:** SQLite
 
 **Use Cases:**
+
 - Local development
 - Embedded databases
 - File-based data stores
 - Mobile applications
 
 **Connection Method:**
+
 - Direct file path access
 - No network protocol
 - No authentication required
 - File permissions control access
 
 **Example Configuration:**
+
 ```typescript
 {
   type: "SQLite",
@@ -54,6 +57,7 @@ Kno supports multiple database connection methods:
 ```
 
 **Connection Flow:**
+
 ```
 Application → SQLite File (Direct I/O)
 ```
@@ -65,18 +69,21 @@ Application → SQLite File (Direct I/O)
 **Supported Databases:** PostgreSQL, MySQL
 
 **Use Cases:**
+
 - Local database servers
 - Docker containers
 - Databases on same network
 - Development environments
 
 **Connection Method:**
+
 - TCP socket connection
 - Standard database protocol
 - Username/password authentication
 - Optional SSL/TLS encryption
 
 **Example Configuration:**
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -90,6 +97,7 @@ Application → SQLite File (Direct I/O)
 ```
 
 **Connection Flow:**
+
 ```
 Application → TCP Socket → Database Server
 ```
@@ -101,18 +109,21 @@ Application → TCP Socket → Database Server
 **Supported Databases:** PostgreSQL, MySQL
 
 **Use Cases:**
+
 - Remote databases behind firewalls
 - Cloud databases with SSH bastion
 - Databases not directly accessible
 - Production environments
 
 **Connection Method:**
+
 - SSH tunnel to bastion host
 - Port forwarding through tunnel
 - Database connection through forwarded port
 - Supports password and private key authentication
 
 **Example Configuration:**
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -135,12 +146,14 @@ Application → TCP Socket → Database Server
 ```
 
 **Connection Flow:**
+
 ```
 Application → SSH Tunnel → SSH Bastion → Database Server
                 (Local Port)    (Internal Network)
 ```
 
 **How It Works:**
+
 1. Kno establishes SSH connection to bastion
 2. Local port is auto-assigned (e.g., 54321)
 3. SSH forwards local port → remote database
@@ -154,12 +167,14 @@ Application → SSH Tunnel → SSH Bastion → Database Server
 **Supported Databases:** PostgreSQL (Supabase, Neon, etc.)
 
 **Use Cases:**
+
 - Serverless databases
 - Managed PostgreSQL services
 - High-availability setups
 - Multi-region deployments
 
 **Connection Method:**
+
 - Special connection string format
 - Pooler handles connection management
 - Transaction or session mode
@@ -168,31 +183,37 @@ Application → SSH Tunnel → SSH Bastion → Database Server
 **Example Connection Strings:**
 
 **Supabase Direct:**
+
 ```
 postgresql://postgres:[password]@db.[project].supabase.co:5432/postgres
 ```
 
 **Supabase Pooler (Transaction Mode):**
+
 ```
 postgresql://postgres.[project]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres
 ```
 
 **Supabase Pooler (Session Mode):**
+
 ```
 postgresql://postgres.[project]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres
 ```
 
 **Neon Serverless:**
+
 ```
 postgresql://[user]:[password]@[neon-id].neon.tech/neondb?sslmode=require
 ```
 
 **CockroachDB:**
+
 ```
 postgresql://root@[host]:26257/defaultdb?sslmode=require
 ```
 
 **Connection Flow:**
+
 ```
 Application → Pooler (TCP) → Database Cluster
                       (Connection Management)
@@ -205,22 +226,24 @@ Application → Pooler (TCP) → Database Cluster
 ### PostgreSQL Connection Strings
 
 **Standard Format:**
+
 ```
 postgresql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 **Examples:**
 
-| Type | Connection String | Use Case |
-|------|-------------------|----------|
-| Local | `postgresql://user@localhost:5432/mydb` | Development |
-| Remote | `postgresql://user:pass@db.example.com:5432/mydb` | Remote server |
-| SSL | `postgresql://user@localhost:5432/mydb?sslmode=require` | Encrypted |
-| Supabase | `postgresql://postgres:pass@db.project.supabase.co:5432/postgres` | Supabase direct |
+| Type            | Connection String                                                               | Use Case                  |
+| --------------- | ------------------------------------------------------------------------------- | ------------------------- |
+| Local           | `postgresql://user@localhost:5432/mydb`                                         | Development               |
+| Remote          | `postgresql://user:pass@db.example.com:5432/mydb`                               | Remote server             |
+| SSL             | `postgresql://user@localhost:5432/mydb?sslmode=require`                         | Encrypted                 |
+| Supabase        | `postgresql://postgres:pass@db.project.supabase.co:5432/postgres`               | Supabase direct           |
 | Supabase Pooler | `postgresql://postgres.project:pass@aws-0-us.pooler.supabase.com:6543/postgres` | Supabase transaction mode |
-| Neon | `postgresql://user:pass@id.neon.tech/neondb?sslmode=require` | Neon serverless |
+| Neon            | `postgresql://user:pass@id.neon.tech/neondb?sslmode=require`                    | Neon serverless           |
 
 **Parameters:**
+
 - `sslmode=require` - Force SSL (required for cloud databases)
 - `sslmode=prefer` - Use SSL if available
 - `connect_timeout=10` - Connection timeout in seconds
@@ -229,26 +252,29 @@ postgresql://[user[:password]@][host][:port][/database][?parameters]
 ### MySQL Connection Strings
 
 **Standard Format:**
+
 ```
 mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 **Vitess-Aware Format (PlanetScale, TiDB):**
+
 ```
 mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 **Examples:**
 
-| Type | Connection String | Use Case |
-|------|-------------------|----------|
-| Local | `mysql://user@localhost:3306/mydb` | Development |
-| Remote | `mysql://user:pass@db.example.com:3306/mydb` | Remote server |
-| SSL | `mysql://user@localhost:3306/mydb?ssl-mode=required` | Encrypted |
-| PlanetScale | `mysql://user:pass@gateway.planetscale.com:3306/mydb` | PlanetScale |
-| TiDB | `mysql://root@localhost:4000/test` | TiDB local |
+| Type        | Connection String                                     | Use Case      |
+| ----------- | ----------------------------------------------------- | ------------- |
+| Local       | `mysql://user@localhost:3306/mydb`                    | Development   |
+| Remote      | `mysql://user:pass@db.example.com:3306/mydb`          | Remote server |
+| SSL         | `mysql://user@localhost:3306/mydb?ssl-mode=required`  | Encrypted     |
+| PlanetScale | `mysql://user:pass@gateway.planetscale.com:3306/mydb` | PlanetScale   |
+| TiDB        | `mysql://root@localhost:4000/test`                    | TiDB local    |
 
 **Parameters:**
+
 - `ssl-mode=required` - Force SSL
 - `ssl-mode=preferred` - Use SSL if available
 - `connect-timeout=10` - Connection timeout
@@ -260,6 +286,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### PostgreSQL
 
 #### Direct Connection
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -273,6 +300,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### Supabase Direct Connection
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -286,6 +314,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### Supabase Pooler Connection (Transaction Mode)
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -299,6 +328,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### Neon Serverless Connection
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -312,6 +342,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### CockroachDB Connection
+
 ```typescript
 {
   type: "PostgreSQL",
@@ -327,6 +358,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### MySQL
 
 #### Direct Connection
+
 ```typescript
 {
   type: "MySQL",
@@ -340,6 +372,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### PlanetScale Connection
+
 ```typescript
 {
   type: "MySQL",
@@ -353,6 +386,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### TiDB Connection
+
 ```typescript
 {
   type: "MySQL",
@@ -368,6 +402,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### SQLite
 
 #### File Path Connection
+
 ```typescript
 {
   type: "SQLite",
@@ -377,6 +412,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ```
 
 #### In-Memory Database (Testing)
+
 ```typescript
 {
   type: "SQLite",
@@ -392,17 +428,20 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### SSL/TLS Encryption
 
 **When to Use:**
+
 - Remote database connections
 - Cloud databases (Supabase, Neon, PlanetScale)
 - Production environments
 - Connections over untrusted networks
 
 **Supported By:**
+
 - PostgreSQL: `use_ssl: true`
 - MySQL: `use_ssl: true`
 - SQLite: N/A (file-based)
 
 **SSL Certificate Verification:**
+
 - Currently accepts invalid certificates (development mode)
 - Production should validate certificates
 - Future: Configurable certificate validation
@@ -410,17 +449,20 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### SSH Tunnel Security
 
 **Benefits:**
+
 - End-to-end encryption
 - No database port exposure
 - Works through firewalls
 - Standard SSH authentication
 
 **Authentication Methods:**
+
 - Password authentication
 - Private key authentication
 - Private key with passphrase
 
 **Key Storage:**
+
 - OS keyring integration
 - Credentials never written to disk
 - Memory zeroization with `zeroize` crate
@@ -432,18 +474,21 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ### Connection Pooling
 
 **PostgreSQL:**
+
 - Uses `deadpool-postgres` for connection pooling
 - Default pool size: 10 connections
 - Automatic recycling of stale connections
 - Configurable pool parameters
 
 **MySQL:**
+
 - Uses `mysql_async` connection pool
 - Default pool size: 5 connections
 - Automatic connection management
 - Configurable timeouts
 
 **SQLite:**
+
 - No pooling needed (single connection)
 - Direct file I/O
 - Read-only mode enforcement
@@ -509,6 +554,7 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 ## Connection Modes by Deployment
 
 ### Development
+
 - **Local SQLite**: File path
 - **Local PostgreSQL**: localhost:5432
 - **Docker PostgreSQL**: localhost:5433 (mapped port)
@@ -516,11 +562,13 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 - **No SSH**: Not needed
 
 ### Staging
+
 - **Remote PostgreSQL**: Direct TCP or SSH tunnel
 - **SSL**: Recommended
 - **SSH Tunnel**: If behind firewall
 
 ### Production
+
 - **Cloud PostgreSQL**: Supabase/Neon with SSL
 - **SSH Tunnel**: For private databases
 - **SSL**: Required
@@ -532,26 +580,26 @@ mysql://[user[:password]@][host][:port][/database][?parameters]
 
 ### Common Parameters
 
-| Parameter | Type | Description | Example |
-|-----------|------|-------------|---------|
-| `host` | string | Database hostname or IP | `localhost`, `db.example.com` |
-| `port` | number | Database port | `5432`, `3306` |
-| `database` | string | Database name | `mydb`, `postgres` |
-| `username` | string | Database user | `postgres`, `root` |
-| `password` | string | Database password | `secret123` |
-| `use_ssl` | boolean | Enable SSL/TLS | `true`, `false` |
+| Parameter  | Type    | Description             | Example                       |
+| ---------- | ------- | ----------------------- | ----------------------------- |
+| `host`     | string  | Database hostname or IP | `localhost`, `db.example.com` |
+| `port`     | number  | Database port           | `5432`, `3306`                |
+| `database` | string  | Database name           | `mydb`, `postgres`            |
+| `username` | string  | Database user           | `postgres`, `root`            |
+| `password` | string  | Database password       | `secret123`                   |
+| `use_ssl`  | boolean | Enable SSL/TLS          | `true`, `false`               |
 
 ### SSH Tunnel Parameters
 
-| Parameter | Type | Description | Example |
-|-----------|------|-------------|---------|
-| `ssh_tunnel.host` | string | SSH server hostname | `bastion.example.com` |
-| `ssh_tunnel.port` | number | SSH server port | `22`, `2222` |
-| `ssh_tunnel.username` | string | SSH username | `sshuser` |
-| `ssh_tunnel.auth.type` | string | Auth type | `Password`, `PrivateKey` |
-| `ssh_tunnel.auth.password` | string | SSH password | `sshpass` |
-| `ssh_tunnel.auth.keyPath` | string | Path to private key | `/home/user/.ssh/id_rsa` |
-| `ssh_tunnel.auth.passphrase` | string | Key passphrase | `keypass` |
+| Parameter                    | Type   | Description         | Example                  |
+| ---------------------------- | ------ | ------------------- | ------------------------ |
+| `ssh_tunnel.host`            | string | SSH server hostname | `bastion.example.com`    |
+| `ssh_tunnel.port`            | number | SSH server port     | `22`, `2222`             |
+| `ssh_tunnel.username`        | string | SSH username        | `sshuser`                |
+| `ssh_tunnel.auth.type`       | string | Auth type           | `Password`, `PrivateKey` |
+| `ssh_tunnel.auth.password`   | string | SSH password        | `sshpass`                |
+| `ssh_tunnel.auth.keyPath`    | string | Path to private key | `/home/user/.ssh/id_rsa` |
+| `ssh_tunnel.auth.passphrase` | string | Key passphrase      | `keypass`                |
 
 ---
 

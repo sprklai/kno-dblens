@@ -3,8 +3,9 @@
 ## Problem
 
 MySQL connections through SSH tunnels were failing with error:
+
 ```
-Failed to connect: Provider error: Failed to get test connection: 
+Failed to connect: Provider error: Failed to get test connection:
 Error occurred while creating a new object: error communicating with the server
 ```
 
@@ -35,7 +36,7 @@ if mysql_config.use_ssl {
 The `mysql_async` crate supports these SSL URL parameters:
 
 - **`require_ssl`** (bool, defaults to `false`) - Requires SSL with default `SslOpts`
-- **`verify_ca`** (bool, defaults to `false`) - Sets CA verification for SSL  
+- **`verify_ca`** (bool, defaults to `false`) - Sets CA verification for SSL
 - **`verify_identity`** (bool, defaults to `false`) - Sets identity verification
 
 ### Example URL Formats

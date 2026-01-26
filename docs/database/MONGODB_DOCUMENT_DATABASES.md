@@ -22,23 +22,23 @@ This document covers the architectural changes, challenges, and implementation s
 
 Kno currently supports **relational databases only**:
 
-| Database | Type | Status | Architecture Fit |
-|----------|------|--------|------------------|
-| SQLite | Relational | ✅ Complete | Perfect (SQL-based) |
+| Database   | Type       | Status      | Architecture Fit    |
+| ---------- | ---------- | ----------- | ------------------- |
+| SQLite     | Relational | ✅ Complete | Perfect (SQL-based) |
 | PostgreSQL | Relational | ✅ Complete | Perfect (SQL-based) |
-| MySQL | Relational | ✅ Complete | Perfect (SQL-based) |
+| MySQL      | Relational | ✅ Complete | Perfect (SQL-based) |
 
 ### Target State
 
 Add **document-based database** support:
 
-| Database | Type | Priority | Complexity |
-|----------|------|----------|------------|
-| MongoDB | Document | High | Very High |
-| CouchDB | Document | Medium | High |
-| Firebase Firestore | Document | Low | Very High |
-| Amazon DocumentDB | Document | Medium | High |
-| Elasticsearch | Search/Document | Medium | High |
+| Database           | Type            | Priority | Complexity |
+| ------------------ | --------------- | -------- | ---------- |
+| MongoDB            | Document        | High     | Very High  |
+| CouchDB            | Document        | Medium   | High       |
+| Firebase Firestore | Document        | Low      | Very High  |
+| Amazon DocumentDB  | Document        | Medium   | High       |
+| Elasticsearch      | Search/Document | Medium   | High       |
 
 ---
 
@@ -82,16 +82,16 @@ Add **document-based database** support:
 
 ### Challenge Analysis
 
-| Challenge | Impact | Complexity |
-|-----------|--------|------------|
-| **Schema-less design** | Cannot rely on fixed column definitions | High |
-| **No foreign keys** | Relationship inference becomes critical | Very High |
-| **Embedded documents** | Nested structure complicates metadata | High |
-| **Array fields** | Array elements as "virtual" relationships | Medium |
-| **Flexible types** | Field types vary per document | Medium |
-| **No joins** | Aggregation pipeline instead of SQL joins | High |
-| **Different query language** | MQL instead of SQL | Medium |
-| **Collection vs. table** | Conceptual mapping needed | Low |
+| Challenge                    | Impact                                    | Complexity |
+| ---------------------------- | ----------------------------------------- | ---------- |
+| **Schema-less design**       | Cannot rely on fixed column definitions   | High       |
+| **No foreign keys**          | Relationship inference becomes critical   | Very High  |
+| **Embedded documents**       | Nested structure complicates metadata     | High       |
+| **Array fields**             | Array elements as "virtual" relationships | Medium     |
+| **Flexible types**           | Field types vary per document             | Medium     |
+| **No joins**                 | Aggregation pipeline instead of SQL joins | High       |
+| **Different query language** | MQL instead of SQL                        | Medium     |
+| **Collection vs. table**     | Conceptual mapping needed                 | Low        |
 
 ---
 
@@ -99,22 +99,23 @@ Add **document-based database** support:
 
 ### Terminology Mapping
 
-| Relational | Document (MongoDB) | Notes |
-|------------|-------------------|-------|
-| Database | Database | Same concept |
-| Schema | Database | Collections within database |
-| Table | Collection | Container for data |
-| Row | Document | Individual data record |
-| Column | Field | Document property |
-| Primary Key | `_id` field | Unique identifier |
-| Foreign Key | DBRef / Manual reference | Not enforced by database |
-| Index | Index | Similar concept |
-| View | View (MongoDB 4.0+) | Materialized views |
-| Join | `$lookup` (aggregation) | Not same as SQL join |
+| Relational  | Document (MongoDB)       | Notes                       |
+| ----------- | ------------------------ | --------------------------- |
+| Database    | Database                 | Same concept                |
+| Schema      | Database                 | Collections within database |
+| Table       | Collection               | Container for data          |
+| Row         | Document                 | Individual data record      |
+| Column      | Field                    | Document property           |
+| Primary Key | `_id` field              | Unique identifier           |
+| Foreign Key | DBRef / Manual reference | Not enforced by database    |
+| Index       | Index                    | Similar concept             |
+| View        | View (MongoDB 4.0+)      | Materialized views          |
+| Join        | `$lookup` (aggregation)  | Not same as SQL join        |
 
 ### Metadata Structure Differences
 
 **Current (Relational):**
+
 ```rust
 pub struct TableMetadata {
     pub name: String,
@@ -136,6 +137,7 @@ pub struct ColumnMetadata {
 ```
 
 **Required (Document):**
+
 ```rust
 pub struct CollectionMetadata {
     pub name: String,
@@ -513,6 +515,7 @@ pub enum MongoAuthMechanism {
 ### 6. AI Prompting Changes
 
 **Current (relational):**
+
 ```rust
 let prompt = format!(
     "Analyze this table '{}' with columns:\n{}",
@@ -525,6 +528,7 @@ let prompt = format!(
 ```
 
 **Required (document):**
+
 ```rust
 let prompt = format!(
     "Analyze this MongoDB collection '{}':\n\
@@ -556,6 +560,7 @@ let prompt = format!(
 **Goal:** Make the architecture database-category agnostic.
 
 **Tasks:**
+
 1. Introduce `DatabaseCategory` enum
 2. Create `ContainerMetadata` enum wrapping `TableMetadata` and `CollectionMetadata`
 3. Create `ContainerStructure` enum for different structures
@@ -574,6 +579,7 @@ let prompt = format!(
 **Goal:** Implement core MongoDB provider.
 
 **Dependencies:**
+
 ```toml
 [dependencies]
 mongodb = "3.0"              # Async MongoDB driver
@@ -751,6 +757,7 @@ impl SchemaInferenceEngine {
 **Goal:** Detect relationships in document databases.
 
 **Challenges:**
+
 - No foreign key constraints
 - References are manual patterns
 - Embedded documents vs. references
@@ -816,6 +823,7 @@ impl DocumentRelationshipDetector {
 **Changes:**
 
 1. **New prompt templates:**
+
    ```rust
    // src-tauri/src/ai/prompts/document_prompts.rs
 
@@ -855,6 +863,7 @@ impl DocumentRelationshipDetector {
    ```
 
 2. **Field-level prompts:**
+
    ```rust
    pub struct FieldExplanationPrompt {
        field: FieldMetadata,
@@ -881,6 +890,7 @@ impl DocumentRelationshipDetector {
 **Changes:**
 
 1. **Database category selector:**
+
    ```typescript
    <DatabaseTypeSelector
      options={[
@@ -891,13 +901,14 @@ impl DocumentRelationshipDetector {
    ```
 
 2. **Container terminology:**
+
    ```typescript
-   const containerLabel = databaseCategory === 'document'
-     ? 'Collections'
-     : 'Tables';
+   const containerLabel =
+     databaseCategory === "document" ? "Collections" : "Tables";
    ```
 
 3. **Schema tree adaptation:**
+
    ```typescript
    // Show document types instead of just columns
    <SchemaTreeNode>
@@ -931,9 +942,10 @@ impl DocumentRelationshipDetector {
 **Goal:** Comprehensive testing for MongoDB provider.
 
 **Test Environment:**
+
 ```yaml
 # docker-compose-mongodb.yml
-version: '3.8'
+version: "3.8"
 services:
   mongodb:
     image: mongo:7
@@ -947,20 +959,35 @@ services:
 ```
 
 **Test Data:**
+
 ```javascript
 // mongo-init.js
-db = db.getSibling('testdb');
+db = db.getSibling("testdb");
 
 // Users collection
 db.users.insertMany([
-  { name: "Alice", email: "alice@example.com", age: 30, address: { city: "NYC" } },
+  {
+    name: "Alice",
+    email: "alice@example.com",
+    age: 30,
+    address: { city: "NYC" },
+  },
   { name: "Bob", email: "bob@example.com", age: 25 },
-  { name: "Charlie", email: "charlie@example.com", age: 35, tags: ["developer", "gamer"] },
+  {
+    name: "Charlie",
+    email: "charlie@example.com",
+    age: 35,
+    tags: ["developer", "gamer"],
+  },
 ]);
 
 // Orders collection with references
 db.orders.insertMany([
-  { userId: ObjectId(), total: 100, items: [{ productId: ObjectId(), quantity: 2 }] },
+  {
+    userId: ObjectId(),
+    total: 100,
+    items: [{ productId: ObjectId(), quantity: 2 }],
+  },
   { userId: ObjectId(), total: 200, status: "pending" },
 ]);
 
@@ -969,6 +996,7 @@ db.createCollection("logs", { capped: true, size: 10000 });
 ```
 
 **Test Coverage:**
+
 - Connection (5 tests)
 - Collection introspection (8 tests)
 - Schema inference (12 tests)
@@ -985,43 +1013,43 @@ db.createCollection("logs", { capped: true, size: 10000 });
 
 ### Total Effort Breakdown
 
-| Phase | Tasks | Hours | Complexity | Risk |
-|-------|-------|-------|------------|------|
-| 1 | Architecture refactoring | 40-60 | Medium | Medium |
-| 2 | MongoDB provider | 80-120 | High | High |
-| 3 | Schema inference | 60-80 | High | Medium |
-| 4 | Relationship detection | 40-60 | High | Medium |
-| 5 | AI prompt adaptation | 30-40 | Medium | Low |
-| 6 | Frontend updates | 40-60 | Medium | Low |
-| 7 | Testing | 30-40 | Low | Low |
-| **Total** | **7 phases** | **320-460 hours** | | |
+| Phase     | Tasks                    | Hours             | Complexity | Risk   |
+| --------- | ------------------------ | ----------------- | ---------- | ------ |
+| 1         | Architecture refactoring | 40-60             | Medium     | Medium |
+| 2         | MongoDB provider         | 80-120            | High       | High   |
+| 3         | Schema inference         | 60-80             | High       | Medium |
+| 4         | Relationship detection   | 40-60             | High       | Medium |
+| 5         | AI prompt adaptation     | 30-40             | Medium     | Low    |
+| 6         | Frontend updates         | 40-60             | Medium     | Low    |
+| 7         | Testing                  | 30-40             | Low        | Low    |
+| **Total** | **7 phases**             | **320-460 hours** |            |        |
 
 ### Effort by Component
 
-| Component | Effort | Percentage |
-|-----------|--------|------------|
-| Backend architecture refactoring | 40-60 | 13-19% |
-| MongoDB provider implementation | 80-120 | 25-38% |
-| Schema inference engine | 60-80 | 19-25% |
-| Relationship detection | 40-60 | 13-19% |
-| AI prompt changes | 30-40 | 9-13% |
-| Frontend UI updates | 40-60 | 13-19% |
-| Testing and documentation | 30-40 | 9-13% |
+| Component                        | Effort | Percentage |
+| -------------------------------- | ------ | ---------- |
+| Backend architecture refactoring | 40-60  | 13-19%     |
+| MongoDB provider implementation  | 80-120 | 25-38%     |
+| Schema inference engine          | 60-80  | 19-25%     |
+| Relationship detection           | 40-60  | 13-19%     |
+| AI prompt changes                | 30-40  | 9-13%      |
+| Frontend UI updates              | 40-60  | 13-19%     |
+| Testing and documentation        | 30-40  | 9-13%      |
 
 ### Timeline (Parallel Work)
 
 With **2 developers** working in parallel:
 
-| Phase | Duration | Dependencies |
-|-------|----------|--------------|
-| 1 | 1-1.5 weeks | None |
-| 2 | 2-3 weeks | Phase 1 |
-| 3 | 1.5-2 weeks | Phase 2 |
-| 4 | 1-1.5 weeks | Phase 2, 3 |
-| 5 | 1 week | Phase 3 |
-| 6 | 1-1.5 weeks | Phase 1 |
-| 7 | 1 week | All phases |
-| **Total** | **9-12 weeks** | |
+| Phase     | Duration       | Dependencies |
+| --------- | -------------- | ------------ |
+| 1         | 1-1.5 weeks    | None         |
+| 2         | 2-3 weeks      | Phase 1      |
+| 3         | 1.5-2 weeks    | Phase 2      |
+| 4         | 1-1.5 weeks    | Phase 2, 3   |
+| 5         | 1 week         | Phase 3      |
+| 6         | 1-1.5 weeks    | Phase 1      |
+| 7         | 1 week         | All phases   |
+| **Total** | **9-12 weeks** |              |
 
 **With 1 developer:** 18-24 weeks
 
@@ -1032,6 +1060,7 @@ With **2 developers** working in parallel:
 ### Phase 1: Foundation (Week 1-1.5)
 
 **Deliverables:**
+
 - `DatabaseCategory` enum
 - `ContainerMetadata` wrapper types
 - `ContainerStructure` enum
@@ -1039,6 +1068,7 @@ With **2 developers** working in parallel:
 - Frontend container-agnostic terminology
 
 **Acceptance Criteria:**
+
 - Existing providers still work
 - UI shows "Containers" instead of "Tables" when appropriate
 - No breaking changes to existing functionality
@@ -1048,6 +1078,7 @@ With **2 developers** working in parallel:
 ### Phase 2: MongoDB Provider (Week 3-6)
 
 **Deliverables:**
+
 - `MongoDBProvider` implementation
 - `MongoDBConfig` structure
 - Connection, disconnection, testing
@@ -1055,6 +1086,7 @@ With **2 developers** working in parallel:
 - Document sampling
 
 **Acceptance Criteria:**
+
 - Can connect to MongoDB
 - Can list collections
 - Can sample documents
@@ -1065,6 +1097,7 @@ With **2 developers** working in parallel:
 ### Phase 3: Schema Inference (Week 5-7)
 
 **Deliverables:**
+
 - `SchemaInferenceEngine`
 - `FieldMetadata` for document databases
 - `DocumentTypeDefinition`
@@ -1072,6 +1105,7 @@ With **2 developers** working in parallel:
 - Document type clustering
 
 **Acceptance Criteria:**
+
 - Accurately infers schema from sample
 - Detects common field types
 - Identifies document types
@@ -1082,6 +1116,7 @@ With **2 developers** working in parallel:
 ### Phase 4: Relationships (Week 7-8)
 
 **Deliverables:**
+
 - `DocumentRelationshipDetector`
 - `DocumentRelationshipMetadata`
 - Reference pattern detection
@@ -1089,7 +1124,8 @@ With **2 developers** working in parallel:
 - Relationship visualization in UI
 
 **Acceptance Criteria:**
-- Detects manual references (*_id)
+
+- Detects manual references (\*\_id)
 - Detects DBRef patterns
 - Detects embedded relationships
 - 8 tests passing
@@ -1099,12 +1135,14 @@ With **2 developers** working in parallel:
 ### Phase 5: AI Prompts (Week 8)
 
 **Deliverables:**
+
 - `CollectionExplanationPrompt`
 - `FieldExplanationPrompt` for document fields
 - `DocumentRelationshipPrompt`
 - Updated onboarding prompts
 
 **Acceptance Criteria:**
+
 - AI explains collections accurately
 - Handles schema-less nature
 - Identifies document types
@@ -1115,6 +1153,7 @@ With **2 developers** working in parallel:
 ### Phase 6: Frontend (Week 8-9)
 
 **Deliverables:**
+
 - Database category selection
 - MongoDB connection form
 - Collection detail view
@@ -1122,6 +1161,7 @@ With **2 developers** working in parallel:
 - Field metadata display
 
 **Acceptance Criteria:**
+
 - Can connect to MongoDB from UI
 - Collections display correctly
 - Document types shown
@@ -1132,6 +1172,7 @@ With **2 developers** working in parallel:
 ### Phase 7: Testing & Polish (Week 10)
 
 **Deliverables:**
+
 - Comprehensive integration tests
 - Docker test environment
 - Documentation
@@ -1139,6 +1180,7 @@ With **2 developers** working in parallel:
 - Bug fixes
 
 **Acceptance Criteria:**
+
 - All tests passing
 - Performance acceptable (< 2s for schema load)
 - Documentation complete
@@ -1158,15 +1200,16 @@ mongodb://[username:password@]host1[:port1][,host2[:port2],...]/database[?option
 
 **Examples:**
 
-| Type | Connection String |
-|------|-------------------|
-| Local | `mongodb://localhost:27017/testdb` |
-| Auth | `mongodb://user:pass@localhost:27017/testdb?authSource=admin` |
-| Replica Set | `mongodb://host1:27017,host2:27017/testdb?replicaSet=mySet` |
-| SRV | `mongodb+srv://cluster.example.com/testdb` |
-| TLS | `mongodb://localhost:27017/testdb?tls=true` |
+| Type        | Connection String                                             |
+| ----------- | ------------------------------------------------------------- |
+| Local       | `mongodb://localhost:27017/testdb`                            |
+| Auth        | `mongodb://user:pass@localhost:27017/testdb?authSource=admin` |
+| Replica Set | `mongodb://host1:27017,host2:27017/testdb?replicaSet=mySet`   |
+| SRV         | `mongodb+srv://cluster.example.com/testdb`                    |
+| TLS         | `mongodb://localhost:27017/testdb?tls=true`                   |
 
 **Kno must parse:**
+
 - Standard format
 - SRV format (DNS seedlist)
 - Replica sets
@@ -1177,12 +1220,12 @@ mongodb://[username:password@]host1[:port1][,host2[:port2],...]/database[?option
 
 MongoDB has different collection types:
 
-| Type | Description | Detection |
-|------|-------------|----------|
-| Regular | Standard collection | Default |
-| Capped | Fixed-size, auto-rollover | `listCollections` returns `capped: true` |
-| View | Read-only view | `type: "view"` |
-| Time Series | Optimized for time data | `type: "timeseries"` |
+| Type        | Description               | Detection                                |
+| ----------- | ------------------------- | ---------------------------------------- |
+| Regular     | Standard collection       | Default                                  |
+| Capped      | Fixed-size, auto-rollover | `listCollections` returns `capped: true` |
+| View        | Read-only view            | `type: "view"`                           |
+| Time Series | Optimized for time data   | `type: "timeseries"`                     |
 
 ### Index Considerations
 
@@ -1225,16 +1268,17 @@ db.orders.aggregate([
       from: "users",
       localField: "userId",
       foreignField: "_id",
-      as: "user"
-    }
+      as: "user",
+    },
   },
   {
-    $unwind: "$user"
-  }
+    $unwind: "$user",
+  },
 ]);
 ```
 
 **Kno must:**
+
 - Detect `$lookup` stages
 - Infer relationships from pipeline
 - Explain aggregation to users
@@ -1247,17 +1291,18 @@ db.orders.aggregate([
 
 **Differences from MongoDB:**
 
-| Feature | MongoDB | CouchDB |
-|---------|---------|---------|
-| Query language | MQL | Mango Query (JSON) |
-| Consistency | Strong (primary) | Eventual (default) |
-| Protocol | Binary | HTTP/REST |
-| Offline | No | Yes (sync) |
-| Schema | Schema-less | Schema-less |
+| Feature        | MongoDB          | CouchDB            |
+| -------------- | ---------------- | ------------------ |
+| Query language | MQL              | Mango Query (JSON) |
+| Consistency    | Strong (primary) | Eventual (default) |
+| Protocol       | Binary           | HTTP/REST          |
+| Offline        | No               | Yes (sync)         |
+| Schema         | Schema-less      | Schema-less        |
 
 **Integration Effort:** 60-80 hours (after MongoDB foundation)
 
 **Key Changes:**
+
 - HTTP-based client (not wire protocol)
 - Different query language
 - Map/reduce views
@@ -1266,6 +1311,7 @@ db.orders.aggregate([
 ### Amazon DocumentDB
 
 **Compatibility:**
+
 - MongoDB-compatible (3.6, 4.0, 5.0)
 - Uses MongoDB drivers
 - Missing some features (change streams, some aggregations)
@@ -1273,6 +1319,7 @@ db.orders.aggregate([
 **Integration Effort:** 20-30 hours (after MongoDB)
 
 **Key Changes:**
+
 - Use existing MongoDB provider
 - Detect and handle missing features
 - Test for DocumentDB-specific limitations
@@ -1281,16 +1328,17 @@ db.orders.aggregate([
 
 **Differences:**
 
-| Feature | MongoDB | Firestore |
-|---------|---------|-----------|
-| Real-time | No | Yes |
-| Offline | No | Yes |
-| Hierarchical | No | Yes (collections → collections) |
-| Queries | Rich | Limited (no OR, no negation) |
+| Feature      | MongoDB | Firestore                       |
+| ------------ | ------- | ------------------------------- |
+| Real-time    | No      | Yes                             |
+| Offline      | No      | Yes                             |
+| Hierarchical | No      | Yes (collections → collections) |
+| Queries      | Rich    | Limited (no OR, no negation)    |
 
 **Integration Effort:** 80-100 hours (separate provider)
 
 **Key Challenges:**
+
 - No schema introspection API
 - Must query to discover structure
 - Hierarchical data model
@@ -1300,16 +1348,17 @@ db.orders.aggregate([
 
 **Differences:**
 
-| Feature | MongoDB | Elasticsearch |
-|---------|---------|---------------|
-| Primary | Document store | Search engine |
-| Schema | Schema-less | Mapping (typed) |
-| Query | MQL | Query DSL (JSON) |
+| Feature   | MongoDB         | Elasticsearch                  |
+| --------- | --------------- | ------------------------------ |
+| Primary   | Document store  | Search engine                  |
+| Schema    | Schema-less     | Mapping (typed)                |
+| Query     | MQL             | Query DSL (JSON)               |
 | Strengths | CRUD operations | Full-text search, aggregations |
 
 **Integration Effort:** 100-120 hours (separate provider)
 
 **Key Challenges:**
+
 - Search-focused, not database
 - Mapping instead of schema
 - Complex aggregation DSL

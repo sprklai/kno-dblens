@@ -1,5 +1,6 @@
-import { Check, HelpCircle, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+
+import { Check, HelpCircle, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -139,8 +140,8 @@ export function OfflineCapabilitiesDialog({
                   aria-hidden="true"
                 />
                 <span>
-                  <strong>View table and column metadata</strong> - Inspect
-                  data types, constraints, and documentation
+                  <strong>View table and column metadata</strong> - Inspect data
+                  types, constraints, and documentation
                 </span>
               </li>
             </ul>
@@ -217,8 +218,8 @@ export function OfflineCapabilitiesDialog({
               When you go offline, dblens continues working with cached data.
               Schema information and previously generated explanations remain
               available, but new database queries and AI features require an
-              active connection. Your work is automatically synchronized when you
-              reconnect.
+              active connection. Your work is automatically synchronized when
+              you reconnect.
             </p>
           </section>
         </div>

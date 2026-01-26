@@ -8,14 +8,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import type { ProviderWithModels } from "@/lib/models";
 
-import { AISettings } from "@/components/settings/AISettings";
-import { AddCustomModelDialog } from "@/components/settings/AddCustomModelDialog";
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
-import { Button } from "@/components/ui/button";
+import { AddCustomModelDialog } from "@/components/settings/AddCustomModelDialog";
+import { AISettings } from "@/components/settings/AISettings";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -84,7 +85,11 @@ interface ModelListDialogProps {
   provider: ProviderWithModels | null;
 }
 
-function ModelListDialog({ open, onOpenChange, provider }: ModelListDialogProps) {
+function ModelListDialog({
+  open,
+  onOpenChange,
+  provider,
+}: ModelListDialogProps) {
   const [deleteModelId, setDeleteModelId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -133,7 +138,9 @@ function ModelListDialog({ open, onOpenChange, provider }: ModelListDialogProps)
                   {model.contextLimit && (
                     <>
                       <span>•</span>
-                      <span>{(model.contextLimit / 1000).toFixed(0)}K context</span>
+                      <span>
+                        {(model.contextLimit / 1000).toFixed(0)}K context
+                      </span>
                     </>
                   )}
                   {model.isCustom && (
@@ -149,7 +156,9 @@ function ModelListDialog({ open, onOpenChange, provider }: ModelListDialogProps)
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleDelete(model.id, model.displayName, model.isCustom)}
+                  onClick={() =>
+                    handleDelete(model.id, model.displayName, model.isCustom)
+                  }
                   disabled={isDeleting}
                 >
                   {isDeleting ? (
@@ -179,8 +188,8 @@ function ModelListDialog({ open, onOpenChange, provider }: ModelListDialogProps)
             if (deleteModelId) {
               handleDelete(
                 deleteModelId,
-                provider.models.find((m) => m.id === deleteModelId)?.displayName ||
-                "",
+                provider.models.find((m) => m.id === deleteModelId)
+                  ?.displayName || "",
                 true
               );
               setDeleteModelId(null);
@@ -194,11 +203,7 @@ function ModelListDialog({ open, onOpenChange, provider }: ModelListDialogProps)
 }
 
 export function AIProviderManagement() {
-  const {
-    config,
-    providersWithModels,
-    providersWithKeyStatus,
-  } = useLLMStore();
+  const { config, providersWithModels, providersWithKeyStatus } = useLLMStore();
 
   // State for UI
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(
@@ -238,7 +243,7 @@ export function AIProviderManagement() {
     try {
       await invoke("keychain_delete", {
         service: "com.sprklai.kno",
-        key: `api-key-${providerId}`,
+        key: `api_key:${providerId}`,
       });
       await useLLMStore.getState().loadProvidersWithKeyStatus();
     } catch (error) {
@@ -273,7 +278,9 @@ export function AIProviderManagement() {
                   <span>{provider.baseUrl}</span>
                   <span>•</span>
                   <span>
-                    {provider.requiresApiKey ? "Requires API key" : "Local provider"}
+                    {provider.requiresApiKey
+                      ? "Requires API key"
+                      : "Local provider"}
                   </span>
                   <span>•</span>
                   <span>{provider.models.length} models</span>
@@ -326,17 +333,28 @@ export function AIProviderManagement() {
           providers={providersWithModels}
           selectedProvider={config.providerId}
           selectedModel={config.modelId}
-          apiKey={config.apiKey}
+          apiKey={""}  // API key is now managed separately via keychain
           isLoadingApiKey={false}
           onProviderChange={(providerId) =>
-            useLLMStore.getState().saveProviderConfig(providerId, config.modelId)
+            useLLMStore
+              .getState()
+              .saveProviderConfig(providerId, config.modelId)
           }
           onModelChange={(modelId) =>
-            useLLMStore.getState().saveProviderConfig(config.providerId, modelId)
+            useLLMStore
+              .getState()
+              .saveProviderConfig(config.providerId, modelId)
           }
-          onApiKeyChange={(apiKey) =>
-            useLLMStore.getState().setConfig({ apiKey })
-          }
+          onApiKeyChange={async (apiKey) => {
+            try {
+              await useLLMStore.getState().saveApiKeyForProvider(config.providerId, apiKey);
+              await useLLMStore.getState().loadProvidersWithKeyStatus();
+              toast.success("API key saved successfully");
+            } catch (error) {
+              console.error("Failed to save API key:", error);
+              toast.error("Failed to save API key");
+            }
+          }}
           onAddCustomModel={() => setShowAddModel(true)}
         />
       )}
@@ -347,10 +365,7 @@ export function AIProviderManagement() {
           label="Manage Models"
           description={`View all ${selectedProvider.models.length} models for ${selectedProvider.name}`}
         >
-          <Button
-            variant="outline"
-            onClick={() => setShowModels(true)}
-          >
+          <Button variant="outline" onClick={() => setShowModels(true)}>
             <PlusIcon className="mr-2 h-4 w-4" />
             View Models
           </Button>
@@ -358,7 +373,7 @@ export function AIProviderManagement() {
       )}
 
       {/* Delete API Key (if configured) */}
-      {selectedProvider && config && config.apiKey && (
+      {selectedProvider && selectedProvider.requiresApiKey && (
         <SettingRow
           label="Remove API Key"
           description={`Delete the stored API key for ${selectedProvider.name}`}

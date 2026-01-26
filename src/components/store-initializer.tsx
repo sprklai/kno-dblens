@@ -16,7 +16,7 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
   const initializeSettings = useSettings((state) => state.initialize);
   const initializeTheme = useTheme((state) => state.initialize);
   const initializeLLM = useLLMStore((state) => state.initialize);
-  const loadApiKeyAsync = useLLMStore((state) => state.loadApiKeyAsync);
+  const loadAllApiKeys = useLLMStore((state) => state.loadAllApiKeys);
 
   // Prevent double initialization in React StrictMode
   const hasInitialized = useRef(false);
@@ -74,13 +74,13 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
           `[StoreInitializer] Splash screen closed (${(performance.now() - stepStart).toFixed(2)}ms)`
         );
 
-        // Load API key asynchronously in background (non-blocking)
+        // Load API keys asynchronously in background (non-blocking)
         // This allows the UI to show immediately while Stronghold initializes
         // On first run, Stronghold initialization takes 38+ seconds due to Argon2 hashing
-        console.log("[StoreInitializer] Loading API key in background...");
-        loadApiKeyAsync().catch((error) => {
+        console.log("[StoreInitializer] Loading API keys in background...");
+        loadAllApiKeys().catch((error: unknown) => {
           console.warn(
-            "[StoreInitializer] Background API key load failed (this is normal on first run):",
+            "[StoreInitializer] Background API keys load failed (this is normal on first run):",
             error
           );
         });

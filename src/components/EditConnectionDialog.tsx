@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { invoke } from "@tauri-apps/api/core";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -146,12 +146,17 @@ export function EditConnectionDialog({
 
       // Check if SSH credentials exist in keyring
       let sshCredentialsExist = false;
-      if (storeDetails?.sshEnabled || connectionConfig.PostgreSQL?.ssh_tunnel || connectionConfig.MySQL?.ssh_tunnel) {
+      if (
+        storeDetails?.sshEnabled ||
+        connectionConfig.PostgreSQL?.ssh_tunnel ||
+        connectionConfig.MySQL?.ssh_tunnel
+      ) {
         try {
           const creds = await invoke("get_ssh_credentials_command", {
             workspaceId: workspace.id,
           });
-          sshCredentialsExist = creds?.hasPassword || creds?.hasPassphrase || false;
+          sshCredentialsExist =
+            creds?.hasPassword || creds?.hasPassphrase || false;
         } catch (error) {
           console.warn("Failed to check SSH credentials:", error);
         }
@@ -375,7 +380,10 @@ export function EditConnectionDialog({
         updateParams.dbPath = data.dbPath ?? "";
       } else {
         // Type guard: we know databaseType is PostgreSQL or MySQL here
-        if (data.databaseType === "PostgreSQL" || data.databaseType === "MySQL") {
+        if (
+          data.databaseType === "PostgreSQL" ||
+          data.databaseType === "MySQL"
+        ) {
           updateParams.databaseType = data.databaseType;
         }
         updateParams.host = data.host ?? "";
@@ -507,7 +515,8 @@ export function EditConnectionDialog({
                       {...register("port", { valueAsNumber: true })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for Docker test)
+                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for
+                      Docker test)
                     </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">
@@ -631,7 +640,8 @@ export function EditConnectionDialog({
                       {...register("port", { valueAsNumber: true })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker test)
+                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker
+                      test)
                     </p>
                     {errors.port && (
                       <p className="text-sm text-destructive">

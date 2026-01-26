@@ -42,6 +42,7 @@ Enable users to configure multiple AI providers (OpenAI, Anthropic, Gemini, Open
 ### What "Provider-Agnostic" Means
 
 **Traditional Approach (What We're NOT Doing):**
+
 ```rust
 enum ProviderType {
     Direct,    // Special handling
@@ -58,6 +59,7 @@ match provider_type {
 ```
 
 **Our Approach (Provider-Agnostic):**
+
 ```rust
 // All providers are the same
 struct Provider {
@@ -80,31 +82,32 @@ fn call_provider(provider: &Provider, model: &str, prompt: &str) {
 
 ### Model ID Formats by Provider
 
-| Provider | Model ID Format | Example |
-|----------|----------------|---------|
-| OpenAI | `{model}` | `gpt-4o` |
-| Anthropic | `{model}` | `claude-sonnet-4.5` |
-| Gemini | `{model}` | `gemini-2.5-pro` |
+| Provider   | Model ID Format      | Example                       |
+| ---------- | -------------------- | ----------------------------- |
+| OpenAI     | `{model}`            | `gpt-4o`                      |
+| Anthropic  | `{model}`            | `claude-sonnet-4.5`           |
+| Gemini     | `{model}`            | `gemini-2.5-pro`              |
 | OpenRouter | `{provider}/{model}` | `anthropic/claude-sonnet-4.5` |
-| Vercel | `{provider}/{model}` | `openai/gpt-4o` |
-| Ollama | `{model}` | `llama3` |
-| Custom | (user-defined) | (varies) |
+| Vercel     | `{provider}/{model}` | `openai/gpt-4o`               |
+| Ollama     | `{model}`            | `llama3`                      |
+| Custom     | (user-defined)       | (varies)                      |
 
 **Key Point:** The model ID format is just a string convention. The protocol doesn't care.
 
 ### Provider Characteristics
 
-| Provider | Base URL | API Key | Notes |
-|----------|----------|---------|-------|
-| OpenAI | `https://api.openai.com/v1` | Required | Direct provider |
-| Anthropic | `https://api.anthropic.com/v1` | Required | Direct provider |
-| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | Required | Direct provider |
-| OpenRouter | `https://openrouter.ai/api/v1` | Required | Gateway |
-| Vercel | `https://ai-gateway.vercel.sh/v1` | Required | Gateway |
-| Ollama | `http://localhost:11434/v1` | Not required | Local server |
-| Custom | User-defined | Optional | User-defined endpoint |
+| Provider   | Base URL                                                  | API Key      | Notes                 |
+| ---------- | --------------------------------------------------------- | ------------ | --------------------- |
+| OpenAI     | `https://api.openai.com/v1`                               | Required     | Direct provider       |
+| Anthropic  | `https://api.anthropic.com/v1`                            | Required     | Direct provider       |
+| Gemini     | `https://generativelanguage.googleapis.com/v1beta/openai` | Required     | Direct provider       |
+| OpenRouter | `https://openrouter.ai/api/v1`                            | Required     | Gateway               |
+| Vercel     | `https://ai-gateway.vercel.sh/v1`                         | Required     | Gateway               |
+| Ollama     | `http://localhost:11434/v1`                               | Not required | Local server          |
+| Custom     | User-defined                                              | Optional     | User-defined endpoint |
 
 **All providers use the same OpenAI-compatible protocol.** The only differences are:
+
 - Base URL (endpoint)
 - API Key (some don't require it)
 - Model list (provider-specific)
@@ -197,6 +200,7 @@ pub struct OllamaProvider {
 ```
 
 **Conclusion:** Even "local" providers are just remote providers with:
+
 - `base_url = "http://localhost:11434/v1"`
 - `api_key = None`
 

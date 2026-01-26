@@ -150,10 +150,18 @@ pub async fn test_provider_connection_command(
     let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
 
     // Get the provider from database (to verify it exists)
-    let _provider = ai_providers::table
+    let provider = ai_providers::table
         .filter(ai_providers::id.eq(&provider_id))
         .first::<AIProvider>(&mut conn)
         .map_err(|e| format!("Failed to load provider: {}", e))?;
+
+    // For local providers that don't require API keys, use a placeholder
+    // The provider implementation will ignore this for local services like Ollama
+    let effective_api_key = if provider.requires_api_key == 0 {
+        "local-provider-no-key-needed"
+    } else {
+        &api_key
+    };
 
     // Get the first available model for this provider
     let model = ai_models::table
@@ -163,7 +171,7 @@ pub async fn test_provider_connection_command(
         .map_err(|e| format!("Failed to load model: {}", e))?;
 
     // Create the provider instance using our generic OpenAI-compatible provider
-    let provider_instance = create_provider_from_db(&pool, &provider_id, &api_key)
+    let provider_instance = create_provider_from_db(&pool, &provider_id, effective_api_key)
         .await
         .map_err(|e| format!("Failed to create provider: {}", e))?;
 
@@ -302,16 +310,54 @@ pub fn delete_model_command(
     }
 }
 
-/// Check if an API key exists in the keychain for a provider
-async fn check_api_key_exists(provider_id: &str) -> Result<bool, String> {
-    // Use the keychain command to check if the key exists
-    let key = format!("api-key-{}", provider_id);
+/// Reactivate a provider and its models
+///
+/// This command reactivates a provider that was previously deactivated.
+/// Useful for restoring providers like Anthropic that were disabled.
+#[tauri::command]
+pub fn reactivate_provider_command(
+    pool: State<'_, DbPool>,
+    provider_id: String,
+) -> Result<String, String> {
+    let mut conn = pool
+        .get()
+        .map_err(|e| format!("Database error: {}", e))?;
 
-    // Create a keyring entry
+    // Reactivate the provider
+    let updated = diesel::update(ai_providers::table.filter(ai_providers::id.eq(&provider_id)))
+        .set(ai_providers::is_active.eq(1))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to reactivate provider: {}", e))?;
+
+    if updated == 0 {
+        return Err(format!("Provider not found: {}", provider_id));
+    }
+
+    // Reactivate all models for this provider
+    let model_count = diesel::update(ai_models::table.filter(ai_models::provider_id.eq(&provider_id)))
+        .set(ai_models::is_active.eq(1))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to reactivate models: {}", e))?;
+
+    Ok(format!(
+        "Reactivated provider '{}' and {} model(s)",
+        provider_id, model_count
+    ))
+}
+
+/// Check if an API key exists in the keychain for a provider
+///
+/// Note: We use the frontend KeychainStorage key format: api_key:provider
+/// This must match the format used in src/lib/keychain-storage.ts
+async fn check_api_key_exists(provider_id: &str) -> Result<bool, String> {
+    // Use the same key format as frontend KeychainStorage
+    let key = format!("api_key:{}", provider_id);
+
+    // Create a keyring entry with the consistent service name
     let entry = keyring::Entry::new(KEYCHAIN_SERVICE, &key)
         .map_err(|e| format!("Failed to create keychain entry: {}", e))?;
 
-    // Try to get the password
+    // Try to get the password to check existence
     match entry.get_password() {
         Ok(_) => Ok(true),
         Err(keyring::Error::NoEntry) => Ok(false),

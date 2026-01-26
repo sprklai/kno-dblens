@@ -75,13 +75,10 @@ This file tracks pending tasks and future improvements for the Kno project.
 
 - [ ] **Function Calling Support**
   - `supports_tools()` returns `true` but not implemented yet
-  
 - [ ] **Cost Tracking**
   - Token usage returned but not tracked/stored
-  
 - [ ] **Model Discovery**
   - Must know model names in advance, no dynamic discovery
-  
 - [ ] **Prompt Caching**
   - Each request is independent, no caching
 
@@ -115,12 +112,14 @@ This file tracks pending tasks and future improvements for the Kno project.
 **Overview**: Add specialized support for Supabase-hosted PostgreSQL databases with SSH tunneling capabilities.
 
 #### Phase 6.1: Connection String Parser (0/9 tasks)
+
 - [ ] Design `SupabaseConfig` struct and `SupabaseConnectionMode` enum
 - [ ] Implement connection string parser (direct, pooler, transaction modes)
 - [ ] Add project ID and region extraction
 - [ ] Write unit tests (8-10 tests)
 
 #### Phase 6.2: Supabase Provider Extension (0/12 tasks)
+
 - [ ] Create `SupabaseProvider` extending PostgreSQL provider
 - [ ] Implement Supabase metadata detection (auth, storage, functions schemas)
 - [ ] Add extension detection (pgcrypto, pgjwt, etc.)
@@ -128,23 +127,27 @@ This file tracks pending tasks and future improvements for the Kno project.
 - [ ] Write unit tests (9-12 tests)
 
 #### Phase 6.3: Supabase UI Integration (0/8 tasks)
+
 - [ ] Create TypeScript types for Supabase configuration
 - [ ] Build `SupabaseConnectionConfig` component (~350 lines)
 - [ ] Add connection string parser UI
 - [ ] Integrate with connection dialog
 
 #### Phase 6.4: Backend Commands (0/4 tasks)
+
 - [ ] Add `parse_supabase_connection_string_command`
 - [ ] Add `create_supabase_workspace_command`
 - [ ] Add `get_supabase_metadata_command`
 - [ ] Register commands in lib.rs
 
 #### Phase 6.5: Workspace Store Updates (0/3 tasks)
+
 - [ ] Update workspace store for Supabase connections
 - [ ] Add `parseSupabaseConnectionString` method
 - [ ] Add `createSupabaseWorkspace` method
 
 #### Phase 6.6: Schema Enrichment (0/6 tasks)
+
 - [ ] Detect auth schema (users, identities, sessions)
 - [ ] Detect storage schema (buckets, objects)
 - [ ] Detect functions schema (deployments)
@@ -152,6 +155,7 @@ This file tracks pending tasks and future improvements for the Kno project.
 - [ ] Enumerate Supabase helper functions
 
 #### Phase 6.7: Testing & Documentation (0/6 tasks)
+
 - [ ] Integration tests (10-12 tests)
 - [ ] Docker test environment (Supabase-like setup)
 - [ ] Unit tests (25-30 total)

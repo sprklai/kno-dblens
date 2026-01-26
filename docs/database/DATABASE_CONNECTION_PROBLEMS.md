@@ -20,14 +20,14 @@ This document covers common problems encountered when connecting to databases an
 
 Database connection problems fall into these categories:
 
-| Category | Common Issues | Difficulty |
-|----------|---------------|------------|
-| **Connection** | Host not found, port closed, timeout | Easy-Medium |
-| **Authentication** | Wrong password, user doesn't exist | Easy |
-| **Network** | Firewall, VPN, DNS | Medium |
-| **SSL/TLS** | Certificate errors, protocol mismatch | Medium |
-| **SSH Tunnel** | Auth failure, port conflict | Medium-Hard |
-| **Database** | Wrong database, permissions, connection limits | Easy-Medium |
+| Category           | Common Issues                                  | Difficulty  |
+| ------------------ | ---------------------------------------------- | ----------- |
+| **Connection**     | Host not found, port closed, timeout           | Easy-Medium |
+| **Authentication** | Wrong password, user doesn't exist             | Easy        |
+| **Network**        | Firewall, VPN, DNS                             | Medium      |
+| **SSL/TLS**        | Certificate errors, protocol mismatch          | Medium      |
+| **SSH Tunnel**     | Auth failure, port conflict                    | Medium-Hard |
+| **Database**       | Wrong database, permissions, connection limits | Easy-Medium |
 
 ---
 
@@ -36,11 +36,13 @@ Database connection problems fall into these categories:
 ### "Connection Refused"
 
 **Symptoms:**
+
 - Error: `Connection refused`
 - Error: `could not connect to server`
 - Immediate failure (no timeout)
 
 **Causes:**
+
 1. Database not running
 2. Wrong port
 3. Firewall blocking connection
@@ -72,6 +74,7 @@ sudo iptables -L -n | grep 5432
 ```
 
 **Fix:**
+
 ```bash
 # Start database
 sudo systemctl start postgresql
@@ -86,11 +89,13 @@ docker-compose up -d
 ### "Connection Timed Out"
 
 **Symptoms:**
+
 - Error: `timeout expired`
 - Error: `Operation timed out`
 - Long wait before failure
 
 **Causes:**
+
 1. Network latency
 2. Firewall dropping packets
 3. Wrong hostname
@@ -114,6 +119,7 @@ psql -h db.example.com -p 5432 -v -U user -d mydb
 ```
 
 **Fix:**
+
 - Use IP address instead of hostname (DNS issue)
 - Check VPN connection (if required)
 - Verify network routing
@@ -124,11 +130,13 @@ psql -h db.example.com -p 5432 -v -U user -d mydb
 ### "Host Not Found"
 
 **Symptoms:**
+
 - Error: `could not translate host name`
 - Error: `Name or service not known`
 - Error: `Unknown host`
 
 **Causes:**
+
 1. Typo in hostname
 2. DNS not resolving
 3. Wrong DNS server
@@ -180,11 +188,13 @@ psql -h localhost -p 5434 -U user -d mydb
 ### "Password Authentication Failed"
 
 **Symptoms:**
+
 - Error: `password authentication failed`
 - Error: `Access denied for user`
 - Immediate rejection after credentials sent
 
 **Causes:**
+
 1. Wrong password
 2. Wrong username
 3. User doesn't exist
@@ -219,6 +229,7 @@ mysql -u root -e "ALTER USER 'testuser'@'localhost' IDENTIFIED BY 'newpass';"
 ```
 
 **Common Mistakes:**
+
 - Special characters in password (require proper escaping)
 - Case-sensitive usernames (MySQL)
 - Empty passwords (some databases disallow)
@@ -229,6 +240,7 @@ mysql -u root -e "ALTER USER 'testuser'@'localhost' IDENTIFIED BY 'newpass';"
 ### "User Does Not Exist"
 
 **Symptoms:**
+
 - Error: `role "testuser" does not exist` (PostgreSQL)
 - Error: `Access denied for user 'testuser'` (MySQL)
 
@@ -249,6 +261,7 @@ mysql -u root -e "GRANT ALL PRIVILEGES ON testdb.* TO 'testuser'@'localhost';"
 ### "Permission Denied for Database"
 
 **Symptoms:**
+
 - Error: `permission denied for database`
 - Error: `access denied for database`
 
@@ -272,6 +285,7 @@ mysql -u root -e "FLUSH PRIVILEGES;"
 ### "Port Closed"
 
 **Symptoms:**
+
 - Error: `Connection refused`
 - `telnet` connection fails
 - `nc` reports port closed
@@ -313,6 +327,7 @@ docker port kno-postgres-test
 ### "Connection from Host Not Allowed"
 
 **Symptoms:**
+
 - Error: `no pg_hba.conf entry for host`
 - Error: `Host is not allowed to connect`
 
@@ -353,11 +368,13 @@ mysql -u root -e "CREATE USER 'testuser'@'192.168.1.%' IDENTIFIED BY 'testpass';
 ### "SSL Certificate Verification Failed"
 
 **Symptoms:**
+
 - Error: `certificate verification failed`
 - Error: `SSL error: certificate verify failed`
 - Connection fails when SSL enabled
 
 **Causes:**
+
 1. Self-signed certificate
 2. Certificate expired
 3. Certificate hostname mismatch
@@ -366,6 +383,7 @@ mysql -u root -e "CREATE USER 'testuser'@'192.168.1.%' IDENTIFIED BY 'testpass';
 **Solutions:**
 
 **Development:**
+
 ```typescript
 // Disable SSL verification (development only)
 {
@@ -380,6 +398,7 @@ mysql -u root -e "CREATE USER 'testuser'@'192.168.1.%' IDENTIFIED BY 'testpass';
 ```
 
 **Production:**
+
 ```bash
 # 1. Check certificate
 openssl s_client -connect db.example.com:5432 -showcerts
@@ -404,10 +423,12 @@ mysql://user@host:3306/db?ssl-mode=required&ssl-ca=/path/to/ca.pem
 ### "SSL Not Supported"
 
 **Symptoms:**
+
 - Error: `server does not support SSL`
 - Error: `SSL connection is not supported`
 
 **Solution:**
+
 ```typescript
 // Disable SSL for databases that don't support it
 {
@@ -426,6 +447,7 @@ mysql://user@host:3306/db?ssl-mode=required&ssl-ca=/path/to/ca.pem
 ### "SSL Parameter Error" (MySQL)
 
 **Symptoms:**
+
 - Error: `unknown SSL parameter`
 - Error: `invalid ssl-mode parameter`
 
@@ -433,6 +455,7 @@ mysql://user@host:3306/db?ssl-mode=required&ssl-ca=/path/to/ca.pem
 Wrong SSL parameter format for MySQL client library
 
 **Solution:**
+
 ```rust
 // Kno internally handles this correctly
 // Ensure use_ssl flag is used, not raw URL parameters
@@ -453,6 +476,7 @@ See [MySQL SSL Fix Documentation](./MySQL-SSL-Fix.md) for details.
 ### "SSH Permission Denied"
 
 **Symptoms:**
+
 - Error: `Permission denied, please try again`
 - Error: `Authentication failed`
 
@@ -481,6 +505,7 @@ ssh -v -p 2222 user@host
 ### "Private Key Permission Error"
 
 **Symptoms:**
+
 - Error: `WARNING: UNPROTECTED PRIVATE KEY FILE!`
 - Error: `bad permissions`
 
@@ -503,6 +528,7 @@ ls -la ~/.ssh/
 ### "SSH Host Key Verification Failed"
 
 **Symptoms:**
+
 - Error: `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED`
 - Error: `Host key verification failed`
 
@@ -525,6 +551,7 @@ ssh -p 2222 user@localhost
 ### "SSH Tunnel Port Already in Use"
 
 **Symptoms:**
+
 - Error: `Address already in use`
 - Error: `Port already in use`
 
@@ -550,6 +577,7 @@ kill -9 <PID>
 ### PostgreSQL: "Database Does Not Exist"
 
 **Symptoms:**
+
 - Error: `database "testdb" does not exist`
 
 **Solution:**
@@ -567,6 +595,7 @@ psql -U postgres -l
 ### PostgreSQL: "Schema Does Not Exist"
 
 **Symptoms:**
+
 - Error: `schema "public" does not exist`
 
 **Solution:**
@@ -584,6 +613,7 @@ psql -U postgres -d testdb -c "GRANT ALL ON SCHEMA public TO testuser;"
 ### MySQL: "Unknown Database"
 
 **Symptoms:**
+
 - Error: `Unknown database 'testdb'`
 
 **Solution:**
@@ -601,6 +631,7 @@ mysql -u root -e "SHOW DATABASES;"
 ### MySQL: "Client Does Not Support Authentication"
 
 **Symptoms:**
+
 - Error: `Client does not support authentication protocol`
 
 **Cause:**
@@ -621,6 +652,7 @@ mysql -u root -e "FLUSH PRIVILEGES;"
 ### "Connection Pool Exhausted"
 
 **Symptoms:**
+
 - Error: `sorry, too many clients already`
 - Error: `connection pool exhausted`
 - Slow connection times
@@ -647,6 +679,7 @@ max_connections = 100  # Default is 151
 ### "Schema Introspection Too Slow"
 
 **Symptoms:**
+
 - Long wait times for schema loading
 - Timeout errors
 - Application freeze
@@ -679,6 +712,7 @@ max_connections = 100  # Default is 151
 ### "Query Timeout on Large Tables"
 
 **Symptoms:**
+
 - Queries taking forever
 - Timeout errors
 - Application hangs
@@ -712,6 +746,7 @@ WHERE TABLE_NAME = 'large_table';
 ### "Out of Memory"
 
 **Symptoms:**
+
 - Application crash
 - System slowdown
 - Memory usage spikes

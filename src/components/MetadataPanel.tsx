@@ -301,14 +301,13 @@ export function MetadataPanel() {
               )}
 
               {/* Username (PostgreSQL/MySQL) */}
-              {"username" in connectionInfo &&
-                connectionInfo.username && (
-                  <MetadataRow
-                    icon={Server}
-                    label="Username"
-                    value={connectionInfo.username}
-                  />
-                )}
+              {"username" in connectionInfo && connectionInfo.username && (
+                <MetadataRow
+                  icon={Server}
+                  label="Username"
+                  value={connectionInfo.username}
+                />
+              )}
 
               {/* File Size (SQLite only) */}
               {fileSize !== null && (
@@ -389,7 +388,9 @@ export function MetadataPanel() {
                   <MetadataRow
                     icon={Lock}
                     label="SSH Tunnel"
-                    value={connectionDetails.sshEnabled ? "Enabled" : "Disabled"}
+                    value={
+                      connectionDetails.sshEnabled ? "Enabled" : "Disabled"
+                    }
                   />
                 )}
 
@@ -404,13 +405,14 @@ export function MetadataPanel() {
                 )}
 
                 {/* SSH Username (if enabled) */}
-                {connectionDetails.sshEnabled && connectionDetails.sshUsername && (
-                  <MetadataRow
-                    icon={Server}
-                    label="SSH Username"
-                    value={connectionDetails.sshUsername}
-                  />
-                )}
+                {connectionDetails.sshEnabled &&
+                  connectionDetails.sshUsername && (
+                    <MetadataRow
+                      icon={Server}
+                      label="SSH Username"
+                      value={connectionDetails.sshUsername}
+                    />
+                  )}
 
                 {/* Last Updated */}
                 <MetadataRow

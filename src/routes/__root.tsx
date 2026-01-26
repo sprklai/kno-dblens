@@ -1,9 +1,17 @@
-import { Outlet, createRootRoute, useLocation } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
 import { Settings } from "lucide-react";
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 
+import {
+  AIModelQuickAccess,
+  AIModelQuickAccessTrigger,
+} from "@/components/ai/AIModelQuickAccess";
 import { ConnectionStatus } from "@/components/ConnectionStatus";
-import { SettingsDialog } from "@/components/SettingsDialog";
 import { Button } from "@/components/ui/button";
 import { Sidebar } from "@/components/ui/sidebar";
 import { WorkspaceSwitcherSimple } from "@/components/WorkspaceSwitcherSimple";
@@ -81,10 +89,20 @@ function WorkspaceHeader() {
 }
 
 function RootLayout() {
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId
-  );
+  const navigate = useNavigate();
+  const [aiModelOpen, setAiModelOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setAiModelOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -97,10 +115,11 @@ function RootLayout() {
           <div className="text-sm font-medium">Kno</div>
           <div className="flex items-center gap-2">
             <WorkspaceHeader />
+            <AIModelQuickAccessTrigger onClick={() => setAiModelOpen(true)} />
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setSettingsOpen(true)}
+              onClick={() => navigate({ to: "/settings" })}
               title="Settings"
             >
               <Settings className="h-4 w-4" />
@@ -112,11 +131,7 @@ function RootLayout() {
         </div>
       </main>
 
-      <SettingsDialog
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        workspaceId={activeWorkspaceId}
-      />
+      <AIModelQuickAccess open={aiModelOpen} onOpenChange={setAiModelOpen} />
     </div>
   );
 }

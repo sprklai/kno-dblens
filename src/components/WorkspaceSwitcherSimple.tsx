@@ -1,4 +1,11 @@
-import { Check, ChevronDown, Database, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Database,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
@@ -28,7 +35,8 @@ export function WorkspaceSwitcherSimple() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =
     useWorkspaceStore();
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [showEditConnectionDialog, setShowEditConnectionDialog] = useState(false);
+  const [showEditConnectionDialog, setShowEditConnectionDialog] =
+    useState(false);
   const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null

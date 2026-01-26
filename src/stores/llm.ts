@@ -19,31 +19,29 @@ interface ProviderTestResult extends TestResult {
 
 /**
  * LLM provider configuration stored in the frontend.
- * Matches backend LLMProviderConfigResponse which uses camelCase.
- * API keys are stored in the OS keychain, not in this config.
+ * API keys are stored in the OS keychain, cached in memory for all providers.
  */
 export interface LLMProviderConfig {
   providerId: string;
   modelId: string;
-  apiKey: string;
-  // Backward compatibility: alias for modelId
-  model: string;
+  // apiKey is NOT stored here - it's fetched from keychain per provider
 }
 
 /**
- * Helper to create LLMProviderConfig with backward compatibility.
- * Note: Backend uses camelCase for serialization.
+ * API key cache - stores API keys in memory for all providers
+ * This prevents re-fetching from keychain on every render
  */
+interface ApiKeyCache {
+  [providerId: string]: string | null;
+}
+
 function createConfig(
   providerId: string,
-  modelId: string,
-  apiKey: string
+  modelId: string
 ): LLMProviderConfig {
   return {
     providerId,
     modelId,
-    apiKey,
-    model: modelId, // Alias for backward compatibility
   };
 }
 
@@ -57,9 +55,11 @@ interface LLMStore {
   // List of providers with API key status (for settings UI)
   providersWithKeyStatus: ProviderWithKeyStatus[];
 
+  // API key cache - stores keys in memory for all providers
+  apiKeyCache: ApiKeyCache;
+
   // Loading states
   isLoading: boolean;
-  isLoadingApiKey: boolean;
   isLoadingProviders: boolean;
 
   // Initialize the store (load config from backend)
@@ -75,28 +75,28 @@ interface LLMStore {
   getProviderById: (providerId: string) => Promise<ProviderWithModels | null>;
 
   // Test provider connection
-  testProviderConnection: (providerId: string, apiKey: string) => Promise<ProviderTestResult>;
+  testProviderConnection: (
+    providerId: string,
+    apiKey: string
+  ) => Promise<ProviderTestResult>;
 
-  // Load API key asynchronously (non-blocking)
-  loadApiKeyAsync: () => Promise<void>;
+  // Reactivate a provider
+  reactivateProvider: (providerId: string) => Promise<string>;
 
-  // Legacy: Load API key asynchronously for a specific provider
-  loadApiKeyAsyncForProvider: (provider: string) => Promise<void>;
+  // Load API key for a specific provider (cached in memory)
+  loadApiKeyForProvider: (providerId: string) => Promise<void>;
 
-  // Update configuration (accepts partial config for backward compatibility)
-  setConfig: (config: Partial<LLMProviderConfig>) => void;
+  // Load all API keys for all providers (called on mount)
+  loadAllApiKeys: () => Promise<void>;
 
-  // Save API key to keychain for current provider
-  saveApiKey: (apiKey: string) => Promise<void>;
+  // Save API key to keychain for a specific provider
+  saveApiKeyForProvider: (providerId: string, apiKey: string) => Promise<void>;
 
-  // Legacy: Save API key to keychain for a specific provider
-  saveApiKeyForProvider: (provider: string, apiKey: string) => Promise<void>;
-
-  // Get API key for a specific provider
+  // Get API key for a specific provider (from cache)
   getApiKey: (providerId: string) => Promise<string>;
 
-  // Delete API key for current provider
-  deleteApiKey: () => Promise<void>;
+  // Delete API key for a provider
+  deleteApiKeyForProvider: (providerId: string) => Promise<void>;
 
   // Check if provider has API key
   hasApiKey: (providerId: string) => Promise<boolean>;
@@ -113,14 +113,25 @@ interface LLMStore {
 
   // Save provider + model configuration to backend
   saveProviderConfig: (providerId: string, modelId: string) => Promise<void>;
+
+  // Discover Ollama models
+  discoverOllamaModels: () => Promise<number>;
+
+  // Add a new custom provider
+  addCustomProvider: (
+    id: string,
+    name: string,
+    baseUrl: string,
+    requiresApiKey: boolean
+  ) => Promise<void>;
 }
 
 export const useLLMStore = create<LLMStore>((set, get) => ({
   config: null,
   providersWithModels: [],
   providersWithKeyStatus: [],
+  apiKeyCache: {},
   isLoading: true,
-  isLoadingApiKey: false,
   isLoadingProviders: false,
 
   initialize: async () => {
@@ -131,12 +142,9 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
         modelId: string;
       }>("get_llm_provider_config_command");
 
-      // Initialize with empty API key - will load asynchronously later
-      // This prevents blocking the splash screen on first run
       const newConfig = createConfig(
         configResponse.providerId,
-        configResponse.modelId,
-        ""
+        configResponse.modelId
       );
       set({ config: newConfig, isLoading: false });
     } catch (error) {
@@ -145,7 +153,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
         error
       );
       // Fall back to defaults
-      const newConfig = createConfig(DEFAULT_PROVIDER, DEFAULT_MODEL, "");
+      const newConfig = createConfig(DEFAULT_PROVIDER, DEFAULT_MODEL);
       set({ config: newConfig, isLoading: false });
     }
   },
@@ -171,7 +179,10 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       );
       set({ providersWithKeyStatus: providers });
     } catch (error) {
-      console.error("[LLMStore] Failed to load providers with key status:", error);
+      console.error(
+        "[LLMStore] Failed to load providers with key status:",
+        error
+      );
     }
   },
 
@@ -204,69 +215,115 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     }
   },
 
-  loadApiKeyAsync: async () => {
-    const { config } = get();
-    if (!config) {
-      return;
+  loadApiKeyForProvider: async (providerId: string) => {
+    // Check if already in cache
+    const cached = get().apiKeyCache[providerId];
+    if (cached !== undefined) {
+      return; // Already loaded or checked
     }
-
-    set({ isLoadingApiKey: true });
 
     try {
-      const apiKey = await KeychainStorage.getApiKey(config.providerId);
-      set({ config: { ...config, apiKey: apiKey }, isLoadingApiKey: false });
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      set((state) => ({
+        apiKeyCache: {
+          ...state.apiKeyCache,
+          [providerId]: apiKey,
+        },
+      }));
     } catch {
-      // This is expected on first run when no API key has been saved yet
-      set({ isLoadingApiKey: false });
+      // Key doesn't exist - store null to mark as checked
+      set((state) => ({
+        apiKeyCache: {
+          ...state.apiKeyCache,
+          [providerId]: null,
+        },
+      }));
     }
   },
 
-  setConfig: (config) => {
-    const current = get().config;
-    if (current) {
-      // Merge with existing config, use `model` to set `modelId` if not provided
-      const merged = createConfig(
-        config.providerId || current.providerId,
-        config.modelId || config.model || current.modelId,
-        config.apiKey ?? current.apiKey
-      );
-      set({ config: merged });
-    } else {
-      // Create new config from partial, use defaults for missing fields
-      const newConfig = createConfig(
-        config.providerId || DEFAULT_PROVIDER,
-        config.modelId || config.model || DEFAULT_MODEL,
-        config.apiKey || ""
-      );
-      set({ config: newConfig });
+  loadAllApiKeys: async () => {
+    const { providersWithKeyStatus } = get();
+
+    // Load all API keys in parallel
+    const keyPromises = providersWithKeyStatus.map(async (provider) => {
+      if (!provider.requiresApiKey) {
+        return { providerId: provider.id, apiKey: null };
+      }
+      try {
+        const apiKey = await KeychainStorage.getApiKey(provider.id);
+        return { providerId: provider.id, apiKey };
+      } catch {
+        return { providerId: provider.id, apiKey: null };
+      }
+    });
+
+    const results = await Promise.all(keyPromises);
+
+    // Update cache
+    const cache: ApiKeyCache = {};
+    for (const result of results) {
+      cache[result.providerId] = result.apiKey;
     }
+
+    set({ apiKeyCache: cache });
   },
 
-  saveApiKey: async (apiKey: string) => {
-    const { config } = get();
-    if (!config) {
-      throw new Error("No configuration set");
-    }
-
-    await KeychainStorage.setApiKey(config.providerId, apiKey);
-    set({ config: { ...config, apiKey: apiKey } });
+  saveApiKeyForProvider: async (providerId: string, apiKey: string) => {
+    await KeychainStorage.setApiKey(providerId, apiKey);
+    // Update cache
+    set((state) => ({
+      apiKeyCache: {
+        ...state.apiKeyCache,
+        [providerId]: apiKey,
+      },
+    }));
   },
 
   getApiKey: async (providerId: string) => {
-    return await KeychainStorage.getApiKey(providerId);
-  },
-
-  deleteApiKey: async () => {
-    const { config } = get();
-    if (!config) {
-      throw new Error("No configuration set");
+    // First check cache
+    const cached = get().apiKeyCache[providerId];
+    if (cached !== undefined) {
+      if (cached === null) {
+        throw new Error("API key not found");
+      }
+      return cached;
     }
 
-    await KeychainStorage.deleteApiKey(config.providerId);
-    set({ config: { ...config, apiKey: "" } });
+    // If not in cache, try to load it
+    try {
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      // Update cache
+      set((state) => ({
+        apiKeyCache: {
+          ...state.apiKeyCache,
+          [providerId]: apiKey,
+        },
+      }));
+      return apiKey;
+    } catch {
+      throw new Error("API key not found");
+    }
+  },
+
+  deleteApiKeyForProvider: async (providerId: string) => {
+    await KeychainStorage.deleteApiKey(providerId);
+    // Update cache
+    set((state) => ({
+      apiKeyCache: {
+        ...state.apiKeyCache,
+        [providerId]: null,
+      },
+    }));
   },
 
   hasApiKey: async (providerId: string) => {
+    // Check cache first
+    const cached = get().apiKeyCache[providerId];
+    if (cached !== undefined) {
+      return cached !== null;
+    }
+
+    // If not in cache, check keychain
     try {
       await KeychainStorage.getApiKey(providerId);
       return true;
@@ -311,43 +368,55 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
           ...config,
           providerId: providerId,
           modelId: modelId,
-          // Keep existing API key if provider hasn't changed, otherwise clear it
-          apiKey: config.providerId === providerId ? config.apiKey : "",
-          model: modelId, // Update alias as well
         },
       });
     }
   },
 
-  // Backward compatibility: Load API key for a specific provider
-  loadApiKeyAsyncForProvider: async (provider: string) => {
-    set({ isLoadingApiKey: true });
-
+  discoverOllamaModels: async () => {
     try {
-      const apiKey = await KeychainStorage.getApiKey(provider);
+      const addedCount = await invoke<number>(
+        "discover_ollama_models_command"
+      );
 
-      const { config } = get();
-      if (config && config.providerId === provider) {
-        set({
-          config: { ...config, apiKey: apiKey, model: config.modelId },
-          isLoadingApiKey: false,
-        });
-      } else {
-        set({ isLoadingApiKey: false });
+      // Reload providers to get new models (don't let this failure hide the success)
+      try {
+        await get().loadProvidersAndModels();
+      } catch (reloadError) {
+        console.warn("[LLMStore] Failed to reload providers after Ollama discovery, but discovery succeeded:", reloadError);
+        // Continue anyway - the discovery succeeded, even if reload failed
       }
+
+      return addedCount;
     } catch (error) {
-      console.warn(`[LLMStore] API key not found for ${provider}:`, error);
-      set({ isLoadingApiKey: false });
+      console.error("[LLMStore] Ollama model discovery failed:", error);
+      throw error; // Re-throw to let the UI handle it
     }
   },
 
-  // Backward compatibility: Save API key for a specific provider
-  saveApiKeyForProvider: async (provider: string, apiKey: string) => {
-    await KeychainStorage.setApiKey(provider, apiKey);
-    const { config } = get();
-    if (config && config.providerId === provider) {
-      set({ config: { ...config, apiKey: apiKey, model: config.modelId } });
-    }
+  reactivateProvider: async (providerId: string) => {
+    const result = await invoke<string>(
+      "reactivate_provider_command",
+      { providerId }
+    );
+
+    // Reload providers to show the reactivated provider
+    await get().loadProvidersAndModels();
+    await get().loadProvidersWithKeyStatus();
+
+    return result;
+  },
+
+  addCustomProvider: async (
+    id: string,
+    name: string,
+    baseUrl: string,
+    requiresApiKey: boolean
+  ) => {
+    // This would need a backend command to add a provider
+    console.log("Adding custom provider:", { id, name, baseUrl, requiresApiKey });
+    // For now, just reload providers
+    await get().loadProvidersAndModels();
   },
 }));
 
@@ -361,19 +430,7 @@ export function getDefaultModel(): string {
   return DEFAULT_MODEL;
 }
 
-// Backward compatibility: Legacy helper for Vercel AI Gateway
+// Backward compatibility alias
 export function getVercelProvider(): string {
-  return "vercel-ai-gateway";
-}
-
-// Backward compatibility: Wrapper functions for legacy API
-export async function saveApiKey(
-  provider: string,
-  apiKey: string
-): Promise<void> {
-  return useLLMStore.getState().saveApiKeyForProvider(provider, apiKey);
-}
-
-export async function loadApiKeyAsync(provider: string): Promise<void> {
-  return useLLMStore.getState().loadApiKeyAsyncForProvider(provider);
+  return DEFAULT_PROVIDER;
 }

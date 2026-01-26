@@ -20,14 +20,15 @@ This document covers strategies for effectively connecting to, analyzing, and ge
 
 ### What is a "Giant" Database?
 
-| Category | Tables | Rows per Table | Total Rows | Challenges |
-|----------|--------|----------------|------------|------------|
-| **Small** | < 100 | < 1M | < 10M | Minimal |
-| **Medium** | 100-1,000 | 1M-100M | 10M-1B | Moderate |
-| **Large** | 1,000-10,000 | 100M-1B | 1B-100B | Significant |
-| **Giant** | > 10,000 | > 1B | > 100B | Extreme |
+| Category   | Tables       | Rows per Table | Total Rows | Challenges  |
+| ---------- | ------------ | -------------- | ---------- | ----------- |
+| **Small**  | < 100        | < 1M           | < 10M      | Minimal     |
+| **Medium** | 100-1,000    | 1M-100M        | 10M-1B     | Moderate    |
+| **Large**  | 1,000-10,000 | 100M-1B        | 1B-100B    | Significant |
+| **Giant**  | > 10,000     | > 1B           | > 100B     | Extreme     |
 
 **Giant Database Characteristics:**
+
 - Thousands to millions of tables
 - Tables with billions of rows
 - Complex schema relationships
@@ -88,24 +89,26 @@ This document covers strategies for effectively connecting to, analyzing, and ge
 // Configure larger connection pools
 const config = {
   // PostgreSQL
-  max_connections: 50,  // Increase from default 10
-  min_idle: 5,          // Keep minimum connections ready
+  max_connections: 50, // Increase from default 10
+  min_idle: 5, // Keep minimum connections ready
   connection_timeout: 30,
   idle_timeout: 600,
 
   // MySQL
   pool_size: 50,
-  min_idle: 5
+  min_idle: 5,
 };
 ```
 
 **Benefits:**
+
 - Reduces connection overhead
 - Maintains steady connections
 - Handles concurrent operations
 - Survives temporary network issues
 
 **Trade-offs:**
+
 - More database server resources
 - Higher memory usage
 - Requires monitoring
@@ -125,6 +128,7 @@ const config = {
 ```
 
 **Benefits:**
+
 - No accidental data modification
 - No table locks during queries
 - Reduced permission requirements
@@ -153,6 +157,7 @@ const config = {
 ```
 
 **Benefits:**
+
 - Offload from primary database
 - No impact on production traffic
 - Can handle heavier analytical queries
@@ -182,12 +187,13 @@ const config = {
 
 **Kno automatically filters these schemas:**
 
-| Database | Filtered Schemas |
-|----------|-----------------|
-| PostgreSQL | `pg_catalog`, `information_schema`, `pg_toast` |
-| MySQL | `information_schema`, `mysql`, `performance_schema`, `sys` |
+| Database   | Filtered Schemas                                           |
+| ---------- | ---------------------------------------------------------- |
+| PostgreSQL | `pg_catalog`, `information_schema`, `pg_toast`             |
+| MySQL      | `information_schema`, `mysql`, `performance_schema`, `sys` |
 
 **Why filter:**
+
 - Reduces table count by 50-90%
 - Removes system metadata noise
 - Improves query performance
@@ -226,7 +232,7 @@ Stage 4: Statistics (Lazy)
 
 ### Use Database Statistics
 
-**Never use COUNT(*) on giant tables:**
+**Never use COUNT(\*) on giant tables:**
 
 ```sql
 -- BAD: Takes forever on billions of rows
@@ -251,6 +257,7 @@ WHERE TABLE_NAME = 'giant_table';
 ```
 
 **Kno Implementation:**
+
 - Uses `pg_class.reltuples` for PostgreSQL
 - Uses `information_schema.TABLES.TABLE_ROWS` for MySQL
 - Falls back to estimates for SQLite
@@ -277,6 +284,7 @@ User Action: Expand table in schema tree
 ```
 
 **Benefits:**
+
 - Initial schema load is instant
 - Memory efficient (only load what's needed)
 - Better user experience (perceived performance)
@@ -415,7 +423,7 @@ REFRESH MATERIALIZED VIEW mv_table_statistics;
 // BAD: Send entire schema (exceeds context limits)
 const prompt = `
   Analyze this database with 50,000 tables:
-  ${allTables.map(t => t.name + t.columns.map(c => c.name).join(',')).join('\n')}
+  ${allTables.map((t) => t.name + t.columns.map((c) => c.name).join(",")).join("\n")}
 `;
 
 // GOOD: Summarize by table groups
@@ -425,13 +433,13 @@ const prompt = `
   Summary: ${tableCount} tables across ${schemaCount} schemas
 
   Key Tables by Row Count:
-  ${top20Tables.map(t => `${t.name}: ${t.rows} rows`).join('\n')}
+  ${top20Tables.map((t) => `${t.name}: ${t.rows} rows`).join("\n")}
 
   Tables with Most Relationships:
-  ${top10ConnectedTables.map(t => `${t.name}: ${t.relationshipCount} relationships`).join('\n')}
+  ${top10ConnectedTables.map((t) => `${t.name}: ${t.relationshipCount} relationships`).join("\n")}
 
   Major Table Groups:
-  ${tableGroups.map(g => `${g.category}: ${g.count} tables`).join('\n')}
+  ${tableGroups.map((g) => `${g.category}: ${g.count} tables`).join("\n")}
 `;
 ```
 
@@ -472,12 +480,12 @@ const quickOverview = await ai.generateOverview({
   database: databaseName,
   tableCount: tableCount,
   topTables: getTopTables(20),
-  schemas: getSchemas()
+  schemas: getSchemas(),
 });
 
 // Stage 2: Detailed areas (30-60 seconds)
 const detailedAreas = await Promise.all(
-  schemaAreas.map(area => ai.analyzeArea(area))
+  schemaAreas.map((area) => ai.analyzeArea(area))
 );
 
 // Stage 3: Specific tables (on-demand)
@@ -494,8 +502,8 @@ const tableDetail = await ai.analyzeTable(tableName);
 // Compress schema representation
 const compressedSchema = {
   // Instead of full column definitions
-  users: 'id(PK),name,email,created_at',
-  posts: 'id(PK),user_id(FK),title,content,published_at',
+  users: "id(PK),name,email,created_at",
+  posts: "id(PK),user_id(FK),title,content,published_at",
 
   // Use abbreviations for common types
   // PK = Primary Key
@@ -553,19 +561,19 @@ if (estimatedTokens > contextLimit) {
 const fingerprint = generateSchemaFingerprint({
   tables: tableNames,
   columns: columnDefinitions,
-  constraints: constraintDefinitions
+  constraints: constraintDefinitions,
 });
 
 // Cache explanation with fingerprint
 await cache.set(cacheKey, {
   explanation: aiResponse,
   fingerprint: fingerprint,
-  timestamp: Date.now()
+  timestamp: Date.now(),
 });
 
 // On next load:
 if (cached.fingerprint === currentFingerprint) {
-  return cached.explanation;  // Schema unchanged, use cache
+  return cached.explanation; // Schema unchanged, use cache
 } else {
   // Schema changed, regenerate
 }
@@ -579,13 +587,13 @@ if (cached.fingerprint === currentFingerprint) {
 
 ```typescript
 // Show stale data immediately
-const cached = await cache.get('schema');
+const cached = await cache.get("schema");
 renderSchema(cached);
 
 // Refresh in background
 queueBackgroundTask(async () => {
   const fresh = await loadSchemaFromDatabase();
-  await cache.set('schema', fresh);
+  await cache.set("schema", fresh);
   notifySchemaUpdated(fresh);
 });
 ```
@@ -600,12 +608,12 @@ queueBackgroundTask(async () => {
 
 ```typescript
 // BAD: Load all into memory
-const allTables = await database.query('SELECT * FROM all_tables');
-const allResults = allTables.rows;  // Could be millions of rows
+const allTables = await database.query("SELECT * FROM all_tables");
+const allResults = allTables.rows; // Could be millions of rows
 
 // GOOD: Stream results
-for await (const row of database.stream('SELECT * FROM all_tables')) {
-  processOneTable(row);  // Process and discard
+for await (const row of database.stream("SELECT * FROM all_tables")) {
+  processOneTable(row); // Process and discard
 }
 ```
 
@@ -616,13 +624,13 @@ for await (const row of database.stream('SELECT * FROM all_tables')) {
 **Paginate everything:**
 
 ```typescript
-const pageSize = 100;  // Reasonable chunk size
+const pageSize = 100; // Reasonable chunk size
 
 let currentPage = 0;
 const loadMore = async () => {
   const results = await loadTables({
     offset: currentPage * pageSize,
-    limit: pageSize
+    limit: pageSize,
   });
 
   appendToUI(results);
@@ -723,6 +731,7 @@ const TableList = ({ tables }) => (
 ```
 
 **Benefits:**
+
 - Only renders visible items
 - Handles millions of rows
 - Smooth scrolling
@@ -738,21 +747,21 @@ const TableList = ({ tables }) => (
 // For enterprise deployments
 const poolConfig = {
   // Size for giant databases
-  max: 100,  // Larger pool
-  min: 10,   // Keep minimum ready
+  max: 100, // Larger pool
+  min: 10, // Keep minimum ready
 
   // Timeouts
-  acquireTimeoutMillis: 60000,  // Wait 60s for connection
-  idleTimeoutMillis: 600000,    // Keep idle for 10 minutes
-  createTimeoutMillis: 30000,   // Connection timeout
+  acquireTimeoutMillis: 60000, // Wait 60s for connection
+  idleTimeoutMillis: 600000, // Keep idle for 10 minutes
+  createTimeoutMillis: 30000, // Connection timeout
 
   // Recycling
-  reapIntervalMillis: 60000,     // Check every minute
+  reapIntervalMillis: 60000, // Check every minute
   createRetryIntervalMillis: 200, // Retry connection
 
   // Validation
   testOnBorrow: true,
-  validationQuery: 'SELECT 1'
+  validationQuery: "SELECT 1",
 };
 ```
 
@@ -765,14 +774,14 @@ const poolConfig = {
 ```typescript
 const queryConfig = {
   // Giant database timeouts
-  connectTimeoutMs: 30000,    // 30s to connect
-  queryTimeoutMs: 60000,      // 60s per query
+  connectTimeoutMs: 30000, // 30s to connect
+  queryTimeoutMs: 60000, // 60s per query
   statementTimeoutMs: 120000, // 2 minutes max
 
   // Fallback
-  useEstimates: true,         // Use row count estimates
-  sampleSize: 1000,           // Sample statistics
-  progressiveLoad: true       // Load progressively
+  useEstimates: true, // Use row count estimates
+  sampleSize: 1000, // Sample statistics
+  progressiveLoad: true, // Load progressively
 };
 ```
 
@@ -797,7 +806,7 @@ const metrics = {
     if (value > this[metric] * 10) {
       logger.warn(`Anomaly detected: ${metric} = ${value}`);
     }
-  }
+  },
 };
 ```
 
@@ -822,7 +831,7 @@ const rateLimiter = {
     while (this.activeQueries >= this.maxConcurrentQueries) {
       await sleep(100);
     }
-  }
+  },
 };
 ```
 
@@ -833,6 +842,7 @@ const rateLimiter = {
 ### Connection Best Practices
 
 ✅ **DO:**
+
 - Use read-only connections
 - Connect to read replicas when available
 - Use connection pooling (10-100 connections)
@@ -841,8 +851,9 @@ const rateLimiter = {
 - Configure connection retries
 
 ❌ **DON'T:**
+
 - Connect to primary databases for analysis
-- Use COUNT(*) on giant tables
+- Use COUNT(\*) on giant tables
 - Set unlimited timeouts
 - Create too many connections
 - Load entire schema into memory
@@ -851,6 +862,7 @@ const rateLimiter = {
 ### Schema Introspection Best Practices
 
 ✅ **DO:**
+
 - Filter system schemas
 - Use database statistics/estimates
 - Load progressively and lazily
@@ -859,8 +871,9 @@ const rateLimiter = {
 - Batch queries when possible
 
 ❌ **DON'T:**
+
 - Scan all tables upfront
-- Use COUNT(*) on large tables
+- Use COUNT(\*) on large tables
 - Load all metadata at once
 - Ignore caching
 - Scan entire columns for stats
@@ -869,6 +882,7 @@ const rateLimiter = {
 ### AI Prompting Best Practices
 
 ✅ **DO:**
+
 - Summarize giant schemas
 - Use hierarchical analysis
 - Generate explanations incrementally
@@ -877,6 +891,7 @@ const rateLimiter = {
 - Stream responses
 
 ❌ **DON'T:**
+
 - Send entire schema to AI
 - Generate all explanations upfront
 - Ignore context limits
@@ -887,6 +902,7 @@ const rateLimiter = {
 ### Performance Best Practices
 
 ✅ **DO:**
+
 - Use multi-level caching
 - Implement progressive loading
 - Use virtual scrolling for large lists
@@ -895,6 +911,7 @@ const rateLimiter = {
 - Set rate limits
 
 ❌ **DON'T:**
+
 - Load everything into memory
 - Render all items at once
 - Block UI for loading

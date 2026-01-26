@@ -6,6 +6,7 @@ pub mod keychain;
 pub mod knowledge;
 pub mod llm;
 pub mod notifications;
+pub mod ollama;
 pub mod onboarding;
 pub mod schema;
 pub mod settings;

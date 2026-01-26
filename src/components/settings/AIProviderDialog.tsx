@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { AddCustomModelDialog } from "@/components/settings/AddCustomModelDialog";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export function AIProviderDialog({
   open,
   onOpenChange,
 }: AIProviderDialogProps) {
-  const { config, providersWithModels, getApiKey } = useLLMStore();
+  const { config, providersWithModels, getApiKey, loadProvidersWithKeyStatus } = useLLMStore();
 
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     if (config?.providerId) {
@@ -168,7 +169,7 @@ export function AIProviderDialog({
       if (apiKey.trim()) {
         await invoke("keychain_set", {
           service: "com.sprklai.kno",
-          key: `api-key-${providerId}`,
+          key: `api_key:${providerId}`,
           value: apiKey,
         });
       }
@@ -194,9 +195,14 @@ export function AIProviderDialog({
         });
       }
 
+      // Refresh provider status to show the API key is saved
+      await loadProvidersWithKeyStatus();
+
       onOpenChange(false);
+      toast.success("API key saved successfully");
     } catch (error) {
       console.error("Failed to save configuration:", error);
+      toast.error("Failed to save configuration");
     }
   };
 

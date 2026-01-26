@@ -7,6 +7,7 @@
 ## Overview
 
 Design a comprehensive caching strategy for dblens to support:
+
 - **Fast app startup** - Schema re-fetches on every load are too slow
 - **Offline capability** - Full read-only access without database connection
 - **Multi-database scale** - Manage cache for 20+ workspaces without unlimited growth
@@ -16,13 +17,13 @@ Design a comprehensive caching strategy for dblens to support:
 
 ### Existing Cache Architecture
 
-| Component | Type | Persistence | Location |
-|-----------|------|-------------|----------|
-| **Schema Snapshot** | SQLite table | Yes | Backend (Diesel) |
-| **AI Explanations** | Two-tier (LRU + SQLite) | Yes | Backend |
-| **Frontend State** | Zustand stores | No (lost on refresh) | Frontend |
-| **Database Connections** | In-memory pool | TTL-based (5 min) | Backend |
-| **tauri-plugin-store** | Installed | Unused | Available |
+| Component                | Type                    | Persistence          | Location         |
+| ------------------------ | ----------------------- | -------------------- | ---------------- |
+| **Schema Snapshot**      | SQLite table            | Yes                  | Backend (Diesel) |
+| **AI Explanations**      | Two-tier (LRU + SQLite) | Yes                  | Backend          |
+| **Frontend State**       | Zustand stores          | No (lost on refresh) | Frontend         |
+| **Database Connections** | In-memory pool          | TTL-based (5 min)    | Backend          |
+| **tauri-plugin-store**   | Installed               | Unused               | Available        |
 
 ### Key Limitations
 
@@ -93,13 +94,13 @@ Design a comprehensive caching strategy for dblens to support:
 ```typescript
 interface SchemaCacheEntry {
   workspaceId: string;
-  fingerprint: string;           // SHA-256 of schema structure
-  cachedAt: number;              // Timestamp
+  fingerprint: string; // SHA-256 of schema structure
+  cachedAt: number; // Timestamp
   schema: SchemaSnapshot;
   metadata: {
     tableCount: number;
     relationshipCount: number;
-    databaseType: 'sqlite' | 'postgresql' | 'mysql';
+    databaseType: "sqlite" | "postgresql" | "mysql";
     lastConnectedAt?: number;
   };
 }
@@ -112,11 +113,11 @@ interface SchemaCacheEntry {
 ```typescript
 interface QueryCacheEntry {
   workspaceId: string;
-  queryHash: string;              // SHA-256 of normalized query
-  query: string;                  // Original query (for display)
+  queryHash: string; // SHA-256 of normalized query
+  query: string; // Original query (for display)
   cachedAt: number;
-  ttl: number;                    // Time-to-live in seconds
-  tablesReferenced: string[];     // For invalidation
+  ttl: number; // Time-to-live in seconds
+  tablesReferenced: string[]; // For invalidation
   result: {
     columns: string[];
     rows: Array<Record<string, unknown>>;
@@ -133,11 +134,11 @@ interface QueryCacheEntry {
 ```typescript
 interface ExplanationCacheEntry {
   workspaceId: string;
-  type: 'table' | 'column' | 'relationship' | 'query';
-  entityId: string;               // e.g., "users" or "users.email"
-  fingerprint: string;            // Schema fingerprint when generated
+  type: "table" | "column" | "relationship" | "query";
+  entityId: string; // e.g., "users" or "users.email"
+  fingerprint: string; // Schema fingerprint when generated
   cachedAt: number;
-  expiresAt: number;              // Optional expiration
+  expiresAt: number; // Optional expiration
   data: {
     explanation: string;
     confidence: number;
@@ -220,7 +221,9 @@ async function invalidateOnSchemaChange(
   // 2. Invalidate explanations for CHANGED tables only
   for (const table of changedTables) {
     await store.delete(`explanation:${workspaceId}:table:${table}`);
-    const colKeys = await store.keys(`explanation:${workspaceId}:column:${table}.*`);
+    const colKeys = await store.keys(
+      `explanation:${workspaceId}:column:${table}.*`
+    );
     for (const key of colKeys) {
       await store.delete(key);
     }
@@ -230,7 +233,7 @@ async function invalidateOnSchemaChange(
   const queryKeys = await store.keys(`query:${workspaceId}:*`);
   for (const key of queryKeys) {
     const entry = await store.get<QueryCacheEntry>(key);
-    if (entry?.tablesReferenced.some(t => changedTables.includes(t))) {
+    if (entry?.tablesReferenced.some((t) => changedTables.includes(t))) {
       await store.delete(key);
     }
   }
@@ -242,14 +245,14 @@ async function invalidateOnSchemaChange(
 ```typescript
 const CACHE_CONFIG = {
   schema: {
-    staleAfter: 24 * 60 * 60 * 1000,  // 24 hours
+    staleAfter: 24 * 60 * 60 * 1000, // 24 hours
   },
   query: {
-    defaultTTL: 60 * 60 * 1000,       // 1 hour
-    maxTTL: 24 * 60 * 60 * 1000,      // 24 hours max
+    defaultTTL: 60 * 60 * 1000, // 1 hour
+    maxTTL: 24 * 60 * 60 * 1000, // 24 hours max
   },
   explanation: {
-    expiresAfter: 7 * 24 * 60 * 60 * 1000,  // 7 days
+    expiresAfter: 7 * 24 * 60 * 60 * 1000, // 7 days
   },
 } as const;
 ```
@@ -264,7 +267,9 @@ async function loadSchemaWithSWR(workspaceId: string) {
 
   // 1. Check cache first (instant)
   const cached = await store.get<SchemaCacheEntry>(cacheKey);
-  const isStale = cached ? await store.get<boolean>(`${cacheKey}:stale`) : false;
+  const isStale = cached
+    ? await store.get<boolean>(`${cacheKey}:stale`)
+    : false;
 
   if (cached) {
     // Return immediately, mark if stale
@@ -273,7 +278,10 @@ async function loadSchemaWithSWR(workspaceId: string) {
     }, 0);
 
     // 2. Revalidate in background
-    if (isStale || Date.now() - cached.cachedAt > CACHE_CONFIG.schema.staleAfter) {
+    if (
+      isStale ||
+      Date.now() - cached.cachedAt > CACHE_CONFIG.schema.staleAfter
+    ) {
       revalidateSchemaInBackground(workspaceId, cacheKey);
     }
 
@@ -297,9 +305,11 @@ interface OfflineState {
   pendingChanges: string[];
 }
 
-async function checkWorkspaceConnectivity(workspaceId: string): Promise<boolean> {
+async function checkWorkspaceConnectivity(
+  workspaceId: string
+): Promise<boolean> {
   try {
-    await invoke('test_connection_command', { workspaceId });
+    await invoke("test_connection_command", { workspaceId });
     offlineStore.setWorkspaceOnline(workspaceId);
     return true;
   } catch {
@@ -358,12 +368,14 @@ loadSchema: async (workspaceId: string) => {
 ### Offline Capabilities
 
 **Available Offline:**
+
 - Browse schema structure
 - View cached AI explanations
 - Read saved queries
 - View table and column metadata
 
 **Requires Connection:**
+
 - Execute queries against database
 - Refresh schema metadata
 - Generate new AI explanations
@@ -421,11 +433,12 @@ pub fn compress_schema(schema: &SchemaSnapshot) -> Result<Vec<u8>, String> {
 
 ### Phase 1: Frontend Persistence (HIGH Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 2-3 hours | High (instant startup) | None |
+| Effort    | Impact                 | Dependencies |
+| --------- | ---------------------- | ------------ |
+| 2-3 hours | High (instant startup) | None         |
 
 **Files:**
+
 - `src-tauri/src/lib.rs` - Register tauri-plugin-store
 - `src-tauri/src/commands/store.rs` (NEW) - Store management commands
 - `src/lib/store.ts` (NEW) - Frontend store wrapper
@@ -433,53 +446,58 @@ pub fn compress_schema(schema: &SchemaSnapshot) -> Result<Vec<u8>, String> {
 
 ### Phase 2: Stale-While-Revalidate (HIGH Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 2-3 hours | High (perceived speed) | Phase 1 |
+| Effort    | Impact                 | Dependencies |
+| --------- | ---------------------- | ------------ |
+| 2-3 hours | High (perceived speed) | Phase 1      |
 
 **Files:**
+
 - `src/stores/schema-store.ts` - Add SWR pattern
 - `src/stores/explanationStore.ts` - Add SWR pattern
 - `src/components/CacheStatusIndicator.tsx` (NEW) - Visual staleness indicator
 
 ### Phase 3: Offline Mode UI (MEDIUM Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 1-2 hours | High (user trust) | Phase 1, 2 |
+| Effort    | Impact            | Dependencies |
+| --------- | ----------------- | ------------ |
+| 1-2 hours | High (user trust) | Phase 1, 2   |
 
 **Files:**
+
 - `src/components/OfflineBanner.tsx` (NEW) - Offline status banner
 - `src/components/OfflineCapabilitiesDialog.tsx` (NEW) - Feature explanation
 
 ### Phase 4: Query Result Caching (MEDIUM Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 4-6 hours | Medium (query perf) | None |
+| Effort    | Impact              | Dependencies |
+| --------- | ------------------- | ------------ |
+| 4-6 hours | Medium (query perf) | None         |
 
 **Files:**
+
 - `src-tauri/src/database/query_cache.rs` (NEW) - Query cache implementation
 - `src-tauri/src/commands/query.rs` (NEW) - Query commands with caching
 - `src-tauri/src/lib.rs` - Register query commands
 
 ### Phase 5: Cache Size Management (MEDIUM Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 3-4 hours | High (long-term stability) | Phase 1, 4 |
+| Effort    | Impact                     | Dependencies |
+| --------- | -------------------------- | ------------ |
+| 3-4 hours | High (long-term stability) | Phase 1, 4   |
 
 **Files:**
+
 - `src-tauri/src/services/cache_manager.rs` (NEW) - Centralized cache management
 - `src-tauri/src/commands/cache.rs` (NEW) - Cache management commands
 
 ### Phase 6: Advanced Features (LOW Priority)
 
-| Effort | Impact | Dependencies |
-|--------|--------|--------------|
-| 3-4 hours | Low (optimization) | All above |
+| Effort    | Impact             | Dependencies |
+| --------- | ------------------ | ------------ |
+| 3-4 hours | Low (optimization) | All above    |
 
 **Features:**
+
 - Cache warming on startup
 - Prefetch related tables
 - Compression for large payloads
@@ -526,11 +544,11 @@ async fn test_cache_size_enforcement() {
 ### Integration Tests (TypeScript)
 
 ```typescript
-test('schema persists across app restarts', async () => {
-  const workspaceId = 'test-ws-1';
+test("schema persists across app restarts", async () => {
+  const workspaceId = "test-ws-1";
   const schema = createMockSchema();
 
-  await cacheSchema(workspaceId, schema, 'fingerprint-1');
+  await cacheSchema(workspaceId, schema, "fingerprint-1");
   await clearInMemoryState();
 
   const cached = await getCachedSchema(workspaceId);
@@ -538,9 +556,9 @@ test('schema persists across app restarts', async () => {
   expect(cached.schema).toEqual(schema);
 });
 
-test('stale-while-revalidate pattern', async () => {
-  const workspaceId = 'test-ws-2';
-  await cacheSchema(workspaceId, mockSchema, 'fp-1');
+test("stale-while-revalidate pattern", async () => {
+  const workspaceId = "test-ws-2";
+  await cacheSchema(workspaceId, mockSchema, "fp-1");
   await invalidateSchema(workspaceId);
 
   const cached = await getCachedSchema(workspaceId);
@@ -550,9 +568,9 @@ test('stale-while-revalidate pattern', async () => {
   expect(stale).toBe(true);
 });
 
-test('offline mode falls back to cache', async () => {
-  const workspaceId = 'test-ws-3';
-  await cacheSchema(workspaceId, mockSchema, 'fp-1');
+test("offline mode falls back to cache", async () => {
+  const workspaceId = "test-ws-3";
+  await cacheSchema(workspaceId, mockSchema, "fp-1");
   mockBackendOffline();
 
   const schema = await loadSchema(workspaceId);
@@ -564,16 +582,24 @@ test('offline mode falls back to cache', async () => {
 ### Load Tests
 
 ```typescript
-benchmark('cache read: 1000 workspaces', async () => {
-  for (let i = 0; i < 1000; i++) {
-    await getCachedSchema(`ws-${i}`);
-  }
-}, { iterations: 10 });
+benchmark(
+  "cache read: 1000 workspaces",
+  async () => {
+    for (let i = 0; i < 1000; i++) {
+      await getCachedSchema(`ws-${i}`);
+    }
+  },
+  { iterations: 10 }
+);
 
-benchmark('cache write: large schema (1000 tables)', async () => {
-  const largeSchema = createLargeSchema(1000);
-  await cacheSchema('ws-large', largeSchema, 'fp-large');
-}, { iterations: 100 });
+benchmark(
+  "cache write: large schema (1000 tables)",
+  async () => {
+    const largeSchema = createLargeSchema(1000);
+    await cacheSchema("ws-large", largeSchema, "fp-large");
+  },
+  { iterations: 100 }
+);
 ```
 
 ## Migration Strategy
@@ -616,7 +642,7 @@ interface CacheVersion {
 }
 
 async function initializeCache() {
-  const versionKey = 'cache:version';
+  const versionKey = "cache:version";
   const version = await store.get<CacheVersion>(versionKey);
 
   if (!version || version.version < 2) {
@@ -634,9 +660,10 @@ async function initializeCache() {
 
 ```typescript
 const CACHE_FLAGS = {
-  useTauriStore: localStorage.getItem('FLAG_USE_TAURI_STORE') === 'true',
-  enableQueryCaching: localStorage.getItem('FLAG_ENABLE_QUERY_CACHE') === 'true',
-  enableOfflineMode: localStorage.getItem('FLAG_ENABLE_OFFLINE') === 'true',
+  useTauriStore: localStorage.getItem("FLAG_USE_TAURI_STORE") === "true",
+  enableQueryCaching:
+    localStorage.getItem("FLAG_ENABLE_QUERY_CACHE") === "true",
+  enableOfflineMode: localStorage.getItem("FLAG_ENABLE_OFFLINE") === "true",
 };
 
 async function getSchemaWithFallback(workspaceId: string) {
@@ -644,11 +671,11 @@ async function getSchemaWithFallback(workspaceId: string) {
     try {
       return await getCachedSchema(workspaceId);
     } catch (error) {
-      console.error('New cache failed, falling back:', error);
+      console.error("New cache failed, falling back:", error);
     }
   }
 
-  return await invoke('get_schema_metadata_command', { workspaceId });
+  return await invoke("get_schema_metadata_command", { workspaceId });
 }
 ```
 
@@ -656,25 +683,28 @@ async function getSchemaWithFallback(workspaceId: string) {
 
 **Implementation Order:**
 
-| Phase | Priority | Effort | Impact |
-|-------|----------|--------|--------|
-| 1. tauri-plugin-store Integration | HIGH | 2-3 hours | Instant startup |
-| 2. Stale-While-Revalidate Frontend | HIGH | 2-3 hours | Perceived speed |
-| 3. Offline Mode UI | MEDIUM | 1-2 hours | User trust |
-| 4. Query Result Caching | MEDIUM | 4-6 hours | Query performance |
-| 5. Cache Size Management | MEDIUM | 3-4 hours | Long-term stability |
-| 6. Advanced Features | LOW | 3-4 hours | Optimization |
+| Phase                              | Priority | Effort    | Impact              |
+| ---------------------------------- | -------- | --------- | ------------------- |
+| 1. tauri-plugin-store Integration  | HIGH     | 2-3 hours | Instant startup     |
+| 2. Stale-While-Revalidate Frontend | HIGH     | 2-3 hours | Perceived speed     |
+| 3. Offline Mode UI                 | MEDIUM   | 1-2 hours | User trust          |
+| 4. Query Result Caching            | MEDIUM   | 4-6 hours | Query performance   |
+| 5. Cache Size Management           | MEDIUM   | 3-4 hours | Long-term stability |
+| 6. Advanced Features               | LOW      | 3-4 hours | Optimization        |
 
 **Quick Wins (Start Here):**
+
 1. Add tauri-plugin-store for schema persistence → 2-3 hours
 2. Implement stale-while-revalidate in schema store → 2-3 hours
 3. Add offline banner component → 1 hour
 
 **Total Effort:**
+
 - MVP (Phases 1-3): 2-3 days
 - Full implementation (all phases): 1-2 weeks
 
 **Key Files to Create:**
+
 - `src-tauri/src/commands/store.rs`
 - `src/lib/store.ts`
 - `src/components/OfflineBanner.tsx`

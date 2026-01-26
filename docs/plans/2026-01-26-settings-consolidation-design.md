@@ -51,10 +51,10 @@ The application currently has **two settings buttons** with overlapping function
 
 ### Two Distinct Access Points
 
-| Location | Component | Purpose | Content |
-|----------|-----------|---------|---------|
-| **Bottom-Left** | Settings gear | Comprehensive configuration | Full settings page with 2 tabs |
-| **Top-Right** | Brain/Spark icon | Quick model switching | AI model selector dialog only |
+| Location        | Component        | Purpose                     | Content                        |
+| --------------- | ---------------- | --------------------------- | ------------------------------ |
+| **Bottom-Left** | Settings gear    | Comprehensive configuration | Full settings page with 2 tabs |
+| **Top-Right**   | Brain/Spark icon | Quick model switching       | AI model selector dialog only  |
 
 ---
 
@@ -150,6 +150,7 @@ The application currently has **two settings buttons** with overlapping function
 ```
 
 **Existing Component Reuse**:
+
 - `ProviderModelSelector` from `src/components/ai-elements/provider-model-selector.tsx`
 - Already handles cascading provider → model selection
 - Wired to `llmStore` for state management
@@ -161,17 +162,21 @@ The application currently has **two settings buttons** with overlapping function
 **Sections**:
 
 #### 1. Appearance
+
 - **Theme**: Select (Light, Dark, System)
 - **Sidebar Expanded**: Switch (toggle default sidebar state)
 
 #### 2. Behavior
+
 - **System Tray**: Switch (minimize to tray)
 - **Launch at Login**: Switch (auto-start)
 
 #### 3. Notifications
+
 - **Enable Notifications**: Switch
 
 #### 4. Privacy & Data
+
 - **Cloud LLM**: Switch (use cloud vs local inference)
 - **Explanation Verbosity**: Select (Concise, Standard, Detailed)
 - **AI Explanation Cache**: Display size + "Clear Cache" button
@@ -184,34 +189,35 @@ The application currently has **two settings buttons** with overlapping function
 
 ### Files to Modify
 
-| File | Current | New | Action |
-|------|---------|-----|--------|
-| `src/routes/__root.tsx` | Settings button → SettingsDialog modal | Brain button → ModelSelector dialog | **Modify** |
-| `src/routes/settings.tsx` | Single page with accordions | Tabbed interface (AI, App Settings) | **Modify** |
-| `src/components/ui/sidebar.tsx` | Settings link (working) | Settings link (no change) | **Keep** |
-| `src/constants/sidebar.ts` | Settings item definition | Settings item definition (no change) | **Keep** |
-| `src/components/settings/AISettings.tsx` | Existing AI settings component | May be deprecated or integrated | **Evaluate** |
-| `src/components/SettingsDialog.tsx` | Modal dialog component | **Remove** (functionality moved) | **Delete** |
+| File                                     | Current                                | New                                  | Action       |
+| ---------------------------------------- | -------------------------------------- | ------------------------------------ | ------------ |
+| `src/routes/__root.tsx`                  | Settings button → SettingsDialog modal | Brain button → ModelSelector dialog  | **Modify**   |
+| `src/routes/settings.tsx`                | Single page with accordions            | Tabbed interface (AI, App Settings)  | **Modify**   |
+| `src/components/ui/sidebar.tsx`          | Settings link (working)                | Settings link (no change)            | **Keep**     |
+| `src/constants/sidebar.ts`               | Settings item definition               | Settings item definition (no change) | **Keep**     |
+| `src/components/settings/AISettings.tsx` | Existing AI settings component         | May be deprecated or integrated      | **Evaluate** |
+| `src/components/SettingsDialog.tsx`      | Modal dialog component                 | **Remove** (functionality moved)     | **Delete**   |
 
 ### New Components to Create
 
-| Component | Purpose | Location |
-|-----------|---------|----------|
-| `AISettingsTab.tsx` | AI tab content | `src/components/settings/` |
-| `AppSettingsTab.tsx` | App settings tab content | `src/components/settings/` |
-| `AIModelQuickAccess.tsx` | Top-right model selector wrapper | `src/components/ai/` |
+| Component                | Purpose                          | Location                   |
+| ------------------------ | -------------------------------- | -------------------------- |
+| `AISettingsTab.tsx`      | AI tab content                   | `src/components/settings/` |
+| `AppSettingsTab.tsx`     | App settings tab content         | `src/components/settings/` |
+| `AIModelQuickAccess.tsx` | Top-right model selector wrapper | `src/components/ai/`       |
 
 ---
 
 ## Responsive Design
 
-| Screen Size | Sidebar | Settings Page | Tab Navigation |
-|-------------|---------|---------------|----------------|
-| **Desktop (≥1024px)** | Full (264px) | Centered, max-w-3xl | Horizontal tabs |
-| **Tablet (768-1023px)** | Collapsible | Full width | Horizontal tabs |
-| **Mobile (<768px)** | Hidden (hamburger) | Full screen | Horizontal scrollable or dropdown |
+| Screen Size             | Sidebar            | Settings Page       | Tab Navigation                    |
+| ----------------------- | ------------------ | ------------------- | --------------------------------- |
+| **Desktop (≥1024px)**   | Full (264px)       | Centered, max-w-3xl | Horizontal tabs                   |
+| **Tablet (768-1023px)** | Collapsible        | Full width          | Horizontal tabs                   |
+| **Mobile (<768px)**     | Hidden (hamburger) | Full screen         | Horizontal scrollable or dropdown |
 
 **Key Points**:
+
 - Full-page approach naturally adapts to different screen sizes
 - No modal z-index issues on mobile
 - Tabs work well on touch devices
@@ -246,11 +252,11 @@ The application currently has **two settings buttons** with overlapping function
 
 ### Stores Used
 
-| Store | Purpose | Scope |
-|-------|---------|-------|
-| `llmStore` | AI provider, model, API key | Global |
-| `workspaceStore` | Workspace-specific model override | Per-workspace |
-| New: `appSettingsStore` | Theme, behavior, notifications, privacy | Global |
+| Store                   | Purpose                                 | Scope         |
+| ----------------------- | --------------------------------------- | ------------- |
+| `llmStore`              | AI provider, model, API key             | Global        |
+| `workspaceStore`        | Workspace-specific model override       | Per-workspace |
+| New: `appSettingsStore` | Theme, behavior, notifications, privacy | Global        |
 
 ### Persistence
 
@@ -263,26 +269,31 @@ The application currently has **two settings buttons** with overlapping function
 ## Implementation Checklist
 
 ### Phase 1: Preparation
+
 - [ ] Evaluate if `AISettings.tsx` can be reused or should be deprecated
 - [ ] Create `appSettingsStore` for theme, behavior, notifications
 - [ ] Define TypeScript interfaces for app settings
 
 ### Phase 2: Component Creation
+
 - [ ] Create `AISettingsTab.tsx` component
 - [ ] Create `AppSettingsTab.tsx` component
 - [ ] Create `AIModelQuickAccess.tsx` wrapper
 
 ### Phase 3: Page Modifications
+
 - [ ] Modify `src/routes/settings.tsx` to use tabbed layout
 - [ ] Update `src/routes/__root.tsx` to replace Settings button with AI quick access
 - [ ] Update icons: `Settings` → `Brain` or `Spark`
 
 ### Phase 4: Cleanup
+
 - [ ] Remove `src/components/SettingsDialog.tsx`
 - [ ] Remove `SettingsDialog` import and state from `__root.tsx`
 - [ ] Update any remaining references to old settings modal
 
 ### Phase 5: Testing
+
 - [ ] Test responsive behavior on desktop, tablet, mobile
 - [ ] Test keyboard shortcuts (`Cmd+K`)
 - [ ] Test state persistence across app restarts
@@ -293,12 +304,14 @@ The application currently has **two settings buttons** with overlapping function
 ## Benefits
 
 ### For Users
+
 - **Clear purpose**: Each access point has a distinct, obvious purpose
 - **Faster workflow**: Quick model switching without leaving context
 - **Better mobile experience**: Full page works better on small screens
 - **Reduced confusion**: No more wondering "which settings button do I use?"
 
 ### For Developers
+
 - **Simpler architecture**: Two clear access points, no modal overlap
 - **Component reuse**: Leverages existing `ProviderModelSelector` and `ModelSelector`
 - **Easier maintenance**: Less code to maintain (SettingsDialog removed)

@@ -6,11 +6,8 @@ import type {
   SchemaSnapshot,
   TableDetails,
 } from "@/types/schema";
-import {
-  cacheSchema,
-  getCachedSchema,
-  isSchemaStale,
-} from "@/lib/store";
+
+import { cacheSchema, getCachedSchema, isSchemaStale } from "@/lib/store";
 
 // Schema loading timeout in milliseconds (30 seconds)
 const SCHEMA_LOADING_TIMEOUT = 30000;
@@ -50,7 +47,9 @@ interface SchemaState {
   refreshSchema: (workspaceId: string) => Promise<void>;
   clearError: () => void;
   cancelLoading: () => void;
-  getCacheStaleness: (workspaceId: string) => Promise<"fresh" | "stale" | "very-stale" | null>;
+  getCacheStaleness: (
+    workspaceId: string
+  ) => Promise<"fresh" | "stale" | "very-stale" | null>;
 }
 
 // Helper function to fetch schema from backend (blocking)

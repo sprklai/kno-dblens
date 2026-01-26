@@ -1,5 +1,6 @@
-import { AlertCircle, WifiOff, X } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { AlertCircle, WifiOff, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -100,8 +101,7 @@ export function OfflineBanner({
             />
           ),
           message: "Offline Mode - Showing recent cached data",
-          ariaLabel:
-            "Offline mode - displaying recently cached data",
+          ariaLabel: "Offline mode - displaying recently cached data",
         };
     }
   };

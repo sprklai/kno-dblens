@@ -19,12 +19,12 @@ This document covers comprehensive testing procedures for database connections i
 
 Kno supports testing database connections in multiple environments:
 
-| Environment | Purpose | Setup Time | Isolation |
-|-------------|---------|------------|-----------|
-| **Local** | Development, quick tests | Instant | None |
-| **Docker Direct** | Containerized testing | Fast | Good |
-| **Docker SSH** | Remote simulation | Moderate | Excellent |
-| **Integration Tests** | CI/CD, regression | Fast | Complete |
+| Environment           | Purpose                  | Setup Time | Isolation |
+| --------------------- | ------------------------ | ---------- | --------- |
+| **Local**             | Development, quick tests | Instant    | None      |
+| **Docker Direct**     | Containerized testing    | Fast       | Good      |
+| **Docker SSH**        | Remote simulation        | Moderate   | Excellent |
+| **Integration Tests** | CI/CD, regression        | Fast       | Complete  |
 
 ---
 
@@ -238,10 +238,10 @@ cd dockertests
 
 **Connection Parameters:**
 
-| Database | Host | Port | Database | User | Password |
-|----------|------|------|----------|------|----------|
-| PostgreSQL | localhost | 5433 | testdb | testuser | testpass |
-| MySQL | localhost | 3307 | testdb | testuser | testpass |
+| Database   | Host      | Port | Database | User     | Password |
+| ---------- | --------- | ---- | -------- | -------- | -------- |
+| PostgreSQL | localhost | 5433 | testdb   | testuser | testpass |
+| MySQL      | localhost | 3307 | testdb   | testuser | testpass |
 
 **Verify Containers:**
 
@@ -321,11 +321,11 @@ docker-compose -f docker-compose-ssh.yml ps
 
 **Environment Components:**
 
-| Container | Purpose | Port |
-|-----------|---------|------|
-| kno-ssh-bastion | SSH bastion host | 2222 (SSH) |
-| kno-postgres | PostgreSQL database | 5434 (external) |
-| kno-mysql | MySQL database | 3308 (external) |
+| Container       | Purpose             | Port            |
+| --------------- | ------------------- | --------------- |
+| kno-ssh-bastion | SSH bastion host    | 2222 (SSH)      |
+| kno-postgres    | PostgreSQL database | 5434 (external) |
+| kno-mysql       | MySQL database      | 3308 (external) |
 
 **Test SSH Connection:**
 
@@ -557,6 +557,7 @@ cargo test --tests
 ### Test Coverage
 
 **PostgreSQL Provider Tests:**
+
 - ✅ Connection establishment
 - ✅ Table introspection
 - ✅ Column metadata
@@ -569,6 +570,7 @@ cargo test --tests
 - ✅ Read-only mode
 
 **MySQL Provider Tests:**
+
 - ✅ Connection establishment
 - ✅ Table introspection
 - ✅ Column metadata
@@ -581,6 +583,7 @@ cargo test --tests
 - ✅ Read-only mode
 
 **SQLite Provider Tests:**
+
 - ✅ Connection establishment
 - ✅ Table introspection
 - ✅ Column metadata

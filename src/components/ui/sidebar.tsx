@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import type { Workspace } from "@/types/workspace";
+
 import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
 import { EditConnectionDialog } from "@/components/EditConnectionDialog";
 import {
@@ -38,7 +40,6 @@ import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
 import { SidebarSkeleton } from "@/components/ui/sidebar/sidebar-skeleton";
 import { SIDEBAR_BOTTOM_ITEMS } from "@/constants/sidebar";
 import { useAsyncAction } from "@/hooks/use-async-action";
-import type { Workspace } from "@/types/workspace";
 import { updateSettings } from "@/lib/tauri/settings";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/stores/settings";
@@ -56,7 +57,8 @@ export function Sidebar() {
 
   const [expanded, setExpanded] = useState(true);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [showEditConnectionDialog, setShowEditConnectionDialog] = useState(false);
+  const [showEditConnectionDialog, setShowEditConnectionDialog] =
+    useState(false);
   const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
@@ -212,18 +214,19 @@ export function Sidebar() {
       </AlertDialog>
 
       {/* Edit Connection Dialog */}
-      {workspaceToEdit && workspaces.find((ws) => ws.id === workspaceToEdit) && (
-        <EditConnectionDialog
-          open={showEditConnectionDialog}
-          onOpenChange={(open) => {
-            setShowEditConnectionDialog(open);
-            if (!open) {
-              setWorkspaceToEdit(null);
-            }
-          }}
-          workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
-        />
-      )}
+      {workspaceToEdit &&
+        workspaces.find((ws) => ws.id === workspaceToEdit) && (
+          <EditConnectionDialog
+            open={showEditConnectionDialog}
+            onOpenChange={(open) => {
+              setShowEditConnectionDialog(open);
+              if (!open) {
+                setWorkspaceToEdit(null);
+              }
+            }}
+            workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
+          />
+        )}
     </>
   );
 }
