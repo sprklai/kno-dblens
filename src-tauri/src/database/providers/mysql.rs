@@ -98,12 +98,13 @@ impl DatabaseProvider for MySQLProvider {
             mysql_config.database
         );
 
-        // Configure SSL
+        // Configure SSL - mysql_async uses require_ssl parameter
         if mysql_config.use_ssl {
             log::info!("Using TLS/SSL for connection");
-            url.push_str("?ssl-mode=required");
+            url.push_str("?require_ssl=true");
         } else {
             log::info!("Using non-TLS connection");
+            // Don't add require_ssl parameter (defaults to false)
         }
 
         let opts = Opts::from_url(&url)

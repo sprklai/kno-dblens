@@ -190,6 +190,25 @@ impl ProviderWithModels {
     }
 }
 
+/// Provider with API key status for settings UI
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderWithKeyStatus {
+    #[serde(flatten)]
+    pub provider: AIProviderData,
+    pub has_api_key: bool,
+}
+
+impl ProviderWithKeyStatus {
+    /// Create from a provider and API key status
+    pub fn new(provider: AIProviderData, has_api_key: bool) -> Self {
+        Self {
+            provider,
+            has_api_key,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

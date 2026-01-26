@@ -1,13 +1,10 @@
-use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use crate::ai::providers::{create_provider, ProviderType};
 use crate::ai::types::{CompletionRequest, Message};
-use crate::database::models::ai_provider::{AIModel, AIModelData, AIProvider, AIProviderData, NewAIModel, ProviderWithModels};
 use crate::database::models::settings::SettingsUpdate;
 use crate::database::{DbError, DbPool};
-use crate::database::schema::{ai_models, ai_providers};
 use crate::services::settings::update_settings;
 
 /// LLM provider configuration (for testing only - API keys are stored in Stronghold)
@@ -130,101 +127,6 @@ pub async fn test_llm_provider_command(config: LLMProviderConfig) -> Result<Test
             model: None,
         }),
     }
-}
-
-/// Add a custom model to the database
-#[tauri::command]
-pub fn add_custom_model_command(
-    pool: State<'_, DbPool>,
-    provider_id: String,
-    model_id: String,
-    display_name: String,
-) -> Result<(), String> {
-    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
-
-    // Generate a unique ID for the custom model
-    let custom_model_id = format!("custom-{}-{}", provider_id, model_id.replace('/', "-"));
-
-    // Create and insert the new custom model
-    let new_model = NewAIModel::custom(
-        &custom_model_id,
-        &provider_id,
-        &model_id,
-        &display_name,
-    );
-
-    diesel::insert_into(ai_models::table)
-        .values(&new_model)
-        .execute(&mut conn)
-        .map_err(|e| format!("Failed to add custom model: {}", e))?;
-
-    Ok(())
-}
-
-/// Delete a model from the database
-#[tauri::command]
-pub fn delete_model_command(
-    pool: State<'_, DbPool>,
-    model_id: String,
-) -> Result<(), String> {
-    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
-
-    // Only allow deleting custom models (not built-in ones)
-    let model = ai_models::table
-        .filter(ai_models::id.eq(&model_id))
-        .first::<AIModel>(&mut conn)
-        .optional()
-        .map_err(|e| format!("Failed to find model: {}", e))?;
-
-    match model {
-        Some(m) => {
-            // Check if it's a custom model
-            let is_custom = m.is_custom == 1;
-            if !is_custom {
-                return Err("Cannot delete built-in models".to_string());
-            }
-
-            // Delete the model
-            diesel::delete(ai_models::table.filter(ai_models::id.eq(&model_id)))
-                .execute(&mut conn)
-                .map_err(|e| format!("Failed to delete model: {}", e))?;
-
-            Ok(())
-        }
-        None => Err("Model not found".to_string()),
-    }
-}
-
-/// List all providers with their associated models
-#[tauri::command]
-pub fn list_providers_and_models_command(
-    pool: State<'_, DbPool>,
-) -> Result<Vec<ProviderWithModels>, String> {
-    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
-
-    // Get all active providers
-    let providers = ai_providers::table
-        .filter(ai_providers::is_active.eq(1))
-        .load::<AIProvider>(&mut conn)
-        .map_err(|e| format!("Failed to load providers: {}", e))?;
-
-    let mut result = Vec::new();
-
-    // For each provider, get its active models
-    for provider in providers {
-        let models = ai_models::table
-            .filter(ai_models::provider_id.eq(&provider.id))
-            .filter(ai_models::is_active.eq(1))
-            .load::<AIModel>(&mut conn)
-            .map_err(|e| format!("Failed to load models: {}", e))?;
-
-        let provider_data = AIProviderData::from(provider.clone());
-        let models_data: Vec<AIModelData> = models.into_iter().map(AIModelData::from).collect();
-
-        result.push(ProviderWithModels::new(provider_data, models_data));
-    }
-
-    Ok(result)
 }
 
 #[cfg(test)]

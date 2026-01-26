@@ -1,3 +1,4 @@
+pub mod ai_providers;
 pub mod chat;
 pub mod explanation;
 pub mod file_browser;

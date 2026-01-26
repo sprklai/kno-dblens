@@ -4,10 +4,12 @@ use crate::ai::provider::LLMProvider;
 use crate::database::DbError;
 use diesel::prelude::*;
 
+pub mod openai_compatible;
 pub mod openrouter;
 pub mod vercel_gateway;
 
 // Public re-exports
+pub use openai_compatible::{OpenAICompatibleConfig, OpenAICompatibleProvider};
 pub use openrouter::OpenRouterProvider;
 pub use vercel_gateway::VercelAIGatewayProvider;
 
@@ -76,6 +78,9 @@ pub fn create_provider(
 ///
 /// This function loads provider configuration from the database
 /// and creates the appropriate provider instance.
+///
+/// Provider-agnostic design: All providers use OpenAI-compatible protocol,
+/// so we use the generic OpenAICompatibleProvider for all standard providers.
 pub async fn create_provider_from_db(
     pool: &crate::database::DbPool,
     provider_id: &str,
@@ -104,25 +109,15 @@ pub async fn create_provider_from_db(
         settings.llm_model
     };
 
-    // Create the provider
-    match provider.id.as_str() {
-        "vercel-ai-gateway" => {
-            let config = VercelAIGatewayConfig::new(api_key)
-                .with_base_url(&provider.base_url)
-                .with_default_model(&model_id);
-            Ok(Arc::new(VercelAIGatewayProvider::new(config)?))
-        }
-        "openrouter" => {
-            let config = OpenRouterConfig::new(api_key)
-                .with_base_url(&provider.base_url)
-                .with_default_model(&model_id);
-            Ok(Arc::new(OpenRouterProvider::new(config)?))
-        }
-        _ => Err(DbError::Unsupported(format!(
-            "Unknown provider: {}",
-            provider.id
-        ))),
-    }
+    // Use the generic OpenAI-compatible provider for all standard providers
+    // Provider-agnostic design: all providers use OpenAI-compatible protocol
+    let config = OpenAICompatibleConfig::with_model(
+        api_key,
+        &provider.base_url,
+        model_id,
+    );
+
+    Ok(Arc::new(OpenAICompatibleProvider::new(config, &provider.id)?))
 }
 
 #[cfg(test)]

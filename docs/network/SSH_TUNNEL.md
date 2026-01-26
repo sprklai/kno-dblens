@@ -135,6 +135,130 @@ Uses an SSH private key file. The key path is the path to the private key file o
 2. **Check credentials**: Verify username and password/key are correct
 3. **Check network**: Ensure firewall allows SSH connections (port 22)
 4. **Check private key**: Ensure private key file exists and has correct permissions
+5. **Test authentication separately**:
+   ```bash
+   # Test password auth
+   ssh -p 2222 kno@localhost
+   
+   # Test private key auth (no passphrase)
+   ssh -p 2222 -i ~/.ssh/id_rsa user@host
+   
+   # Test private key auth (with passphrase)
+   ssh -p 2222 -i ~/.ssh/id_rsa user@host
+   # Enter passphrase when prompted
+   ```
+
+### Private Key Setup
+
+#### Generate a New SSH Key Pair
+
+```bash
+# Generate RSA key (recommended for compatibility)
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -C "your-email@example.com"
+
+# Generate ED25519 key (modern, secure, faster)
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "your-email@example.com"
+
+# Generate key with passphrase
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -N "your-passphrase"
+```
+
+#### Copy Public Key to SSH Server
+
+```bash
+# Copy public key to server (requires password initially)
+ssh-copy-id -i ~/.ssh/id_rsa.pub user@host
+
+# Or manually
+cat ~/.ssh/id_rsa.pub | ssh user@host "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+```
+
+#### Test Private Key Authentication
+
+```bash
+# Test without Kno (verify key works)
+ssh -i ~/.ssh/id_rsa user@host
+
+# Test with passphrase
+ssh -i ~/.ssh/id_rsa user@host
+# Enter passphrase when prompted
+
+# Add key to SSH agent (avoids repeated passphrase entry)
+ssh-add ~/.ssh/id_rsa
+# Enter passphrase once
+```
+
+### Private Key Issues
+
+#### Permission Errors
+
+SSH requires strict permissions on private key files:
+
+```bash
+# Correct permissions for private key
+chmod 600 ~/.ssh/id_rsa
+chmod 600 ~/.ssh/id_ed25519
+
+# Correct permissions for .ssh directory
+chmod 700 ~/.ssh
+
+# Correct permissions for authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+```
+
+**Error Message**: `WARNING: UNPROTECTED PRIVATE KEY FILE!`
+
+**Solution**: Fix permissions as shown above.
+
+#### Encrypted Private Keys
+
+If your private key is encrypted (has a passphrase):
+
+1. **Provide the passphrase** in Kno's connection dialog
+2. **Or decrypt the key** (not recommended for production):
+   ```bash
+   # Decrypt key in-place (MAKE BACKUP FIRST!)
+   cp ~/.ssh/id_rsa ~/.ssh/id_rsa.backup
+   openssl rsa -in ~/.ssh/id_rsa -out ~/.ssh/id_rsa.decrypted
+   mv ~/.ssh/id_rsa.decrypted ~/.ssh/id_rsa
+   chmod 600 ~/.ssh/id_rsa
+   ```
+
+#### Key Format Compatibility
+
+Kno supports standard OpenSSH key formats:
+
+- **RSA keys** (`ssh-rsa`) - Widely compatible
+- **ED25519 keys** (`ssh-ed25519`) - Modern, secure
+- **ECDSA keys** (`ecdsa-sha2-nistp256`, etc.) - Less common
+- **OpenSSH format** - Default for modern OpenSSH
+- **PEM format** - Older format, still supported
+
+**Unsupported formats**:
+- PuTTY PPK files (convert with `puttygen`)
+- SSH.com keys
+
+### MySQL SSL/TLS Issues
+
+When connecting to MySQL through SSH tunnel, you may encounter SSL errors:
+
+#### Error: Certificate verification failure
+
+```bash
+ERROR 2026 (HY000): TLS/SSL error: Certificate verification failure
+```
+
+**Solution**: Disable SSL verification in Kno connection settings (set "Use SSL" to false)
+
+#### Error: Unknown SSL parameter
+
+If you see errors about `ssl-mode` or similar:
+
+**Problem**: Incorrect SSL parameter format for `mysql_async` crate
+
+**Solution**: Ensure Kno is using the correct parameter (`require_ssl=true` for SSL, omit parameter for no SSL)
+
+See [MySQL SSL Fix Documentation](../database/MySQL-SSL-Fix.md) for details.
 
 ### Database Connection Fails Through Tunnel
 

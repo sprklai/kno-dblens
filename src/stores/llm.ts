@@ -5,8 +5,17 @@ import { KeychainStorage } from "@/lib/keychain-storage";
 import {
   DEFAULT_MODEL,
   DEFAULT_PROVIDER,
+  type ProviderWithKeyStatus,
   type ProviderWithModels,
+  type TestResult,
 } from "@/lib/models";
+
+/**
+ * Provider test result from backend
+ */
+interface ProviderTestResult extends TestResult {
+  latencyMs?: number;
+}
 
 /**
  * LLM provider configuration stored in the frontend.
@@ -45,6 +54,9 @@ interface LLMStore {
   // List of providers with their models (loaded from backend)
   providersWithModels: ProviderWithModels[];
 
+  // List of providers with API key status (for settings UI)
+  providersWithKeyStatus: ProviderWithKeyStatus[];
+
   // Loading states
   isLoading: boolean;
   isLoadingApiKey: boolean;
@@ -55,6 +67,15 @@ interface LLMStore {
 
   // Load providers and models from backend
   loadProvidersAndModels: () => Promise<void>;
+
+  // Load providers with key status (for settings UI)
+  loadProvidersWithKeyStatus: () => Promise<void>;
+
+  // Get a specific provider by ID
+  getProviderById: (providerId: string) => Promise<ProviderWithModels | null>;
+
+  // Test provider connection
+  testProviderConnection: (providerId: string, apiKey: string) => Promise<ProviderTestResult>;
 
   // Load API key asynchronously (non-blocking)
   loadApiKeyAsync: () => Promise<void>;
@@ -97,6 +118,7 @@ interface LLMStore {
 export const useLLMStore = create<LLMStore>((set, get) => ({
   config: null,
   providersWithModels: [],
+  providersWithKeyStatus: [],
   isLoading: true,
   isLoadingApiKey: false,
   isLoadingProviders: false,
@@ -133,12 +155,52 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
 
     try {
       const providers = await invoke<ProviderWithModels[]>(
-        "list_providers_and_models_command"
+        "list_ai_providers_command"
       );
       set({ providersWithModels: providers, isLoadingProviders: false });
     } catch (error) {
       console.error("[LLMStore] Failed to load providers and models:", error);
       set({ isLoadingProviders: false });
+    }
+  },
+
+  loadProvidersWithKeyStatus: async () => {
+    try {
+      const providers = await invoke<ProviderWithKeyStatus[]>(
+        "list_providers_with_key_status_command"
+      );
+      set({ providersWithKeyStatus: providers });
+    } catch (error) {
+      console.error("[LLMStore] Failed to load providers with key status:", error);
+    }
+  },
+
+  getProviderById: async (providerId: string) => {
+    try {
+      const provider = await invoke<ProviderWithModels>(
+        "get_provider_by_id_command",
+        { providerId }
+      );
+      return provider;
+    } catch (error) {
+      console.error(`[LLMStore] Failed to get provider ${providerId}:`, error);
+      return null;
+    }
+  },
+
+  testProviderConnection: async (providerId: string, apiKey: string) => {
+    try {
+      const result = await invoke<ProviderTestResult>(
+        "test_provider_connection_command",
+        { providerId, apiKey }
+      );
+      return result;
+    } catch (error) {
+      console.error(`[LLMStore] Failed to test provider ${providerId}:`, error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : String(error),
+      };
     }
   },
 

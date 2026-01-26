@@ -38,6 +38,24 @@ export interface ProviderWithModels extends AIProvider {
 }
 
 /**
+ * Provider with API key status for settings UI.
+ */
+export interface ProviderWithKeyStatus extends AIProvider {
+  hasApiKey: boolean;
+  models: AIModel[];
+}
+
+/**
+ * Test result for provider connection testing.
+ */
+export interface TestResult {
+  success: boolean;
+  latency?: number;
+  error?: string;
+  model?: string;
+}
+
+/**
  * Legacy ModelOption interface for backward compatibility
  * @deprecated Use ProviderWithModels instead
  */

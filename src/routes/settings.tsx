@@ -2,18 +2,23 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import type { LogLevel } from "@/lib/tauri/settings/types";
 
+import { AIProviderDialog } from "@/components/settings/AIProviderDialog";
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { LOG_LEVEL_OPTIONS, THEME_OPTIONS } from "@/constants/settings";
 import { useHandleSettings } from "@/hooks/use-handle-settings";
+import { useState } from "react";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
 function SettingsPage() {
+  const [showAIProviderDialog, setShowAIProviderDialog] = useState(false);
+
   const {
     theme,
     settings,
@@ -136,6 +141,24 @@ function SettingsPage() {
         </SettingRow>
       </SettingsSection>
 
+      {/* AI Provider Configuration */}
+      <SettingsSection
+        title="AI Provider"
+        description="Configure your AI provider and model settings"
+      >
+        <SettingRow
+          label="Configure AI Provider"
+          description="Open the AI provider and model configuration dialog"
+        >
+          <Button
+            variant="outline"
+            onClick={() => setShowAIProviderDialog(true)}
+          >
+            Configure
+          </Button>
+        </SettingRow>
+      </SettingsSection>
+
       {/* Developer Section */}
       <SettingsSection
         title="Developer"
@@ -169,6 +192,12 @@ function SettingsPage() {
           />
         </SettingRow>
       </SettingsSection>
+
+      {/* AI Provider Dialog */}
+      <AIProviderDialog
+        open={showAIProviderDialog}
+        onOpenChange={setShowAIProviderDialog}
+      />
     </div>
   );
 }
