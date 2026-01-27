@@ -1,6 +1,25 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
+import { cacheService } from "@/lib/cache-service";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+
+/**
+ * Get online status without importing from hooks to avoid circular dependency
+ */
+function getOnlineStatus(): {
+  isOnline: boolean;
+  connectionStatus: "connected" | "disconnected" | "connecting";
+} {
+  const workspaceState = useWorkspaceStore.getState();
+  return {
+    isOnline:
+      typeof navigator !== "undefined" &&
+      navigator.onLine &&
+      workspaceState.connectionStatus === "connected",
+    connectionStatus: workspaceState.connectionStatus,
+  };
+}
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVerbosity } from "@/lib/settings";
 import { getVercelProvider, useLLMStore } from "@/stores/llm";
@@ -79,6 +98,7 @@ interface ExplanationState {
 
   // UI state
   isLoading: boolean;
+  isOffline: boolean;
   error: string | null;
 
   // Actions
@@ -116,13 +136,14 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   currentExplanationType: null,
   annotations: new Map(),
   isLoading: false,
+  isOffline: false,
   error: null,
 
   // Explain a table
   explainTable: async (workspaceId: string, tableName: string) => {
-    set({ isLoading: true, error: null });
+    set({ isLoading: true, error: null, isOffline: false });
 
-    // Check cache first
+    // Check in-memory cache first
     const cached = get().tableExplanations.get(tableName);
     if (cached) {
       set({
@@ -130,6 +151,39 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         currentExplanationType: "table",
         isLoading: false,
       });
+      return;
+    }
+
+    // Check persistent cache
+    const { isOnline } = getOnlineStatus();
+    const cacheKey = cacheService.generateKey({
+      workspaceId,
+      cacheType: "explanation",
+      entityType: "table",
+      entityId: tableName,
+    });
+
+    const persistentCached = await cacheService.get<TableExplanation>(cacheKey);
+    if (persistentCached) {
+      // Load from persistent cache - PASSIVE, no background refresh
+      set({
+        tableExplanations: new Map(get().tableExplanations).set(
+          tableName,
+          persistentCached.data
+        ),
+        currentExplanation: persistentCached.data,
+        currentExplanationType: "table",
+        isLoading: false,
+        isOffline: !isOnline,
+      });
+
+      // If offline, set offline flag
+      if (!isOnline) {
+        set({ isOffline: true });
+      }
+
+      // PASSIVE: Return cached data without auto-refreshing
+      // User can call explainTable() again to force regeneration
       return;
     }
 
@@ -153,6 +207,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         }
       );
 
+      // Update in-memory cache
       set((state) => {
         const newCache = new Map(state.tableExplanations);
         newCache.set(tableName, explanation);
@@ -161,14 +216,33 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
           currentExplanation: explanation,
           currentExplanationType: "table",
           isLoading: false,
+          isOffline: false,
         };
       });
-    } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : String(error),
-        isLoading: false,
+
+      // Persist to cache
+      await cacheService.set(cacheKey, explanation, {
+        workspaceId,
+        databaseType: "sqlite", // Will be detected from workspace
+        cacheType: "EXPLANATION",
+        fingerprint: explanation.fingerprint,
       });
-      throw error;
+    } catch (error) {
+      // If fetch failed and we have cached data, keep it
+      if (persistentCached) {
+        set({
+          isOffline: true,
+          isLoading: false,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      } else {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+          isLoading: false,
+          isOffline: false,
+        });
+        throw error;
+      }
     }
   },
 
@@ -413,6 +487,9 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
       await invoke("clear_cache_command", {
         workspaceId,
       });
+
+      // Clear persistent cache for explanations
+      await cacheService.invalidateByType(workspaceId, "EXPLANATION");
 
       set({
         tableExplanations: new Map(),

@@ -2,9 +2,28 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { create } from "zustand";
 
+import { cacheService } from "@/lib/cache-service";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { DEFAULT_MODEL } from "@/lib/models";
 import { useLLMStore } from "@/stores/llm";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+
+/**
+ * Get online status without importing from hooks to avoid circular dependency
+ */
+function getOnlineStatus(): {
+  isOnline: boolean;
+  connectionStatus: "connected" | "disconnected" | "connecting";
+} {
+  const workspaceState = useWorkspaceStore.getState();
+  return {
+    isOnline:
+      typeof navigator !== "undefined" &&
+      navigator.onLine &&
+      workspaceState.connectionStatus === "connected",
+    connectionStatus: workspaceState.connectionStatus,
+  };
+}
 
 export interface ChatMessage {
   id: string;
@@ -64,6 +83,7 @@ interface ChatState {
   isSidebarOpen: boolean;
   isLoading: boolean;
   isStreaming: boolean;
+  isOffline: boolean;
   error: string | null;
 
   // Search
@@ -127,6 +147,7 @@ export const useChatStore = create<ChatState>((set, get) => {
     isSidebarOpen: true,
     isLoading: false,
     isStreaming: false,
+    isOffline: false,
     error: null,
     searchQuery: "",
     bookmarkedOnly: false,
@@ -169,9 +190,27 @@ export const useChatStore = create<ChatState>((set, get) => {
     // Load sessions for a workspace
     loadSessions: async (workspaceId) => {
       const { searchQuery, bookmarkedOnly, selectedTagIds } = get();
-      set({ isLoading: true, error: null });
+      set({ isLoading: true, error: null, isOffline: false });
 
       try {
+        const { isOnline } = getOnlineStatus();
+
+        // Try to load from cache first if offline or for instant load
+        const cacheKey = cacheService.generateKey({
+          workspaceId,
+          cacheType: "chat",
+          entityType: "sessions",
+        });
+
+        const cached = await cacheService.get<ChatSessionSummary[]>(cacheKey);
+
+        if (cached && !isOnline) {
+          // Return cached data if offline
+          set({ sessions: cached.data, isLoading: false, isOffline: true });
+          return;
+        }
+
+        // Fetch from backend
         const sessions = await invoke<ChatSessionSummary[]>(
           "list_chat_sessions_command",
           {
@@ -181,12 +220,31 @@ export const useChatStore = create<ChatState>((set, get) => {
             tagIds: selectedTagIds.length > 0 ? selectedTagIds : null,
           }
         );
-        set({ sessions, isLoading: false });
-      } catch (error) {
-        set({
-          error: error instanceof Error ? error.message : String(error),
-          isLoading: false,
+
+        set({ sessions, isLoading: false, isOffline: false });
+
+        // Update cache
+        await cacheService.set(cacheKey, sessions, {
+          workspaceId,
+          databaseType: "sqlite", // Will be detected from workspace
+          cacheType: "CHAT",
         });
+      } catch (error) {
+        // If fetch failed and we have cached data, keep it
+        const { sessions: cachedSessions } = get();
+        if (cachedSessions.length > 0) {
+          set({
+            isOffline: true,
+            isLoading: false,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        } else {
+          set({
+            error: error instanceof Error ? error.message : String(error),
+            isLoading: false,
+            isOffline: false,
+          });
+        }
       }
     },
 
@@ -216,22 +274,71 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     // Select and load a session
     selectSession: async (sessionId) => {
-      set({ isLoading: true, error: null });
+      set({ isLoading: true, error: null, isOffline: false });
 
       try {
+        const { isOnline } = getOnlineStatus();
+        const activeWorkspaceId =
+          useWorkspaceStore.getState().activeWorkspaceId;
+
+        if (!activeWorkspaceId) {
+          throw new Error("No active workspace");
+        }
+
+        // Try to load from cache first
+        const cacheKey = cacheService.generateKey({
+          workspaceId: activeWorkspaceId,
+          cacheType: "chat",
+          entityType: "session",
+          entityId: sessionId,
+        });
+
+        const cached = await cacheService.get<ChatSession>(cacheKey);
+
+        if (cached && !isOnline) {
+          set({
+            activeSession: cached.data,
+            selectedModel: cached.data.model,
+            isLoading: false,
+            isOffline: true,
+          });
+          return;
+        }
+
+        // Fetch from backend
         const session = await invoke<ChatSession>("get_chat_session_command", {
           sessionId,
         });
+
         set({
           activeSession: session,
           selectedModel: session.model,
           isLoading: false,
+          isOffline: false,
+        });
+
+        // Update cache
+        await cacheService.set(cacheKey, session, {
+          workspaceId: activeWorkspaceId,
+          databaseType: "sqlite",
+          cacheType: "CHAT",
         });
       } catch (error) {
-        set({
-          error: error instanceof Error ? error.message : String(error),
-          isLoading: false,
-        });
+        // If fetch failed and we have cached data, keep it
+        const { activeSession: cachedSession } = get();
+        if (cachedSession) {
+          set({
+            isOffline: true,
+            isLoading: false,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        } else {
+          set({
+            error: error instanceof Error ? error.message : String(error),
+            isLoading: false,
+            isOffline: false,
+          });
+        }
       }
     },
 

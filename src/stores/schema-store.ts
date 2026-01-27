@@ -8,6 +8,24 @@ import type {
 } from "@/types/schema";
 
 import { cacheSchema, getCachedSchema, isSchemaStale } from "@/lib/store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+
+/**
+ * Get online status without importing from hooks to avoid circular dependency
+ */
+function getOnlineStatus(): {
+  isOnline: boolean;
+  connectionStatus: "connected" | "disconnected" | "connecting";
+} {
+  const workspaceState = useWorkspaceStore.getState();
+  return {
+    isOnline:
+      typeof navigator !== "undefined" &&
+      navigator.onLine &&
+      workspaceState.connectionStatus === "connected",
+    connectionStatus: workspaceState.connectionStatus,
+  };
+}
 
 // Schema loading timeout in milliseconds (30 seconds)
 const SCHEMA_LOADING_TIMEOUT = 30000;
@@ -103,44 +121,6 @@ async function fetchSchemaFromBackend(
   });
 }
 
-// Helper function to revalidate schema in background (non-blocking)
-async function revalidateSchemaInBackground(
-  workspaceId: string
-): Promise<void> {
-  try {
-    const freshSchema = await invoke<SchemaSnapshot>(
-      "get_schema_metadata_command",
-      {
-        workspaceId,
-      }
-    );
-
-    // Cache the fresh schema
-    try {
-      const fingerprint = JSON.stringify({
-        tableCount: freshSchema.tables.length,
-        columnCount: freshSchema.columns.length,
-        relationshipCount: freshSchema.relationships.length,
-      });
-      await cacheSchema(workspaceId, freshSchema, fingerprint);
-    } catch (cacheError) {
-      console.error("Failed to cache fresh schema:", cacheError);
-    }
-
-    // Update store with fresh data
-    useSchemaStore.setState({
-      schema: freshSchema,
-      staleFlag: false,
-      lastSchemaSource: "backend",
-      cachedAt: Date.now(),
-    });
-  } catch (error) {
-    // Background refresh failed - cached data still valid
-    console.warn("Background schema refresh failed:", error);
-    // Don't update state on failure - keep showing cached data
-  }
-}
-
 export const useSchemaStore = create<SchemaState>((set, get) => ({
   // Initial state
   schema: null,
@@ -161,40 +141,56 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   offlineNotice: null,
   staleFlag: false,
 
-  // Load schema metadata for a workspace (with stale-while-revalidate)
+  // Load schema metadata for a workspace (passive cache - no auto-refresh)
   loadSchema: async (workspaceId: string) => {
     set({ isLoading: true, error: null, offlineNotice: null });
 
     try {
-      // Check cache first (instant)
+      const { isOnline } = getOnlineStatus();
+
+      // Check legacy cache first (backward compatibility)
       const cached = await getCachedSchema(workspaceId);
       const isStale = cached ? await isSchemaStale(workspaceId) : false;
       const cacheAge = cached ? Date.now() - cached.cachedAt : Infinity;
       const shouldRevalidate = isStale || cacheAge > STALE_AFTER;
 
       if (cached) {
-        // Return cached data immediately (SWR pattern)
+        // Return cached data immediately - PASSIVE, no background refresh
         set({
           schema: cached.schema,
           isLoading: false,
           selectedTableName: null,
           selectedTableDetails: null,
-          isOffline: false,
+          isOffline: !isOnline,
           lastSchemaSource: "cache",
           cachedAt: cached.cachedAt,
           staleFlag: shouldRevalidate,
         });
 
-        // Revalidate in background if stale
-        if (shouldRevalidate) {
-          // Fire-and-forget background refresh
-          revalidateSchemaInBackground(workspaceId);
+        // If offline, set offline flag
+        if (!isOnline) {
+          set({ isOffline: true });
         }
 
+        // PASSIVE: Don't auto-refresh - let user explicitly call refreshSchema()
+        // The staleFlag indicates data is stale, but user chooses when to refresh
         return;
       }
 
-      // No cache - fetch from backend (blocking)
+      // No cache - check if we're online before fetching
+      if (!isOnline) {
+        set({
+          error: "No cached schema available and offline",
+          isLoading: false,
+          isOffline: true,
+          lastSchemaSource: null,
+          cachedAt: null,
+          staleFlag: false,
+        });
+        return;
+      }
+
+      // Fetch from backend (blocking)
       await fetchSchemaFromBackend(workspaceId, set);
     } catch (error) {
       set({

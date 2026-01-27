@@ -98,8 +98,14 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
             }
           );
           explanation = result?.explanation ?? null;
-        } catch {
-          // Explanation not available
+          // Debug: log if explanation exists but is empty
+          if (explanation === "" || (explanation && explanation.trim().length === 0)) {
+            console.warn(`Empty explanation received for table: ${table.name}`);
+            explanation = null;
+          }
+        } catch (error) {
+          // Explanation not available - log for debugging
+          console.debug(`No explanation available for table: ${table.name}`, error);
         }
 
         tableInsights.push({
@@ -113,6 +119,12 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       }
 
       setInsights(tableInsights);
+
+      // Debug: log summary of loaded explanations
+      const explanationCount = tableInsights.filter((i) => i.explanation).length;
+      console.debug(
+        `Loaded ${explanationCount} of ${tableInsights.length} table explanations from backend`
+      );
     } finally {
       setIsLoading(false);
     }
@@ -157,17 +169,20 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       setCurrentTable(table.tableName);
 
       try {
-        const result = await invoke<{ explanation: string }>(
-          "explain_table_command",
-          {
-            workspaceId: activeWorkspaceId,
-            tableName: table.tableName,
-            providerId: getVercelProvider(),
-            modelId,
-            apiKey,
-            verbosity,
-          }
-        );
+        const result = await invoke<{
+          table_name: string;
+          explanation: string;
+          evidence: string[];
+          confidence: number;
+          cached: boolean;
+        }>("explain_table_command", {
+          workspaceId: activeWorkspaceId,
+          tableName: table.tableName,
+          providerId: getVercelProvider(),
+          modelId,
+          apiKey,
+          verbosity,
+        });
 
         completed++;
         setProgress({ completed, total: tablesToGenerate.length });
@@ -180,13 +195,20 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
         }
 
         // Update with the actual explanation from the backend
-        setInsights((prev) =>
-          prev.map((i) =>
-            i.tableName === table.tableName
-              ? { ...i, explanation: result.explanation }
-              : i
-          )
-        );
+        // Validate explanation is non-empty before updating
+        if (result.explanation && result.explanation.trim().length > 0) {
+          setInsights((prev) =>
+            prev.map((i) =>
+              i.tableName === table.tableName
+                ? { ...i, explanation: result.explanation }
+                : i
+            )
+          );
+        } else {
+          console.warn(
+            `Received empty explanation for ${table.tableName}`
+          );
+        }
       } catch (err) {
         console.error(
           `Failed to generate explanation for ${table.tableName}:`,
@@ -204,7 +226,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     setIsGenerating(false);
     toastIdRef.current = null;
 
-    await loadInsights();
+    // Don't re-query backend - local state is already updated from responses
+    // This avoids race conditions with SQLite transaction commits
   };
 
   const handleStopGeneration = () => {
@@ -513,7 +536,9 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{insight.tableName}</p>
                         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                          {insight.explanation}
+                          {insight.explanation && insight.explanation.trim().length > 0
+                            ? insight.explanation
+                            : "Explanation text is empty. Click regenerate to create a new explanation."}
                         </p>
                       </div>
                       <button
