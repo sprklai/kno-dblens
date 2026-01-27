@@ -1,12 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
-  AlertCircle,
-  BookOpen,
-  Database,
-  Download,
-  Loader2,
-  RefreshCw,
-  Sparkles,
+	AlertCircle,
+	BookOpen,
+	Database,
+	Download,
+	Loader2,
+	RefreshCw,
+	Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -20,85 +20,85 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 interface KeyEntity {
-  name: string;
-  type: "table" | "view";
-  role?: string;
-  relationship_count: number;
-  row_count?: number;
-  description?: string;
+	name: string;
+	type: "table" | "view";
+	role?: string;
+	relationship_count: number;
+	row_count?: number;
+	description?: string;
 }
 
 interface Pattern {
-  name: string;
-  description: string;
-  occurrences: number;
-  examples?: string[];
-  confidence?: number;
+	name: string;
+	description: string;
+	occurrences: number;
+	examples?: string[];
+	confidence?: number;
 }
 
 interface ExplorationPath {
-  title: string;
-  description: string;
-  steps: string[];
+	title: string;
+	description: string;
+	steps: string[];
 }
 
 interface OnboardingData {
-  overview: string;
-  key_entities: KeyEntity[];
-  patterns: Pattern[];
-  quick_start: string;
-  exploration_paths: ExplorationPath[];
-  generated_at: string;
+	overview: string;
+	key_entities: KeyEntity[];
+	patterns: Pattern[];
+	quick_start: string;
+	exploration_paths: ExplorationPath[];
+	generated_at: string;
 }
 
 interface OnboardingDashboardProps {
-  workspaceId: string;
-  onEntityClick?: (entityName: string) => void;
-  className?: string;
+	workspaceId: string;
+	onEntityClick?: (entityName: string) => void;
+	className?: string;
 }
 
 export function OnboardingDashboard({
-  workspaceId,
-  onEntityClick,
-  className,
+	workspaceId,
+	onEntityClick,
+	className,
 }: OnboardingDashboardProps) {
-  const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(
-    null
-  );
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+	const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(
+		null,
+	);
+	const [isLoading, setIsLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 
-  const fetchOnboardingData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
+	const fetchOnboardingData = useCallback(async () => {
+		setIsLoading(true);
+		setError(null);
 
-    try {
-      const result = await invoke<OnboardingData>(
-        "generate_onboarding_summary",
-        {
-          workspaceId,
-        }
-      );
-      setOnboardingData(result);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to generate onboarding documentation"
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [workspaceId]);
+		try {
+			const result = await invoke<OnboardingData>(
+				"generate_onboarding_summary",
+				{
+					workspaceId,
+				},
+			);
+			setOnboardingData(result);
+		} catch (err) {
+			setError(
+				err instanceof Error
+					? err.message
+					: "Failed to generate onboarding documentation",
+			);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [workspaceId]);
 
-  useEffect(() => {
-    fetchOnboardingData();
-  }, [fetchOnboardingData]);
+	useEffect(() => {
+		fetchOnboardingData();
+	}, [fetchOnboardingData]);
 
-  const handleExportDocumentation = () => {
-    if (!onboardingData) return;
+	const handleExportDocumentation = () => {
+		if (!onboardingData) return;
 
-    const content = `# Database Onboarding Documentation
+		const content = `# Database Onboarding Documentation
 
 ## Overview
 
@@ -107,8 +107,8 @@ ${onboardingData.overview}
 ## Key Entities
 
 ${onboardingData.key_entities
-  .map(
-    (entity) => `### ${entity.name}
+	.map(
+		(entity) => `### ${entity.name}
 
 ${entity.description || "No description available"}
 
@@ -116,24 +116,24 @@ ${entity.description || "No description available"}
 ${entity.role ? `- **Role**: ${entity.role}` : ""}
 - **Relationships**: ${entity.relationship_count}
 ${entity.row_count !== undefined ? `- **Rows**: ${entity.row_count.toLocaleString()}` : ""}
-`
-  )
-  .join("\n")}
+`,
+	)
+	.join("\n")}
 
 ## Common Patterns
 
 ${onboardingData.patterns
-  .map(
-    (pattern) => `### ${pattern.name}
+	.map(
+		(pattern) => `### ${pattern.name}
 
 ${pattern.description}
 
 - **Occurrences**: ${pattern.occurrences}
 ${pattern.confidence !== undefined ? `- **Confidence**: ${Math.round(pattern.confidence * 100)}%` : ""}
 ${pattern.examples && pattern.examples.length > 0 ? `- **Examples**: ${pattern.examples.join(", ")}` : ""}
-`
-  )
-  .join("\n")}
+`,
+	)
+	.join("\n")}
 
 ## Quick Start Guide
 
@@ -142,196 +142,196 @@ ${onboardingData.quick_start}
 ## Exploration Paths
 
 ${onboardingData.exploration_paths
-  .map(
-    (path) => `### ${path.title}
+	.map(
+		(path) => `### ${path.title}
 
 ${path.description}
 
 ${path.steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
-`
-  )
-  .join("\n")}
+`,
+	)
+	.join("\n")}
 
 ---
 
 *Generated by Kno on ${new Date(onboardingData.generated_at).toLocaleString()}*
 `;
 
-    const blob = new Blob([content], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `onboarding-${workspaceId}-${Date.now()}.md`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
+		const blob = new Blob([content], { type: "text/markdown" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `onboarding-${workspaceId}-${Date.now()}.md`;
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		URL.revokeObjectURL(url);
+	};
 
-  return (
-    <div className={cn("flex h-full flex-col", className)}>
-      {/* Header */}
-      <div className="border-b border-border p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold">Database Onboarding</h2>
-            {onboardingData && (
-              <Badge variant="outline" className="text-xs">
-                Generated{" "}
-                {new Date(onboardingData.generated_at).toLocaleDateString()}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {onboardingData && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleExportDocumentation}
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Export Documentation
-              </Button>
-            )}
-            <Button
-              disabled={isLoading}
-              size="sm"
-              variant="ghost"
-              onClick={fetchOnboardingData}
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-        </div>
-      </div>
+	return (
+		<div className={cn("flex h-full flex-col", className)}>
+			{/* Header */}
+			<div className="border-b border-border p-4">
+				<div className="flex items-center justify-between">
+					<div className="flex items-center gap-2">
+						<BookOpen className="h-5 w-5 text-primary" />
+						<h2 className="text-lg font-semibold">Database Onboarding</h2>
+						{onboardingData && (
+							<Badge variant="outline" className="text-xs">
+								Generated{" "}
+								{new Date(onboardingData.generated_at).toLocaleDateString()}
+							</Badge>
+						)}
+					</div>
+					<div className="flex items-center gap-1">
+						{onboardingData && (
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={handleExportDocumentation}
+							>
+								<Download className="h-4 w-4 mr-2" />
+								Export Documentation
+							</Button>
+						)}
+						<Button
+							disabled={isLoading}
+							size="sm"
+							variant="ghost"
+							onClick={fetchOnboardingData}
+						>
+							{isLoading ? (
+								<Loader2 className="h-4 w-4 animate-spin" />
+							) : (
+								<RefreshCw className="h-4 w-4" />
+							)}
+						</Button>
+					</div>
+				</div>
+			</div>
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto">
-        {/* Loading State */}
-        {isLoading && !onboardingData && (
-          <div className="flex h-full items-center justify-center">
-            <div className="text-center">
-              <Loader2 className="h-8 w-8 mx-auto mb-3 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">
-                Generating onboarding documentation...
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                This may take a few moments
-              </p>
-            </div>
-          </div>
-        )}
+			{/* Content */}
+			<div className="flex-1 overflow-y-auto">
+				{/* Loading State */}
+				{isLoading && !onboardingData && (
+					<div className="flex h-full items-center justify-center">
+						<div className="text-center">
+							<Loader2 className="h-8 w-8 mx-auto mb-3 animate-spin text-primary" />
+							<p className="text-sm text-muted-foreground">
+								Generating onboarding documentation...
+							</p>
+							<p className="text-xs text-muted-foreground mt-1">
+								This may take a few moments
+							</p>
+						</div>
+					</div>
+				)}
 
-        {/* Error State */}
-        {error && !isLoading && (
-          <div className="flex h-full items-center justify-center p-8">
-            <div className="max-w-md rounded-lg bg-destructive/10 p-6 text-destructive">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-medium">
-                    Failed to generate onboarding documentation
-                  </p>
-                  <p className="text-sm mt-1">{error}</p>
-                  <Button
-                    className="mt-4"
-                    size="sm"
-                    variant="outline"
-                    onClick={fetchOnboardingData}
-                  >
-                    Try Again
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+				{/* Error State */}
+				{error && !isLoading && (
+					<div className="flex h-full items-center justify-center p-8">
+						<div className="max-w-md rounded-lg bg-destructive/10 p-6 text-destructive">
+							<div className="flex items-start gap-3">
+								<AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+								<div>
+									<p className="font-medium">
+										Failed to generate onboarding documentation
+									</p>
+									<p className="text-sm mt-1">{error}</p>
+									<Button
+										className="mt-4"
+										size="sm"
+										variant="outline"
+										onClick={fetchOnboardingData}
+									>
+										Try Again
+									</Button>
+								</div>
+							</div>
+						</div>
+					</div>
+				)}
 
-        {/* Success State */}
-        {onboardingData && !isLoading && (
-          <Tabs className="flex h-full flex-col" defaultValue="overview">
-            <div className="border-b border-border px-4">
-              <TabsList>
-                <TabsTrigger value="overview">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Overview
-                </TabsTrigger>
-                <TabsTrigger value="entities">
-                  <Database className="mr-2 h-4 w-4" />
-                  Key Entities ({onboardingData.key_entities.length})
-                </TabsTrigger>
-                <TabsTrigger value="patterns">
-                  <AlertCircle className="mr-2 h-4 w-4" />
-                  Patterns ({onboardingData.patterns.length})
-                </TabsTrigger>
-                <TabsTrigger value="quickstart">
-                  <BookOpen className="mr-2 h-4 w-4" />
-                  Quick Start
-                </TabsTrigger>
-              </TabsList>
-            </div>
+				{/* Success State */}
+				{onboardingData && !isLoading && (
+					<Tabs className="flex h-full flex-col" defaultValue="overview">
+						<div className="border-b border-border px-4">
+							<TabsList>
+								<TabsTrigger value="overview">
+									<Sparkles className="mr-2 h-4 w-4" />
+									Overview
+								</TabsTrigger>
+								<TabsTrigger value="entities">
+									<Database className="mr-2 h-4 w-4" />
+									Key Entities ({onboardingData.key_entities.length})
+								</TabsTrigger>
+								<TabsTrigger value="patterns">
+									<AlertCircle className="mr-2 h-4 w-4" />
+									Patterns ({onboardingData.patterns.length})
+								</TabsTrigger>
+								<TabsTrigger value="quickstart">
+									<BookOpen className="mr-2 h-4 w-4" />
+									Quick Start
+								</TabsTrigger>
+							</TabsList>
+						</div>
 
-            <div className="flex-1 overflow-y-auto">
-              <TabsContent className="p-6" value="overview">
-                <div className="max-w-3xl">
-                  <h3 className="text-lg font-semibold mb-4">
-                    Database Overview
-                  </h3>
-                  <div className="prose prose-sm dark:prose-invert max-w-none">
-                    <ReactMarkdown>{onboardingData.overview}</ReactMarkdown>
-                  </div>
-                </div>
-              </TabsContent>
+						<div className="flex-1 overflow-y-auto">
+							<TabsContent className="p-6" value="overview">
+								<div className="max-w-3xl">
+									<h3 className="text-lg font-semibold mb-4">
+										Database Overview
+									</h3>
+									<div className="prose prose-sm dark:prose-invert max-w-none">
+										<ReactMarkdown>{onboardingData.overview}</ReactMarkdown>
+									</div>
+								</div>
+							</TabsContent>
 
-              <TabsContent className="p-6" value="entities">
-                <div className="max-w-3xl">
-                  <h3 className="text-lg font-semibold mb-4">
-                    Key Database Entities
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-6">
-                    These are the most important tables and views in your
-                    database, identified by their central role in the schema.
-                  </p>
-                  <KeyEntitiesList
-                    entities={onboardingData.key_entities}
-                    onEntityClick={onEntityClick}
-                  />
-                </div>
-              </TabsContent>
+							<TabsContent className="p-6" value="entities">
+								<div className="max-w-3xl">
+									<h3 className="text-lg font-semibold mb-4">
+										Key Database Entities
+									</h3>
+									<p className="text-sm text-muted-foreground mb-6">
+										These are the most important tables and views in your
+										database, identified by their central role in the schema.
+									</p>
+									<KeyEntitiesList
+										entities={onboardingData.key_entities}
+										onEntityClick={onEntityClick}
+									/>
+								</div>
+							</TabsContent>
 
-              <TabsContent className="p-6" value="patterns">
-                <div className="max-w-3xl">
-                  <h3 className="text-lg font-semibold mb-4">
-                    Common Patterns
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-6">
-                    Detected patterns and conventions used throughout the
-                    database schema.
-                  </p>
-                  <PatternsList patterns={onboardingData.patterns} />
-                </div>
-              </TabsContent>
+							<TabsContent className="p-6" value="patterns">
+								<div className="max-w-3xl">
+									<h3 className="text-lg font-semibold mb-4">
+										Common Patterns
+									</h3>
+									<p className="text-sm text-muted-foreground mb-6">
+										Detected patterns and conventions used throughout the
+										database schema.
+									</p>
+									<PatternsList patterns={onboardingData.patterns} />
+								</div>
+							</TabsContent>
 
-              <TabsContent className="p-6" value="quickstart">
-                <div className="max-w-3xl">
-                  <h3 className="text-lg font-semibold mb-4">
-                    Quick Start Guide
-                  </h3>
-                  <QuickStartGuide
-                    content={onboardingData.quick_start}
-                    explorationPaths={onboardingData.exploration_paths}
-                  />
-                </div>
-              </TabsContent>
-            </div>
-          </Tabs>
-        )}
-      </div>
-    </div>
-  );
+							<TabsContent className="p-6" value="quickstart">
+								<div className="max-w-3xl">
+									<h3 className="text-lg font-semibold mb-4">
+										Quick Start Guide
+									</h3>
+									<QuickStartGuide
+										content={onboardingData.quick_start}
+										explorationPaths={onboardingData.exploration_paths}
+									/>
+								</div>
+							</TabsContent>
+						</div>
+					</Tabs>
+				)}
+			</div>
+		</div>
+	);
 }

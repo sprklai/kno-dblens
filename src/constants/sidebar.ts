@@ -3,5 +3,5 @@ import { Settings } from "lucide-react";
 import type { SidebarItem } from "@/components/ui/sidebar/sidebar-nav-item";
 
 export const SIDEBAR_BOTTOM_ITEMS: SidebarItem[] = [
-  { icon: Settings, label: "Settings", href: "/settings" },
+	{ icon: Settings, label: "Settings", href: "/settings" },
 ];

@@ -133,6 +133,8 @@ diesel::table! {
         created_at -> Text,
         last_accessed -> Text,
         database_summary -> Nullable<Text>,
+        llm_provider_id -> Nullable<Text>,
+        llm_model_id -> Nullable<Text>,
     }
 }
 

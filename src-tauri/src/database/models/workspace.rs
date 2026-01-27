@@ -14,6 +14,8 @@ pub struct Workspace {
     pub created_at: String,
     pub last_accessed: String,
     pub database_summary: Option<String>,
+    pub llm_provider_id: Option<String>,
+    pub llm_model_id: Option<String>,
 }
 
 /// New workspace for insertion (Insertable)
@@ -27,6 +29,8 @@ pub struct NewWorkspace {
     pub created_at: String,
     pub last_accessed: String,
     pub database_summary: Option<String>,
+    pub llm_provider_id: Option<String>,
+    pub llm_model_id: Option<String>,
 }
 
 /// Schema snapshot database model (Queryable)

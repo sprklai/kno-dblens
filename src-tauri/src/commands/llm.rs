@@ -28,49 +28,95 @@ pub struct TestResult {
 
 /// Configure the LLM provider (save provider and model preference to database)
 /// API keys are now stored in Stronghold on the frontend
+///
+/// If workspace_id is provided, stores the configuration for that specific workspace.
+/// Otherwise, stores the global default configuration.
 #[tauri::command]
 pub fn configure_llm_provider_command(
     pool: State<'_, DbPool>,
     provider_id: String,
     model_id: String,
+    workspace_id: Option<String>,
 ) -> Result<(), String> {
-    // Store provider_id/model_id preference in database
-    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
-    let settings_update = SettingsUpdate {
-        llm_model: Some(format!("{}/{}", provider_id, model_id)),
-        ..Default::default()
-    };
-    update_settings(&mut conn, settings_update)
-        .map_err(|e| format!("Failed to save provider/model preference: {}", e))?;
+    if let Some(ws_id) = workspace_id {
+        // Store workspace-specific configuration
+        let workspace_manager = crate::services::workspace::WorkspaceManager::new(pool.inner().clone());
+        workspace_manager
+            .update_workspace_llm_config(&ws_id, Some(provider_id), Some(model_id))
+            .map_err(|e| format!("Failed to save workspace LLM config: {}", e))?;
+    } else {
+        // Store global configuration
+        let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+        let settings_update = SettingsUpdate {
+            llm_model: Some(format!("{}/{}", provider_id, model_id)),
+            ..Default::default()
+        };
+        update_settings(&mut conn, settings_update)
+            .map_err(|e| format!("Failed to save provider/model preference: {}", e))?;
+    }
 
     Ok(())
 }
 
 /// Get the current LLM provider configuration
 /// Returns both provider_id and model_id
+///
+/// If workspace_id is provided, returns workspace-specific config (or None if not set).
+/// Otherwise, returns global default configuration.
 #[tauri::command]
 pub fn get_llm_provider_config_command(
     pool: State<'_, DbPool>,
+    workspace_id: Option<String>,
 ) -> Result<LLMProviderConfigResponse, String> {
-    // Get model preference from database (format: "provider_id/model_id")
-    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
-    let settings = crate::services::settings::get_settings(&mut conn)
-        .map_err(|e| format!("Failed to load settings: {}", e))?;
+    if let Some(ws_id) = workspace_id {
+        // Get workspace-specific configuration
+        let workspace_manager = crate::services::workspace::WorkspaceManager::new(pool.inner().clone());
+        let (provider_id, model_id) = workspace_manager
+            .get_workspace_llm_config(&ws_id)
+            .map_err(|e| format!("Failed to load workspace LLM config: {}", e))?;
 
-    // Parse the llm_model which is in format "provider_id/model_id"
-    let parts: Vec<&str> = settings.llm_model.split('/').collect();
-    let (provider_id, model_id) = if parts.len() >= 2 {
-        // New format: "provider_id/model_id"
-        (parts[0].to_string(), parts[1].to_string())
+        // If workspace has custom config, return it
+        if let (Some(pid), Some(mid)) = (provider_id, model_id) {
+            return Ok(LLMProviderConfigResponse {
+                provider_id: pid,
+                model_id: mid,
+            });
+        }
+
+        // Otherwise, fall back to global default
+        let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+        let settings = crate::services::settings::get_settings(&mut conn)
+            .map_err(|e| format!("Failed to load settings: {}", e))?;
+
+        let parts: Vec<&str> = settings.llm_model.split('/').collect();
+        let (global_provider_id, global_model_id) = if parts.len() >= 2 {
+            (parts[0].to_string(), parts[1].to_string())
+        } else {
+            ("vercel-ai-gateway".to_string(), settings.llm_model.clone())
+        };
+
+        Ok(LLMProviderConfigResponse {
+            provider_id: global_provider_id,
+            model_id: global_model_id,
+        })
     } else {
-        // Legacy format (just model_id) - default to vercel-ai-gateway
-        ("vercel-ai-gateway".to_string(), settings.llm_model.clone())
-    };
+        // Get global configuration
+        let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+        let settings = crate::services::settings::get_settings(&mut conn)
+            .map_err(|e| format!("Failed to load settings: {}", e))?;
 
-    Ok(LLMProviderConfigResponse {
-        provider_id,
-        model_id,
-    })
+        let parts: Vec<&str> = settings.llm_model.split('/').collect();
+        let (provider_id, model_id) = if parts.len() >= 2 {
+            (parts[0].to_string(), parts[1].to_string())
+        } else {
+            ("vercel-ai-gateway".to_string(), settings.llm_model.clone())
+        };
+
+        Ok(LLMProviderConfigResponse {
+            provider_id,
+            model_id,
+        })
+    }
 }
 
 /// Response for get_llm_provider_config_command

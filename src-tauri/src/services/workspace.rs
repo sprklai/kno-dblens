@@ -25,6 +25,8 @@ pub struct Workspace {
     pub created_at: String,
     pub last_accessed: String,
     pub database_summary: Option<String>,
+    pub llm_provider_id: Option<String>,
+    pub llm_model_id: Option<String>,
 }
 
 /// Workspace manager service
@@ -65,6 +67,8 @@ impl WorkspaceManager {
             created_at: now.clone(),
             last_accessed: now.clone(),
             database_summary: None,
+            llm_provider_id: None,
+            llm_model_id: None,
         };
 
         diesel::insert_into(workspaces::table)
@@ -79,6 +83,8 @@ impl WorkspaceManager {
             created_at: now.clone(),
             last_accessed: now,
             database_summary: None,
+            llm_provider_id: None,
+            llm_model_id: None,
         })
     }
 
@@ -112,6 +118,8 @@ impl WorkspaceManager {
                     created_at: record.created_at,
                     last_accessed: record.last_accessed,
                     database_summary: record.database_summary,
+                    llm_provider_id: record.llm_provider_id,
+                    llm_model_id: record.llm_model_id,
                 })
             })
             .collect()
@@ -143,6 +151,8 @@ impl WorkspaceManager {
             created_at: record.created_at,
             last_accessed: record.last_accessed,
             database_summary: record.database_summary,
+            llm_provider_id: record.llm_provider_id,
+            llm_model_id: record.llm_model_id,
         })
     }
 
@@ -472,6 +482,42 @@ impl WorkspaceManager {
                 }
             }
         }
+
+        Ok(())
+    }
+
+    /// Get LLM configuration for a workspace
+    ///
+    /// Returns the workspace-specific LLM provider and model IDs.
+    /// If NULL, returns None, indicating the global default should be used.
+    pub fn get_workspace_llm_config(
+        &self,
+        workspace_id: &str,
+    ) -> Result<(Option<String>, Option<String>), DbError> {
+        let workspace = self.get_workspace(workspace_id)?;
+        Ok((workspace.llm_provider_id, workspace.llm_model_id))
+    }
+
+    /// Update LLM configuration for a workspace
+    ///
+    /// Sets the workspace-specific LLM provider and model IDs.
+    /// Pass None for either parameter to use the global default.
+    pub fn update_workspace_llm_config(
+        &self,
+        workspace_id: &str,
+        llm_provider_id: Option<String>,
+        llm_model_id: Option<String>,
+    ) -> Result<(), DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        use crate::database::schema::workspaces::dsl;
+
+        diesel::update(dsl::workspaces.find(workspace_id))
+            .set((
+                dsl::llm_provider_id.eq(llm_provider_id),
+                dsl::llm_model_id.eq(llm_model_id),
+            ))
+            .execute(&mut conn)?;
 
         Ok(())
     }

@@ -1,6 +1,6 @@
 import {
-  isPermissionGranted,
-  requestPermission,
+	isPermissionGranted,
+	requestPermission,
 } from "@tauri-apps/plugin-notification";
 
 /**
@@ -8,9 +8,9 @@ import {
  * Requests permission if not already granted
  */
 export async function ensureNotificationPermission(): Promise<NotificationPermission> {
-  const granted = await isPermissionGranted();
-  if (granted) {
-    return "denied";
-  }
-  return await requestPermission();
+	const granted = await isPermissionGranted();
+	if (granted) {
+		return "denied";
+	}
+	return await requestPermission();
 }

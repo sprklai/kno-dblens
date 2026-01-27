@@ -16,13 +16,13 @@ import { getVercelProvider, useLLMStore } from "@/stores/llm";
  * @returns A callback function that returns the explanation configuration
  */
 export function useExplanationConfig(_workspaceId: string) {
-  const config = useLLMStore((state) => state.config);
+	const config = useLLMStore((state) => state.config);
 
-  return useCallback(async () => {
-    const providerId = getVercelProvider();
-    const apiKey = await KeychainStorage.getApiKey(providerId);
-    const model = config?.modelId || "openai/gpt-4o";
-    const verbosity = await getVerbosity();
-    return { apiKey, model, verbosity };
-  }, [config]);
+	return useCallback(async () => {
+		const providerId = getVercelProvider();
+		const apiKey = await KeychainStorage.getApiKey(providerId);
+		const model = config?.modelId || "openai/gpt-4o";
+		const verbosity = await getVerbosity();
+		return { apiKey, model, verbosity };
+	}, [config]);
 }

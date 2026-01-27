@@ -1,16 +1,20 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  Cable,
-  Database,
-  FileText,
-  Lightbulb,
-  MessageSquare,
-  Network,
-  AlertTriangle,
+	Cable,
+	Database,
+	FileText,
+	Lightbulb,
+	MessageSquare,
+	Network,
+	AlertTriangle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";
 
+import {
+	AIModelQuickAccess,
+	AIModelQuickAccessTrigger,
+} from "@/components/ai/AIModelQuickAccess";
 import { ChatPanel } from "@/components/ChatPanel";
 import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
 import { ERDPanel } from "@/components/ERDPanel";
@@ -21,206 +25,256 @@ import { SchemaTree } from "@/components/SchemaTree";
 import { TableDetailPanel } from "@/components/TableDetailPanel";
 import { cn } from "@/lib/utils";
 import { useSchemaStore } from "@/stores/schema-store";
+import { useLLMStore } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const Route = createFileRoute("/workspace/$id")({
-  component: WorkspacePage,
+	component: WorkspacePage,
 });
 
 type MainTab = "overview" | "schema" | "erd" | "chat" | "insights" | "metadata";
 
 const tabs = [
-  {
-    id: "overview" as MainTab,
-    label: "Overview",
-    icon: Database,
-  },
-  {
-    id: "schema" as MainTab,
-    label: "Schema",
-    icon: Network,
-  },
-  {
-    id: "erd" as MainTab,
-    label: "ERD",
-    icon: Cable,
-  },
-  {
-    id: "chat" as MainTab,
-    label: "Chat",
-    icon: MessageSquare,
-  },
-  {
-    id: "insights" as MainTab,
-    label: "Insights",
-    icon: Lightbulb,
-  },
-  {
-    id: "metadata" as MainTab,
-    label: "Metadata",
-    icon: FileText,
-  },
+	{
+		id: "overview" as MainTab,
+		label: "Overview",
+		icon: Database,
+	},
+	{
+		id: "schema" as MainTab,
+		label: "Schema",
+		icon: Network,
+	},
+	{
+		id: "erd" as MainTab,
+		label: "ERD",
+		icon: Cable,
+	},
+	{
+		id: "chat" as MainTab,
+		label: "Chat",
+		icon: MessageSquare,
+	},
+	{
+		id: "insights" as MainTab,
+		label: "Insights",
+		icon: Lightbulb,
+	},
+	{
+		id: "metadata" as MainTab,
+		label: "Metadata",
+		icon: FileText,
+	},
 ];
 
 function WorkspacePage() {
-  const { id } = Route.useParams();
-  const navigate = useNavigate();
-  const workspaces = useWorkspaceStore((state) => state.workspaces);
-  const activeWorkspaceId = useWorkspaceStore(
-    (state) => state.activeWorkspaceId
-  );
-  const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
-  const selectedTableName = useSchemaStore((state) => state.selectedTableName);
-  const loadSchema = useSchemaStore((state) => state.loadSchema);
+	const { id } = Route.useParams();
+	const navigate = useNavigate();
+	const workspaces = useWorkspaceStore((state) => state.workspaces);
+	const activeWorkspaceId = useWorkspaceStore(
+		(state) => state.activeWorkspaceId,
+	);
+	const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
+	const selectedTableName = useSchemaStore((state) => state.selectedTableName);
+	const loadSchema = useSchemaStore((state) => state.loadSchema);
+	const { loadProvidersAndModels, initialize: initializeLLM } = useLLMStore();
 
-  const [activeTab, setActiveTab] = useState<MainTab>("overview");
+	const [activeTab, setActiveTab] = useState<MainTab>("overview");
+	const [aiModelOpen, setAiModelOpen] = useState(false);
 
-  const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+	const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
 
-  useEffect(() => {
-    if (!activeWorkspace || activeWorkspace.id !== id) {
-      navigate({ to: "/" });
-      return;
-    }
+	useEffect(() => {
+		if (!activeWorkspace || activeWorkspace.id !== id) {
+			navigate({ to: "/" });
+			return;
+		}
 
-    if (connectionStatus === "connected") {
-      loadSchema(id).catch((err) =>
-        console.error("Failed to load schema:", err)
-      );
-    }
-  }, [id, activeWorkspace, connectionStatus, navigate, loadSchema]);
+		if (connectionStatus === "connected") {
+			loadSchema(id).catch((err) =>
+				console.error("Failed to load schema:", err),
+			);
+		}
 
-  if (!activeWorkspace || activeWorkspace.id !== id) {
-    return (
-      <div className="flex h-full items-center justify-center p-12">
-        <p className="text-lg text-muted-foreground">Workspace not found</p>
-      </div>
-    );
-  }
+		// Load AI providers and workspace-specific LLM config on mount
+		loadProvidersAndModels().catch((err) =>
+			console.error("Failed to load AI providers:", err),
+		);
 
-  if (connectionStatus === "connecting") {
-    return (
-      <div className="flex h-full items-center justify-center p-12">
-        <p className="text-lg text-muted-foreground">
-          Connecting to database...
-        </p>
-      </div>
-    );
-  }
+		// Initialize LLM config with workspace ID
+		initializeLLM(id).catch((err) =>
+			console.error("Failed to load workspace LLM config:", err),
+		);
+	}, [
+		id,
+		activeWorkspace,
+		connectionStatus,
+		navigate,
+		loadSchema,
+		loadProvidersAndModels,
+		initializeLLM,
+	]);
 
-  return (
-    <div className="flex h-full flex-col">
-      {/* Disconnected warning banner */}
-      {connectionStatus === "disconnected" && (
-        <div className="flex items-center gap-3 border-b border-border bg-destructive/10 px-4 py-2 text-sm text-destructive">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <div>
-            <p className="font-medium">Database disconnected</p>
-            <p className="text-xs text-destructive/80">Showing cached data. Some features may be limited.</p>
-          </div>
-        </div>
-      )}
-      {/* Main Tabs */}
-      <div className="shrink-0 border-b border-border bg-card">
-        <div className="flex gap-1 px-4">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+				e.preventDefault();
+				setAiModelOpen(true);
+			}
+		};
 
-            return (
-              <button
-                key={tab.id}
-                className={cn(
-                  "relative flex items-center gap-2 px-5 py-4 text-sm font-medium transition-colors",
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{tab.label}</span>
-                {isActive && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, []);
 
-      {/* Tab Content */}
-      <div className="flex-1 overflow-hidden">
-        {activeTab === "overview" && (
-          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
-            <DatabaseOverviewPanel />
-          </div>
-        )}
+	if (!activeWorkspace || activeWorkspace.id !== id) {
+		return (
+			<div className="flex h-full items-center justify-center p-12">
+				<p className="text-lg text-muted-foreground">Workspace not found</p>
+			</div>
+		);
+	}
 
-        {activeTab === "schema" && (
-          <div className="flex h-full gap-4 p-4">
-            {/* Schema Tree Panel */}
-            <div className="w-80 shrink-0 overflow-hidden rounded-lg border border-border bg-card">
-              <div className="h-full overflow-auto">
-                <SchemaTree />
-              </div>
-            </div>
+	if (connectionStatus === "connecting") {
+		return (
+			<div className="flex h-full items-center justify-center p-12">
+				<p className="text-lg text-muted-foreground">
+					Connecting to database...
+				</p>
+			</div>
+		);
+	}
 
-            {/* Table Details Panel */}
-            <div className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
-              {selectedTableName ? (
-                <TableDetailPanel />
-              ) : (
-                <div className="flex h-full items-center justify-center p-12">
-                  <div className="text-center">
-                    <Network className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
-                    <p className="text-lg font-medium text-muted-foreground">
-                      Select a table from the schema tree
-                    </p>
-                    <p className="mt-2 text-sm text-muted-foreground/70">
-                      Choose a table to view its columns, relationships, and AI
-                      explanation
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+	return (
+		<div className="flex h-full flex-col">
+			{/* Disconnected warning banner */}
+			{connectionStatus === "disconnected" && (
+				<div className="flex items-center gap-3 border-b border-border bg-destructive/10 px-4 py-2 text-sm text-destructive">
+					<AlertTriangle className="h-4 w-4 shrink-0" />
+					<div>
+						<p className="font-medium">Database disconnected</p>
+						<p className="text-xs text-destructive/80">
+							Showing cached data. Some features may be limited.
+						</p>
+					</div>
+				</div>
+			)}
+			{/* Main Tabs */}
+			<div className="shrink-0 border-b border-border bg-card">
+				<div className="flex items-center justify-between gap-1 px-4">
+					<div className="flex gap-1">
+						{tabs.map((tab) => {
+							const Icon = tab.icon;
+							const isActive = activeTab === tab.id;
 
-        {activeTab === "erd" && (
-          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
-            <ReactFlowProvider>
-              <ERDPanel />
-            </ReactFlowProvider>
-          </div>
-        )}
+							return (
+								<button
+									key={tab.id}
+									className={cn(
+										"relative flex items-center gap-2 px-5 py-4 text-sm font-medium transition-colors",
+										isActive
+											? "text-foreground"
+											: "text-muted-foreground hover:text-foreground",
+									)}
+									type="button"
+									onClick={() => setActiveTab(tab.id)}
+								>
+									<Icon className="h-4 w-4" />
+									<span>{tab.label}</span>
+									{isActive && (
+										<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+									)}
+								</button>
+							);
+						})}
+					</div>
 
-        {activeTab === "chat" && (
-          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
-            <ChatPanel />
-          </div>
-        )}
+					<div className="ml-auto flex items-center">
+						<AIModelQuickAccessTrigger
+							onClick={() => setAiModelOpen(true)}
+							showLabel={true}
+						/>
+					</div>
+				</div>
+			</div>
 
-        {activeTab === "insights" && (
-          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
-            <InsightsPanel onNavigateToSchema={() => setActiveTab("schema")} />
-          </div>
-        )}
+			{/* Tab Content */}
+			<div className="flex-1 overflow-hidden">
+				{activeTab === "overview" && (
+					<div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+						<DatabaseOverviewPanel />
+					</div>
+				)}
 
-        {activeTab === "metadata" && (
-          <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
-            <MetadataPanel />
-          </div>
-        )}
-      </div>
+				{activeTab === "schema" && (
+					<div className="flex h-full gap-4 p-4">
+						{/* Schema Tree Panel */}
+						<div className="w-80 shrink-0 overflow-hidden rounded-lg border border-border bg-card">
+							<div className="h-full overflow-auto">
+								<SchemaTree />
+							</div>
+						</div>
 
-      {/* Floating Chat Button - always visible */}
-      <FloatingChatButton
-        activeTab={activeTab}
-        onSwitchToChatTab={() => setActiveTab("chat")}
-      />
-    </div>
-  );
+						{/* Table Details Panel */}
+						<div className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
+							{selectedTableName ? (
+								<TableDetailPanel />
+							) : (
+								<div className="flex h-full items-center justify-center p-12">
+									<div className="text-center">
+										<Network className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
+										<p className="text-lg font-medium text-muted-foreground">
+											Select a table from the schema tree
+										</p>
+										<p className="mt-2 text-sm text-muted-foreground/70">
+											Choose a table to view its columns, relationships, and AI
+											explanation
+										</p>
+									</div>
+								</div>
+							)}
+						</div>
+					</div>
+				)}
+
+				{activeTab === "erd" && (
+					<div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+						<ReactFlowProvider>
+							<ERDPanel />
+						</ReactFlowProvider>
+					</div>
+				)}
+
+				{activeTab === "chat" && (
+					<div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+						<ChatPanel />
+					</div>
+				)}
+
+				{activeTab === "insights" && (
+					<div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+						<InsightsPanel onNavigateToSchema={() => setActiveTab("schema")} />
+					</div>
+				)}
+
+				{activeTab === "metadata" && (
+					<div className="h-full overflow-hidden rounded-lg border border-border bg-card">
+						<MetadataPanel />
+					</div>
+				)}
+			</div>
+
+			{/* Floating Chat Button - always visible */}
+			<FloatingChatButton
+				activeTab={activeTab}
+				onSwitchToChatTab={() => setActiveTab("chat")}
+			/>
+
+			<AIModelQuickAccess
+				open={aiModelOpen}
+				onOpenChange={setAiModelOpen}
+				workspaceId={id}
+			/>
+		</div>
+	);
 }

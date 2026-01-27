@@ -9,10 +9,10 @@ import type { Settings } from "@/lib/tauri/settings/types";
  * @default "balanced" if settings cannot be retrieved
  */
 export async function getVerbosity(): Promise<string> {
-  try {
-    const settings = await invoke<Settings>("get_app_settings");
-    return settings.explanationVerbosity ?? "balanced";
-  } catch {
-    return "balanced";
-  }
+	try {
+		const settings = await invoke<Settings>("get_app_settings");
+		return settings.explanationVerbosity ?? "balanced";
+	} catch {
+		return "balanced";
+	}
 }
