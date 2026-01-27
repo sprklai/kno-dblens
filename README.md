@@ -290,7 +290,7 @@ Remaining IPC commands to implement:
 
 ## SSH Tunnel Support
 
-**Status**: Implementation complete (~90% of implementation)
+**Status**: ✅ Implementation complete (~95% complete, testing pending)
 
 See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and [database/DATABASE_CONNECTION_METHODS.md](docs/database/DATABASE_CONNECTION_METHODS.md) for all connection methods.
 
@@ -298,16 +298,21 @@ See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and
 
 - ✅ SSH tunnel service with `ssh2` crate (password + private key auth)
 - ✅ PostgreSQL provider SSH tunnel integration
-- ✅ MySQL provider SSH tunnel integration (~630 lines)
+- ✅ MySQL provider SSH tunnel integration
 - ✅ SSH configuration UI component (`SshTunnelConfig.tsx`)
 - ✅ Connection dialog with database type selector (SQLite/PostgreSQL/MySQL)
 - ✅ Workspace store updates for network databases
 - ✅ SSH connection testing command
-- ✅ SSH credential types in keyring (SshPassword, SshPassphrase)
+- ✅ **SSH keyring integration** (complete):
+  - SSH passwords stored in OS keyring on workspace creation
+  - SSH passphrases (for encrypted keys) stored in OS keyring
+  - Credentials automatically loaded from keyring when connecting to existing workspaces
+  - Credentials automatically deleted from keyring when workspace is deleted
+  - Credentials managed during workspace updates
+- ✅ Secure credential types in keyring (SshPassword, SshPassphrase)
 
 **Remaining Tasks:**
 
-- ⏳ Keyring integration into SSH connection flow (types added, integration pending)
 - ⏳ Integration tests with Docker environment
 - ⏳ Manual testing and final documentation
 
@@ -318,6 +323,7 @@ See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and
 - Private key permissions validated
 - No credentials in logs or error messages
 - OS keyring storage for SSH passwords and passphrases
+- Automatic keyring cleanup on workspace deletion
 
 ## Supabase Database Integration (Planned)
 

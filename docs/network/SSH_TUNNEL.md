@@ -106,9 +106,77 @@ Uses an SSH private key file. The key path is the path to the private key file o
 
 - **Credentials Never Serialized**: SSH passwords and passphrases are never written to disk in plain text
 - **Zero Memory Retention**: Sensitive data is cleared from memory using the `zeroize` crate
-- **Keyring Storage**: SSH credentials can be stored securely in the OS keyring
+- **OS Keyring Storage**: SSH credentials are automatically stored in the OS keyring
+  - **macOS**: Credentials stored in Keychain
+  - **Windows**: Credentials stored in Credential Manager
+  - **Linux**: Credentials stored in Secret Service (gnome-keyring, kwallet)
+- **Automatic Credential Lifecycle**:
+  - SSH credentials saved to keyring when workspace is created
+  - SSH credentials loaded from keyring when workspace is opened
+  - SSH credentials deleted from keyring when workspace is deleted
+  - SSH credentials updated in keyring when workspace connection is modified
 - **Permission Validation**: Private key file permissions are validated on Unix systems
 - **No Credential Logging**: Credentials are never included in logs or error messages
+
+## Keyring Integration Details
+
+Kno's SSH keyring integration is fully implemented, providing secure credential management throughout the workspace lifecycle:
+
+### Credential Types
+
+The application stores two types of SSH credentials in the OS keyring:
+
+| Type | Keyring Service | Description |
+|------|----------------|-------------|
+| `SshPassword` | `com.kno.credentials.ssh-password` | SSH password for password authentication |
+| `SshPassphrase` | `com.kno.credentials.ssh-passphrase` | Private key passphrase for encrypted keys |
+
+### Credential Storage Flow
+
+```
+┌─────────────────┐
+│ Create Workspace│ ──► save_ssh_credentials_for_workspace() ──► CredentialStore
+└─────────────────┘              (SSH password/passphrase)          └───────┬──────┘
+                                                                           │
+                                                                        ▼
+                                                                  OS Keyring
+                                                            (macOS/Windows/Linux)
+
+┌─────────────────┐
+│  Load Workspace │ ──► load_credentials_for_workspace() ──► CredentialStore
+└─────────────────┘              (retrieve password/passphrase)      └───────┬──────┘
+                                                                           │
+                                                                        ▼
+                                                                  SSH Auth
+                                                                  (connection)
+
+┌─────────────────┐
+│ Delete Workspace│ ──► delete_workspace() ──► CredentialStore (delete)
+└─────────────────┘              (cleanup credentials)            └───────┬──────┘
+                                                                           │
+                                                                        ▼
+                                                                  Removed from
+                                                                  Keyring
+```
+
+### Implementation Files
+
+| File | Description |
+|------|-------------|
+| `src-tauri/src/services/credential_store.rs` | `CredentialStore` with SSH credential methods |
+| `src-tauri/src/services/workspace.rs` | Workspace manager with keyring integration |
+| `src-tauri/src/commands/workspace.rs` | Tauri commands for SSH credential management |
+| `src-tauri/src/database/ssh.rs` | SSH tunnel configuration with skip-serialized credentials |
+
+### Keyring Commands
+
+The following Tauri commands are available for SSH credential management:
+
+- `save_ssh_credentials_command` - Save SSH credentials to keyring
+- `get_ssh_credentials_command` - Check if SSH credentials exist
+- `get_ssh_password_command` - Retrieve SSH password from keyring
+- `get_ssh_passphrase_command` - Retrieve SSH passphrase from keyring
+- `delete_ssh_credentials_command` - Delete SSH credentials from keyring
 
 ## Using SSH Tunneling in the UI
 
