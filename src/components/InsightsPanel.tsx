@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   AlertTriangle,
   ArrowRight,
+  Clock,
   Database,
   Key,
   Lightbulb,
@@ -11,6 +12,7 @@ import {
   Sparkles,
   Square,
   Table2,
+  Wifi,
   Zap,
 } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -31,6 +33,7 @@ interface TableInsight {
   hasRelationships: boolean;
   columnCount: number;
   hasPrimaryKey: boolean;
+  isStale?: boolean;
 }
 
 interface InsightsPanelProps {
@@ -41,9 +44,13 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
   );
+  const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
+  const refreshConnectionStatus = useWorkspaceStore((state) => state.refreshConnectionStatus);
   const getExplanationConfig = useExplanationConfig(activeWorkspaceId ?? "");
   const schema = useSchemaStore((state) => state.schema);
   const selectTable = useSchemaStore((state) => state.selectTable);
+  const staleFlag = useSchemaStore((state) => state.staleFlag);
+  const lastSchemaSource = useSchemaStore((state) => state.lastSchemaSource);
 
   const [insights, setInsights] = useState<TableInsight[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -66,6 +73,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     try {
       const tableInsights: TableInsight[] = [];
 
+      // Use offline command when disconnected, otherwise use normal command
+      const commandName = connectionStatus === "disconnected"
+        ? "get_cached_table_explanation_offline_command"
+        : "get_table_explanation_command";
+
       for (const table of schema.tables) {
         const hasRelationships = schema.relationships.some(
           (r) => r.from_table === table.name || r.to_table === table.name
@@ -79,7 +91,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
         let explanation: string | null = null;
         try {
           const result = await invoke<{ explanation: string } | null>(
-            "get_table_explanation_command",
+            commandName,
             {
               workspaceId: activeWorkspaceId,
               tableName: table.name,
@@ -96,6 +108,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
           hasRelationships,
           columnCount: tableColumns.length,
           hasPrimaryKey,
+          isStale: connectionStatus === "disconnected" && staleFlag,
         });
       }
 
@@ -103,7 +116,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [activeWorkspaceId, schema]);
+  }, [activeWorkspaceId, schema, connectionStatus, staleFlag]);
 
   useEffect(() => {
     loadInsights();
@@ -251,7 +264,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               variant="outline"
               size="sm"
               onClick={handleGenerateAllExplanations}
-              disabled={isGenerating}
+              disabled={isGenerating || connectionStatus === "disconnected"}
             >
               {isGenerating ? (
                 <>
@@ -270,6 +283,40 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
           </div>
         </div>
       </div>
+
+      {/* Disconnected warning banner for Insights */}
+      {connectionStatus === "disconnected" && (
+        <div className="flex items-center gap-3 border-b border-border bg-amber-50 dark:bg-amber-950/20 px-6 py-3 text-sm">
+          <Wifi className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="flex-1">
+            <p className="font-medium text-amber-900 dark:text-amber-100">
+              Database disconnected - Showing cached insights
+            </p>
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              Some explanations may not reflect the current schema. Reconnect to see latest data or generate new explanations.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refreshConnectionStatus()}
+            className="shrink-0"
+          >
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Reconnect
+          </Button>
+        </div>
+      )}
+
+      {/* Cache status banner when showing stale data */}
+      {connectionStatus === "disconnected" && lastSchemaSource === "cache" && (
+        <div className="flex items-center gap-3 border-b border-border bg-blue-50 dark:bg-blue-950/20 px-6 py-2 text-xs">
+          <Clock className="h-3 w-3 shrink-0 text-blue-600 dark:text-blue-400" />
+          <p className="text-blue-700 dark:text-blue-300">
+            Using cached schema from {lastSchemaSource} source
+          </p>
+        </div>
+      )}
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">

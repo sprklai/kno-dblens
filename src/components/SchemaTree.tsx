@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { AlertCircle, Clock, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { useMemo } from "react";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
@@ -7,8 +7,23 @@ import { Button } from "@/components/ui/button";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
+// Format cache timestamp for display
+function formatCacheTimestamp(timestamp: number | null): string {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return date.toLocaleDateString();
+}
+
 export function SchemaTree() {
-  const { activeWorkspaceId } = useWorkspaceStore();
+  const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
   const {
     schema,
     selectedTableName,
@@ -17,6 +32,9 @@ export function SchemaTree() {
     filter,
     isLoading,
     error,
+    lastSchemaSource,
+    cachedAt,
+    staleFlag,
     selectTable,
     toggleTableExpanded,
     refreshSchema,
@@ -193,6 +211,25 @@ export function SchemaTree() {
             </Button>
           </div>
         </div>
+        {/* Cache Status Indicator */}
+        {lastSchemaSource === "cache" && (
+          <div className="mt-2 flex items-center gap-2 text-xs">
+            <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+            <span className="text-blue-700 dark:text-blue-300">
+              Cached {cachedAt ? formatCacheTimestamp(cachedAt) : ""}
+            </span>
+            {staleFlag && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                Stale
+              </span>
+            )}
+            {connectionStatus === "disconnected" && (
+              <span className="text-amber-700 dark:text-amber-400">
+                • Offline
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Search */}

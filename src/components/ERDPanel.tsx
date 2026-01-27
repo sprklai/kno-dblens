@@ -45,12 +45,32 @@ const getNodeDimensions = (
   return { width, height };
 };
 
+// Format cache timestamp for display
+function formatCacheTimestamp(timestamp: number | null): string {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return date.toLocaleDateString();
+}
+
 // Apply dagre layout to nodes and edges
 const applyDagreLayout = (
   nodes: Node[],
   edges: Edge[],
   schema: any
 ): { nodes: Node[]; edges: Edge[] } => {
+  // Guard against incomplete schema
+  if (!schema || !schema.columns) {
+    return { nodes, edges };
+  }
+
   // Configure dagre for better ERD layout (Left to Right)
   dagreGraph.setGraph({
     rankdir: "LR", // Left to Right (better for ERD diagrams)
@@ -97,8 +117,15 @@ const applyDagreLayout = (
 };
 
 export function ERDPanel() {
-  const { schema, selectedTableName, selectTable } = useSchemaStore();
-  const { activeWorkspaceId } = useWorkspaceStore();
+  const {
+    schema,
+    selectedTableName,
+    selectTable,
+    lastSchemaSource,
+    cachedAt,
+    staleFlag,
+  } = useSchemaStore();
+  const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -112,7 +139,7 @@ export function ERDPanel() {
 
   // Convert schema to nodes and edges with filtering
   const { filteredNodes, filteredEdges } = useMemo(() => {
-    if (!schema) {
+    if (!schema || !schema.tables || !schema.columns || !schema.relationships) {
       return { filteredNodes: [], filteredEdges: [] };
     }
 
@@ -345,11 +372,13 @@ export function ERDPanel() {
   }, [filteredNodes, filteredEdges, schema, setNodes, setEdges, fitView]);
 
   // Loading and empty states
-  if (!schema) {
+  if (!schema || !schema.tables || !schema.columns) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-center">
         <p className="text-sm text-muted-foreground">
-          No schema loaded. Connect to a database to view the ERD diagram.
+          {connectionStatus === "disconnected"
+            ? "Disconnected from database. Reconnect to view the ERD diagram."
+            : "No schema loaded. Connect to a database to view the ERD diagram."}
         </p>
       </div>
     );
@@ -367,6 +396,29 @@ export function ERDPanel() {
 
   return (
     <div className="flex h-full flex-col">
+      {/* Cache Status Banner */}
+      {lastSchemaSource === "cache" && (
+        <div className="flex items-center justify-between border-b border-border bg-blue-50 dark:bg-blue-950/20 px-4 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-blue-500" />
+            <span className="text-blue-700 dark:text-blue-300">
+              Using cached schema
+              {cachedAt ? ` • Updated ${formatCacheTimestamp(cachedAt)}` : ""}
+            </span>
+            {staleFlag && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                Stale
+              </span>
+            )}
+          </div>
+          {connectionStatus === "disconnected" && (
+            <span className="text-amber-700 dark:text-amber-400">
+              • Offline mode
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Controls */}
       <ERDControls
         filterQuery={filterQuery}

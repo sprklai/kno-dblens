@@ -10,7 +10,6 @@ import {
   OpenAI,
   Together,
   VertexAI,
-  Vercel as VercelIcon,
   XAI,
   Ollama as OllamaIcon,
   Claude,
@@ -109,7 +108,7 @@ export type ModelSelectorGroupProps = ComponentProps<typeof CommandGroup>;
 export const ModelSelectorGroup = ({ className, ...props }: ModelSelectorGroupProps) => (
   <CommandGroup 
     className={cn(
-      "[&__[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-foreground",
+      "**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-2 **:[[cmdk-group-heading]]:text-sm **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:text-foreground",
       className
     )} 
     {...props} 

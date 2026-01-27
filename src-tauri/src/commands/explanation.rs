@@ -215,6 +215,50 @@ pub async fn get_table_explanation_command(
     }
 }
 
+/// Get cached table explanation WITHOUT database connection (offline mode)
+/// This returns the most recent cached explanation regardless of fingerprint
+#[tauri::command]
+pub async fn get_cached_table_explanation_offline_command(
+    workspace_id: String,
+    table_name: String,
+    pool: State<'_, DbPool>,
+) -> Result<Option<TableExplanation>, String> {
+    use crate::services::knowledge_store::EntityType;
+
+    // Create knowledge store
+    let knowledge_store = KnowledgeStore::new(pool.inner().clone());
+
+    // Entity ID for table explanations is "table:{table_name}"
+    let entity_id = format!("table:{}", table_name);
+
+    // Get the most recent cached explanation (ignore fingerprint for offline mode)
+    match knowledge_store.get_latest_explanation(&workspace_id, &entity_id) {
+        Ok(Some(data)) => {
+            // Only return if it's a table explanation
+            if data.entity_type == EntityType::Table {
+                let evidence = data
+                    .evidence
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|e| parse_evidence(e))
+                    .collect();
+
+                Ok(Some(TableExplanation {
+                    table_name,
+                    explanation: data.explanation,
+                    evidence,
+                    confidence: data.confidence.unwrap_or(0.8),
+                    cached: true,
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Ok(None) => Ok(None),
+        Err(e) => Err(format!("Failed to get cached explanation: {}", e)),
+    }
+}
+
 /// Explain a column's meaning and purpose
 /// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]

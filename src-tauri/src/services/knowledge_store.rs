@@ -153,6 +153,51 @@ impl KnowledgeStore {
         }
     }
 
+    /// Get the most recent explanation for an entity, regardless of fingerprint
+    /// This is used for offline mode when database connection is unavailable
+    pub fn get_latest_explanation(
+        &self,
+        workspace_id: &str,
+        entity_id: &str,
+    ) -> Result<Option<ExplanationData>, DbError> {
+        let mut conn = self.db_pool.get()?;
+
+        let record: Option<crate::database::models::knowledge::Explanation> = explanations::table
+            .filter(explanations::workspace_id.eq(workspace_id))
+            .filter(explanations::entity_id.eq(entity_id))
+            .order(explanations::created_at.desc())
+            .first(&mut conn)
+            .optional()?;
+
+        match record {
+            Some(record) => {
+                let entity_type = EntityType::from_str(&record.entity_type)
+                    .map_err(|e| DbError::Serialization(e))?;
+
+                let evidence = record
+                    .evidence
+                    .as_ref()
+                    .map(|e| serde_json::from_str(e))
+                    .transpose()
+                    .map_err(|e| {
+                        DbError::Serialization(format!("Failed to deserialize evidence: {}", e))
+                    })?;
+
+                Ok(Some(ExplanationData {
+                    id: record.id,
+                    entity_type,
+                    entity_id: record.entity_id,
+                    explanation: record.explanation,
+                    evidence,
+                    confidence: record.confidence,
+                    fingerprint: record.fingerprint,
+                    created_at: record.created_at,
+                }))
+            }
+            None => Ok(None),
+        }
+    }
+
     /// Invalidate all explanations with a specific fingerprint
     /// Returns the number of explanations invalidated
     pub fn invalidate_by_fingerprint(

@@ -39,6 +39,8 @@ interface WorkspaceState {
   connectionStatus: "connected" | "disconnected" | "connecting";
   isLoading: boolean;
   error: string | null;
+  _hasLoadedInitialWorkspace: boolean; // Track if we've set initial workspace
+  _userIntentionallyDisconnected: boolean; // Track if user clicked disconnect
 
   // Actions
   loadWorkspaces: () => Promise<void>;
@@ -63,6 +65,7 @@ interface WorkspaceState {
   ) => Promise<ConnectionTestResult>;
   testSshConnection: (sshConfig: SshConfig) => Promise<void>;
   disconnect: () => Promise<void>;
+  refreshConnectionStatus: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -72,6 +75,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   connectionStatus: "disconnected",
   isLoading: false,
   error: null,
+  _hasLoadedInitialWorkspace: false,
+  _userIntentionallyDisconnected: false,
 
   loadWorkspaces: async () => {
     set({ isLoading: true, error: null });
@@ -93,11 +98,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
       set({ workspaces: parsedWorkspaces, isLoading: false });
 
-      // Set active workspace to the most recently accessed one
-      if (parsedWorkspaces.length > 0 && !get().activeWorkspaceId) {
+      // Set active workspace to the most recently accessed one ONLY on initial load
+      // Don't auto-reconnect if user intentionally disconnected
+      if (
+        parsedWorkspaces.length > 0 &&
+        !get()._hasLoadedInitialWorkspace &&
+        !get().activeWorkspaceId &&
+        !get()._userIntentionallyDisconnected
+      ) {
         set({
           activeWorkspaceId: parsedWorkspaces[0].id,
           connectionStatus: "connected",
+          _hasLoadedInitialWorkspace: true,
         });
       }
     } catch (error) {
@@ -152,6 +164,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         activeWorkspaceId: newWorkspace.id,
         connectionStatus: "connected",
         isLoading: false,
+        _hasLoadedInitialWorkspace: true,
+        _userIntentionallyDisconnected: false,
       }));
 
       return newWorkspace.id;
@@ -192,6 +206,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         activeWorkspaceId: id,
         connectionStatus: "connected",
         isLoading: false,
+        _hasLoadedInitialWorkspace: true,
+        _userIntentionallyDisconnected: false,
       }));
     } catch (error) {
       set({
@@ -377,12 +393,74 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         await invoke("disconnect_workspace_command", {
           workspaceId: activeWorkspaceId,
         });
-        set({ activeWorkspaceId: null, connectionStatus: "disconnected" });
+        set({
+          connectionStatus: "disconnected",
+          _userIntentionallyDisconnected: true
+        });
       } catch (error) {
         set({
           error: error instanceof Error ? error.message : String(error),
         });
       }
+    }
+  },
+
+  refreshConnectionStatus: async () => {
+    const { activeWorkspaceId, workspaces } = get();
+    if (!activeWorkspaceId) return;
+
+    const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+    if (!activeWorkspace) return;
+
+    set({ connectionStatus: "connecting" });
+
+    try {
+      const config = activeWorkspace.connection_config;
+      let result: ConnectionTestResult;
+
+      if (activeWorkspace.database_type === "SQLite") {
+        const testParams: TestConnectionParams = {
+          databaseType: "SQLite",
+          dbPath: config.SQLite?.path || "",
+        };
+        result = await get().testConnection(testParams);
+      } else if (activeWorkspace.database_type === "PostgreSQL") {
+        const testParams: TestConnectionParams = {
+          databaseType: "PostgreSQL",
+          host: config.PostgreSQL?.host || "",
+          port: config.PostgreSQL?.port || 5432,
+          database: config.PostgreSQL?.database || "",
+          username: config.PostgreSQL?.username || "",
+          password: undefined,
+          sshTunnel: config.PostgreSQL?.ssh_tunnel,
+        };
+        result = await get().testConnection(testParams);
+      } else {
+        const testParams: TestConnectionParams = {
+          databaseType: "MySQL",
+          host: config.MySQL?.host || "",
+          port: config.MySQL?.port || 3306,
+          database: config.MySQL?.database || "",
+          username: config.MySQL?.username || "",
+          password: undefined,
+          sshTunnel: config.MySQL?.ssh_tunnel,
+        };
+        result = await get().testConnection(testParams);
+      }
+
+      if (result.success) {
+        set({ connectionStatus: "connected", _userIntentionallyDisconnected: false });
+      } else {
+        set({
+          connectionStatus: "disconnected",
+          error: result.error || "Connection test failed",
+        });
+      }
+    } catch (error) {
+      set({
+        connectionStatus: "disconnected",
+        error: error instanceof Error ? error.message : "Failed to refresh connection status",
+      });
     }
   },
 

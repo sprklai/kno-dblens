@@ -97,6 +97,7 @@ pub fn run() {
             commands::schema::query_table_command,
             commands::explanation::explain_table_command,
             commands::explanation::get_table_explanation_command,
+            commands::explanation::get_cached_table_explanation_offline_command,
             commands::explanation::explain_column_command,
             commands::explanation::explain_relationship_command,
             commands::explanation::explain_query_command,

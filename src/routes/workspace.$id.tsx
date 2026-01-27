@@ -6,6 +6,7 @@ import {
   Lightbulb,
   MessageSquare,
   Network,
+  AlertTriangle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";
@@ -107,16 +108,18 @@ function WorkspacePage() {
     );
   }
 
-  if (connectionStatus === "disconnected") {
-    return (
-      <div className="flex h-full items-center justify-center p-12">
-        <p className="text-lg text-muted-foreground">Database disconnected</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex h-full flex-col">
+      {/* Disconnected warning banner */}
+      {connectionStatus === "disconnected" && (
+        <div className="flex items-center gap-3 border-b border-border bg-destructive/10 px-4 py-2 text-sm text-destructive">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-medium">Database disconnected</p>
+            <p className="text-xs text-destructive/80">Showing cached data. Some features may be limited.</p>
+          </div>
+        </div>
+      )}
       {/* Main Tabs */}
       <div className="shrink-0 border-b border-border bg-card">
         <div className="flex gap-1 px-4">
