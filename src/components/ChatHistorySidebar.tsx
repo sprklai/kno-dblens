@@ -7,7 +7,6 @@ import {
 	PenLine,
 	Plus,
 	Search,
-	Settings,
 	Tag as TagIcon,
 	Trash2,
 	X,

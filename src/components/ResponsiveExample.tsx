@@ -5,7 +5,7 @@
  * Use it as a reference for implementing responsive layouts in your components.
  */
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "./ui/button";
 
 export function ResponsiveExample() {
 	return (
@@ -24,16 +24,16 @@ export function ResponsiveExample() {
 				<div className="grid-responsive-3">
 					{[1, 2, 3, 4, 5, 6].map((item) => (
 						<div key={item} className="card-responsive">
-							<CardHeader className="p-responsive-sm">
-								<CardTitle className="text-responsive-sm">
+							<div className="p-responsive-sm">
+								<h3 className="text-responsive-sm font-medium">
 									Card {item}
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="p-responsive-sm">
+								</h3>
+							</div>
+							<div className="p-responsive-sm">
 								<p className="text-responsive-xs text-muted-foreground">
 									Responsive card with adaptive padding
 								</p>
-							</CardContent>
+							</div>
 						</div>
 					))}
 				</div>
@@ -76,12 +76,12 @@ export function ResponsiveExample() {
 						</div>
 					</form>
 					<div className="mt-4 flex justify-end gap-2">
-						<button type="button" className="btn-responsive" variant="outline">
+						<Button type="button" className="btn-responsive" variant="outline">
 							Cancel
-						</button>
-						<button type="button" className="btn-responsive">
+						</Button>
+						<Button type="button" className="btn-responsive">
 							Submit
-						</button>
+						</Button>
 					</div>
 				</div>
 			</div>
