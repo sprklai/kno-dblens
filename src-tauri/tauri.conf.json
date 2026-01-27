@@ -52,6 +52,21 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "Developer ID Application: NSR Technologies Inc. (6BQSGY2B74)",
+      "entitlements": "./entitlements.plist",
+      "minimumSystemVersion": "11.0",
+      "providerShortName": "6BQSGY2B74",
+      "hardenedRuntime": true
+    },
+    "android": {
+      "minSdkVersion": 24,
+      "versionCode": 1
+    },
+    "iOS": {
+      "developmentTeam": "6BQSGY2B74",
+      "minimumSystemVersion": "13.0"
+    }
   }
 }
