@@ -4,6 +4,7 @@ import {
   Loader2,
   MessageSquare,
   MoreHorizontal,
+  PenLine,
   Plus,
   Search,
   Settings,
@@ -16,12 +17,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import {
@@ -60,6 +70,7 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
   const selectSession = useChatStore((state) => state.selectSession);
   const deleteSession = useChatStore((state) => state.deleteSession);
   const toggleBookmark = useChatStore((state) => state.toggleBookmark);
+  const updateTitle = useChatStore((state) => state.updateTitle);
 
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   const [isTagDialogOpen, setIsTagDialogOpen] = useState(false);
@@ -175,7 +186,7 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
             variant="ghost"
             onClick={() => setIsTagDialogOpen(true)}
           >
-            <Settings className="h-4 w-4" />
+            <Hash className="h-4 w-4" />
           </Button>
           <Button
             size="sm"
@@ -264,6 +275,7 @@ export function ChatHistorySidebar({ className }: ChatHistorySidebarProps) {
                       onDelete={() => handleDeleteSession(session.id)}
                       onSelect={() => selectSession(session.id)}
                       onToggleBookmark={() => toggleBookmark(session.id)}
+                      onUpdateTitle={(title) => updateTitle(session.id, title)}
                     />
                   ))}
                 </div>
@@ -288,6 +300,7 @@ interface SessionItemProps {
   onSelect: () => void;
   onDelete: () => void;
   onToggleBookmark: () => void;
+  onUpdateTitle: (title: string) => void;
 }
 
 function SessionItem({
@@ -296,12 +309,16 @@ function SessionItem({
   onSelect,
   onDelete,
   onToggleBookmark,
+  onUpdateTitle,
 }: SessionItemProps) {
   const tags = useChatStore((state) => state.tags);
   const addTagToSession = useChatStore((state) => state.addTagToSession);
   const removeTagFromSession = useChatStore(
     (state) => state.removeTagFromSession
   );
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState(session.title);
 
   const handleAddTag = async (tagId: string) => {
     await addTagToSession(session.id, tagId);
@@ -315,118 +332,181 @@ function SessionItem({
     (tag) => !session.tags.some((st) => st.id === tag.id)
   );
 
+  const handleEditTitleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setEditTitle(session.title);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleSaveTitle = () => {
+    const trimmed = editTitle.trim();
+    if (trimmed && trimmed !== session.title) {
+      onUpdateTitle(trimmed);
+    }
+    setIsEditDialogOpen(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditTitle(session.title);
+    setIsEditDialogOpen(false);
+  };
+
   return (
-    <div
-      className={cn(
-        "group relative flex cursor-pointer items-start gap-2 rounded-lg p-2 transition-colors",
-        isActive ? "bg-primary/10" : "hover:bg-muted"
-      )}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-    >
-      <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-1">
-          <p className="truncate text-sm font-medium">{session.title}</p>
-          {session.is_bookmarked && (
-            <Bookmark className="h-3 w-3 shrink-0 fill-primary text-primary" />
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {session.message_count} messages
-        </p>
-        {session.tags.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {session.tags.map((tag) => (
-              <span
-                key={tag.id}
-                className="inline-flex items-center rounded px-1.5 py-0.5 text-xs"
-                style={{ backgroundColor: `${tag.color}20`, color: tag.color }}
-              >
-                {tag.name}
-              </span>
-            ))}
-          </div>
+    <>
+      <div
+        className={cn(
+          "group relative flex cursor-pointer items-start gap-2 rounded-lg p-2 transition-colors",
+          isActive ? "bg-primary/10" : "hover:bg-muted"
         )}
-        <p className="mt-1 text-xs text-muted-foreground">
-          {getModelShortName(session.model)}
-        </p>
+        onClick={onSelect}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
+      >
+        <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-1">
+            <p className="truncate text-sm font-medium">{session.title}</p>
+            {session.is_bookmarked && (
+              <Bookmark className="h-3 w-3 shrink-0 fill-primary text-primary" />
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {session.message_count} messages
+          </p>
+          {session.tags.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {session.tags.map((tag) => (
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center rounded px-1.5 py-0.5 text-xs"
+                  style={{
+                    backgroundColor: `${tag.color}20`,
+                    color: tag.color,
+                  }}
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {getModelShortName(session.model)}
+          </p>
+        </div>
+
+        {/* Actions dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+              size="sm"
+              variant="ghost"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="max-h-[400px] overflow-y-auto"
+          >
+            <DropdownMenuItem onClick={handleEditTitleClick}>
+              <PenLine className="mr-2 h-4 w-4" />
+              Edit Name
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onToggleBookmark}>
+              <Bookmark className="mr-2 h-4 w-4" />
+              {session.is_bookmarked ? "Remove Bookmark" : "Bookmark"}
+            </DropdownMenuItem>
+
+            {/* Tag management submenu */}
+            {availableTags.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                  Add Tag
+                </div>
+                {availableTags.map((tag) => (
+                  <DropdownMenuItem
+                    key={tag.id}
+                    onClick={() => handleAddTag(tag.id)}
+                  >
+                    <TagIcon
+                      className="mr-2 h-4 w-4"
+                      style={{ color: tag.color }}
+                    />
+                    {tag.name}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+
+            {session.tags.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                  Remove Tag
+                </div>
+                {session.tags.map((tag) => (
+                  <DropdownMenuItem
+                    key={tag.id}
+                    onClick={() => handleRemoveTag(tag.id)}
+                  >
+                    <TagIcon
+                      className="mr-2 h-4 w-4"
+                      style={{ color: tag.color }}
+                    />
+                    {tag.name}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-destructive" onClick={onDelete}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      {/* Actions dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            className="opacity-0 group-hover:opacity-100"
-            size="sm"
-            variant="ghost"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onToggleBookmark}>
-            <Bookmark className="mr-2 h-4 w-4" />
-            {session.is_bookmarked ? "Remove Bookmark" : "Bookmark"}
-          </DropdownMenuItem>
-
-          {/* Tag management submenu */}
-          {availableTags.length > 0 && (
-            <>
-              <DropdownMenuSeparator />
-              <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                Add Tag
-              </div>
-              {availableTags.map((tag) => (
-                <DropdownMenuItem
-                  key={tag.id}
-                  onClick={() => handleAddTag(tag.id)}
-                >
-                  <TagIcon
-                    className="mr-2 h-4 w-4"
-                    style={{ color: tag.color }}
-                  />
-                  {tag.name}
-                </DropdownMenuItem>
-              ))}
-            </>
-          )}
-
-          {session.tags.length > 0 && (
-            <>
-              <DropdownMenuSeparator />
-              <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                Remove Tag
-              </div>
-              {session.tags.map((tag) => (
-                <DropdownMenuItem
-                  key={tag.id}
-                  onClick={() => handleRemoveTag(tag.id)}
-                >
-                  <TagIcon
-                    className="mr-2 h-4 w-4"
-                    style={{ color: tag.color }}
-                  />
-                  {tag.name}
-                </DropdownMenuItem>
-              ))}
-            </>
-          )}
-
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive" onClick={onDelete}>
-            <Trash2 className="mr-2 h-4 w-4" />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+      {/* Edit Title Dialog - rendered outside the clickable div */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Chat Name</DialogTitle>
+            <DialogDescription>
+              Enter a new name for this chat session.
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            autoFocus
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSaveTitle();
+              } else if (e.key === "Escape") {
+                handleCancelEdit();
+              }
+            }}
+            placeholder="Chat name..."
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCancelEdit}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveTitle}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

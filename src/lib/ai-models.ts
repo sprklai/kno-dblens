@@ -14,7 +14,7 @@
  * Ollama models are discovered dynamically at runtime.
  */
 
-import modelDefinitions from '../../models.json';
+import modelDefinitions from "../../models.json";
 
 export type ModelDefinition = {
   id: string;
@@ -37,7 +37,7 @@ export type ModelRegistry = {
  * Type guard to check if imported value is valid ModelRegistry
  */
 function isValidModelRegistry(obj: unknown): obj is ModelRegistry {
-  if (typeof obj !== 'object' || obj === null) {
+  if (typeof obj !== "object" || obj === null) {
     return false;
   }
 
@@ -45,12 +45,12 @@ function isValidModelRegistry(obj: unknown): obj is ModelRegistry {
   for (const providerId in registry) {
     const provider = registry[providerId];
     if (
-      typeof provider !== 'object' ||
+      typeof provider !== "object" ||
       provider === null ||
-      !('name' in provider) ||
-      !('baseUrl' in provider) ||
-      !('requiresApiKey' in provider) ||
-      !('models' in provider) ||
+      !("name" in provider) ||
+      !("baseUrl" in provider) ||
+      !("requiresApiKey" in provider) ||
+      !("models" in provider) ||
       !Array.isArray(provider.models)
     ) {
       return false;
@@ -64,7 +64,7 @@ function isValidModelRegistry(obj: unknown): obj is ModelRegistry {
  * Validate and export model definitions
  */
 if (!isValidModelRegistry(modelDefinitions)) {
-  throw new Error('Invalid model definitions in models.json');
+  throw new Error("Invalid model definitions in models.json");
 }
 
 /**
@@ -75,7 +75,10 @@ const BASE_MODELS: ModelRegistry = modelDefinitions;
 /**
  * Provider categories
  */
-export const AI_GATEWAY_PROVIDERS = ["vercel-ai-gateway", "openrouter"] as const;
+export const AI_GATEWAY_PROVIDERS = [
+  "vercel-ai-gateway",
+  "openrouter",
+] as const;
 export const AI_PROVIDERS = ["openai", "anthropic", "gemini"] as const;
 export const LOCAL_PROVIDERS = ["ollama"] as const;
 
@@ -101,7 +104,8 @@ export function getModels(): ModelRegistry {
     ...BASE_MODELS,
     ollama: {
       ...BASE_MODELS.ollama,
-      models: ollamaModels.length > 0 ? ollamaModels : BASE_MODELS.ollama.models,
+      models:
+        ollamaModels.length > 0 ? ollamaModels : BASE_MODELS.ollama.models,
     },
   };
 }
@@ -132,7 +136,9 @@ export const MODELS = new Proxy({} as ModelRegistry, {
  */
 export function updateOllamaModels(models: ModelDefinition[]): void {
   ollamaModels = models;
-  console.log(`[ai-models] Updated Ollama models: ${models.length} models available`);
+  console.log(
+    `[ai-models] Updated Ollama models: ${models.length} models available`
+  );
 }
 
 /**
@@ -152,27 +158,37 @@ export function hasOllamaModels(): boolean {
 /**
  * OpenAI Models
  */
-export const OPENAI_MODELS: string[] = BASE_MODELS.openai.models.map((m) => m.id);
+export const OPENAI_MODELS: string[] = BASE_MODELS.openai.models.map(
+  (m) => m.id
+);
 
 /**
  * Anthropic/Claude Models
  */
-export const ANTHROPIC_MODELS: string[] = BASE_MODELS.anthropic.models.map((m) => m.id);
+export const ANTHROPIC_MODELS: string[] = BASE_MODELS.anthropic.models.map(
+  (m) => m.id
+);
 
 /**
  * Google Gemini Models
  */
-export const GEMINI_MODELS: string[] = BASE_MODELS.gemini.models.map((m) => m.id);
+export const GEMINI_MODELS: string[] = BASE_MODELS.gemini.models.map(
+  (m) => m.id
+);
 
 /**
  * OpenRouter Models
  */
-export const OPENROUTER_MODELS: string[] = BASE_MODELS.openrouter.models.map((m) => m.id);
+export const OPENROUTER_MODELS: string[] = BASE_MODELS.openrouter.models.map(
+  (m) => m.id
+);
 
 /**
  * Vercel AI Gateway Models
  */
-export const VERCEL_GATEWAY_MODELS: string[] = BASE_MODELS['vercel-ai-gateway'].models.map((m) => m.id);
+export const VERCEL_GATEWAY_MODELS: string[] = BASE_MODELS[
+  "vercel-ai-gateway"
+].models.map((m) => m.id);
 
 /**
  * Ollama Models (dynamic)
@@ -182,7 +198,10 @@ export const OLLAMA_MODELS: string[] = []; // Populated dynamically
 /**
  * Get display name for a model
  */
-export function getModelDisplayName(providerId: string, modelId: string): string {
+export function getModelDisplayName(
+  providerId: string,
+  modelId: string
+): string {
   const provider = getModels()[providerId];
   if (!provider) return modelId;
 
@@ -193,7 +212,10 @@ export function getModelDisplayName(providerId: string, modelId: string): string
 /**
  * Get context limit for a model
  */
-export function getModelContextLimit(providerId: string, modelId: string): number {
+export function getModelContextLimit(
+  providerId: string,
+  modelId: string
+): number {
   const provider = getModels()[providerId];
   if (!provider) return 128000;
 

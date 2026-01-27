@@ -15,6 +15,21 @@ use crate::services::introspection::IntrospectionService;
 use crate::services::settings::get_settings;
 use crate::services::workspace::WorkspaceManager;
 
+/// Extract chat title from the first response chunk
+/// Expected format: ```ChatTitle: Title Here```
+fn extract_title_from_response(content: &str) -> Option<String> {
+    let title_re = regex::Regex::new(r"```ChatTitle:\s*([^`\n]+)```").unwrap();
+    title_re.captures(content.trim()).and_then(|captures| {
+        captures.get(1).and_then(|m| Some(m.as_str().trim().to_string()))
+    })
+}
+
+/// Remove title markup from response content
+fn strip_title_from_response(content: &str) -> String {
+    let title_re = regex::Regex::new(r"```ChatTitle:\s*[^`\n]+```\s*\n*").unwrap();
+    title_re.replace(content, "").to_string()
+}
+
 /// Chat history message from frontend
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ChatMessageInput {
@@ -316,7 +331,10 @@ pub async fn database_chat_command(
         })
         .collect();
 
-    // Create the chat prompt with schema context
+    // Check if this is the first message (only user message added so far in history)
+    let is_first_message = session.messages.len() == 1;
+
+    // Create chat prompt with schema context
     let chat_prompt = DatabaseChatPrompt::new(
         schema_snapshot.tables.clone(),
         schema_snapshot.relationships.clone(),
@@ -325,7 +343,23 @@ pub async fn database_chat_command(
     );
 
     // Render prompt messages
-    let messages = chat_prompt.render();
+    let mut messages = chat_prompt.render();
+
+    // For first message, add instruction to return title with response
+    if is_first_message {
+        log::info!("First message detected, adding title generation instruction");
+        // Add a system instruction to return structured response with title
+        let title_instruction = Message::system(
+            "IMPORTANT: For your first response, you must include a short 3-5 word title at the very start \
+            of your response, enclosed in triple backticks like this: ```ChatTitle: Your Title Here```\n\n\
+            After the title line, provide your normal response to the user's question.\n\n\
+            Example:\n\
+            ```ChatTitle: Database Users```\n\n\
+            I found several users in the database..."
+        );
+        // Insert after the existing system message
+        messages.insert(1, title_instruction);
+    }
 
     // Create completion request with streaming using settings from database
     let request = CompletionRequest::new(&model, messages)
@@ -339,8 +373,9 @@ pub async fn database_chat_command(
         .await
         .map_err(|e| format!("Failed to start streaming: {}", e))?;
 
-    // Collect the full response
+    // Collect the full response and track title extraction
     let mut full_response = String::new();
+    let mut title_extracted = false;
 
     // Process stream chunks and emit events to frontend
     while let Some(chunk_result) = stream.next().await {
@@ -348,8 +383,29 @@ pub async fn database_chat_command(
             Ok(chunk) => {
                 full_response.push_str(&chunk.delta);
 
+                // For first message, try to extract title from response
+                if is_first_message && !title_extracted {
+                    if let Some(title) = extract_title_from_response(&full_response) {
+                        log::info!("Extracted title from response: '{}'", title);
+                        title_extracted = true;
+
+                        // Emit title update event immediately
+                        let _ = app_handle.emit("chat-title-updated", (session_id.clone(), title.clone()));
+
+                        // Update database with new title
+                        let _ = chat_store.update_session_title(&session_id, &title);
+                    }
+                }
+
+                // Strip title markup from user-visible content
+                let content_to_show = if is_first_message {
+                    strip_title_from_response(&chunk.delta)
+                } else {
+                    chunk.delta.clone()
+                };
+
                 let event_payload = ChatStreamChunk {
-                    content: chunk.delta,
+                    content: content_to_show,
                     is_final: chunk.is_final,
                 };
 
@@ -372,73 +428,16 @@ pub async fn database_chat_command(
         }
     }
 
-    // Save assistant message
+    // Save assistant message (with title stripped for first message)
+    let message_to_save = if is_first_message {
+        strip_title_from_response(&full_response)
+    } else {
+        full_response.clone()
+    };
+
     chat_store
-        .add_message(&session_id, "assistant", &full_response)
+        .add_message(&session_id, "assistant", &message_to_save)
         .map_err(|e| format!("Failed to save assistant message: {}", e))?;
 
-    // Generate title if this is the first exchange (2 messages: user + assistant)
-    let updated_session = chat_store
-        .get_session_with_details(&session_id)
-        .map_err(|e| format!("Failed to get updated session: {}", e))?;
-
-    if updated_session.messages.len() == 2 && updated_session.title == "New Chat" {
-        // Generate title in background - don't block
-        let pool_clone = pool.inner().clone();
-        let session_id_clone = session_id.clone();
-        let message_clone = message.clone();
-        let provider_id_clone = provider_id.clone();
-        let api_key_clone = api_key.clone();
-        let app_handle_clone = app_handle.clone();
-
-        tokio::spawn(async move {
-            if let Ok(title) = generate_chat_title(&pool_clone, &provider_id_clone, &api_key_clone, &message_clone).await {
-                let chat_store = ChatStore::new(pool_clone);
-                if chat_store.update_session_title(&session_id_clone, &title).is_ok() {
-                    // Emit event to frontend to update the title in UI
-                    let _ = app_handle_clone.emit("chat-title-updated", (
-                        session_id_clone,
-                        title
-                    ));
-                }
-            }
-        });
-    }
-
     Ok(())
-}
-
-/// Generate a short title for a chat based on the first message
-async fn generate_chat_title(
-    pool: &DbPool,
-    provider_id: &str,
-    api_key: &str,
-    first_message: &str,
-) -> Result<String, String> {
-    let llm_provider = create_provider_from_db(pool, provider_id, api_key)
-        .await
-        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
-
-    let messages = vec![
-        Message::system("Generate a very short (3-5 words) title for a database chat conversation. The title should capture the main topic. Return ONLY the title, no quotes or punctuation."),
-        Message::user(format!("First message: {}", first_message)),
-    ];
-
-    let request = CompletionRequest::new("google/gemini-3-flash", messages)
-        .with_temperature(0.3)
-        .with_max_tokens(20);
-
-    let response = llm_provider
-        .complete(request)
-        .await
-        .map_err(|e| format!("Failed to generate title: {}", e))?;
-
-    let title = response.content.trim().to_string();
-
-    // Ensure title is reasonable
-    if title.is_empty() || title.len() > 50 {
-        return Ok("Database Chat".to_string());
-    }
-
-    Ok(title)
 }

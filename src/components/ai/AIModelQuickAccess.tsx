@@ -69,12 +69,14 @@ export function AIModelQuickAccess({
                           handleModelSelect(provider.id, model.modelId)
                         }
                       >
-                        <ModelSelectorLogo provider={provider.id as any} />
-                        <ModelSelectorName>
-                          {model.displayName}
-                        </ModelSelectorName>
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <ModelSelectorLogo provider={provider.id as any} />
+                          <ModelSelectorName className="truncate">
+                            {model.displayName}
+                          </ModelSelectorName>
+                        </div>
                         {isSelected && (
-                          <span className="ml-auto text-xs text-muted-foreground">
+                          <span className="ml-auto text-xs text-muted-foreground shrink-0">
                             ✓
                           </span>
                         )}

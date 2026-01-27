@@ -28,10 +28,7 @@ interface ApiKeyCache {
   [providerId: string]: string | null;
 }
 
-function createConfig(
-  providerId: string,
-  modelId: string
-): LLMProviderConfig {
+function createConfig(providerId: string, modelId: string): LLMProviderConfig {
   return {
     providerId,
     modelId,
@@ -373,9 +370,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
   },
 
   discoverOllamaModels: async () => {
-    const addedCount = await invoke<number>(
-      "discover_ollama_models_command"
-    );
+    const addedCount = await invoke<number>("discover_ollama_models_command");
 
     // Reload providers to get new models
     await get().loadProvidersAndModels();
@@ -390,7 +385,12 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     requiresApiKey: boolean
   ) => {
     // This would need a backend command to add a provider
-    console.log("Adding custom provider:", { id, name, baseUrl, requiresApiKey });
+    console.log("Adding custom provider:", {
+      id,
+      name,
+      baseUrl,
+      requiresApiKey,
+    });
     // For now, just reload providers
     await get().loadProvidersAndModels();
   },

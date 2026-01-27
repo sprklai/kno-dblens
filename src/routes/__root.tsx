@@ -94,22 +94,28 @@ function RootLayout() {
   const { workspaces, activeWorkspaceId } = useWorkspaceStore();
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
-  
+
   const getDatabaseName = () => {
     if (!activeWorkspace) return "No Database";
-    
+
     const config = activeWorkspace.connection_config;
-    
+
     if (activeWorkspace.database_type === "SQLite" && config.SQLite?.path) {
       // Extract filename from path for SQLite
       const path = config.SQLite.path;
       return path.split(/[/\\]/).pop() || path;
-    } else if (activeWorkspace.database_type === "PostgreSQL" && config.PostgreSQL?.database) {
+    } else if (
+      activeWorkspace.database_type === "PostgreSQL" &&
+      config.PostgreSQL?.database
+    ) {
       return config.PostgreSQL.database;
-    } else if (activeWorkspace.database_type === "MySQL" && config.MySQL?.database) {
+    } else if (
+      activeWorkspace.database_type === "MySQL" &&
+      config.MySQL?.database
+    ) {
       return config.MySQL.database;
     }
-    
+
     return activeWorkspace.name || "Unknown Database";
   };
 

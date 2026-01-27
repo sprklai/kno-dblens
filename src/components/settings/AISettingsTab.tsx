@@ -1,18 +1,23 @@
-import { Check, ChevronsUpDown, Edit2, Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Edit2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { AIModelQuickAccess } from "@/components/ai/AIModelQuickAccess";
-import type { ProviderWithKeyStatus, ProviderWithModels, TestResult } from "@/lib/models";
-import {
-  AI_GATEWAY_PROVIDERS,
-  AI_PROVIDERS,
-  LOCAL_PROVIDERS,
-  MODELS,
-  updateOllamaModels,
-  type ModelDefinition,
-} from "@/lib/ai-models";
+import type {
+  ProviderWithKeyStatus,
+  ProviderWithModels,
+  TestResult,
+} from "@/lib/models";
 
+import { AIModelQuickAccess } from "@/components/ai/AIModelQuickAccess";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +43,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import {
+  AI_GATEWAY_PROVIDERS,
+  AI_PROVIDERS,
+  LOCAL_PROVIDERS,
+  MODELS,
+  updateOllamaModels,
+  type ModelDefinition,
+} from "@/lib/ai-models";
 import { useLLMStore } from "@/stores/llm";
 
 // Note: Anthropic models are available through OpenRouter and Vercel AI Gateway
@@ -50,7 +63,11 @@ interface ProviderCardProps {
   onSetDefault: (providerId: string) => void;
   onConfigure: (provider: ProviderWithKeyStatus) => void;
   onEdit: (provider: ProviderWithKeyStatus) => void;
-  onAddCustomModel?: (providerId: string, modelId: string, displayName: string) => Promise<void>;
+  onAddCustomModel?: (
+    providerId: string,
+    modelId: string,
+    displayName: string
+  ) => Promise<void>;
   onDeleteModel?: (modelId: string) => Promise<void>;
   onRefreshOllamaModels?: () => Promise<void>;
 }
@@ -75,7 +92,14 @@ function ProviderCard({
   const [showAddModelDialog, setShowAddModelDialog] = useState(false);
   const [newModelId, setNewModelId] = useState("");
   const [isAddingModel, setIsAddingModel] = useState(false);
-  const { getApiKey, saveApiKeyForProvider, testProviderConnection, loadProvidersWithKeyStatus, addCustomModel, deleteModel } = useLLMStore();
+  const {
+    getApiKey,
+    saveApiKeyForProvider,
+    testProviderConnection,
+    loadProvidersWithKeyStatus,
+    addCustomModel,
+    deleteModel,
+  } = useLLMStore();
 
   useEffect(() => {
     if (provider.hasApiKey || !provider.requiresApiKey) {
@@ -133,7 +157,9 @@ function ProviderCard({
         displayName: newModelId.trim(),
       });
       await addCustomModel(provider.id, newModelId.trim(), newModelId.trim());
-      toast.success(`Successfully added model "${newModelId}" to ${provider.name}`);
+      toast.success(
+        `Successfully added model "${newModelId}" to ${provider.name}`
+      );
       setNewModelId("");
       setShowAddModelDialog(false);
     } catch (error) {
@@ -152,12 +178,17 @@ function ProviderCard({
       toast.success("Model deleted successfully");
     } catch (error) {
       console.error("Failed to delete model:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to delete model");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete model"
+      );
     }
   };
 
   // Get custom models for this provider
-  const customModels = providerWithModels?.models.filter((m: { isCustom: boolean }) => m.isCustom) || [];
+  const customModels =
+    providerWithModels?.models.filter(
+      (m: { isCustom: boolean }) => m.isCustom
+    ) || [];
 
   return (
     <div className="rounded-lg border bg-card p-4 space-y-4">
@@ -173,7 +204,9 @@ function ProviderCard({
               </div>
             )}
           </div>
-          <p className="text-sm text-muted-foreground truncate">{provider.baseUrl}</p>
+          <p className="text-sm text-muted-foreground truncate">
+            {provider.baseUrl}
+          </p>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
@@ -270,33 +303,41 @@ function ProviderCard({
           <CollapsibleTrigger className="flex items-center justify-between w-full">
             <label className="text-sm font-bold">Custom Models</label>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{customModels.length} model(s)</span>
+              <span className="text-xs text-orange-600">
+                {customModels.length} model(s)
+              </span>
               <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
             </div>
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-1 mt-2">
-            {customModels.map((model: { id: string; modelId: string; displayName: string }) => (
-              <div
-                key={model.id}
-                className="flex items-center justify-between rounded-md border bg-muted/50 p-2"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{model.displayName}</p>
-                  <p className="text-xs text-muted-foreground truncate">{model.modelId}</p>
+            {customModels.map(
+              (model: { id: string; modelId: string; displayName: string }) => (
+                <div
+                  key={model.id}
+                  className="flex items-center justify-between rounded-md border bg-muted/50 p-2"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {model.displayName}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {model.modelId}
+                    </p>
+                  </div>
+                  {onDeleteModel && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-destructive"
+                      onClick={() => handleDeleteModel(model.id)}
+                      title="Delete model"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
                 </div>
-                {onDeleteModel && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-destructive"
-                    onClick={() => handleDeleteModel(model.id)}
-                    title="Delete model"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-            ))}
+              )
+            )}
           </CollapsibleContent>
         </Collapsible>
       )}
@@ -369,12 +410,16 @@ function ProviderCard({
       )}
 
       {/* Add Custom Model Dialog */}
-      <Dialog open={showAddModelDialog} onOpenChange={(open) => !open && setShowAddModelDialog(false)}>
+      <Dialog
+        open={showAddModelDialog}
+        onOpenChange={(open) => !open && setShowAddModelDialog(false)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Custom Model to {provider.name}</DialogTitle>
             <DialogDescription>
-              Enter the model ID (e.g., claude-sonnet-4-5-20250929 or gpt-4-turbo)
+              Enter the model ID (e.g., claude-sonnet-4-5-20250929 or
+              gpt-4-turbo)
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-4">
@@ -406,7 +451,11 @@ function ProviderCard({
                 onClick={handleAddCustomModel}
                 disabled={isAddingModel || !newModelId.trim()}
               >
-                {isAddingModel ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Add Model"}
+                {isAddingModel ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  "Add Model"
+                )}
               </Button>
             </div>
           </div>
@@ -451,7 +500,8 @@ export function AISettingsTab() {
   const getExpectedModelCount = () => {
     let count = 0;
     for (const providerId in MODELS) {
-      if (providerId !== 'ollama') { // Skip Ollama as it's dynamic
+      if (providerId !== "ollama") {
+        // Skip Ollama as it's dynamic
         count += MODELS[providerId].models.length;
       }
     }
@@ -461,7 +511,7 @@ export function AISettingsTab() {
   // Get actual model count from database
   const getActualModelCount = () => {
     return providersWithModels.reduce((count, provider) => {
-      if (provider.id !== 'ollama') {
+      if (provider.id !== "ollama") {
         return count + provider.models.length;
       }
       return count;
@@ -479,11 +529,15 @@ export function AISettingsTab() {
       const actualCount = getActualModelCount();
 
       if (actualCount < expectedCount) {
-        console.log(`[AISettings] Models out of sync (expected ${expectedCount}, found ${actualCount}), seeding...`);
+        console.log(
+          `[AISettings] Models out of sync (expected ${expectedCount}, found ${actualCount}), seeding...`
+        );
         try {
           const insertedCount = await seedStandardModels();
           if (insertedCount > 0) {
-            toast.success(`Updated model registry: ${insertedCount} new model(s) added`);
+            toast.success(
+              `Updated model registry: ${insertedCount} new model(s) added`
+            );
             // Reload providers to get the updated models
             await loadProvidersAndModels();
           }
@@ -499,41 +553,63 @@ export function AISettingsTab() {
       const ollamaProvider = latestModels.find((p) => p.id === "ollama");
       if (ollamaProvider && ollamaProvider.models.length === 0) {
         try {
-          console.log("[AISettings] Auto-discovering Ollama models at startup...");
+          console.log(
+            "[AISettings] Auto-discovering Ollama models at startup..."
+          );
           const addedCount = await discoverOllamaModels();
           if (addedCount > 0) {
-            console.log(`[AISettings] Auto-discovered ${addedCount} Ollama model(s)`);
-            toast.success(`Auto-discovered ${addedCount} Ollama model(s) at startup`);
+            console.log(
+              `[AISettings] Auto-discovered ${addedCount} Ollama model(s)`
+            );
+            toast.success(
+              `Auto-discovered ${addedCount} Ollama model(s) at startup`
+            );
             // Get the updated providers after discovery
-            const { providersWithModels: updatedModels } = useLLMStore.getState();
-            const updatedOllamaProvider = updatedModels.find((p) => p.id === "ollama");
-            if (updatedOllamaProvider && updatedOllamaProvider.models.length > 0) {
-              const ollamaModelDefs: ModelDefinition[] = updatedOllamaProvider.models.map((m) => ({
-                id: m.modelId,
-                displayName: m.displayName,
-                contextLimit: m.contextLimit || 128000,
-              }));
+            const { providersWithModels: updatedModels } =
+              useLLMStore.getState();
+            const updatedOllamaProvider = updatedModels.find(
+              (p) => p.id === "ollama"
+            );
+            if (
+              updatedOllamaProvider &&
+              updatedOllamaProvider.models.length > 0
+            ) {
+              const ollamaModelDefs: ModelDefinition[] =
+                updatedOllamaProvider.models.map((m) => ({
+                  id: m.modelId,
+                  displayName: m.displayName,
+                  contextLimit: m.contextLimit || 128000,
+                }));
               updateOllamaModels(ollamaModelDefs);
             }
           }
         } catch (error) {
           // Don't show error toast for auto-discovery failures
           // Ollama might not be running, which is fine
-          console.log("[AISettings] Ollama auto-discovery skipped (Ollama may not be running)");
+          console.log(
+            "[AISettings] Ollama auto-discovery skipped (Ollama may not be running)"
+          );
         }
       } else if (ollamaProvider && ollamaProvider.models.length > 0) {
         // Ollama has models from database, update the centralized list
-        const ollamaModelDefs: ModelDefinition[] = ollamaProvider.models.map((m) => ({
-          id: m.modelId,
-          displayName: m.displayName,
-          contextLimit: m.contextLimit || 128000,
-        }));
+        const ollamaModelDefs: ModelDefinition[] = ollamaProvider.models.map(
+          (m) => ({
+            id: m.modelId,
+            displayName: m.displayName,
+            contextLimit: m.contextLimit || 128000,
+          })
+        );
         updateOllamaModels(ollamaModelDefs);
       }
     };
 
     initializeProviders();
-  }, [loadProvidersAndModels, loadProvidersWithKeyStatus, loadAllApiKeys, discoverOllamaModels]);
+  }, [
+    loadProvidersAndModels,
+    loadProvidersWithKeyStatus,
+    loadAllApiKeys,
+    discoverOllamaModels,
+  ]);
 
   // Filter providers by category
   const gatewayProviders = providersWithKeyStatus.filter((p) =>
@@ -587,7 +663,9 @@ export function AISettingsTab() {
       setSelectedProvider(null);
     } catch (error) {
       console.error("Failed to update provider:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to update provider");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update provider"
+      );
     } finally {
       setIsSaving(false);
     }
@@ -597,7 +675,9 @@ export function AISettingsTab() {
     setShowResetDialog(false);
     try {
       const seededCount = await resetAndSeedModels();
-      toast.success(`Reset and seeded ${seededCount} model(s) from models.json`);
+      toast.success(
+        `Reset and seeded ${seededCount} model(s) from models.json`
+      );
       setRefreshMessage({
         type: "success",
         message: `Reset complete: ${seededCount} model(s) from models.json`,
@@ -605,7 +685,8 @@ export function AISettingsTab() {
       setTimeout(() => setRefreshMessage(null), 5000);
     } catch (error) {
       console.error("[AISettings] Failed to reset models:", error);
-      const errorMsg = error instanceof Error ? error.message : "Failed to reset models";
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to reset models";
       toast.error(errorMsg);
     }
   };
@@ -625,16 +706,20 @@ export function AISettingsTab() {
       // and update the centralized model list in ai-models.ts
       const ollamaProvider = providersWithModels.find((p) => p.id === "ollama");
       if (ollamaProvider && ollamaProvider.models.length > 0) {
-        const ollamaModelDefs: ModelDefinition[] = ollamaProvider.models.map((m) => ({
-          id: m.modelId,
-          displayName: m.displayName,
-          contextLimit: m.contextLimit || 128000,
-        }));
+        const ollamaModelDefs: ModelDefinition[] = ollamaProvider.models.map(
+          (m) => ({
+            id: m.modelId,
+            displayName: m.displayName,
+            contextLimit: m.contextLimit || 128000,
+          })
+        );
         updateOllamaModels(ollamaModelDefs);
       }
 
       if (addedCount > 0) {
-        toast.success(`Successfully discovered ${addedCount} new Ollama model(s)`);
+        toast.success(
+          `Successfully discovered ${addedCount} new Ollama model(s)`
+        );
         setRefreshMessage({
           type: "success",
           message: `Successfully discovered ${addedCount} new model(s)`,
@@ -643,7 +728,8 @@ export function AISettingsTab() {
         toast.info("Ollama models are already up to date");
         setRefreshMessage({
           type: "success",
-          message: "Models are already up to date. Check the Configure section to see your available models.",
+          message:
+            "Models are already up to date. Check the Configure section to see your available models.",
         });
       }
       // Clear message after 5 seconds
@@ -671,7 +757,9 @@ export function AISettingsTab() {
     try {
       const insertedCount = await seedStandardModels();
       if (insertedCount > 0) {
-        toast.success(`Successfully seeded ${insertedCount} model(s) from the model registry`);
+        toast.success(
+          `Successfully seeded ${insertedCount} model(s) from the model registry`
+        );
         setRefreshMessage({
           type: "success",
           message: `Successfully seeded ${insertedCount} model(s) from the model registry`,
@@ -686,7 +774,8 @@ export function AISettingsTab() {
       setTimeout(() => setRefreshMessage(null), 5000);
     } catch (error) {
       console.error("[AISettings] Failed to seed models:", error);
-      const errorMsg = error instanceof Error ? error.message : "Failed to seed models";
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to seed models";
       toast.error(errorMsg);
       setRefreshMessage({
         type: "error",
@@ -745,11 +834,7 @@ export function AISettingsTab() {
           </div>
 
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSeedModels}
-            >
+            <Button variant="outline" size="sm" onClick={handleSeedModels}>
               Add New Models
             </Button>
             <Button
@@ -804,7 +889,9 @@ export function AISettingsTab() {
         {/* Provider Cards Grid */}
         <div className="grid gap-4 sm:grid-cols-2">
           {currentProviders.map((provider) => {
-            const providerWithModels = providersWithModels.find((p) => p.id === provider.id);
+            const providerWithModels = providersWithModels.find(
+              (p) => p.id === provider.id
+            );
             return (
               <ProviderCard
                 key={provider.id}
@@ -825,7 +912,9 @@ export function AISettingsTab() {
                   await loadProvidersAndModels();
                 }}
                 onRefreshOllamaModels={
-                  provider.id === "ollama" ? handleRefreshOllamaModels : undefined
+                  provider.id === "ollama"
+                    ? handleRefreshOllamaModels
+                    : undefined
                 }
               />
             );
@@ -929,7 +1018,11 @@ export function AISettingsTab() {
                 onClick={handleSaveBaseUrl}
                 disabled={isSaving || !editingBaseUrl.trim()}
               >
-                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save"}
+                {isSaving ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  "Save"
+                )}
               </Button>
             </div>
           </DialogContent>
@@ -946,14 +1039,13 @@ export function AISettingsTab() {
             <AlertDialogTitle>Reset Models</AlertDialogTitle>
             <AlertDialogDescription>
               This will delete all standard models and re-seed from models.json.
-              Custom models will be preserved. Are you sure you want to continue?
+              Custom models will be preserved. Are you sure you want to
+              continue?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmReset}>
-              Reset
-            </AlertDialogAction>
+            <AlertDialogAction onClick={confirmReset}>Reset</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -2,23 +2,28 @@ import type { Components } from "react-markdown";
 
 import {
   AlertCircle,
+  Bookmark,
   Bot,
   ChevronDown,
+  Hash,
   History,
   Loader2,
   MessageSquare,
   Send,
   Sparkles,
+  Tag,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -61,7 +66,7 @@ const chatMarkdownComponents: Components = {
   ),
   li: ({ children }) => (
     <li className="flex items-start gap-2 text-[15px] text-foreground/90">
-      <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-primary" />
+      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
       <span className="leading-relaxed">{children}</span>
     </li>
   ),
@@ -119,10 +124,17 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
   const loadAvailableModels = useChatStore(
     (state) => state.loadAvailableModels
   );
+  const toggleBookmark = useChatStore((state) => state.toggleBookmark);
+  const tags = useChatStore((state) => state.tags);
+  const addTagToSession = useChatStore((state) => state.addTagToSession);
+  const removeTagFromSession = useChatStore(
+    (state) => state.removeTagFromSession
+  );
 
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [isTagDialogOpen, setIsTagDialogOpen] = useState(false);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -170,6 +182,30 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
       }
     },
     [handleSend]
+  );
+
+  const handleToggleBookmark = useCallback(async () => {
+    if (activeSession) {
+      await toggleBookmark(activeSession.id);
+    }
+  }, [activeSession, toggleBookmark]);
+
+  const handleAddTag = useCallback(
+    async (tagId: string) => {
+      if (activeSession) {
+        await addTagToSession(activeSession.id, tagId);
+      }
+    },
+    [activeSession, addTagToSession]
+  );
+
+  const handleRemoveTag = useCallback(
+    async (tagId: string) => {
+      if (activeSession) {
+        await removeTagFromSession(activeSession.id, tagId);
+      }
+    },
+    [activeSession, removeTagFromSession]
   );
 
   // Example prompts for users
@@ -226,6 +262,81 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
             >
               <History className="h-4 w-4" />
             </Button>
+            {activeSession && (
+              <>
+                <Button
+                  size="sm"
+                  title={
+                    activeSession.is_bookmarked
+                      ? "Remove bookmark"
+                      : "Add bookmark"
+                  }
+                  variant="ghost"
+                  className="h-8 text-muted-foreground hover:text-foreground"
+                  onClick={handleToggleBookmark}
+                >
+                  <Bookmark
+                    className="h-4 w-4"
+                    fill={activeSession.is_bookmarked ? "currentColor" : "none"}
+                  />
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      title="Manage tags"
+                      variant="ghost"
+                      className="h-8 text-muted-foreground hover:text-foreground"
+                    >
+                      <Tag className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {activeSession.tags.length > 0 && (
+                      <>
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                          Remove Tag
+                        </div>
+                        {activeSession.tags.map((tag) => (
+                          <DropdownMenuItem
+                            key={tag.id}
+                            onClick={() => handleRemoveTag(tag.id)}
+                          >
+                            <Hash
+                              className="mr-2 h-4 w-4"
+                              style={{ color: tag.color }}
+                            />
+                            {tag.name}
+                          </DropdownMenuItem>
+                        ))}
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
+                    {tags
+                      .filter(
+                        (t) => !activeSession.tags.some((st) => st.id === t.id)
+                      )
+                      .map((tag) => (
+                        <DropdownMenuItem
+                          key={tag.id}
+                          onClick={() => handleAddTag(tag.id)}
+                        >
+                          <Hash
+                            className="mr-2 h-4 w-4"
+                            style={{ color: tag.color }}
+                          />
+                          {tag.name}
+                        </DropdownMenuItem>
+                      ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setIsTagDialogOpen(true)}>
+                      <Tag className="mr-2 h-4 w-4" />
+                      Manage Tags
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -359,6 +470,12 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
             </Button>
           </div>
         </div>
+
+        {/* Tag Management Dialog */}
+        <TagManagementDialog
+          open={isTagDialogOpen}
+          onOpenChange={setIsTagDialogOpen}
+        />
       </div>
     </div>
   );

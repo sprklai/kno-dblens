@@ -43,9 +43,10 @@ export function Select<T extends string = string>({
     >
       <BaseSelect.Trigger
         className={cn(
-          "inline-flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm",
+          "inline-flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-popover px-3 py-2 text-sm text-popover-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",
+          "shadow-sm",
           className
         )}
       >
@@ -60,8 +61,9 @@ export function Select<T extends string = string>({
         <BaseSelect.Positioner className="z-50">
           <BaseSelect.Popup
             className={cn(
-              "min-w-32 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
-              "animate-in fade-in-0 zoom-in-95"
+              "min-w-[200px] overflow-hidden rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
+              "animate-in fade-in-0 zoom-in-95",
+              "will-change-transform"
             )}
           >
             {options.map((option) => (
@@ -84,9 +86,10 @@ function SelectItem({ children, className, ...props }: SelectItemProps) {
   return (
     <BaseSelect.Item
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none",
+        "relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none",
         "focus:bg-accent focus:text-accent-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
+        "transition-colors",
         className
       )}
       {...props}

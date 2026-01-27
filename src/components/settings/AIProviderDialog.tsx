@@ -61,7 +61,8 @@ export function AIProviderDialog({
   open,
   onOpenChange,
 }: AIProviderDialogProps) {
-  const { config, providersWithModels, getApiKey, loadProvidersWithKeyStatus } = useLLMStore();
+  const { config, providersWithModels, getApiKey, loadProvidersWithKeyStatus } =
+    useLLMStore();
 
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     if (config?.providerId) {

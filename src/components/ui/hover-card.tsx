@@ -177,4 +177,6 @@ export const HoverCardContent = ({
 }: {
   children: React.ReactNode;
   className?: string;
-}) => <div className={cn("text-sm break-words", className)}>{children}</div>;
+}) => (
+  <div className={cn("text-sm wrap-break-word", className)}>{children}</div>
+);

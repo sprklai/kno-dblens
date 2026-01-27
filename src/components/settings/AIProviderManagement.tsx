@@ -333,7 +333,7 @@ export function AIProviderManagement() {
           providers={providersWithModels}
           selectedProvider={config.providerId}
           selectedModel={config.modelId}
-          apiKey={""}  // API key is now managed separately via keychain
+          apiKey={""} // API key is now managed separately via keychain
           isLoadingApiKey={false}
           onProviderChange={(providerId) =>
             useLLMStore
@@ -347,7 +347,9 @@ export function AIProviderManagement() {
           }
           onApiKeyChange={async (apiKey) => {
             try {
-              await useLLMStore.getState().saveApiKeyForProvider(config.providerId, apiKey);
+              await useLLMStore
+                .getState()
+                .saveApiKeyForProvider(config.providerId, apiKey);
               await useLLMStore.getState().loadProvidersWithKeyStatus();
               toast.success("API key saved successfully");
             } catch (error) {

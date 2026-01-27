@@ -54,15 +54,27 @@ export function DropdownMenuTrigger({
 }) {
   const { open, onOpenChange } = React.useContext(DropdownMenuContext);
 
-  const handleClick = () => onOpenChange(!open);
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onOpenChange(!open);
+  };
 
   if (asChild && React.isValidElement(children)) {
+    const childProps = children.props as {
+      onClick?: (e: React.MouseEvent) => void;
+      className?: string;
+    };
+    const originalOnClick = childProps.onClick;
+
     return React.cloneElement(children, {
-      onClick: handleClick,
-      className: cn(
-        className,
-        (children.props as { className?: string }).className
-      ),
+      onClick: (e: React.MouseEvent) => {
+        if (originalOnClick) {
+          originalOnClick(e);
+        }
+        handleClick(e);
+      },
+      className: cn(className, childProps.className),
     } as React.HTMLAttributes<HTMLElement>);
   }
 

@@ -27,18 +27,19 @@ export interface ProviderConfig {
  *
  * Note: All providers use OpenAI-compatible protocol.
  */
-export const STANDARD_PROVIDERS: Record<string, ProviderConfig> = Object.fromEntries(
-  Object.entries(MODELS).map(([id, provider]) => [
-    id,
-    {
+export const STANDARD_PROVIDERS: Record<string, ProviderConfig> =
+  Object.fromEntries(
+    Object.entries(MODELS).map(([id, provider]) => [
       id,
-      name: provider.name,
-      baseUrl: provider.baseUrl,
-      requiresApiKey: provider.requiresApiKey,
-      models: provider.models.map((m) => m.id),
-    },
-  ])
-);
+      {
+        id,
+        name: provider.name,
+        baseUrl: provider.baseUrl,
+        requiresApiKey: provider.requiresApiKey,
+        models: provider.models.map((m) => m.id),
+      },
+    ])
+  );
 
 /**
  * Get models for a specific provider
@@ -65,6 +66,8 @@ export function getProviderBaseUrl(providerId: string): string {
 /**
  * Get provider configuration by ID
  */
-export function getProviderConfig(providerId: string): ProviderConfig | undefined {
+export function getProviderConfig(
+  providerId: string
+): ProviderConfig | undefined {
   return STANDARD_PROVIDERS[providerId];
 }

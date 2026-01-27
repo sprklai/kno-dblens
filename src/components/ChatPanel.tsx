@@ -1,4 +1,13 @@
-import { AlertCircle, Bot, MessageSquare, Plus, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  Bookmark,
+  Bot,
+  Hash,
+  MessageSquare,
+  MoreHorizontal,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import { useCallback, useState } from "react";
 
 import {
@@ -10,12 +19,24 @@ import {
 } from "@/components/ai-elements";
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
 import { DatabaseChatMessage } from "@/components/DatabaseChatMessage";
+import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { getModelShortName } from "@/lib/models";
-import { useChatStore } from "@/stores/chat-store";
+import { useChatStore, type ChatTag } from "@/stores/chat-store";
 import { useLLMStore } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { AIModelQuickAccess, AIModelQuickAccessTrigger } from "./ai/AIModelQuickAccess";
+
+import {
+  AIModelQuickAccess,
+  AIModelQuickAccessTrigger,
+} from "./ai/AIModelQuickAccess";
 
 const EMPTY_MESSAGES: never[] = [];
 
@@ -35,6 +56,12 @@ export function ChatPanel() {
   const createSession = useChatStore((state) => state.createSession);
   const sendMessage = useChatStore((state) => state.sendMessage);
   const clearError = useChatStore((state) => state.clearError);
+  const toggleBookmark = useChatStore((state) => state.toggleBookmark);
+  const addTagToSession = useChatStore((state) => state.addTagToSession);
+  const removeTagFromSession = useChatStore(
+    (state) => state.removeTagFromSession
+  );
+  const tags = useChatStore((state) => state.tags);
 
   // Use global model from LLM store
   const selectedModel = config?.modelId || null;
@@ -42,6 +69,7 @@ export function ChatPanel() {
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);
   const [aiModelOpen, setAiModelOpen] = useState(false);
+  const [isTagDialogOpen, setIsTagDialogOpen] = useState(false);
 
   const handleSend = useCallback(async () => {
     const trimmedInput = input.trim();
@@ -70,6 +98,30 @@ export function ChatPanel() {
       await createSession(activeWorkspaceId);
     }
   }, [activeWorkspaceId, createSession]);
+
+  const handleToggleBookmark = useCallback(async () => {
+    if (activeSession) {
+      await toggleBookmark(activeSession.id);
+    }
+  }, [activeSession, toggleBookmark]);
+
+  const handleAddTag = useCallback(
+    async (tagId: string) => {
+      if (activeSession) {
+        await addTagToSession(activeSession.id, tagId);
+      }
+    },
+    [activeSession, addTagToSession]
+  );
+
+  const handleRemoveTag = useCallback(
+    async (tagId: string) => {
+      if (activeSession) {
+        await removeTagFromSession(activeSession.id, tagId);
+      }
+    },
+    [activeSession, removeTagFromSession]
+  );
 
   const examplePrompts = [
     "What tables are in my database?",
@@ -121,6 +173,81 @@ export function ChatPanel() {
               </span>
             )}
             <AIModelQuickAccessTrigger onClick={() => setAiModelOpen(true)} />
+            {activeSession && (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={
+                    activeSession.is_bookmarked
+                      ? "Remove bookmark"
+                      : "Add bookmark"
+                  }
+                  className="h-8 text-muted-foreground hover:text-foreground"
+                  onClick={handleToggleBookmark}
+                >
+                  <Bookmark
+                    className="h-4 w-4"
+                    fill={activeSession.is_bookmarked ? "currentColor" : "none"}
+                  />
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      title="Manage tags"
+                      className="h-8 text-muted-foreground hover:text-foreground"
+                    >
+                      <Hash className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {activeSession.tags.length > 0 && (
+                      <>
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                          Remove Tag
+                        </div>
+                        {activeSession.tags.map((tag: ChatTag) => (
+                          <DropdownMenuItem
+                            key={tag.id}
+                            onClick={() => handleRemoveTag(tag.id)}
+                          >
+                            <Hash
+                              className="mr-2 h-4 w-4"
+                              style={{ color: tag.color }}
+                            />
+                            {tag.name}
+                          </DropdownMenuItem>
+                        ))}
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
+                    {tags
+                      .filter(
+                        (t) => !activeSession.tags.some((st) => st.id === t.id)
+                      )
+                      .map((tag: ChatTag) => (
+                        <DropdownMenuItem
+                          key={tag.id}
+                          onClick={() => handleAddTag(tag.id)}
+                        >
+                          <Hash
+                            className="mr-2 h-4 w-4"
+                            style={{ color: tag.color }}
+                          />
+                          {tag.name}
+                        </DropdownMenuItem>
+                      ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setIsTagDialogOpen(true)}>
+                      <MoreHorizontal className="mr-2 h-4 w-4" />
+                      Manage Tags
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -220,6 +347,10 @@ export function ChatPanel() {
         </div>
       </div>
       <AIModelQuickAccess open={aiModelOpen} onOpenChange={setAiModelOpen} />
+      <TagManagementDialog
+        open={isTagDialogOpen}
+        onOpenChange={setIsTagDialogOpen}
+      />
     </div>
   );
 }

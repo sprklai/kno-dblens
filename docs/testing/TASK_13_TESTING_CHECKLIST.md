@@ -19,6 +19,7 @@ This checklist provides comprehensive testing coverage for the consolidated sett
 **Test File:** `src/__tests__/settings/settings.test.tsx`
 
 #### Tab Navigation Tests
+
 - [ ] Renders both AI and App Settings tabs
 - [ ] Shows AI tab content by default
 - [ ] Switches to App Settings tab when clicked
@@ -26,6 +27,7 @@ This checklist provides comprehensive testing coverage for the consolidated sett
 - [ ] Maintains tab state during navigation
 
 #### AI Tab Content Tests
+
 - [ ] Renders provider/model selector
 - [ ] Renders API key input with placeholder
 - [ ] Renders security notice about keyring storage
@@ -33,6 +35,7 @@ This checklist provides comprehensive testing coverage for the consolidated sett
 - [ ] API key show/hide toggle works
 
 #### App Settings Tab Content Tests
+
 - [ ] Renders all four sections (Appearance, Behavior, Notifications, Privacy)
 - [ ] Appearance section: Theme selector works
 - [ ] Appearance section: Sidebar expanded toggle works
@@ -45,6 +48,7 @@ This checklist provides comprehensive testing coverage for the consolidated sett
 - [ ] Privacy section: Clear cache button works
 
 #### Responsive Design Tests
+
 - [ ] Container has max-width on desktop
 - [ ] Full width with padding on mobile (<768px)
 - [ ] Tabs work on touch devices
@@ -67,6 +71,7 @@ pnpm run test:ui
 ```
 
 **Expected Results:**
+
 - All tests pass (0 failures)
 - Coverage > 80% for settings-related files
 
@@ -87,6 +92,7 @@ pnpm run tauri dev
 ### 2.2 Navigation Tests
 
 #### Bottom-Left Settings Button
+
 - [ ] Settings gear icon is visible in bottom-left sidebar
 - [ ] Clicking gear icon navigates to `/settings` route
 - [ ] URL changes to `/settings`
@@ -94,6 +100,7 @@ pnpm run tauri dev
 - [ ] No console errors on navigation
 
 #### Top-Right AI Quick Access
+
 - [ ] Brain icon is visible in top-right header
 - [ ] Clicking Brain icon opens model selector dialog
 - [ ] Dialog has proper z-index (above other content)
@@ -104,6 +111,7 @@ pnpm run tauri dev
 ### 2.3 Settings Page Tests
 
 #### AI Tab (Default)
+
 - [ ] AI tab is selected by default
 - [ ] Provider dropdown shows available providers
 - [ ] Model dropdown shows models for selected provider
@@ -113,25 +121,30 @@ pnpm run tauri dev
 - [ ] All controls are functional
 
 #### App Settings Tab
+
 - [ ] Clicking App Settings tab switches view
 - [ ] All four sections are visible
 
 **Appearance Section:**
+
 - [ ] Theme dropdown shows: Light, Dark, System
 - [ ] Selecting theme applies immediately
 - [ ] Sidebar Expanded toggle works
 - [ ] Changes persist after page refresh
 
 **Behavior Section:**
+
 - [ ] System Tray toggle works
 - [ ] Launch at Login toggle works
 - [ ] All toggles persist after refresh
 
 **Notifications Section:**
+
 - [ ] Enable Notifications toggle works
 - [ ] Toggle state persists
 
 **Privacy & Data Section:**
+
 - [ ] Cloud LLM toggle works
 - [ ] Explanation Verbosity dropdown shows: Concise, Standard, Detailed
 - [ ] Verbosity selection works
@@ -144,18 +157,21 @@ pnpm run tauri dev
 Resize browser window to test breakpoints:
 
 #### Desktop (≥1024px)
+
 - [ ] Settings page is centered with max-width
 - [ ] Tabs are full-width of container
 - [ ] All controls have adequate spacing
 - [ ] No horizontal scrollbar
 
 #### Tablet (768px - 1023px)
+
 - [ ] Settings page uses full width with padding
 - [ ] Tabs stack properly
 - [ ] All controls remain accessible
 - [ ] No horizontal scrollbar
 
 #### Mobile (<768px)
+
 - [ ] Settings page uses full width with smaller padding
 - [ ] Tabs are still accessible
 - [ ] All controls are touch-friendly (min 44x44px)
@@ -187,12 +203,14 @@ Resize browser window to test breakpoints:
 ### 3.1 Store Persistence Tests
 
 #### App Settings Store
+
 - [ ] Settings persist to localStorage
 - [ ] Settings load correctly on app restart
 - [ ] Default values are used if no localStorage
 - [ ] Reset functionality restores defaults
 
 #### LLM Store
+
 - [ ] Selected provider persists
 - [ ] Selected model persists
 - [ ] API key persists in keyring (see separate API key test checklist)
@@ -377,6 +395,7 @@ pnpm run validate
 ```
 
 Expected output:
+
 - ✓ Build passes
 - ✓ Type check passes
 - ✓ Lint passes
@@ -424,32 +443,32 @@ Complete these final checks:
 
 ## Test Execution Log
 
-**Tester Name:** _______________
+**Tester Name:** **\*\***\_\_\_**\*\***
 
-**Date:** _______________
+**Date:** **\*\***\_\_\_**\*\***
 
-**Build Version:** _______________
+**Build Version:** **\*\***\_\_\_**\*\***
 
 ### Results Summary
 
-| Category | Pass | Fail | Notes |
-|----------|------|------|-------|
-| Automated Tests | ___ | ___ | |
-| UI Verification | ___ | ___ | |
-| Responsive Design | ___ | ___ | |
-| Accessibility | ___ | ___ | |
-| Integration | ___ | ___ | |
-| Edge Cases | ___ | ___ | |
-| Code Quality | ___ | ___ | |
-| Build | ___ | ___ | |
-| Regression | ___ | ___ | |
-| Documentation | ___ | ___ | |
+| Category          | Pass   | Fail   | Notes |
+| ----------------- | ------ | ------ | ----- |
+| Automated Tests   | \_\_\_ | \_\_\_ |       |
+| UI Verification   | \_\_\_ | \_\_\_ |       |
+| Responsive Design | \_\_\_ | \_\_\_ |       |
+| Accessibility     | \_\_\_ | \_\_\_ |       |
+| Integration       | \_\_\_ | \_\_\_ |       |
+| Edge Cases        | \_\_\_ | \_\_\_ |       |
+| Code Quality      | \_\_\_ | \_\_\_ |       |
+| Build             | \_\_\_ | \_\_\_ |       |
+| Regression        | \_\_\_ | \_\_\_ |       |
+| Documentation     | \_\_\_ | \_\_\_ |       |
 
 ### Issues Found
 
-1. __________________________________________________________
-2. __________________________________________________________
-3. __________________________________________________________
+1. ***
+2. ***
+3. ***
 
 ### Overall Assessment
 
@@ -457,7 +476,7 @@ Complete these final checks:
 - [ ] **PASS WITH MINOR ISSUES** - Document known issues, proceed
 - [ ] **FAIL** - Blockers found, fix required
 
-**Signature:** _______________
+**Signature:** **\*\***\_\_\_**\*\***
 
 ---
 

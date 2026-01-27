@@ -2,10 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 
 import { isTauri } from "@/lib/platform";
+import { initializeTitleUpdateListener } from "@/stores/chat-store";
 import { useLLMStore } from "@/stores/llm";
 import { useSettings } from "@/stores/settings";
 import { useTheme } from "@/stores/theme";
-import { initializeTitleUpdateListener } from "@/stores/chat-store";
 
 interface StoreInitializerProps {
   children: React.ReactNode;

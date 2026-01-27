@@ -87,7 +87,9 @@ export function DialogContent({
       <div className="fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%]">
         <div
           className={cn(
-            "grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg sm:rounded-lg",
+            "grid w-full max-w-lg gap-4 border bg-popover p-6 shadow-xl sm:rounded-lg",
+            "will-change-transform",
+            "text-popover-foreground",
             className
           )}
           role="dialog"

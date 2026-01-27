@@ -1,6 +1,25 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import {
+  Anthropic,
+  DeepSeek,
+  Gemini,
+  Google,
+  Groq,
+  Mistral,
+  OpenAI,
+  Together,
+  VertexAI,
+  Vercel as VercelIcon,
+  XAI,
+  Ollama as OllamaIcon,
+  Claude,
+  OpenRouter,
+  Vercel
+} from "@lobehub/icons";
+import { Cpu as LucideCpu } from "lucide-react";
+
+import {
   Command,
   CommandEmpty,
   CommandGroup,
@@ -40,7 +59,19 @@ export const ModelSelectorContent = ({
   title = "Model Selector",
   ...props
 }: ModelSelectorContentProps) => (
-  <DialogContent className={cn("overflow-hidden p-0", className)} {...props}>
+  <DialogContent
+    className={cn(
+      "overflow-hidden p-0 shadow-xl",
+      // Fix blur and improve rendering
+      "will-change-transform",
+      // Dynamic sizing
+      "w-full min-w-[320px] max-w-[600px]",
+      // Better dark mode visibility
+      "bg-popover text-popover-foreground",
+      className
+    )}
+    {...props}
+  >
     <DialogTitle className="sr-only">{title}</DialogTitle>
     {children}
   </DialogContent>
@@ -75,14 +106,26 @@ export const ModelSelectorEmpty = (props: ModelSelectorEmptyProps) => (
 
 export type ModelSelectorGroupProps = ComponentProps<typeof CommandGroup>;
 
-export const ModelSelectorGroup = (props: ModelSelectorGroupProps) => (
-  <CommandGroup {...props} />
+export const ModelSelectorGroup = ({ className, ...props }: ModelSelectorGroupProps) => (
+  <CommandGroup 
+    className={cn(
+      "[&__[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-foreground",
+      className
+    )} 
+    {...props} 
+  />
 );
 
 export type ModelSelectorItemProps = ComponentProps<typeof CommandItem>;
 
-export const ModelSelectorItem = (props: ModelSelectorItemProps) => (
-  <CommandItem {...props} />
+export const ModelSelectorItem = ({
+  className,
+  ...props
+}: ModelSelectorItemProps) => (
+  <CommandItem
+    className={cn("px-3 py-2.5", "focus:bg-accent", className)}
+    {...props}
+  />
 );
 
 export type ModelSelectorShortcutProps = ComponentProps<typeof CommandShortcut>;
@@ -166,15 +209,94 @@ export type ModelSelectorLogoProps = Omit<
 export const ModelSelectorLogo = ({
   provider,
   className,
+  style,
   ...props
-}: ModelSelectorLogoProps) => (
-  <img
-    src={`https://models.dev/logos/${provider}.svg`}
-    alt={provider}
-    className={cn("h-4 w-4 shrink-0", className)}
-    {...props}
-  />
-);
+}: ModelSelectorLogoProps) => {
+  // Map provider IDs to Lobe icon components
+  const iconMap: Record<
+    string,
+    React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+  > = {
+    // AI Gateway providers
+    "vercel-ai-gateway": Vercel,
+    "openrouter": OpenRouter, // fallback
+    
+    // Direct providers
+    vercel: Vercel,
+    ollama: OllamaIcon,
+    openai: OpenAI,
+    anthropic: Claude.Color,
+    gemini: Gemini.Color,
+    google: Google,
+    googlevertex: VertexAI,
+    vertex: VertexAI,
+    xai: XAI,
+    groq: Groq,
+    deepseek: DeepSeek,
+    together: Together,
+    mistral: Mistral,
+    cohere: Anthropic, // fallback
+    
+    // Local providers
+    lmstudio: LucideCpu,
+  };
+
+  // Normalize provider ID for matching
+  const normalizedProvider = provider.toLowerCase().replace(/[_-]/g, "");
+  
+  // For local providers like ollama, lmstudio - use special styling
+  if (provider === "ollama" || provider === "lmstudio") {
+    const IconComponent = provider === "ollama" ? OllamaIcon : LucideCpu;
+    return (
+      <div
+        className={cn(
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted/50 p-1.5",
+          className
+        )}
+        style={style}
+      >
+        <IconComponent className="h-full w-full text-foreground" />
+      </div>
+    );
+  }
+
+  // Try exact match first
+  let IconComponent: React.ComponentType<{ className?: string; style?: React.CSSProperties }> | undefined = iconMap[provider.toLowerCase()];
+  
+  // Try normalized match
+  if (!IconComponent) {
+    const entry = Object.entries(iconMap).find(([key]) => 
+      key.toLowerCase().replace(/[_-]/g, "") === normalizedProvider
+    );
+    IconComponent = entry?.[1];
+  }
+  
+  if (IconComponent) {
+    return (
+      <div
+        className={cn(
+          "flex h-5 w-5 shrink-0 items-center justify-center",
+          className
+        )}
+        style={style}
+      >
+        <IconComponent className="h-full w-full" />
+      </div>
+    );
+  }
+
+  // Fallback to external image
+  return (
+    <img
+      src={`https://models.dev/logos/${provider}.svg`}
+      alt={provider}
+      className={cn("h-5 w-5 shrink-0", className)}
+      style={style}
+      loading="lazy"
+      {...props}
+    />
+  );
+};
 
 export type ModelSelectorLogoGroupProps = ComponentProps<"div">;
 

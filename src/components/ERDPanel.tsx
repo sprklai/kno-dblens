@@ -412,7 +412,7 @@ export function ERDPanel() {
             pannable
           />
           {/* Legend */}
-          <Panel position="bottom-right" className="bg-background/95">
+          <Panel position="top-right" className="bg-background/95">
             <div className="rounded-lg border border-border bg-card p-3 text-xs">
               <div className="mb-2 font-semibold">Legend</div>
               <div className="space-y-1">

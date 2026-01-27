@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
+import type { Settings } from "@/lib/tauri/settings/types";
+
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { useSettings } from "@/stores/settings";
-import type { Settings } from "@/lib/tauri/settings/types";
 
 interface AdvancedSettingsTabProps {
   // Add props as needed
@@ -53,7 +54,18 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
       }
     }, 500);
     return () => window.clearTimeout(timeoutId);
-  }, [temperature, maxTokens, timeout, customBaseUrl, enableCaching, streamResponses, debugMode, settings, isLoading, updateSettings]);
+  }, [
+    temperature,
+    maxTokens,
+    timeout,
+    customBaseUrl,
+    enableCaching,
+    streamResponses,
+    debugMode,
+    settings,
+    isLoading,
+    updateSettings,
+  ]);
 
   // Immediate save for toggles
   const handleToggleChange = (key: keyof Settings, value: boolean) => {
