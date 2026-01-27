@@ -9,283 +9,299 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 
 // Format cache timestamp for display
 function formatCacheTimestamp(timestamp: number | null): string {
-	if (!timestamp) return "";
-	const date = new Date(timestamp);
-	const now = new Date();
-	const diffMs = now.getTime() - date.getTime();
-	const diffMins = Math.floor(diffMs / 60000);
-	const diffHours = Math.floor(diffMs / 3600000);
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  const now = new Date();
 
-	if (diffMins < 1) return "Just now";
-	if (diffMins < 60) return `${diffMins}m ago`;
-	if (diffHours < 24) return `${diffHours}h ago`;
-	return date.toLocaleDateString();
+  // Check if the date is invalid or from epoch (1970)
+  // Unix epoch is January 1, 1970 00:00:00 UTC
+  const epochTime = new Date(0).getTime();
+  // Reject timestamps from 1970 or before January 1, 2020 (reasonable minimum)
+  const minimumValidTime = new Date("2020-01-01").getTime();
+
+  if (date.getTime() <= epochTime || date.getTime() < minimumValidTime) {
+    return "";
+  }
+
+  // Also reject future timestamps
+  if (date.getTime() > now.getTime()) {
+    return "";
+  }
+
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return date.toLocaleDateString();
 }
 
 export function SchemaTree() {
-	const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
-	const {
-		schema,
-		selectedTableName,
-		expandedTables,
-		searchQuery,
-		filter,
-		isLoading,
-		error,
-		lastSchemaSource,
-		cachedAt,
-		staleFlag,
-		selectTable,
-		toggleTableExpanded,
-		refreshSchema,
-		expandAll,
-		collapseAll,
-		cancelLoading,
-		clearError,
-	} = useSchemaStore();
+  const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
+  const {
+    schema,
+    selectedTableName,
+    expandedTables,
+    searchQuery,
+    filter,
+    isLoading,
+    error,
+    lastSchemaSource,
+    cachedAt,
+    staleFlag,
+    selectTable,
+    toggleTableExpanded,
+    refreshSchema,
+    expandAll,
+    collapseAll,
+    cancelLoading,
+    clearError,
+  } = useSchemaStore();
 
-	// Filter and search tables
-	const filteredTables = useMemo(() => {
-		if (!schema) return [];
+  // Filter and search tables
+  const filteredTables = useMemo(() => {
+    if (!schema) return [];
 
-		let tables = schema.tables;
+    let tables = schema.tables;
 
-		// Filter by entity type
-		if (filter.entityTypes.length > 0) {
-			tables = tables.filter((table) => {
-				if (table.table_type === "Table") {
-					return filter.entityTypes.includes("table");
-				}
-				if (table.table_type === "View") {
-					return filter.entityTypes.includes("view");
-				}
-				return false;
-			});
-		}
+    // Filter by entity type
+    if (filter.entityTypes.length > 0) {
+      tables = tables.filter((table) => {
+        if (table.table_type === "Table") {
+          return filter.entityTypes.includes("table");
+        }
+        if (table.table_type === "View") {
+          return filter.entityTypes.includes("view");
+        }
+        return false;
+      });
+    }
 
-		// Filter by search query
-		if (filter.query) {
-			const query = filter.query.toLowerCase();
-			tables = tables.filter((table) => {
-				// Search in table name
-				if (table.name.toLowerCase().includes(query)) {
-					return true;
-				}
+    // Filter by search query
+    if (filter.query) {
+      const query = filter.query.toLowerCase();
+      tables = tables.filter((table) => {
+        // Search in table name
+        if (table.name.toLowerCase().includes(query)) {
+          return true;
+        }
 
-				// Search in column names
-				const tableColumns = schema.columns.filter(
-					(col) => col.table_name === table.name,
-				);
-				return tableColumns.some((col) =>
-					col.name.toLowerCase().includes(query),
-				);
-			});
-		}
+        // Search in column names
+        const tableColumns = schema.columns.filter(
+          (col) => col.table_name === table.name
+        );
+        return tableColumns.some((col) =>
+          col.name.toLowerCase().includes(query)
+        );
+      });
+    }
 
-		// Filter by relationships
-		if (filter.onlyWithRelationships) {
-			tables = tables.filter((table) => {
-				return schema.relationships.some(
-					(rel) => rel.from_table === table.name || rel.to_table === table.name,
-				);
-			});
-		}
+    // Filter by relationships
+    if (filter.onlyWithRelationships) {
+      tables = tables.filter((table) => {
+        return schema.relationships.some(
+          (rel) => rel.from_table === table.name || rel.to_table === table.name
+        );
+      });
+    }
 
-		return tables;
-	}, [schema, filter]);
+    return tables;
+  }, [schema, filter]);
 
-	const handleTableClick = (tableName: string) => {
-		if (activeWorkspaceId) {
-			selectTable(tableName, activeWorkspaceId);
-		}
-	};
+  const handleTableClick = (tableName: string) => {
+    if (activeWorkspaceId) {
+      selectTable(tableName, activeWorkspaceId);
+    }
+  };
 
-	const handleTableToggle = (tableName: string) => {
-		toggleTableExpanded(tableName);
-	};
+  const handleTableToggle = (tableName: string) => {
+    toggleTableExpanded(tableName);
+  };
 
-	if (error) {
-		return (
-			<div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-				<AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
-				<div>
-					<p className="text-sm font-medium text-destructive">
-						Database Analysis Failed
-					</p>
-					<p className="mt-1 text-xs text-muted-foreground">{error}</p>
-				</div>
-				<div className="flex gap-2">
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() =>
-							activeWorkspaceId && refreshSchema(activeWorkspaceId)
-						}
-					>
-						<RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-						Retry
-					</Button>
-					<Button size="sm" variant="ghost" onClick={() => clearError()}>
-						Dismiss
-					</Button>
-				</div>
-			</div>
-		);
-	}
+  if (error) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
+        <div>
+          <p className="text-sm font-medium text-destructive">
+            Database Analysis Failed
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              activeWorkspaceId && refreshSchema(activeWorkspaceId)
+            }
+          >
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+            Retry
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => clearError()}>
+            Dismiss
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
-	if (isLoading && !schema) {
-		return (
-			<div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-				<Loader2
-					className="h-8 w-8 animate-spin text-muted-foreground"
-					aria-hidden="true"
-				/>
-				<div>
-					<p className="text-sm font-medium">
-						Analyzing your database structure
-					</p>
-					<p className="mt-1 text-xs text-muted-foreground">
-						This may take a moment for larger databases...
-					</p>
-				</div>
-				<Button
-					size="sm"
-					variant="outline"
-					onClick={() => {
-						cancelLoading();
-					}}
-				>
-					<XCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-					Cancel
-				</Button>
-			</div>
-		);
-	}
+  if (isLoading && !schema) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+        <Loader2
+          className="h-8 w-8 animate-spin text-muted-foreground"
+          aria-hidden="true"
+        />
+        <div>
+          <p className="text-sm font-medium">
+            Analyzing your database structure
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This may take a moment for larger databases...
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            cancelLoading();
+          }}
+        >
+          <XCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+          Cancel
+        </Button>
+      </div>
+    );
+  }
 
-	if (!schema) {
-		return (
-			<div className="flex h-full items-center justify-center p-4 text-center">
-				<p className="text-sm text-muted-foreground">
-					No schema loaded. Connect to a database to get started.
-				</p>
-			</div>
-		);
-	}
+  if (!schema) {
+    return (
+      <div className="flex h-full items-center justify-center p-4 text-center">
+        <p className="text-sm text-muted-foreground">
+          No schema loaded. Connect to a database to get started.
+        </p>
+      </div>
+    );
+  }
 
-	return (
-		<div className="flex h-full flex-col">
-			{/* Header */}
-			<div className="border-b border-border p-2">
-				<div className="flex items-center justify-between">
-					<h2 className="text-sm font-semibold">Schema</h2>
-					<div className="flex items-center gap-1">
-						<Button size="sm" variant="ghost" onClick={expandAll}>
-							Expand All
-						</Button>
-						<Button size="sm" variant="ghost" onClick={collapseAll}>
-							Collapse All
-						</Button>
-						<Button
-							disabled={!activeWorkspaceId}
-							size="sm"
-							variant="ghost"
-							onClick={() => {
-								if (isLoading) {
-									cancelLoading();
-								} else if (activeWorkspaceId) {
-									refreshSchema(activeWorkspaceId);
-								}
-							}}
-						>
-							{isLoading ? (
-								<>
-									<XCircle className="h-4 w-4" aria-hidden="true" />
-									<span className="sr-only">Cancel</span>
-								</>
-							) : (
-								<>
-									<RefreshCw className="h-4 w-4" aria-hidden="true" />
-									<span className="sr-only">Refresh</span>
-								</>
-							)}
-						</Button>
-					</div>
-				</div>
-				{/* Cache Status Indicator */}
-				{lastSchemaSource === "cache" && (
-					<div className="mt-2 flex items-center gap-2 text-xs">
-						<Clock className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-						<span className="text-blue-700 dark:text-blue-300">
-							Cached {cachedAt ? formatCacheTimestamp(cachedAt) : ""}
-						</span>
-						{staleFlag && (
-							<span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-								Stale
-							</span>
-						)}
-						{connectionStatus === "disconnected" && (
-							<span className="text-amber-700 dark:text-amber-400">
-								• Offline
-							</span>
-						)}
-					</div>
-				)}
-			</div>
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="border-b border-border p-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Schema</h2>
+          <div className="flex items-center gap-1">
+            <Button size="sm" variant="ghost" onClick={expandAll}>
+              Expand All
+            </Button>
+            <Button size="sm" variant="ghost" onClick={collapseAll}>
+              Collapse All
+            </Button>
+            <Button
+              disabled={!activeWorkspaceId}
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                if (isLoading) {
+                  cancelLoading();
+                } else if (activeWorkspaceId) {
+                  refreshSchema(activeWorkspaceId);
+                }
+              }}
+            >
+              {isLoading ? (
+                <>
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">Cancel</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">Refresh</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+        {/* Cache Status Indicator */}
+        {lastSchemaSource === "cache" && (
+          <div className="mt-2 flex items-center gap-2 text-xs">
+            <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+            <span className="text-blue-700 dark:text-blue-300">
+              Cached {cachedAt ? formatCacheTimestamp(cachedAt) : ""}
+            </span>
+            {staleFlag && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                Stale
+              </span>
+            )}
+            {connectionStatus === "disconnected" && (
+              <span className="text-amber-700 dark:text-amber-400">
+                • Offline
+              </span>
+            )}
+          </div>
+        )}
+      </div>
 
-			{/* Search */}
-			<SchemaSearch />
+      {/* Search */}
+      <SchemaSearch />
 
-			{/* Tree */}
-			<div className="flex-1 overflow-y-auto p-2">
-				{filteredTables.length === 0 ? (
-					<div className="flex h-full items-center justify-center p-4 text-center">
-						<p className="text-sm text-muted-foreground">
-							{searchQuery ? "No tables match your search" : "No tables found"}
-						</p>
-					</div>
-				) : (
-					<div
-						className="space-y-1"
-						role="tree"
-						aria-label="Database schema tree"
-					>
-						{filteredTables.map((table) => {
-							const isExpanded = expandedTables.has(table.name);
-							const isSelected = selectedTableName === table.name;
-							const tableColumns = schema.columns.filter(
-								(col) => col.table_name === table.name,
-							);
+      {/* Tree */}
+      <div className="flex-1 overflow-y-auto p-2">
+        {filteredTables.length === 0 ? (
+          <div className="flex h-full items-center justify-center p-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              {searchQuery ? "No tables match your search" : "No tables found"}
+            </p>
+          </div>
+        ) : (
+          <div
+            className="space-y-1"
+            role="tree"
+            aria-label="Database schema tree"
+          >
+            {filteredTables.map((table) => {
+              const isExpanded = expandedTables.has(table.name);
+              const isSelected = selectedTableName === table.name;
+              const tableColumns = schema.columns.filter(
+                (col) => col.table_name === table.name
+              );
 
-							return (
-								<SchemaTreeNode
-									key={table.name}
-									data={table}
-									isExpanded={isExpanded}
-									isSelected={isSelected}
-									type="table"
-									onClick={() => handleTableClick(table.name)}
-									onToggle={() => handleTableToggle(table.name)}
-								>
-									{tableColumns.map((column) => (
-										<SchemaTreeNode
-											key={`${table.name}.${column.name}`}
-											data={column}
-											type="column"
-										/>
-									))}
-								</SchemaTreeNode>
-							);
-						})}
-					</div>
-				)}
-			</div>
+              return (
+                <SchemaTreeNode
+                  key={table.name}
+                  data={table}
+                  isExpanded={isExpanded}
+                  isSelected={isSelected}
+                  type="table"
+                  onClick={() => handleTableClick(table.name)}
+                  onToggle={() => handleTableToggle(table.name)}
+                >
+                  {tableColumns.map((column) => (
+                    <SchemaTreeNode
+                      key={`${table.name}.${column.name}`}
+                      data={column}
+                      type="column"
+                    />
+                  ))}
+                </SchemaTreeNode>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-			{/* Footer */}
-			<div className="border-t border-border p-2">
-				<p className="text-xs text-muted-foreground">
-					{filteredTables.length} of {schema.tables.length} tables
-				</p>
-			</div>
-		</div>
-	);
+      {/* Footer */}
+      <div className="border-t border-border p-2">
+        <p className="text-xs text-muted-foreground">
+          {filteredTables.length} of {schema.tables.length} tables
+        </p>
+      </div>
+    </div>
+  );
 }
