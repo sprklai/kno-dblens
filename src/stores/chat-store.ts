@@ -491,3 +491,34 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }
   },
 }));
+
+// Set up event listener for title updates from backend
+let titleUpdateUnlisten: UnlistenFn | null = null;
+
+export function initializeTitleUpdateListener() {
+  if (titleUpdateUnlisten) {
+    return; // Already initialized
+  }
+
+  listen<[string, string]>("chat-title-updated", (event) => {
+    const [sessionId, newTitle] = event.payload;
+    useChatStore.setState((state) => ({
+      // Update sessions list
+      sessions: state.sessions.map((s) =>
+        s.id === sessionId ? { ...s, title: newTitle } : s
+      ),
+      // Update active session if it matches
+      activeSession:
+        state.activeSession?.id === sessionId
+          ? { ...state.activeSession, title: newTitle }
+          : state.activeSession,
+    }));
+  }).then((unlisten) => {
+    titleUpdateUnlisten = unlisten;
+  });
+}
+
+export function cleanupTitleUpdateListener() {
+  titleUpdateUnlisten?.();
+  titleUpdateUnlisten = null;
+}

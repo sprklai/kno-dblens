@@ -15,6 +15,7 @@ import { getModelShortName } from "@/lib/models";
 import { useChatStore } from "@/stores/chat-store";
 import { useLLMStore } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { AIModelQuickAccess, AIModelQuickAccessTrigger } from "./ai/AIModelQuickAccess";
 
 const EMPTY_MESSAGES: never[] = [];
 
@@ -40,6 +41,7 @@ export function ChatPanel() {
 
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);
+  const [aiModelOpen, setAiModelOpen] = useState(false);
 
   const handleSend = useCallback(async () => {
     const trimmedInput = input.trim();
@@ -118,6 +120,7 @@ export function ChatPanel() {
                 {getModelShortName(selectedModel)}
               </span>
             )}
+            <AIModelQuickAccessTrigger onClick={() => setAiModelOpen(true)} />
             <Button
               variant="outline"
               size="sm"
@@ -216,6 +219,7 @@ export function ChatPanel() {
           </div>
         </div>
       </div>
+      <AIModelQuickAccess open={aiModelOpen} onOpenChange={setAiModelOpen} />
     </div>
   );
 }

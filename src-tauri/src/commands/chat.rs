@@ -389,11 +389,18 @@ pub async fn database_chat_command(
         let message_clone = message.clone();
         let provider_id_clone = provider_id.clone();
         let api_key_clone = api_key.clone();
+        let app_handle_clone = app_handle.clone();
 
         tokio::spawn(async move {
             if let Ok(title) = generate_chat_title(&pool_clone, &provider_id_clone, &api_key_clone, &message_clone).await {
                 let chat_store = ChatStore::new(pool_clone);
-                let _ = chat_store.update_session_title(&session_id_clone, &title);
+                if chat_store.update_session_title(&session_id_clone, &title).is_ok() {
+                    // Emit event to frontend to update the title in UI
+                    let _ = app_handle_clone.emit("chat-title-updated", (
+                        session_id_clone,
+                        title
+                    ));
+                }
             }
         });
     }

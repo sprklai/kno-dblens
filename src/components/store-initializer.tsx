@@ -5,6 +5,7 @@ import { isTauri } from "@/lib/platform";
 import { useLLMStore } from "@/stores/llm";
 import { useSettings } from "@/stores/settings";
 import { useTheme } from "@/stores/theme";
+import { initializeTitleUpdateListener } from "@/stores/chat-store";
 
 interface StoreInitializerProps {
   children: React.ReactNode;
@@ -59,6 +60,13 @@ export function StoreInitializer({ children }: StoreInitializerProps) {
         await initializeLLM();
         console.log(
           `[StoreInitializer] LLM store initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`
+        );
+
+        stepStart = performance.now();
+        console.log("[StoreInitializer] Initializing chat title listener...");
+        initializeTitleUpdateListener();
+        console.log(
+          `[StoreInitializer] Chat title listener initialized ✓ (${(performance.now() - stepStart).toFixed(2)}ms)`
         );
 
         setIsInitialized(true);
