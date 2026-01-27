@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use crate::ai::provider::LLMProvider;
 use crate::database::DbError;
@@ -93,7 +94,7 @@ pub async fn create_provider_from_db(
         .filter(crate::database::schema::ai_providers::id.eq(provider_id))
         .first::<crate::database::models::ai_provider::AIProvider>(&mut conn)?;
 
-    // Load the default model for this provider from settings
+    // Load the default model and timeout for this provider from settings
     let settings = crate::services::settings::get_settings(&mut conn)?;
 
     // Parse the llm_model which may be in format "provider/model" or just "model"
@@ -109,13 +110,17 @@ pub async fn create_provider_from_db(
         settings.llm_model
     };
 
+    // Use custom base URL from settings if provided, otherwise use provider's default
+    let base_url = settings
+        .custom_base_url
+        .filter(|url| !url.is_empty())
+        .unwrap_or_else(|| provider.base_url.clone());
+
     // Use the generic OpenAI-compatible provider for all standard providers
     // Provider-agnostic design: all providers use OpenAI-compatible protocol
-    let config = OpenAICompatibleConfig::with_model(
-        api_key,
-        &provider.base_url,
-        model_id,
-    );
+    let timeout = Duration::from_secs(settings.timeout as u64);
+    let config = OpenAICompatibleConfig::with_model(api_key, base_url, model_id)
+        .timeout(timeout);
 
     Ok(Arc::new(OpenAICompatibleProvider::new(config, &provider.id)?))
 }

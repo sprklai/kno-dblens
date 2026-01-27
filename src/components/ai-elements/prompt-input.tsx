@@ -144,13 +144,13 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
         type="submit"
         size="icon"
         variant="default"
-        className="h-10 w-10 shrink-0 rounded-xl"
+        className="h-9 w-9 shrink-0 rounded-lg"
         disabled={!value.trim() || disabled || isLoading}
       >
         {isLoading ? (
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <Send className="h-5 w-5" />
+          <Send className="h-4 w-4" />
         )}
       </Button>
     );
@@ -159,7 +159,7 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       <form
         ref={ref}
         onSubmit={handleSubmit}
-        className={cn("flex items-end gap-3", className)}
+        className={cn("flex items-center gap-2", className)}
       >
         <div className="relative flex-1">
           <textarea
@@ -170,7 +170,7 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
             disabled={disabled}
             placeholder={placeholder}
             className={cn(
-              "w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50",
+              "w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50",
               "transition-all duration-200"
             )}
             style={{
@@ -245,13 +245,13 @@ export const PromptInputSubmit = forwardRef<
       size="icon"
       variant="default"
       disabled={disabled || isStreamingOrLoading}
-      className={cn("h-10 w-10 shrink-0 rounded-xl", className)}
+      className={cn("h-9 w-9 shrink-0 rounded-lg", className)}
       {...props}
     >
       {isStreamingOrLoading ? (
-        <Loader2 className="h-5 w-5 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin" />
       ) : (
-        children || <Send className="h-5 w-5" />
+        children || <Send className="h-4 w-4" />
       )}
     </Button>
   );

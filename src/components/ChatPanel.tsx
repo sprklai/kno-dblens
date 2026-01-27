@@ -77,46 +77,54 @@ export function ChatPanel() {
   ];
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full bg-background">
       {/* Sidebar */}
       {showSidebar && (
-        <div className="w-72 shrink-0 border-r border-border">
+        <div className="w-72 shrink-0 border-r border-border/50 bg-card/50">
           <ChatHistorySidebar />
         </div>
       )}
 
       {/* Main Chat Area */}
       <div className="flex flex-1 flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+        {/* Minimal Header */}
+        <div className="flex items-center justify-between border-b border-border/50 px-6 py-4">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
               size="sm"
+              className="text-muted-foreground hover:text-foreground"
               onClick={() => setShowSidebar(!showSidebar)}
             >
               <MessageSquare className="h-4 w-4" />
             </Button>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                <Sparkles className="h-5 w-5 text-primary" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <Sparkles className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <h2 className="font-semibold">Database Assistant</h2>
-                <p className="text-sm text-muted-foreground">
-                  Ask questions about your schema
+                <h2 className="text-sm font-semibold text-foreground">
+                  Database Assistant
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Ask about your schema
                 </p>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {selectedModel && (
-              <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+              <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
                 {getModelShortName(selectedModel)}
               </span>
             )}
-            <Button variant="outline" size="sm" onClick={handleNewChat}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs font-medium"
+              onClick={handleNewChat}
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
               New Chat
             </Button>
           </div>
@@ -128,15 +136,19 @@ export function ChatPanel() {
             <ConversationContent>
               {messages.length === 0 ? (
                 <ConversationEmptyState
-                  icon={<Bot className="h-6 w-6 text-primary" />}
-                  title="How can I help you?"
-                  description="Ask me anything about your database schema, relationships, or how data flows between tables."
+                  icon={
+                    <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
+                      <Bot className="h-6 w-6 text-primary" />
+                    </div>
+                  }
+                  title="Greetings!"
+                  description="I'm here to help you understand your database. Ask me anything about your schema, relationships, or data flows."
                 >
-                  <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-2">
+                  <div className="mt-8 grid max-w-xl gap-2 sm:grid-cols-2">
                     {examplePrompts.map((prompt) => (
                       <button
                         key={prompt}
-                        className="rounded-xl border border-border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
+                        className="rounded-xl border border-border/60 bg-background px-4 py-3 text-left text-[14px] text-foreground/80 transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
                         type="button"
                         onClick={() => setInput(prompt)}
                       >
@@ -146,7 +158,7 @@ export function ChatPanel() {
                   </div>
                 </ConversationEmptyState>
               ) : (
-                <div className="mx-auto max-w-3xl space-y-6 p-6">
+                <div className="divide-y divide-border/40">
                   {messages.map((message, index) => (
                     <DatabaseChatMessage
                       key={message.id}
@@ -162,25 +174,27 @@ export function ChatPanel() {
           </Conversation>
         </div>
 
-        {/* Error Display */}
+        {/* Error Display - refined styling */}
         {error && (
-          <div className="mx-6 mb-4 flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm">{error}</p>
-              <button
-                className="mt-2 text-xs underline"
-                type="button"
-                onClick={clearError}
-              >
-                Dismiss
-              </button>
+          <div className="mx-auto mb-4 max-w-3xl px-4 sm:px-6">
+            <div className="flex items-start gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex-1">
+                <p className="text-sm">{error}</p>
+                <button
+                  className="mt-1.5 text-xs font-medium underline opacity-80 hover:opacity-100"
+                  type="button"
+                  onClick={clearError}
+                >
+                  Dismiss
+                </button>
+              </div>
             </div>
           </div>
         )}
 
         {/* Input Area - Using PromptInput component */}
-        <div className="border-t border-border p-6">
+        <div className="border-t border-border/50 bg-background/80 p-4 backdrop-blur-sm">
           <div className="mx-auto max-w-3xl">
             <PromptInput
               value={input}
@@ -188,14 +202,17 @@ export function ChatPanel() {
               onSubmit={() => handleSend()}
               placeholder={
                 activeWorkspaceId
-                  ? "Ask about your database..."
-                  : "Connect to a database first"
+                  ? "Ask anything about your database..."
+                  : "Connect to a database to start chatting"
               }
               disabled={isLoading || !activeWorkspaceId}
               isLoading={isLoading}
-              minHeight="56px"
+              minHeight="52px"
               maxHeight="200px"
             />
+            <p className="mt-1 text-center text-xs text-muted-foreground">
+              AI can make mistakes. Please verify important information.
+            </p>
           </div>
         </div>
       </div>

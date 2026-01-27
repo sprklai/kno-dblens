@@ -12,6 +12,7 @@ use crate::database::models::chat::ChatTag;
 use crate::database::DbPool;
 use crate::services::chat_store::{ChatSessionSummary, ChatSessionWithDetails, ChatStore};
 use crate::services::introspection::IntrospectionService;
+use crate::services::settings::get_settings;
 use crate::services::workspace::WorkspaceManager;
 
 /// Chat history message from frontend
@@ -293,6 +294,12 @@ pub async fn database_chat_command(
         .await
         .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
 
+    // Get AI settings from database
+    let settings = {
+        let mut conn = pool.get().map_err(|e| format!("Failed to get DB connection: {}", e))?;
+        get_settings(&mut conn).map_err(|e| format!("Failed to load settings: {}", e))?
+    };
+
     // Get existing messages for context
     let session = chat_store
         .get_session_with_details(&session_id)
@@ -320,11 +327,11 @@ pub async fn database_chat_command(
     // Render prompt messages
     let messages = chat_prompt.render();
 
-    // Create completion request with streaming
+    // Create completion request with streaming using settings from database
     let request = CompletionRequest::new(&model, messages)
-        .with_temperature(0.7)
-        .with_max_tokens(2048)
-        .with_stream(true);
+        .with_temperature(settings.temperature)
+        .with_max_tokens(settings.max_tokens as u32)
+        .with_stream(settings.stream_responses);
 
     // Stream the response
     let mut stream = llm_provider

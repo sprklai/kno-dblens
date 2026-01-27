@@ -88,6 +88,13 @@ pub struct SettingsRow {
     pub llm_model: String,
     pub use_cloud_llm: i32,
     pub explanation_verbosity: String,
+    pub temperature: f32,
+    pub max_tokens: i32,
+    pub timeout: i32,
+    pub stream_responses: i32,
+    pub enable_caching: i32,
+    pub debug_mode: i32,
+    pub custom_base_url: Option<String>,
 }
 
 /// Application settings with typed enums
@@ -109,6 +116,13 @@ pub struct Settings {
     pub llm_model: String,
     pub use_cloud_llm: bool,
     pub explanation_verbosity: String,
+    pub temperature: f32,
+    pub max_tokens: i32,
+    pub timeout: i32,
+    pub stream_responses: bool,
+    pub enable_caching: bool,
+    pub debug_mode: bool,
+    pub custom_base_url: Option<String>,
 }
 
 impl Settings {
@@ -130,6 +144,13 @@ impl Settings {
             llm_model: row.llm_model,
             use_cloud_llm: int_to_bool(row.use_cloud_llm),
             explanation_verbosity: row.explanation_verbosity,
+            temperature: row.temperature,
+            max_tokens: row.max_tokens,
+            timeout: row.timeout,
+            stream_responses: int_to_bool(row.stream_responses),
+            enable_caching: int_to_bool(row.enable_caching),
+            debug_mode: int_to_bool(row.debug_mode),
+            custom_base_url: row.custom_base_url,
         })
     }
 }
@@ -153,6 +174,13 @@ pub struct SettingsUpdate {
     pub llm_model: Option<String>,
     pub use_cloud_llm: Option<bool>,
     pub explanation_verbosity: Option<String>,
+    pub temperature: Option<f32>,
+    pub max_tokens: Option<i32>,
+    pub timeout: Option<i32>,
+    pub stream_responses: Option<bool>,
+    pub enable_caching: Option<bool>,
+    pub debug_mode: Option<bool>,
+    pub custom_base_url: Option<Option<String>>,
 }
 
 /// Diesel changeset for updating settings
@@ -175,6 +203,13 @@ pub struct SettingsChangeset {
     pub notify_updates: Option<i32>,
     pub notify_alerts: Option<i32>,
     pub notify_activity: Option<i32>,
+    pub temperature: Option<f32>,
+    pub max_tokens: Option<i32>,
+    pub timeout: Option<i32>,
+    pub stream_responses: Option<i32>,
+    pub enable_caching: Option<i32>,
+    pub debug_mode: Option<i32>,
+    pub custom_base_url: Option<Option<String>>,
 }
 
 impl From<SettingsUpdate> for SettingsChangeset {
@@ -195,6 +230,13 @@ impl From<SettingsUpdate> for SettingsChangeset {
             llm_model: update.llm_model,
             use_cloud_llm: update.use_cloud_llm.map(bool_to_int),
             explanation_verbosity: update.explanation_verbosity,
+            temperature: update.temperature,
+            max_tokens: update.max_tokens,
+            timeout: update.timeout,
+            stream_responses: update.stream_responses.map(bool_to_int),
+            enable_caching: update.enable_caching.map(bool_to_int),
+            debug_mode: update.debug_mode.map(bool_to_int),
+            custom_base_url: update.custom_base_url,
         }
     }
 }

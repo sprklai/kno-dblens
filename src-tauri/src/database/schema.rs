@@ -104,6 +104,13 @@ diesel::table! {
         llm_model -> Text,
         use_cloud_llm -> Integer,
         explanation_verbosity -> Text,
+        temperature -> Float,
+        max_tokens -> Integer,
+        timeout -> Integer,
+        stream_responses -> Integer,
+        enable_caching -> Integer,
+        debug_mode -> Integer,
+        custom_base_url -> Nullable<Text>,
     }
 }
 

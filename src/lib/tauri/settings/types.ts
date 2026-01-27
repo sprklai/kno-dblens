@@ -22,6 +22,14 @@ export interface Settings {
   llmModel: string;
   useCloudLLM: boolean;
   explanationVerbosity: string;
+  // Advanced AI settings
+  temperature: number;
+  maxTokens: number;
+  timeout: number;
+  streamResponses: boolean;
+  enableCaching: boolean;
+  debugMode: boolean;
+  customBaseUrl: string | null;
 }
 
 /**

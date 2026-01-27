@@ -40,7 +40,7 @@ const chatMarkdownComponents: Components = {
     const isInline = !className;
     if (isInline) {
       return (
-        <code className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-400">
+        <code className="rounded-md bg-muted-foreground/10 px-1.5 py-0.5 font-mono text-sm text-foreground/80">
           {children}
         </code>
       );
@@ -51,37 +51,37 @@ const chatMarkdownComponents: Components = {
     <strong className="font-semibold text-foreground">{children}</strong>
   ),
   p: ({ children }) => (
-    <p className="mb-3 text-sm leading-relaxed text-foreground/90">
-      {children}
-    </p>
+    <p className="mb-3 text-[15px] leading-7 text-foreground/90">{children}</p>
   ),
   ul: ({ children }) => (
-    <ul className="mb-3 ml-1 list-none space-y-2">{children}</ul>
+    <ul className="mb-3 ml-4 list-none space-y-2">{children}</ul>
   ),
   ol: ({ children }) => (
     <ol className="mb-3 ml-4 list-decimal space-y-2">{children}</ol>
   ),
   li: ({ children }) => (
-    <li className="flex items-start gap-2 text-sm text-foreground/90">
-      <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-primary" />
+    <li className="flex items-start gap-2 text-[15px] text-foreground/90">
+      <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-primary" />
       <span className="leading-relaxed">{children}</span>
     </li>
   ),
   h1: ({ children }) => (
-    <h1 className="mb-2 mt-3 text-base font-bold text-foreground">
+    <h1 className="mb-2 mt-4 text-base font-semibold text-foreground">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mb-2 mt-3 text-sm font-bold text-foreground">{children}</h2>
+    <h2 className="mb-2 mt-4 text-sm font-semibold text-foreground">
+      {children}
+    </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mb-1 mt-2 text-sm font-semibold text-foreground">
+    <h3 className="mb-1 mt-3 text-sm font-medium text-foreground">
       {children}
     </h3>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="mb-3 border-l-2 border-primary/30 pl-3 italic text-muted-foreground">
+    <blockquote className="mb-3 border-l-2 border-border pl-3 italic text-muted-foreground">
       {children}
     </blockquote>
   ),
@@ -91,6 +91,7 @@ const chatMarkdownComponents: Components = {
  * Floating AI chat panel for database-level questions.
  * Provides a conversational interface to understand database structure,
  * billing flows, relationships, and more.
+ * Modern, minimal design inspired by ChatGPT/Perplexity.
  */
 export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
   const activeWorkspaceId = useWorkspaceStore(
@@ -196,22 +197,22 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
       {/* Chat Panel */}
       <div
         className={cn(
-          "absolute bottom-0 right-0 flex h-[600px] w-[420px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl transition-all duration-300",
+          "absolute bottom-0 right-0 flex h-[600px] w-[420px] flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-2xl transition-all duration-300",
           isOpen
             ? "translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-4 scale-95 opacity-0"
         )}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border bg-linear-to-r from-primary/10 to-primary/5 px-4 py-3">
+        {/* Header - minimal design */}
+        <div className="flex items-center justify-between border-b border-border/50 bg-card px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20">
-              <Sparkles className="h-5 w-5 text-primary" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <Sparkles className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold">Database Assistant</h3>
+              <h3 className="text-sm font-semibold">Database Assistant</h3>
               <p className="text-xs text-muted-foreground">
-                Ask questions about your schema
+                Ask about your schema
               </p>
             </div>
           </div>
@@ -220,7 +221,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
               size="sm"
               title={isSidebarOpen ? "Hide history" : "Show history"}
               variant="ghost"
-              className="h-8"
+              className="h-8 text-muted-foreground hover:text-foreground"
               onClick={toggleSidebar}
             >
               <History className="h-4 w-4" />
@@ -231,10 +232,10 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                   size="sm"
                   title="Select model"
                   variant="ghost"
-                  className="h-8 text-xs"
+                  className="h-8 text-xs text-muted-foreground hover:text-foreground"
                 >
                   {availableModels.find((m) => m.id === selectedModel)?.name ||
-                    "Select Model"}
+                    "Model"}
                   <ChevronDown className="ml-1 h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
@@ -245,7 +246,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                     onClick={() => setSelectedModel(model.id)}
                   >
                     <div className="flex flex-col">
-                      <span className="font-medium">{model.name}</span>
+                      <span className="text-sm font-medium">{model.name}</span>
                       <span className="text-xs text-muted-foreground">
                         {model.provider}
                       </span>
@@ -258,6 +259,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
               size="icon"
               title="Close"
               variant="ghost"
+              className="h-8 text-muted-foreground hover:text-foreground"
               onClick={closeChat}
             >
               <X className="h-4 w-4" />
@@ -269,22 +271,22 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
         <div className="flex-1 overflow-y-auto p-4">
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                <Bot className="h-8 w-8 text-primary" />
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
+                <Bot className="h-6 w-6 text-primary" />
               </div>
-              <h4 className="mb-2 font-medium">How can I help you?</h4>
-              <p className="mb-6 max-w-[280px] text-sm text-muted-foreground">
+              <h4 className="mb-2 text-sm font-semibold">How can I help?</h4>
+              <p className="mb-6 max-w-[280px] text-xs text-muted-foreground">
                 Ask me anything about your database schema, relationships, or
                 how data flows between tables.
               </p>
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  Try asking:
+              <div className="w-full space-y-2">
+                <p className="text-left text-[11px] font-medium uppercase text-muted-foreground/70">
+                  Try asking
                 </p>
                 {examplePrompts.map((prompt) => (
                   <button
                     key={prompt}
-                    className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
+                    className="block w-full rounded-lg border border-border/60 bg-background px-3 py-2.5 text-left text-[13px] text-foreground/80 transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
                     type="button"
                     onClick={() => setInput(prompt)}
                   >
@@ -294,7 +296,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-1">
               {messages.map((message, index) => (
                 <ChatMessageBubble
                   key={message.id}
@@ -308,14 +310,14 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
           )}
         </div>
 
-        {/* Error Display */}
+        {/* Error Display - refined */}
         {error && (
           <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="flex-1">
-              <p>{error}</p>
+              <p className="text-xs">{error}</p>
               <button
-                className="mt-1 text-xs underline"
+                className="mt-1 text-[11px] font-medium underline opacity-80 hover:opacity-100"
                 type="button"
                 onClick={clearError}
               >
@@ -326,12 +328,12 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
         )}
 
         {/* Input Area */}
-        <div className="border-t border-border p-4">
+        <div className="border-t border-border/50 bg-card/50 p-3 backdrop-blur-sm">
           <div className="flex items-end gap-2">
             <div className="relative flex-1">
               <textarea
                 ref={inputRef}
-                className="max-h-32 min-h-[44px] w-full resize-none rounded-xl border border-border bg-background px-4 py-3 pr-12 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="max-h-32 min-h-[40px] w-full resize-none rounded-lg border border-border/60 bg-background px-3 py-2.5 pr-10 text-[15px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 disabled={isLoading || !activeWorkspaceId}
                 placeholder={
                   activeWorkspaceId
@@ -345,14 +347,14 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
               />
             </div>
             <Button
-              className="h-11 w-11 shrink-0 rounded-xl"
+              className="h-10 w-10 shrink-0 rounded-lg"
               disabled={!input.trim() || isLoading || !activeWorkspaceId}
               onClick={handleSend}
             >
               {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Send className="h-5 w-5" />
+                <Send className="h-4 w-4" />
               )}
             </Button>
           </div>
@@ -364,6 +366,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
 
 /**
  * Individual chat message bubble component.
+ * Modern, minimal styling without heavy backgrounds.
  */
 function ChatMessageBubble({
   message,
@@ -377,34 +380,27 @@ function ChatMessageBubble({
   const isUser = message.role === "user";
 
   return (
-    <div className={cn("flex gap-3", isUser ? "flex-row-reverse" : "flex-row")}>
-      {/* Avatar */}
+    <div className={cn("flex gap-3 py-4", isUser && "bg-background/50")}>
+      {/* Avatar - refined */}
       <div
         className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-          isUser ? "bg-primary" : "bg-primary/20"
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+          isUser ? "bg-primary text-primary-foreground" : "bg-primary/10"
         )}
       >
         {isUser ? (
-          <span className="text-xs font-medium text-primary-foreground">
-            You
-          </span>
+          <span className="text-[10px] font-semibold">You</span>
         ) : (
-          <Bot className="h-4 w-4 text-primary" />
+          <Bot className="h-3.5 w-3.5 text-primary" />
         )}
       </div>
 
-      {/* Message Content */}
-      <div
-        className={cn(
-          "max-w-[85%] rounded-2xl px-4 py-2.5",
-          isUser
-            ? "rounded-tr-md bg-primary text-primary-foreground"
-            : "rounded-tl-md bg-muted"
-        )}
-      >
+      {/* Message Content - no heavy backgrounds */}
+      <div className="flex-1 space-y-1">
         {isUser ? (
-          <p className="text-sm">{message.content}</p>
+          <p className="text-[15px] leading-7 text-foreground">
+            {message.content}
+          </p>
         ) : (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             {message.content ? (
