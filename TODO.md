@@ -9,20 +9,25 @@ This file tracks pending tasks and future improvements for the Kno project.
 
 ## Pending Feature Work
 
-### SSH Tunnel Support - Testing & Keyring Phase (~90% Complete)
+### SSH Tunnel Support - Testing Phase (~95% Complete)
 
-**Status**: Core implementation complete, testing and keyring integration pending
+**Status**: Keyring integration complete, testing and documentation pending
 **See**: [docs/implementation/planssh.md](docs/implementation/planssh.md)
 **Priority**: 🟡 Important
 
+#### Completed
+
+- ✅ **Keyring Integration for SSH Credentials**
+  - Store SSH password when connection is created (`create_workspace_command`)
+  - Store SSH passphrase when private key with passphrase is used
+  - Retrieve credentials from keyring on connection (`load_credentials_for_workspace`)
+  - Clear credentials on workspace deletion (`delete_workspace`)
+  - Save SSH credentials during workspace update (`update_connection`)
+  - CredentialStore types implemented (SshPassword, SshPassphrase)
+
 #### Remaining Tasks
 
-- [ ] **Keyring Integration for SSH Credentials** (1-2 hours) 🟡 Important
-  - Store SSH password when connection is created
-  - Store SSH passphrase when private key with passphrase is used
-  - Retrieve credentials from keyring on connection
-  - Clear credentials on workspace deletion
-  - Types already added to CredentialStore (SshPassword, SshPassphrase)
+- [ ] **Integration Tests** (3-4 hours) 🟢 Low Priority
 
 - [ ] **Integration Tests** (3-4 hours) 🟢 Low Priority
   - Create `src-tauri/tests/integration_ssh.rs`

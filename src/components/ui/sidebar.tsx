@@ -167,7 +167,8 @@ export function Sidebar() {
                 }}
                 onEdit={() => {
                   setWorkspaceToEdit(workspace.id);
-                  setShowEditConnectionDialog(true);
+                  // Small delay to ensure state is updated before opening dialog
+                  setTimeout(() => setShowEditConnectionDialog(true), 0);
                 }}
               />
             ))}

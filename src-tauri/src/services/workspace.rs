@@ -170,9 +170,23 @@ impl WorkspaceManager {
     }
 
     /// Delete a workspace (cascades to snapshots, explanations, annotations)
+    ///
+    /// This method also cleans up all stored credentials from the keyring,
+    /// including database passwords and SSH credentials.
     pub fn delete_workspace(&self, workspace_id: &str) -> Result<(), DbError> {
-        let mut conn = self.db_pool.get()?;
+        // First, get the workspace to check what credentials exist
+        let workspace = self.get_workspace(workspace_id);
 
+        // Clean up SSH credentials if they exist
+        if workspace.is_ok() {
+            let store = CredentialStore::new();
+            let _ = store.delete_ssh_password(workspace_id);
+            let _ = store.delete_ssh_passphrase(workspace_id);
+            let _ = store.delete_database_password(workspace_id);
+        }
+
+        // Then delete the workspace from the database
+        let mut conn = self.db_pool.get()?;
         diesel::delete(workspaces::table.find(workspace_id)).execute(&mut conn)?;
 
         Ok(())

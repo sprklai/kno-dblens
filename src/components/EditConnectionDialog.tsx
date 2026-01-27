@@ -129,9 +129,6 @@ export function EditConnectionDialog({
     async function loadConnectionDetails() {
       if (!open || !workspace) return;
 
-      setValue("name", workspace.name);
-      setValue("databaseType", workspace.database_type as DatabaseType);
-
       const connectionConfig = workspace.connection_config;
 
       // First, load connection details from Tauri store (has SSH config but not passwords)
@@ -152,7 +149,10 @@ export function EditConnectionDialog({
         connectionConfig.MySQL?.ssh_tunnel
       ) {
         try {
-          const creds = await invoke("get_ssh_credentials_command", {
+          const creds = await invoke<{
+            hasPassword?: boolean;
+            hasPassphrase?: boolean;
+          }>("get_ssh_credentials_command", {
             workspaceId: workspace.id,
           });
           sshCredentialsExist =
@@ -162,16 +162,22 @@ export function EditConnectionDialog({
         }
       }
 
+      // Prepare form values based on database type
+      const formValues: Partial<ConnectionFormData> = {
+        name: workspace.name,
+        databaseType: workspace.database_type as DatabaseType,
+        password: "", // Password is never pre-populated for security
+      };
+
       if (connectionConfig.SQLite) {
-        setValue("dbPath", connectionConfig.SQLite.path);
+        formValues.dbPath = connectionConfig.SQLite.path;
         setUseSshTunnel(false);
       } else if (connectionConfig.PostgreSQL) {
         const pg = connectionConfig.PostgreSQL;
-        setValue("host", pg.host);
-        setValue("port", pg.port);
-        setValue("database", pg.database);
-        setValue("username", pg.username);
-        setValue("password", "");
+        formValues.host = pg.host;
+        formValues.port = pg.port;
+        formValues.database = pg.database;
+        formValues.username = pg.username;
 
         // Use SSH tunnel from connection config, or fall back to store details
         if (pg.ssh_tunnel) {
@@ -185,7 +191,7 @@ export function EditConnectionDialog({
             port: storeDetails.sshPort || 22,
             username: storeDetails.sshUsername || "",
             auth: {
-              type: "password",
+              type: "Password",
               password: "", // Password not stored, user must re-enter
             },
           });
@@ -195,11 +201,10 @@ export function EditConnectionDialog({
         }
       } else if (connectionConfig.MySQL) {
         const mysql = connectionConfig.MySQL;
-        setValue("host", mysql.host);
-        setValue("port", mysql.port);
-        setValue("database", mysql.database);
-        setValue("username", mysql.username);
-        setValue("password", "");
+        formValues.host = mysql.host;
+        formValues.port = mysql.port;
+        formValues.database = mysql.database;
+        formValues.username = mysql.username;
 
         // Use SSH tunnel from connection config, or fall back to store details
         if (mysql.ssh_tunnel) {
@@ -213,7 +218,7 @@ export function EditConnectionDialog({
             port: storeDetails.sshPort || 22,
             username: storeDetails.sshUsername || "",
             auth: {
-              type: "password",
+              type: "Password",
               password: "", // Password not stored, user must re-enter
             },
           });
@@ -223,11 +228,13 @@ export function EditConnectionDialog({
         }
       }
 
+      // Reset form with all values at once to ensure proper initialization
+      reset(formValues);
       setTestResult(null);
     }
 
     loadConnectionDetails();
-  }, [open, workspace, setValue]);
+  }, [open, workspace, reset]);
 
   const getDefaultPort = (dbType: DatabaseType): number => {
     switch (dbType) {

@@ -22,7 +22,7 @@ type CreateWorkspaceParams =
     };
 
 type TestConnectionParams =
-  | { databaseType: "SQLite"; dbPath: string }
+  | { databaseType: "SQLite"; dbPath: string; workspaceId?: string }
   | {
       databaseType: "PostgreSQL" | "MySQL";
       host: string;
@@ -31,7 +31,104 @@ type TestConnectionParams =
       username: string;
       password?: string;
       sshTunnel?: SshConfig;
+      workspaceId?: string;
+    }
+  | { workspaceId: string };
+
+/**
+ * Transform connection config from Rust tagged enum format to frontend nested format.
+ *
+ * Rust serializes with #[serde(tag = "type")]:
+ *   { "type": "SQLite", "path": "...", "read_only": true }
+ *
+ * Frontend expects:
+ *   { "SQLite": { "path": "...", "read_only": true } }
+ */
+function transformConnectionConfig(
+  config: Record<string, unknown>
+): Workspace["connection_config"] {
+  const type = config.type as string;
+
+  if (type === "SQLite") {
+    return {
+      SQLite: {
+        path: config.path as string,
+        read_only: config.read_only as boolean,
+      },
     };
+  }
+
+  if (type === "PostgreSQL") {
+    const result: Workspace["connection_config"] = {
+      PostgreSQL: {
+        host: config.host as string,
+        port: config.port as number,
+        database: config.database as string,
+        username: config.username as string,
+      },
+    };
+
+    // Handle SSH tunnel if present
+    if (config.ssh_tunnel) {
+      result.PostgreSQL!.ssh_tunnel = transformSshConfig(
+        config.ssh_tunnel as Record<string, unknown>
+      );
+    }
+
+    return result;
+  }
+
+  if (type === "MySQL") {
+    const result: Workspace["connection_config"] = {
+      MySQL: {
+        host: config.host as string,
+        port: config.port as number,
+        database: config.database as string,
+        username: config.username as string,
+      },
+    };
+
+    // Handle SSH tunnel if present
+    if (config.ssh_tunnel) {
+      result.MySQL!.ssh_tunnel = transformSshConfig(
+        config.ssh_tunnel as Record<string, unknown>
+      );
+    }
+
+    return result;
+  }
+
+  // Fallback for unknown types
+  return {};
+}
+
+/**
+ * Transform SSH config from Rust format to frontend format.
+ */
+function transformSshConfig(
+  sshConfig: Record<string, unknown>
+): SshConfig {
+  const authType = (sshConfig.auth as Record<string, unknown>).type as string;
+
+  return {
+    host: sshConfig.host as string,
+    port: sshConfig.port as number,
+    username: sshConfig.username as string,
+    local_port: (sshConfig.local_port as number | undefined) ?? undefined,
+    auth:
+      authType === "Password"
+        ? {
+            type: "Password",
+            password: (sshConfig.auth as Record<string, unknown>).password as string,
+          }
+        : {
+            type: "PrivateKey",
+            key_path: (sshConfig.auth as Record<string, unknown>).key_path as string,
+            passphrase: (sshConfig.auth as Record<string, unknown>)
+              .passphrase as string | undefined,
+          },
+  };
+}
 
 interface WorkspaceState {
   workspaces: Workspace[];
@@ -90,8 +187,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         id: ws.id,
         name: ws.name,
         database_type: ws.database_type,
-        connection_config:
-          ws.connection_config as Workspace["connection_config"],
+        connection_config: transformConnectionConfig(
+          ws.connection_config as Record<string, unknown>
+        ),
         created_at: ws.created_at,
         last_accessed: ws.last_accessed,
       }));
@@ -153,8 +251,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         id: workspace.id,
         name: workspace.name,
         database_type: workspace.database_type,
-        connection_config:
-          workspace.connection_config as Workspace["connection_config"],
+        connection_config: transformConnectionConfig(
+          workspace.connection_config as Record<string, unknown>
+        ),
         created_at: workspace.created_at,
         last_accessed: workspace.last_accessed,
       };
@@ -193,22 +292,30 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         id: workspace.id,
         name: workspace.name,
         database_type: workspace.database_type,
-        connection_config:
-          workspace.connection_config as Workspace["connection_config"],
+        connection_config: transformConnectionConfig(
+          workspace.connection_config as Record<string, unknown>
+        ),
         created_at: workspace.created_at,
         last_accessed: workspace.last_accessed,
       };
 
+      // First, update the workspace data and set active workspace
       set((state) => ({
         workspaces: state.workspaces.map((ws) =>
           ws.id === id ? updatedWorkspace : ws
         ),
         activeWorkspaceId: id,
-        connectionStatus: "connected",
-        isLoading: false,
         _hasLoadedInitialWorkspace: true,
         _userIntentionallyDisconnected: false,
+        // Keep connectionStatus as "connecting" and isLoading as true
+        // until we verify the actual connection
       }));
+
+      // Now actually test the connection to verify it's reachable
+      await get().refreshConnectionStatus();
+
+      // refreshConnectionStatus will set the final connectionStatus
+      // and isLoading based on the actual test result
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : String(error),
@@ -234,8 +341,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         id: workspace.id,
         name: workspace.name,
         database_type: workspace.database_type,
-        connection_config:
-          workspace.connection_config as Workspace["connection_config"],
+        connection_config: transformConnectionConfig(
+          workspace.connection_config as Record<string, unknown>
+        ),
         created_at: workspace.created_at,
         last_accessed: workspace.last_accessed,
       };
@@ -289,8 +397,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         id: workspace.id,
         name: workspace.name,
         database_type: workspace.database_type,
-        connection_config:
-          workspace.connection_config as Workspace["connection_config"],
+        connection_config: transformConnectionConfig(
+          workspace.connection_config as Record<string, unknown>
+        ),
         created_at: workspace.created_at,
         last_accessed: workspace.last_accessed,
       };
@@ -345,9 +454,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     try {
       let result: ConnectionTestResult;
 
-      if (params.databaseType === "SQLite") {
+      // Handle workspaceId-only case (for testing existing workspaces)
+      if ("workspaceId" in params && !("databaseType" in params)) {
+        result = await invoke<ConnectionTestResult>("test_connection_command", {
+          workspaceId: params.workspaceId,
+        });
+      } else if (params.databaseType === "SQLite") {
         result = await invoke<ConnectionTestResult>("test_connection_command", {
           dbPath: params.dbPath,
+          workspaceId: params.workspaceId,
         });
       } else {
         result = await invoke<ConnectionTestResult>("test_connection_command", {
@@ -358,6 +473,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
           username: params.username,
           password: params.password ?? null,
           sshTunnel: params.sshTunnel ?? null,
+          workspaceId: params.workspaceId,
         });
       }
 
@@ -406,59 +522,28 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
 
   refreshConnectionStatus: async () => {
-    const { activeWorkspaceId, workspaces } = get();
+    const { activeWorkspaceId } = get();
     if (!activeWorkspaceId) return;
 
-    const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
-    if (!activeWorkspace) return;
-
-    set({ connectionStatus: "connecting" });
+    set({ connectionStatus: "connecting", isLoading: true });
 
     try {
-      const config = activeWorkspace.connection_config;
-      let result: ConnectionTestResult;
-
-      if (activeWorkspace.database_type === "SQLite") {
-        const testParams: TestConnectionParams = {
-          databaseType: "SQLite",
-          dbPath: config.SQLite?.path || "",
-        };
-        result = await get().testConnection(testParams);
-      } else if (activeWorkspace.database_type === "PostgreSQL") {
-        const testParams: TestConnectionParams = {
-          databaseType: "PostgreSQL",
-          host: config.PostgreSQL?.host || "",
-          port: config.PostgreSQL?.port || 5432,
-          database: config.PostgreSQL?.database || "",
-          username: config.PostgreSQL?.username || "",
-          password: undefined,
-          sshTunnel: config.PostgreSQL?.ssh_tunnel,
-        };
-        result = await get().testConnection(testParams);
-      } else {
-        const testParams: TestConnectionParams = {
-          databaseType: "MySQL",
-          host: config.MySQL?.host || "",
-          port: config.MySQL?.port || 3306,
-          database: config.MySQL?.database || "",
-          username: config.MySQL?.username || "",
-          password: undefined,
-          sshTunnel: config.MySQL?.ssh_tunnel,
-        };
-        result = await get().testConnection(testParams);
-      }
+      // Pass workspaceId to backend so it can load credentials from keyring
+      const result = await get().testConnection({ workspaceId: activeWorkspaceId });
 
       if (result.success) {
-        set({ connectionStatus: "connected", _userIntentionallyDisconnected: false });
+        set({ connectionStatus: "connected", isLoading: false, _userIntentionallyDisconnected: false });
       } else {
         set({
           connectionStatus: "disconnected",
+          isLoading: false,
           error: result.error || "Connection test failed",
         });
       }
     } catch (error) {
       set({
         connectionStatus: "disconnected",
+        isLoading: false,
         error: error instanceof Error ? error.message : "Failed to refresh connection status",
       });
     }

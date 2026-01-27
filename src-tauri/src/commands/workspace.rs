@@ -327,8 +327,13 @@ pub fn delete_workspace_command(
 
 /// Test database connection without creating a workspace
 /// Supports SQLite, PostgreSQL, and MySQL with optional SSH tunneling
+///
+/// If workspace_id is provided, loads the workspace config with credentials from keyring.
+/// Otherwise, uses the provided connection parameters (for new workspace testing).
 #[tauri::command]
 pub async fn test_connection_command(
+    // Optional workspace ID - if provided, loads workspace config with keyring credentials
+    workspace_id: Option<String>,
     // SQLite parameters (optional, defaults to SQLite if only db_path provided)
     db_path: Option<String>,
     // Network database parameters
@@ -339,69 +344,79 @@ pub async fn test_connection_command(
     username: Option<String>,
     password: Option<String>,
     ssh_tunnel: Option<SshConfig>,
+    pool: State<'_, DbPool>,
 ) -> Result<ConnectionTestResult, String> {
     use crate::database::providers::ProviderFactory;
     use std::path::Path;
 
-    // Determine database type from parameters or default to SQLite
-    let db_type = database_type.as_deref().unwrap_or("SQLite");
+    let config = if let Some(ws_id) = workspace_id {
+        // Load workspace config with credentials from keyring
+        let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+        let workspace = workspace_manager
+            .get_workspace(&ws_id)
+            .map_err(|e| format!("Failed to load workspace: {}", e))?;
+        workspace.connection_config
+    } else {
+        // Build config from provided parameters (for new workspace testing)
+        let db_type = database_type.as_deref().unwrap_or("SQLite");
 
-    let config = match db_type {
-        "SQLite" => {
-            let path = db_path.ok_or("SQLite requires db_path parameter")?;
+        match db_type {
+            "SQLite" => {
+                let path = db_path.ok_or("SQLite requires db_path parameter")?;
 
-            // Check if file exists
-            if !Path::new(&path).exists() {
+                // Check if file exists
+                if !Path::new(&path).exists() {
+                    return Ok(ConnectionTestResult {
+                        success: false,
+                        error: Some("Database file not found".to_string()),
+                        metadata: None,
+                    });
+                }
+
+                ConnectionConfig::SQLite(SQLiteConfig {
+                    path: PathBuf::from(path),
+                    read_only: true,
+                })
+            }
+            "PostgreSQL" => {
+                let host = host.ok_or("PostgreSQL requires host parameter")?;
+                let port = port.unwrap_or(5432);
+                let database = database.ok_or("PostgreSQL requires database parameter")?;
+                let username = username.ok_or("PostgreSQL requires username parameter")?;
+
+                ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+                    host,
+                    port,
+                    database,
+                    username,
+                    password,
+                    use_ssl: false,
+                    ssh_tunnel,
+                })
+            }
+            "MySQL" => {
+                let host = host.ok_or("MySQL requires host parameter")?;
+                let port = port.unwrap_or(3306);
+                let database = database.ok_or("MySQL requires database parameter")?;
+                let username = username.ok_or("MySQL requires username parameter")?;
+
+                ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
+                    host,
+                    port,
+                    database,
+                    username,
+                    password,
+                    use_ssl: false,
+                    ssh_tunnel,
+                })
+            }
+            _ => {
                 return Ok(ConnectionTestResult {
                     success: false,
-                    error: Some("Database file not found".to_string()),
+                    error: Some(format!("Unsupported database type: {}", db_type)),
                     metadata: None,
-                });
+                })
             }
-
-            ConnectionConfig::SQLite(SQLiteConfig {
-                path: PathBuf::from(path),
-                read_only: true,
-            })
-        }
-        "PostgreSQL" => {
-            let host = host.ok_or("PostgreSQL requires host parameter")?;
-            let port = port.unwrap_or(5432);
-            let database = database.ok_or("PostgreSQL requires database parameter")?;
-            let username = username.ok_or("PostgreSQL requires username parameter")?;
-
-            ConnectionConfig::PostgreSQL(PostgreSQLConfig {
-                host,
-                port,
-                database,
-                username,
-                password,
-                use_ssl: false,
-                ssh_tunnel,
-            })
-        }
-        "MySQL" => {
-            let host = host.ok_or("MySQL requires host parameter")?;
-            let port = port.unwrap_or(3306);
-            let database = database.ok_or("MySQL requires database parameter")?;
-            let username = username.ok_or("MySQL requires username parameter")?;
-
-            ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
-                host,
-                port,
-                database,
-                username,
-                password,
-                use_ssl: false,
-                ssh_tunnel,
-            })
-        }
-        _ => {
-            return Ok(ConnectionTestResult {
-                success: false,
-                error: Some(format!("Unsupported database type: {}", db_type)),
-                metadata: None,
-            })
         }
     };
 
