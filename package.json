@@ -17,7 +17,15 @@
     "test:ui": "vitest run --ui",
     "test:watch": "vitest watch",
     "validate": "turbo run build check lint test",
-    "watch-routes": "tsr watch"
+    "watch-routes": "tsr watch",
+    "tauri:dev": "tauri dev",
+    "tauri:dev:fast": "TAURI_DEV_WATCH=true tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:build:fast": "cargo tauri build --profile release-fast",
+    "cargo:check": "cd src-tauri && cargo check",
+    "cargo:build": "cd src-tauri && cargo build",
+    "cargo:build:release": "cd src-tauri && cargo build --release",
+    "cargo:clean": "cd src-tauri && cargo clean"
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.51",

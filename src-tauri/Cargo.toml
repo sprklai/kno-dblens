@@ -64,3 +64,26 @@ tauri-plugin-autostart = "2.5.1"
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
 tempfile = "3.13"
+
+# Optimized compilation settings for development
+[profile.dev]
+# Split debuginfo for faster compilation on all platforms
+split-debuginfo = "unpacked"
+# Enable incremental compilation
+incremental = true
+
+# Faster development builds
+[profile.dev.package."*"]
+# Optimize dependencies for better performance without slowing compilation
+opt-level = 2
+
+# Production optimizations
+[profile.release]
+# Link-time optimization for smaller, faster binaries
+lto = "thin"
+# Optimize for performance
+opt-level = 3
+# Strip debug symbols for smaller binary size
+strip = true
+# Use fewer codegen units for better optimization at cost of compile time
+codegen-units = 1
