@@ -126,9 +126,9 @@ Kno's SSH keyring integration is fully implemented, providing secure credential 
 
 The application stores two types of SSH credentials in the OS keyring:
 
-| Type | Keyring Service | Description |
-|------|----------------|-------------|
-| `SshPassword` | `com.kno.credentials.ssh-password` | SSH password for password authentication |
+| Type            | Keyring Service                      | Description                               |
+| --------------- | ------------------------------------ | ----------------------------------------- |
+| `SshPassword`   | `com.kno.credentials.ssh-password`   | SSH password for password authentication  |
 | `SshPassphrase` | `com.kno.credentials.ssh-passphrase` | Private key passphrase for encrypted keys |
 
 ### Credential Storage Flow
@@ -161,12 +161,12 @@ The application stores two types of SSH credentials in the OS keyring:
 
 ### Implementation Files
 
-| File | Description |
-|------|-------------|
-| `src-tauri/src/services/credential_store.rs` | `CredentialStore` with SSH credential methods |
-| `src-tauri/src/services/workspace.rs` | Workspace manager with keyring integration |
-| `src-tauri/src/commands/workspace.rs` | Tauri commands for SSH credential management |
-| `src-tauri/src/database/ssh.rs` | SSH tunnel configuration with skip-serialized credentials |
+| File                                         | Description                                               |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `src-tauri/src/services/credential_store.rs` | `CredentialStore` with SSH credential methods             |
+| `src-tauri/src/services/workspace.rs`        | Workspace manager with keyring integration                |
+| `src-tauri/src/commands/workspace.rs`        | Tauri commands for SSH credential management              |
+| `src-tauri/src/database/ssh.rs`              | SSH tunnel configuration with skip-serialized credentials |
 
 ### Keyring Commands
 

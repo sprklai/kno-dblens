@@ -15,11 +15,13 @@ Updated all stores to implement **passive caching** - cache reads no longer trig
 ### 1. `/src/stores/overview-store.ts`
 
 **Changes:**
+
 - `loadOverview()`: Removed background refresh call when cached data is found
 - Now returns cached data immediately without calling `refreshOverview()` in background
 - Users must explicitly click refresh button to update overview data
 
 **Before:**
+
 ```typescript
 if (cached) {
   set({ overview: cached.data, isLoading: false });
@@ -35,6 +37,7 @@ if (cached) {
 ```
 
 **After:**
+
 ```typescript
 if (cached) {
   set({ overview: cached.data, isLoading: false });
@@ -51,12 +54,14 @@ if (cached) {
 ### 2. `/src/stores/schema-store.ts`
 
 **Changes:**
+
 - `loadSchema()`: Removed stale-while-revalidate pattern
 - Removed `revalidateSchemaInBackground()` helper function entirely
 - `staleFlag` is still set to indicate staleness, but doesn't trigger refresh
 - Users must explicitly call `refreshSchema()` to update schema
 
 **Before:**
+
 ```typescript
 if (cached) {
   set({ schema: cached.schema, staleFlag: shouldRevalidate });
@@ -75,6 +80,7 @@ if (cached) {
 ```
 
 **After:**
+
 ```typescript
 if (cached) {
   set({ schema: cached.schema, staleFlag: shouldRevalidate });
@@ -91,11 +97,13 @@ if (cached) {
 ### 3. `/src/stores/insights-store.ts`
 
 **Changes:**
+
 - `loadInsights()`: Removed background refresh when cached data is found
 - No longer calls `refreshInsights()` automatically
 - Users must explicitly generate/refresh insights
 
 **Before:**
+
 ```typescript
 if (cached) {
   set({ insights: cached.data.insights, isLoading: false });
@@ -111,6 +119,7 @@ if (cached) {
 ```
 
 **After:**
+
 ```typescript
 if (cached) {
   set({ insights: cached.data.insights, isLoading: false });
@@ -127,11 +136,13 @@ if (cached) {
 ### 4. `/src/stores/explanationStore.ts`
 
 **Changes:**
+
 - `explainTable()`: Removed background refresh when loading from persistent cache
 - Returns cached explanation without attempting to regenerate
 - Users must explicitly call `explainTable()` again to regenerate
 
 **Before:**
+
 ```typescript
 if (persistentCached) {
   set({ currentExplanation: persistentCached.data, isLoading: false });
@@ -146,6 +157,7 @@ if (persistentCached) {
 ```
 
 **After:**
+
 ```typescript
 if (persistentCached) {
   set({ currentExplanation: persistentCached.data, isLoading: false });
@@ -176,7 +188,8 @@ To support passive caching, UI components should:
 import { useSchemaStore } from "@/stores/schema-store";
 
 export function SchemaPanel() {
-  const { schema, staleFlag, cachedAt, loadSchema, refreshSchema } = useSchemaStore();
+  const { schema, staleFlag, cachedAt, loadSchema, refreshSchema } =
+    useSchemaStore();
 
   useEffect(() => {
     loadSchema(workspaceId);
@@ -187,9 +200,7 @@ export function SchemaPanel() {
       <div className="flex items-center justify-between">
         <h2>Schema</h2>
 
-        {staleFlag && (
-          <Badge variant="warning">Stale Data</Badge>
-        )}
+        {staleFlag && <Badge variant="warning">Stale Data</Badge>}
 
         <Button
           onClick={() => refreshSchema(workspaceId)}

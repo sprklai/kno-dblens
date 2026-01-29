@@ -8,11 +8,11 @@
  * Backend uses #[serde(rename_all = "camelCase")] for AIProviderData.
  */
 export interface AIProvider {
-	id: string;
-	name: string;
-	baseUrl: string;
-	requiresApiKey: boolean;
-	isActive: boolean;
+  id: string;
+  name: string;
+  baseUrl: string;
+  requiresApiKey: boolean;
+  isActive: boolean;
 }
 
 /**
@@ -20,13 +20,13 @@ export interface AIProvider {
  * Backend uses #[serde(rename_all = "camelCase")] for AIModelData.
  */
 export interface AIModel {
-	id: string;
-	providerId: string;
-	modelId: string; // Actual ID for API calls
-	displayName: string;
-	contextLimit?: number;
-	isCustom: boolean;
-	isActive: boolean;
+  id: string;
+  providerId: string;
+  modelId: string; // Actual ID for API calls
+  displayName: string;
+  contextLimit?: number;
+  isCustom: boolean;
+  isActive: boolean;
 }
 
 /**
@@ -34,25 +34,25 @@ export interface AIModel {
  * Backend uses #[serde(rename_all = "camelCase")] for ProviderWithModels.
  */
 export interface ProviderWithModels extends AIProvider {
-	models: AIModel[];
+  models: AIModel[];
 }
 
 /**
  * Provider with API key status for settings UI.
  */
 export interface ProviderWithKeyStatus extends AIProvider {
-	hasApiKey: boolean;
-	models: AIModel[];
+  hasApiKey: boolean;
+  models: AIModel[];
 }
 
 /**
  * Test result for provider connection testing.
  */
 export interface TestResult {
-	success: boolean;
-	latencyMs?: number;
-	error?: string;
-	model?: string;
+  success: boolean;
+  latencyMs?: number;
+  error?: string;
+  model?: string;
 }
 
 /**
@@ -60,9 +60,9 @@ export interface TestResult {
  * @deprecated Use ProviderWithModels instead
  */
 export interface ModelOption {
-	value: string;
-	label: string;
-	provider: string;
+  value: string;
+  label: string;
+  provider: string;
 }
 
 /**
@@ -81,54 +81,54 @@ export const DEFAULT_MODEL = "google/gemini-3-flash";
  * @deprecated Use providersWithModels from backend instead
  */
 export const AVAILABLE_MODELS: ModelOption[] = [
-	{ value: "openai/gpt-4o", label: "GPT-4o", provider: "openai" },
-	{ value: "openai/gpt-4", label: "GPT-4", provider: "openai" },
-	{ value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo", provider: "openai" },
-	{
-		value: "anthropic/claude-opus-4.5",
-		label: "Claude Opus 4.5",
-		provider: "anthropic",
-	},
-	{
-		value: "anthropic/claude-sonnet-4.5",
-		label: "Claude Sonnet 4.5",
-		provider: "anthropic",
-	},
-	{
-		value: "anthropic/claude-haiku-4.5",
-		label: "Claude Haiku 4.5",
-		provider: "anthropic",
-	},
-	{
-		value: "google/gemini-3-flash",
-		label: "Gemini 3 Flash",
-		provider: "google",
-	},
-	{ value: "xai/grok-code-fast-1", label: "Grok Code Fast", provider: "xai" },
+  { value: "openai/gpt-4o", label: "GPT-4o", provider: "openai" },
+  { value: "openai/gpt-4", label: "GPT-4", provider: "openai" },
+  { value: "openai/gpt-3.5-turbo", label: "GPT-3.5 Turbo", provider: "openai" },
+  {
+    value: "anthropic/claude-opus-4.5",
+    label: "Claude Opus 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "anthropic/claude-sonnet-4.5",
+    label: "Claude Sonnet 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "anthropic/claude-haiku-4.5",
+    label: "Claude Haiku 4.5",
+    provider: "anthropic",
+  },
+  {
+    value: "google/gemini-3-flash",
+    label: "Gemini 3 Flash",
+    provider: "google",
+  },
+  { value: "xai/grok-code-fast-1", label: "Grok Code Fast", provider: "xai" },
 ];
 
 /**
  * Map of model IDs to short display names for UI.
  */
 export const MODEL_SHORT_NAMES: Record<string, string> = {
-	"anthropic/claude-sonnet-4.5": "Claude Sonnet",
-	"anthropic/claude-haiku-4.5": "Claude Haiku",
-	"anthropic/claude-opus-4.5": "Claude Opus",
-	"openai/gpt-4o": "GPT-4o",
-	"openai/gpt-4": "GPT-4",
-	"openai/gpt-3.5-turbo": "GPT-3.5 Turbo",
-	"google/gemini-3-flash": "Gemini 3 Flash",
-	"xai/grok-code-fast-1": "Grok Code Fast",
+  "anthropic/claude-sonnet-4.5": "Claude Sonnet",
+  "anthropic/claude-haiku-4.5": "Claude Haiku",
+  "anthropic/claude-opus-4.5": "Claude Opus",
+  "openai/gpt-4o": "GPT-4o",
+  "openai/gpt-4": "GPT-4",
+  "openai/gpt-3.5-turbo": "GPT-3.5 Turbo",
+  "google/gemini-3-flash": "Gemini 3 Flash",
+  "xai/grok-code-fast-1": "Grok Code Fast",
 };
 
 /**
  * Provider display names (legacy, for model ID parsing)
  */
 export const PROVIDER_NAMES: Record<string, string> = {
-	openai: "OpenAI",
-	anthropic: "Anthropic",
-	google: "Google",
-	xai: "xAI",
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  google: "Google",
+  xai: "xAI",
 };
 
 /**
@@ -137,7 +137,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
  * @returns Short display name
  */
 export function getModelShortName(modelId: string): string {
-	return MODEL_SHORT_NAMES[modelId] || modelId.split("/").pop() || modelId;
+  return MODEL_SHORT_NAMES[modelId] || modelId.split("/").pop() || modelId;
 }
 
 /**
@@ -146,11 +146,11 @@ export function getModelShortName(modelId: string): string {
  * @returns Provider display name
  */
 export function getProviderName(modelId: string): string {
-	const provider = modelId.split("/")[0];
-	return (
-		PROVIDER_NAMES[provider] ||
-		provider.charAt(0).toUpperCase() + provider.slice(1)
-	);
+  const provider = modelId.split("/")[0];
+  return (
+    PROVIDER_NAMES[provider] ||
+    provider.charAt(0).toUpperCase() + provider.slice(1)
+  );
 }
 
 /**
@@ -159,11 +159,11 @@ export function getProviderName(modelId: string): string {
  * @returns ModelOption for legacy components
  */
 export function aiModelToOption(model: AIModel): ModelOption {
-	return {
-		value: model.modelId,
-		label: model.displayName,
-		provider: model.providerId,
-	};
+  return {
+    value: model.modelId,
+    label: model.displayName,
+    provider: model.providerId,
+  };
 }
 
 /**
@@ -173,16 +173,16 @@ export function aiModelToOption(model: AIModel): ModelOption {
  * @returns The AIModel if found, undefined otherwise
  */
 export function findModelById(
-	providers: ProviderWithModels[],
-	modelId: string,
+  providers: ProviderWithModels[],
+  modelId: string
 ): AIModel | undefined {
-	for (const provider of providers) {
-		const model = provider.models.find((m) => m.modelId === modelId);
-		if (model) {
-			return model;
-		}
-	}
-	return undefined;
+  for (const provider of providers) {
+    const model = provider.models.find((m) => m.modelId === modelId);
+    if (model) {
+      return model;
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -191,7 +191,7 @@ export function findModelById(
  * @returns Flat list of all AIModel entries
  */
 export function getAllModels(providers: ProviderWithModels[]): AIModel[] {
-	return providers.flatMap((provider) => provider.models);
+  return providers.flatMap((provider) => provider.models);
 }
 
 /**
@@ -201,11 +201,11 @@ export function getAllModels(providers: ProviderWithModels[]): AIModel[] {
  * @returns List of AIModel entries for the provider
  */
 export function getModelsByProvider(
-	providers: ProviderWithModels[],
-	providerId: string,
+  providers: ProviderWithModels[],
+  providerId: string
 ): AIModel[] {
-	const provider = providers.find((p) => p.id === providerId);
-	return provider?.models || [];
+  const provider = providers.find((p) => p.id === providerId);
+  return provider?.models || [];
 }
 
 /**
@@ -215,15 +215,15 @@ export function getModelsByProvider(
  * @returns Object with providerId and modelId
  */
 export function parseProviderModel(combined: string): {
-	providerId: string;
-	modelId: string;
+  providerId: string;
+  modelId: string;
 } {
-	const parts = combined.split("/");
-	if (parts.length >= 2 && isKnownProvider(parts[0])) {
-		return { providerId: parts[0], modelId: parts.slice(1).join("/") };
-	}
-	// Default to vercel-ai-gateway for legacy format
-	return { providerId: DEFAULT_PROVIDER, modelId: combined };
+  const parts = combined.split("/");
+  if (parts.length >= 2 && isKnownProvider(parts[0])) {
+    return { providerId: parts[0], modelId: parts.slice(1).join("/") };
+  }
+  // Default to vercel-ai-gateway for legacy format
+  return { providerId: DEFAULT_PROVIDER, modelId: combined };
 }
 
 /**
@@ -232,5 +232,5 @@ export function parseProviderModel(combined: string): {
  * @returns True if it's a known provider
  */
 function isKnownProvider(id: string): boolean {
-	return ["vercel-ai-gateway", "openrouter"].includes(id);
+  return ["vercel-ai-gateway", "openrouter"].includes(id);
 }

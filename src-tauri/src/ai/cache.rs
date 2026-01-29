@@ -310,6 +310,8 @@ mod tests {
             created_at: now.clone(),
             last_accessed: now,
             database_summary: None,
+            llm_provider_id: None,
+            llm_model_id: None,
         };
 
         let mut conn = pool.get().unwrap();

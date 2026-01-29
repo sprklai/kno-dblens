@@ -1,369 +1,941 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kno Logo Concepts</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
 
-        h1 {
-            text-align: center;
-            color: #f8fafc;
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
+      h1 {
+        text-align: center;
+        color: #f8fafc;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
 
-        .subtitle {
-            text-align: center;
-            color: #94a3b8;
-            font-size: 1.1rem;
-            margin-bottom: 50px;
-        }
+      .subtitle {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 1.1rem;
+        margin-bottom: 50px;
+      }
 
-        .logo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
+      .logo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
 
-        .logo-card {
-            background: rgba(30, 41, 59, 0.8);
-            border-radius: 16px;
-            padding: 40px;
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
+      .logo-card {
+        background: rgba(30, 41, 59, 0.8);
+        border-radius: 16px;
+        padding: 40px;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
 
-        .logo-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            border-color: rgba(148, 163, 184, 0.3);
-        }
+      .logo-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border-color: rgba(148, 163, 184, 0.3);
+      }
 
-        .logo-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 200px;
-            margin-bottom: 20px;
-        }
+      .logo-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 200px;
+        margin-bottom: 20px;
+      }
 
-        .logo-title {
-            color: #f8fafc;
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
+      .logo-title {
+        color: #f8fafc;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
 
-        .logo-description {
-            color: #94a3b8;
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
+      .logo-description {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
 
-        svg {
-            max-width: 100%;
-            max-height: 100%;
-        }
+      svg {
+        max-width: 100%;
+        max-height: 100%;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <h1>Kno Logo Concepts</h1>
     <p class="subtitle">AI-Assisted Database Onboarding Tool</p>
 
     <div class="logo-grid">
-        <!-- Concept 1: Neural Database -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- Database cylinder -->
-                    <ellipse cx="90" cy="45" rx="60" ry="20" fill="#1e40af" opacity="0.9"/>
-                    <rect x="30" y="45" width="120" height="90" fill="#1e40af"/>
-                    <ellipse cx="90" cy="135" rx="60" ry="20" fill="#1e3a8a"/>
+      <!-- Concept 1: Neural Database -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Database cylinder -->
+            <ellipse
+              cx="90"
+              cy="45"
+              rx="60"
+              ry="20"
+              fill="#1e40af"
+              opacity="0.9"
+            />
+            <rect x="30" y="45" width="120" height="90" fill="#1e40af" />
+            <ellipse cx="90" cy="135" rx="60" ry="20" fill="#1e3a8a" />
 
-                    <!-- Database discs lines -->
-                    <ellipse cx="90" cy="75" rx="60" ry="20" fill="none" stroke="#3b82f6" stroke-width="2"/>
-                    <ellipse cx="90" cy="105" rx="60" ry="20" fill="none" stroke="#3b82f6" stroke-width="2"/>
+            <!-- Database discs lines -->
+            <ellipse
+              cx="90"
+              cy="75"
+              rx="60"
+              ry="20"
+              fill="none"
+              stroke="#3b82f6"
+              stroke-width="2"
+            />
+            <ellipse
+              cx="90"
+              cy="105"
+              rx="60"
+              ry="20"
+              fill="none"
+              stroke="#3b82f6"
+              stroke-width="2"
+            />
 
-                    <!-- Neural network nodes -->
-                    <circle cx="45" cy="60" r="6" fill="#22d3ee">
-                        <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
-                    </circle>
-                    <circle cx="135" cy="90" r="6" fill="#22d3ee">
-                        <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
-                    </circle>
-                    <circle cx="70" cy="120" r="6" fill="#22d3ee">
-                        <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite" begin="0.5s"/>
-                    </circle>
-                    <circle cx="110" cy="60" r="6" fill="#22d3ee">
-                        <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" begin="0.5s"/>
-                    </circle>
+            <!-- Neural network nodes -->
+            <circle cx="45" cy="60" r="6" fill="#22d3ee">
+              <animate
+                attributeName="opacity"
+                values="0.5;1;0.5"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <circle cx="135" cy="90" r="6" fill="#22d3ee">
+              <animate
+                attributeName="opacity"
+                values="1;0.5;1"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <circle cx="70" cy="120" r="6" fill="#22d3ee">
+              <animate
+                attributeName="opacity"
+                values="0.5;1;0.5"
+                dur="2s"
+                repeatCount="indefinite"
+                begin="0.5s"
+              />
+            </circle>
+            <circle cx="110" cy="60" r="6" fill="#22d3ee">
+              <animate
+                attributeName="opacity"
+                values="1;0.5;1"
+                dur="2s"
+                repeatCount="indefinite"
+                begin="0.5s"
+              />
+            </circle>
 
-                    <!-- Neural connections -->
-                    <line x1="45" y1="60" x2="70" y2="120" stroke="#22d3ee" stroke-width="2" opacity="0.6"/>
-                    <line x1="70" y1="120" x2="135" y2="90" stroke="#22d3ee" stroke-width="2" opacity="0.6"/>
-                    <line x1="45" y1="60" x2="110" y2="60" stroke="#22d3ee" stroke-width="2" opacity="0.6"/>
-                    <line x1="110" y1="60" x2="135" y2="90" stroke="#22d3ee" stroke-width="2" opacity="0.6"/>
-                </svg>
-            </div>
-            <h3 class="logo-title">1. Neural Database</h3>
-            <p class="logo-description">Database cylinder with neural network nodes. Symbolizes AI understanding flowing through database structures.</p>
+            <!-- Neural connections -->
+            <line
+              x1="45"
+              y1="60"
+              x2="70"
+              y2="120"
+              stroke="#22d3ee"
+              stroke-width="2"
+              opacity="0.6"
+            />
+            <line
+              x1="70"
+              y1="120"
+              x2="135"
+              y2="90"
+              stroke="#22d3ee"
+              stroke-width="2"
+              opacity="0.6"
+            />
+            <line
+              x1="45"
+              y1="60"
+              x2="110"
+              y2="60"
+              stroke="#22d3ee"
+              stroke-width="2"
+              opacity="0.6"
+            />
+            <line
+              x1="110"
+              y1="60"
+              x2="135"
+              y2="90"
+              stroke="#22d3ee"
+              stroke-width="2"
+              opacity="0.6"
+            />
+          </svg>
         </div>
+        <h3 class="logo-title">1. Neural Database</h3>
+        <p class="logo-description">
+          Database cylinder with neural network nodes. Symbolizes AI
+          understanding flowing through database structures.
+        </p>
+      </div>
 
-        <!-- Concept 2: Lens Focus -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- Database rows in background -->
-                    <rect x="30" y="40" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
-                    <rect x="30" y="60" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
-                    <rect x="30" y="80" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
-                    <rect x="30" y="100" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
-                    <rect x="30" y="120" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
-                    <rect x="30" y="140" width="120" height="15" rx="3" fill="#334155" opacity="0.4"/>
+      <!-- Concept 2: Lens Focus -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Database rows in background -->
+            <rect
+              x="30"
+              y="40"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
+            <rect
+              x="30"
+              y="60"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
+            <rect
+              x="30"
+              y="80"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
+            <rect
+              x="30"
+              y="100"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
+            <rect
+              x="30"
+              y="120"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
+            <rect
+              x="30"
+              y="140"
+              width="120"
+              height="15"
+              rx="3"
+              fill="#334155"
+              opacity="0.4"
+            />
 
-                    <!-- Magnifying lens -->
-                    <circle cx="110" cy="90" r="50" fill="none" stroke="#f59e0b" stroke-width="4"/>
-                    <circle cx="110" cy="90" r="50" fill="url(#lensGradient)" opacity="0.3"/>
+            <!-- Magnifying lens -->
+            <circle
+              cx="110"
+              cy="90"
+              r="50"
+              fill="none"
+              stroke="#f59e0b"
+              stroke-width="4"
+            />
+            <circle
+              cx="110"
+              cy="90"
+              r="50"
+              fill="url(#lensGradient)"
+              opacity="0.3"
+            />
 
-                    <!-- Lens handle -->
-                    <rect x="145" y="125" width="35" height="8" rx="4" fill="#f59e0b" transform="rotate(45 145 125)"/>
+            <!-- Lens handle -->
+            <rect
+              x="145"
+              y="125"
+              width="35"
+              height="8"
+              rx="4"
+              fill="#f59e0b"
+              transform="rotate(45 145 125)"
+            />
 
-                    <!-- Glowing insight (revealed data) -->
-                    <rect x="70" y="75" width="60" height="10" rx="2" fill="#f59e0b" opacity="0.9"/>
-                    <rect x="70" y="90" width="45" height="10" rx="2" fill="#fcd34d" opacity="0.8"/>
-                    <rect x="70" y="105" width="55" height="10" rx="2" fill="#f59e0b" opacity="0.7"/>
+            <!-- Glowing insight (revealed data) -->
+            <rect
+              x="70"
+              y="75"
+              width="60"
+              height="10"
+              rx="2"
+              fill="#f59e0b"
+              opacity="0.9"
+            />
+            <rect
+              x="70"
+              y="90"
+              width="45"
+              height="10"
+              rx="2"
+              fill="#fcd34d"
+              opacity="0.8"
+            />
+            <rect
+              x="70"
+              y="105"
+              width="55"
+              height="10"
+              rx="2"
+              fill="#f59e0b"
+              opacity="0.7"
+            />
 
-                    <!-- Glow effect -->
-                    <defs>
-                        <radialGradient id="lensGradient" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:0.4"/>
-                            <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:0"/>
-                        </radialGradient>
-                    </defs>
-                    <circle cx="110" cy="90" r="50" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.3">
-                        <animate attributeName="r" values="50;55;50" dur="2s" repeatCount="indefinite"/>
-                        <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
-                    </circle>
-                </svg>
-            </div>
-            <h3 class="logo-title">2. Lens Focus</h3>
-            <p class="logo-description">Magnifying lens revealing glowing insights. Represents "dblens" clarifying database complexity.</p>
+            <!-- Glow effect -->
+            <defs>
+              <radialGradient id="lensGradient" cx="50%" cy="50%" r="50%">
+                <stop
+                  offset="0%"
+                  style="stop-color: #f59e0b; stop-opacity: 0.4"
+                />
+                <stop
+                  offset="100%"
+                  style="stop-color: #f59e0b; stop-opacity: 0"
+                />
+              </radialGradient>
+            </defs>
+            <circle
+              cx="110"
+              cy="90"
+              r="50"
+              fill="none"
+              stroke="#f59e0b"
+              stroke-width="2"
+              opacity="0.3"
+            >
+              <animate
+                attributeName="r"
+                values="50;55;50"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+              <animate
+                attributeName="opacity"
+                values="0.3;0;0.3"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </circle>
+          </svg>
         </div>
+        <h3 class="logo-title">2. Lens Focus</h3>
+        <p class="logo-description">
+          Magnifying lens revealing glowing insights. Represents "dblens"
+          clarifying database complexity.
+        </p>
+      </div>
 
-        <!-- Concept 3: Connection Constellation -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- Connection lines -->
-                    <line x1="45" y1="45" x2="90" y2="70" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="90" y1="70" x2="135" y2="50" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="90" y1="70" x2="90" y2="120" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="90" y1="120" x2="45" y2="140" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="90" y1="120" x2="140" y2="130" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="45" y1="45" x2="45" y2="140" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
-                    <line x1="135" y1="50" x2="140" y2="130" stroke="#8b5cf6" stroke-width="2" opacity="0.5"/>
+      <!-- Concept 3: Connection Constellation -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Connection lines -->
+            <line
+              x1="45"
+              y1="45"
+              x2="90"
+              y2="70"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="90"
+              y1="70"
+              x2="135"
+              y2="50"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="90"
+              y1="70"
+              x2="90"
+              y2="120"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="90"
+              y1="120"
+              x2="45"
+              y2="140"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="90"
+              y1="120"
+              x2="140"
+              y2="130"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="45"
+              y1="45"
+              x2="45"
+              y2="140"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
+            <line
+              x1="135"
+              y1="50"
+              x2="140"
+              y2="130"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              opacity="0.5"
+            />
 
-                    <!-- Nodes (circles and hexagons) -->
-                    <circle cx="45" cy="45" r="12" fill="url(#purpleGradient)">
-                        <animate attributeName="r" values="12;14;12" dur="1.5s" repeatCount="indefinite"/>
-                    </circle>
-                    <circle cx="135" cy="50" r="12" fill="url(#purpleGradient)">
-                        <animate attributeName="r" values="12;14;12" dur="1.5s" repeatCount="indefinite" begin="0.3s"/>
-                    </circle>
+            <!-- Nodes (circles and hexagons) -->
+            <circle cx="45" cy="45" r="12" fill="url(#purpleGradient)">
+              <animate
+                attributeName="r"
+                values="12;14;12"
+                dur="1.5s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <circle cx="135" cy="50" r="12" fill="url(#purpleGradient)">
+              <animate
+                attributeName="r"
+                values="12;14;12"
+                dur="1.5s"
+                repeatCount="indefinite"
+                begin="0.3s"
+              />
+            </circle>
 
-                    <!-- Hexagon nodes -->
-                    <polygon points="90,58 100,64 100,76 90,82 80,76 80,64" fill="url(#blueGradient)">
-                        <animate attributeName="opacity" values="0.9;1;0.9" dur="1.5s" repeatCount="indefinite"/>
-                    </polygon>
-                    <polygon points="90,108 100,114 100,126 90,132 80,126 80,114" fill="url(#blueGradient)">
-                        <animate attributeName="opacity" values="0.9;1;0.9" dur="1.5s" repeatCount="indefinite" begin="0.3s"/>
-                    </polygon>
+            <!-- Hexagon nodes -->
+            <polygon
+              points="90,58 100,64 100,76 90,82 80,76 80,64"
+              fill="url(#blueGradient)"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.9;1;0.9"
+                dur="1.5s"
+                repeatCount="indefinite"
+              />
+            </polygon>
+            <polygon
+              points="90,108 100,114 100,126 90,132 80,126 80,114"
+              fill="url(#blueGradient)"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.9;1;0.9"
+                dur="1.5s"
+                repeatCount="indefinite"
+                begin="0.3s"
+              />
+            </polygon>
 
-                    <circle cx="45" cy="140" r="10" fill="url(#purpleGradient)">
-                        <animate attributeName="r" values="10;12;10" dur="1.5s" repeatCount="indefinite" begin="0.6s"/>
-                    </circle>
-                    <circle cx="140" cy="130" r="10" fill="url(#purpleGradient)">
-                        <animate attributeName="r" values="10;12;10" dur="1.5s" repeatCount="indefinite" begin="0.6s"/>
-                    </circle>
+            <circle cx="45" cy="140" r="10" fill="url(#purpleGradient)">
+              <animate
+                attributeName="r"
+                values="10;12;10"
+                dur="1.5s"
+                repeatCount="indefinite"
+                begin="0.6s"
+              />
+            </circle>
+            <circle cx="140" cy="130" r="10" fill="url(#purpleGradient)">
+              <animate
+                attributeName="r"
+                values="10;12;10"
+                dur="1.5s"
+                repeatCount="indefinite"
+                begin="0.6s"
+              />
+            </circle>
 
-                    <defs>
-                        <radialGradient id="purpleGradient" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" style="stop-color:#a78bfa"/>
-                            <stop offset="100%" style="stop-color:#7c3aed"/>
-                        </radialGradient>
-                        <radialGradient id="blueGradient" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" style="stop-color:#60a5fa"/>
-                            <stop offset="100%" style="stop-color:#3b82f6"/>
-                        </radialGradient>
-                    </defs>
-                </svg>
-            </div>
-            <h3 class="logo-title">3. Connection Constellation</h3>
-            <p class="logo-description">Nodes forming constellation patterns. AI discovering relationships and patterns in data.</p>
+            <defs>
+              <radialGradient id="purpleGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" style="stop-color: #a78bfa" />
+                <stop offset="100%" style="stop-color: #7c3aed" />
+              </radialGradient>
+              <radialGradient id="blueGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" style="stop-color: #60a5fa" />
+                <stop offset="100%" style="stop-color: #3b82f6" />
+              </radialGradient>
+            </defs>
+          </svg>
         </div>
+        <h3 class="logo-title">3. Connection Constellation</h3>
+        <p class="logo-description">
+          Nodes forming constellation patterns. AI discovering relationships and
+          patterns in data.
+        </p>
+      </div>
 
-        <!-- Concept 4: Insight Beam -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- Database discs (side view) -->
-                    <ellipse cx="60" cy="40" rx="45" ry="15" fill="#334155"/>
-                    <rect x="15" y="40" width="90" height="100" fill="#334155"/>
-                    <ellipse cx="60" cy="60" rx="45" ry="15" fill="none" stroke="#475569" stroke-width="2"/>
-                    <ellipse cx="60" cy="80" rx="45" ry="15" fill="none" stroke="#475569" stroke-width="2"/>
-                    <ellipse cx="60" cy="100" rx="45" ry="15" fill="none" stroke="#475569" stroke-width="2"/>
-                    <ellipse cx="60" cy="120" rx="45" ry="15" fill="none" stroke="#475569" stroke-width="2"/>
-                    <ellipse cx="60" cy="140" rx="45" ry="15" fill="#1e293b"/>
+      <!-- Concept 4: Insight Beam -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Database discs (side view) -->
+            <ellipse cx="60" cy="40" rx="45" ry="15" fill="#334155" />
+            <rect x="15" y="40" width="90" height="100" fill="#334155" />
+            <ellipse
+              cx="60"
+              cy="60"
+              rx="45"
+              ry="15"
+              fill="none"
+              stroke="#475569"
+              stroke-width="2"
+            />
+            <ellipse
+              cx="60"
+              cy="80"
+              rx="45"
+              ry="15"
+              fill="none"
+              stroke="#475569"
+              stroke-width="2"
+            />
+            <ellipse
+              cx="60"
+              cy="100"
+              rx="45"
+              ry="15"
+              fill="none"
+              stroke="#475569"
+              stroke-width="2"
+            />
+            <ellipse
+              cx="60"
+              cy="120"
+              rx="45"
+              ry="15"
+              fill="none"
+              stroke="#475569"
+              stroke-width="2"
+            />
+            <ellipse cx="60" cy="140" rx="45" ry="15" fill="#1e293b" />
 
-                    <!-- Insight beam -->
-                    <polygon points="150,30 165,90 150,150" fill="url(#beamGradient)">
-                        <animate attributeName="opacity" values="0.6;0.9;0.6" dur="2s" repeatCount="indefinite"/>
-                    </polygon>
+            <!-- Insight beam -->
+            <polygon points="150,30 165,90 150,150" fill="url(#beamGradient)">
+              <animate
+                attributeName="opacity"
+                values="0.6;0.9;0.6"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </polygon>
 
-                    <!-- Beam source (searchlight) -->
-                    <circle cx="157" cy="90" r="8" fill="#38bdf8">
-                        <animate attributeName="r" values="8;10;8" dur="2s" repeatCount="indefinite"/>
-                    </circle>
+            <!-- Beam source (searchlight) -->
+            <circle cx="157" cy="90" r="8" fill="#38bdf8">
+              <animate
+                attributeName="r"
+                values="8;10;8"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </circle>
 
-                    <!-- Illuminated section on database -->
-                    <ellipse cx="60" cy="90" rx="45" ry="15" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.8"/>
+            <!-- Illuminated section on database -->
+            <ellipse
+              cx="60"
+              cy="90"
+              rx="45"
+              ry="15"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="3"
+              opacity="0.8"
+            />
 
-                    <!-- Glow rays -->
-                    <line x1="165" y1="90" x2="130" y2="70" stroke="#38bdf8" stroke-width="2" opacity="0.4">
-                        <animate attributeName="opacity" values="0.4;0.7;0.4" dur="2s" repeatCount="indefinite"/>
-                    </line>
-                    <line x1="165" y1="90" x2="130" y2="110" stroke="#38bdf8" stroke-width="2" opacity="0.4">
-                        <animate attributeName="opacity" values="0.4;0.7;0.4" dur="2s" repeatCount="indefinite" begin="0.5s"/>
-                    </line>
+            <!-- Glow rays -->
+            <line
+              x1="165"
+              y1="90"
+              x2="130"
+              y2="70"
+              stroke="#38bdf8"
+              stroke-width="2"
+              opacity="0.4"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.4;0.7;0.4"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </line>
+            <line
+              x1="165"
+              y1="90"
+              x2="130"
+              y2="110"
+              stroke="#38bdf8"
+              stroke-width="2"
+              opacity="0.4"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.4;0.7;0.4"
+                dur="2s"
+                repeatCount="indefinite"
+                begin="0.5s"
+              />
+            </line>
 
-                    <defs>
-                        <linearGradient id="beamGradient" x1="100%" y1="50%" x2="0%" y2="50%">
-                            <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:0.8"/>
-                            <stop offset="100%" style="stop-color:#38bdf8;stop-opacity:0"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <h3 class="logo-title">4. Insight Beam</h3>
-            <p class="logo-description">Beam of light illuminating database structures. AI spotlight finding answers in dark data.</p>
+            <defs>
+              <linearGradient
+                id="beamGradient"
+                x1="100%"
+                y1="50%"
+                x2="0%"
+                y2="50%"
+              >
+                <stop
+                  offset="0%"
+                  style="stop-color: #38bdf8; stop-opacity: 0.8"
+                />
+                <stop
+                  offset="100%"
+                  style="stop-color: #38bdf8; stop-opacity: 0"
+                />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
+        <h3 class="logo-title">4. Insight Beam</h3>
+        <p class="logo-description">
+          Beam of light illuminating database structures. AI spotlight finding
+          answers in dark data.
+        </p>
+      </div>
 
-        <!-- Concept 5: Synaptic Stack -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- Synaptic discs (brain-like) -->
-                    <ellipse cx="90" cy="45" rx="55" ry="18" fill="url(#greenGradient)" opacity="0.9"/>
-                    <ellipse cx="90" cy="80" rx="55" ry="18" fill="url(#tealGradient)" opacity="0.9"/>
-                    <ellipse cx="90" cy="115" rx="55" ry="18" fill="url(#greenGradient)" opacity="0.9"/>
-                    <ellipse cx="90" cy="150" rx="55" ry="18" fill="url(#tealGradient)" opacity="0.9"/>
+      <!-- Concept 5: Synaptic Stack -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Synaptic discs (brain-like) -->
+            <ellipse
+              cx="90"
+              cy="45"
+              rx="55"
+              ry="18"
+              fill="url(#greenGradient)"
+              opacity="0.9"
+            />
+            <ellipse
+              cx="90"
+              cy="80"
+              rx="55"
+              ry="18"
+              fill="url(#tealGradient)"
+              opacity="0.9"
+            />
+            <ellipse
+              cx="90"
+              cy="115"
+              rx="55"
+              ry="18"
+              fill="url(#greenGradient)"
+              opacity="0.9"
+            />
+            <ellipse
+              cx="90"
+              cy="150"
+              rx="55"
+              ry="18"
+              fill="url(#tealGradient)"
+              opacity="0.9"
+            />
 
-                    <!-- Neural connections extending outward -->
-                    <path d="M 45 45 Q 30 30 20 35" stroke="#10b981" stroke-width="3" fill="none" opacity="0.7"/>
-                    <circle cx="20" cy="35" r="5" fill="#10b981"/>
+            <!-- Neural connections extending outward -->
+            <path
+              d="M 45 45 Q 30 30 20 35"
+              stroke="#10b981"
+              stroke-width="3"
+              fill="none"
+              opacity="0.7"
+            />
+            <circle cx="20" cy="35" r="5" fill="#10b981" />
 
-                    <path d="M 135 45 Q 150 30 160 35" stroke="#10b981" stroke-width="3" fill="none" opacity="0.7"/>
-                    <circle cx="160" cy="35" r="5" fill="#10b981"/>
+            <path
+              d="M 135 45 Q 150 30 160 35"
+              stroke="#10b981"
+              stroke-width="3"
+              fill="none"
+              opacity="0.7"
+            />
+            <circle cx="160" cy="35" r="5" fill="#10b981" />
 
-                    <path d="M 45 115 Q 25 115 15 120" stroke="#14b8a6" stroke-width="3" fill="none" opacity="0.7"/>
-                    <circle cx="15" cy="120" r="5" fill="#14b8a6"/>
+            <path
+              d="M 45 115 Q 25 115 15 120"
+              stroke="#14b8a6"
+              stroke-width="3"
+              fill="none"
+              opacity="0.7"
+            />
+            <circle cx="15" cy="120" r="5" fill="#14b8a6" />
 
-                    <path d="M 135 115 Q 155 115 165 120" stroke="#14b8a6" stroke-width="3" fill="none" opacity="0.7"/>
-                    <circle cx="165" cy="120" r="5" fill="#14b8a6"/>
+            <path
+              d="M 135 115 Q 155 115 165 120"
+              stroke="#14b8a6"
+              stroke-width="3"
+              fill="none"
+              opacity="0.7"
+            />
+            <circle cx="165" cy="120" r="5" fill="#14b8a6" />
 
-                    <path d="M 90 150 Q 90 165 90 170" stroke="#10b981" stroke-width="3" fill="none" opacity="0.7"/>
-                    <circle cx="90" cy="170" r="5" fill="#10b981"/>
+            <path
+              d="M 90 150 Q 90 165 90 170"
+              stroke="#10b981"
+              stroke-width="3"
+              fill="none"
+              opacity="0.7"
+            />
+            <circle cx="90" cy="170" r="5" fill="#10b981" />
 
-                    <!-- Animated pulses along connections -->
-                    <circle r="3" fill="#34d399">
-                        <animateMotion dur="1.5s" repeatCount="indefinite" path="M 45 45 Q 30 30 20 35"/>
-                    </circle>
-                    <circle r="3" fill="#34d399">
-                        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M 135 115 Q 155 115 165 120"/>
-                    </circle>
+            <!-- Animated pulses along connections -->
+            <circle r="3" fill="#34d399">
+              <animateMotion
+                dur="1.5s"
+                repeatCount="indefinite"
+                path="M 45 45 Q 30 30 20 35"
+              />
+            </circle>
+            <circle r="3" fill="#34d399">
+              <animateMotion
+                dur="1.5s"
+                repeatCount="indefinite"
+                begin="0.5s"
+                path="M 135 115 Q 155 115 165 120"
+              />
+            </circle>
 
-                    <defs>
-                        <linearGradient id="greenGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" style="stop-color:#10b981"/>
-                            <stop offset="100%" style="stop-color:#059669"/>
-                        </linearGradient>
-                        <linearGradient id="tealGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" style="stop-color:#14b8a6"/>
-                            <stop offset="100%" style="stop-color:#0d9488"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <h3 class="logo-title">5. Synaptic Stack</h3>
-            <p class="logo-description">Database discs resembling brain synapses. Database intelligence powered by AI.</p>
+            <defs>
+              <linearGradient
+                id="greenGradient"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                <stop offset="0%" style="stop-color: #10b981" />
+                <stop offset="100%" style="stop-color: #059669" />
+              </linearGradient>
+              <linearGradient
+                id="tealGradient"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                <stop offset="0%" style="stop-color: #14b8a6" />
+                <stop offset="100%" style="stop-color: #0d9488" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
+        <h3 class="logo-title">5. Synaptic Stack</h3>
+        <p class="logo-description">
+          Database discs resembling brain synapses. Database intelligence
+          powered by AI.
+        </p>
+      </div>
 
-        <!-- Concept 6: Abstract K Monogram -->
-        <div class="logo-card">
-            <div class="logo-container">
-                <svg width="180" height="180" viewBox="0 0 180 180">
-                    <!-- K letter formed by data rows -->
-                    <!-- Vertical line -->
-                    <rect x="50" y="30" width="12" height="120" rx="2" fill="url(#multiGradient)"/>
+      <!-- Concept 6: Abstract K Monogram -->
+      <div class="logo-card">
+        <div class="logo-container">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- K letter formed by data rows -->
+            <!-- Vertical line -->
+            <rect
+              x="50"
+              y="30"
+              width="12"
+              height="120"
+              rx="2"
+              fill="url(#multiGradient)"
+            />
 
-                    <!-- Upper diagonal -->
-                    <rect x="62" y="30" width="12" height="60" rx="2" fill="url(#multiGradient)" transform="rotate(28 68 60)"/>
+            <!-- Upper diagonal -->
+            <rect
+              x="62"
+              y="30"
+              width="12"
+              height="60"
+              rx="2"
+              fill="url(#multiGradient)"
+              transform="rotate(28 68 60)"
+            />
 
-                    <!-- Lower diagonal -->
-                    <rect x="62" y="90" width="12" height="60" rx="2" fill="url(#multiGradient)" transform="rotate(-28 68 120)"/>
+            <!-- Lower diagonal -->
+            <rect
+              x="62"
+              y="90"
+              width="12"
+              height="60"
+              rx="2"
+              fill="url(#multiGradient)"
+              transform="rotate(-28 68 120)"
+            />
 
-                    <!-- Data row accents (horizontal lines) -->
-                    <rect x="20" y="45" width="35" height="4" rx="2" fill="#8b5cf6" opacity="0.8"/>
-                    <rect x="20" y="60" width="35" height="4" rx="2" fill="#3b82f6" opacity="0.8"/>
-                    <rect x="20" y="75" width="35" height="4" rx="2" fill="#ec4899" opacity="0.8"/>
+            <!-- Data row accents (horizontal lines) -->
+            <rect
+              x="20"
+              y="45"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#8b5cf6"
+              opacity="0.8"
+            />
+            <rect
+              x="20"
+              y="60"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#3b82f6"
+              opacity="0.8"
+            />
+            <rect
+              x="20"
+              y="75"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#ec4899"
+              opacity="0.8"
+            />
 
-                    <rect x="125" y="105" width="35" height="4" rx="2" fill="#8b5cf6" opacity="0.8"/>
-                    <rect x="125" y="120" width="35" height="4" rx="2" fill="#3b82f6" opacity="0.8"/>
-                    <rect x="125" y="135" width="35" height="4" rx="2" fill="#ec4899" opacity="0.8"/>
+            <rect
+              x="125"
+              y="105"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#8b5cf6"
+              opacity="0.8"
+            />
+            <rect
+              x="125"
+              y="120"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#3b82f6"
+              opacity="0.8"
+            />
+            <rect
+              x="125"
+              y="135"
+              width="35"
+              height="4"
+              rx="2"
+              fill="#ec4899"
+              opacity="0.8"
+            />
 
-                    <!-- Connection dots -->
-                    <circle cx="55" cy="55" r="4" fill="#fff"/>
-                    <circle cx="55" cy="125" r="4" fill="#fff"/>
-                    <circle cx="90" cy="90" r="4" fill="#fff"/>
+            <!-- Connection dots -->
+            <circle cx="55" cy="55" r="4" fill="#fff" />
+            <circle cx="55" cy="125" r="4" fill="#fff" />
+            <circle cx="90" cy="90" r="4" fill="#fff" />
 
-                    <!-- Animated data flow -->
-                    <circle r="3" fill="#8b5cf6">
-                        <animateMotion dur="2s" repeatCount="indefinite" path="M 50 40 L 50 140"/>
-                    </circle>
-                    <circle r="3" fill="#3b82f6">
-                        <animateMotion dur="2s" repeatCount="indefinite" begin="0.5s" path="M 50 60 L 130 40"/>
-                    </circle>
-                    <circle r="3" fill="#ec4899">
-                        <animateMotion dur="2s" repeatCount="indefinite" begin="1s" path="M 50 120 L 130 140"/>
-                    </circle>
+            <!-- Animated data flow -->
+            <circle r="3" fill="#8b5cf6">
+              <animateMotion
+                dur="2s"
+                repeatCount="indefinite"
+                path="M 50 40 L 50 140"
+              />
+            </circle>
+            <circle r="3" fill="#3b82f6">
+              <animateMotion
+                dur="2s"
+                repeatCount="indefinite"
+                begin="0.5s"
+                path="M 50 60 L 130 40"
+              />
+            </circle>
+            <circle r="3" fill="#ec4899">
+              <animateMotion
+                dur="2s"
+                repeatCount="indefinite"
+                begin="1s"
+                path="M 50 120 L 130 140"
+              />
+            </circle>
 
-                    <defs>
-                        <linearGradient id="multiGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#8b5cf6"/>
-                            <stop offset="50%" style="stop-color:#3b82f6"/>
-                            <stop offset="100%" style="stop-color:#ec4899"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <h3 class="logo-title">6. Abstract K Monogram</h3>
-            <p class="logo-description">Letter K formed by data visualizations. Kno as your AI-powered knowledge partner.</p>
+            <defs>
+              <linearGradient
+                id="multiGradient"
+                x1="0%"
+                y1="0%"
+                x2="0%"
+                y2="100%"
+              >
+                <stop offset="0%" style="stop-color: #8b5cf6" />
+                <stop offset="50%" style="stop-color: #3b82f6" />
+                <stop offset="100%" style="stop-color: #ec4899" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
+        <h3 class="logo-title">6. Abstract K Monogram</h3>
+        <p class="logo-description">
+          Letter K formed by data visualizations. Kno as your AI-powered
+          knowledge partner.
+        </p>
+      </div>
     </div>
-</body>
+  </body>
 </html>

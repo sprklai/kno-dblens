@@ -5,9 +5,9 @@ import type { Settings } from "@/lib/tauri/settings/types";
 import { ensureNotificationPermission } from "./permissions";
 
 export interface NotificationOptions {
-	title: string;
-	body?: string;
-	icon?: string;
+  title: string;
+  body?: string;
+  icon?: string;
 }
 
 /**
@@ -15,28 +15,28 @@ export interface NotificationOptions {
  * Returns true if the notification was sent, false otherwise
  */
 export async function notify(
-	options: NotificationOptions,
-	settings: Settings,
+  options: NotificationOptions,
+  settings: Settings
 ): Promise<boolean> {
-	// Check if notifications are enabled in settings
-	if (!settings.enableNotifications) {
-		return false;
-	}
+  // Check if notifications are enabled in settings
+  if (!settings.enableNotifications) {
+    return false;
+  }
 
-	// Ensure we have permission
-	const granted = await ensureNotificationPermission();
-	if (granted !== "granted") {
-		return false;
-	}
+  // Ensure we have permission
+  const granted = await ensureNotificationPermission();
+  if (granted !== "granted") {
+    return false;
+  }
 
-	// Send the notification
-	sendNotification({
-		title: options.title,
-		body: options.body,
-		icon: options.icon,
-	});
+  // Send the notification
+  sendNotification({
+    title: options.title,
+    body: options.body,
+    icon: options.icon,
+  });
 
-	return true;
+  return true;
 }
 
 /**
@@ -44,18 +44,18 @@ export async function notify(
  * Still requires permission
  */
 export async function notifyForced(
-	options: NotificationOptions,
+  options: NotificationOptions
 ): Promise<boolean> {
-	const granted = await ensureNotificationPermission();
-	if (granted !== "granted") {
-		return false;
-	}
+  const granted = await ensureNotificationPermission();
+  if (granted !== "granted") {
+    return false;
+  }
 
-	sendNotification({
-		title: options.title,
-		body: options.body,
-		icon: options.icon,
-	});
+  sendNotification({
+    title: options.title,
+    body: options.body,
+    icon: options.icon,
+  });
 
-	return true;
+  return true;
 }

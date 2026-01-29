@@ -13,6 +13,8 @@ use crate::services::schema_snapshot::*;
 #[cfg(test)]
 use crate::database::config::ConnectionConfig;
 #[cfg(test)]
+use crate::database::methods::{DatabaseTarget, ResolvedConnection};
+#[cfg(test)]
 use crate::database::provider::TableData;
 
 /// Configuration for the introspection service.
@@ -594,6 +596,13 @@ mod tests {
     #[async_trait]
     impl DatabaseProvider for MockProvider {
         async fn connect(&mut self, _config: ConnectionConfig) -> DbResult<()> {
+            Ok(())
+        }
+        async fn connect_resolved(
+            &mut self,
+            _target: DatabaseTarget,
+            _connection: ResolvedConnection,
+        ) -> DbResult<()> {
             Ok(())
         }
         async fn disconnect(&mut self) -> DbResult<()> {

@@ -131,6 +131,7 @@ Phase-by-phase implementation documentation covering the complete development ro
 
 | File                              | Description                                      | Topic           |
 | --------------------------------- | ------------------------------------------------ | --------------- |
+| `CONNECTION_DIALOG_V2.md`         | Database-agnostic connection dialog UI           | Frontend        |
 | `PostgreSQL-Support.md`           | PostgreSQL database support                      | Database        |
 | `DATABASE_CONNECTION_METHODS.md`  | Comprehensive connection methods guide           | Connections     |
 | `DATABASE_CONNECTION_PROBLEMS.md` | Common problems and solutions                    | Troubleshooting |
@@ -228,14 +229,14 @@ Phase-by-phase implementation documentation covering the complete development ro
 | ----------------------------- | --------- |
 | Phase Documentation (1.x-5.x) | 32 files  |
 | Feature Documentation         | 12 files  |
-| Database Documentation        | 6 files   |
+| Database Documentation        | 7 files   |
 | Network Documentation         | 1 file    |
 | Implementation Details        | 2 files   |
 | Debugging Guides              | 2 files   |
 | UI Fixes                      | 2 files   |
 | Plans                         | 6 files   |
 | Testing                       | 1 file    |
-| **Total docs/**               | ~64 files |
+| **Total docs/**               | ~65 files |
 
 ---
 

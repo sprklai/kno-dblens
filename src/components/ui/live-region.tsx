@@ -3,9 +3,9 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface LiveRegionProps {
-	message?: string;
-	role?: "status" | "alert";
-	className?: string;
+  message?: string;
+  role?: "status" | "alert";
+  className?: string;
 }
 
 /**
@@ -26,34 +26,34 @@ interface LiveRegionProps {
  * setAnnounce("Changes saved successfully");
  */
 export function LiveRegion({
-	message,
-	role = "status",
-	className,
+  message,
+  role = "status",
+  className,
 }: LiveRegionProps) {
-	const announcementRef = useRef<HTMLDivElement>(null);
+  const announcementRef = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
-		if (message && announcementRef.current) {
-			// Clear the content first to re-trigger announcement
-			announcementRef.current.textContent = "";
-			// Use setTimeout to ensure screen readers pick up the change
-			const timeoutId = setTimeout(() => {
-				if (announcementRef.current) {
-					announcementRef.current.textContent = message;
-				}
-			}, 100);
+  useEffect(() => {
+    if (message && announcementRef.current) {
+      // Clear the content first to re-trigger announcement
+      announcementRef.current.textContent = "";
+      // Use setTimeout to ensure screen readers pick up the change
+      const timeoutId = setTimeout(() => {
+        if (announcementRef.current) {
+          announcementRef.current.textContent = message;
+        }
+      }, 100);
 
-			return () => clearTimeout(timeoutId);
-		}
-	}, [message]);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [message]);
 
-	return (
-		<div
-			ref={announcementRef}
-			role={role}
-			aria-live={role === "alert" ? "assertive" : "polite"}
-			aria-atomic="true"
-			className={cn("sr-only", className)}
-		/>
-	);
+  return (
+    <div
+      ref={announcementRef}
+      role={role}
+      aria-live={role === "alert" ? "assertive" : "polite"}
+      aria-atomic="true"
+      className={cn("sr-only", className)}
+    />
+  );
 }

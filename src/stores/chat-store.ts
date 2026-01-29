@@ -12,651 +12,687 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
  * Get online status without importing from hooks to avoid circular dependency
  */
 function getOnlineStatus(): {
-	isOnline: boolean;
-	connectionStatus: "connected" | "disconnected" | "connecting";
+  isOnline: boolean;
+  connectionStatus: "connected" | "disconnected" | "connecting";
 } {
-	const workspaceState = useWorkspaceStore.getState();
-	return {
-		isOnline:
-			typeof navigator !== "undefined" &&
-			navigator.onLine &&
-			workspaceState.connectionStatus === "connected",
-		connectionStatus: workspaceState.connectionStatus,
-	};
+  const workspaceState = useWorkspaceStore.getState();
+  return {
+    isOnline:
+      typeof navigator !== "undefined" &&
+      navigator.onLine &&
+      workspaceState.connectionStatus === "connected",
+    connectionStatus: workspaceState.connectionStatus,
+  };
 }
 
 export interface ChatMessage {
-	id: string;
-	role: "user" | "assistant";
-	content: string;
-	created_at: string;
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
 }
 
 export interface ChatTag {
-	id: string;
-	name: string;
-	color: string;
+  id: string;
+  name: string;
+  color: string;
 }
 
 export interface ChatSession {
-	id: string;
-	workspace_id: string;
-	title: string;
-	model: string;
-	is_bookmarked: boolean;
-	created_at: string;
-	updated_at: string;
-	messages: ChatMessage[];
-	tags: ChatTag[];
+  id: string;
+  workspace_id: string;
+  title: string;
+  model: string;
+  is_bookmarked: boolean;
+  created_at: string;
+  updated_at: string;
+  messages: ChatMessage[];
+  tags: ChatTag[];
 }
 
 export interface ChatSessionSummary {
-	id: string;
-	workspace_id: string;
-	title: string;
-	model: string;
-	is_bookmarked: boolean;
-	created_at: string;
-	updated_at: string;
-	message_count: number;
-	tags: ChatTag[];
+  id: string;
+  workspace_id: string;
+  title: string;
+  model: string;
+  is_bookmarked: boolean;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+  tags: ChatTag[];
 }
 
 export interface AvailableModel {
-	id: string;
-	name: string;
-	provider: string;
+  id: string;
+  name: string;
+  provider: string;
 }
 
 interface ChatState {
-	// Sessions
-	sessions: ChatSessionSummary[];
-	activeSession: ChatSession | null;
-	availableModels: AvailableModel[];
-	selectedModel: string;
+  // Sessions
+  sessions: ChatSessionSummary[];
+  activeSession: ChatSession | null;
+  availableModels: AvailableModel[];
+  selectedModel: string;
 
-	// Tags
-	tags: ChatTag[];
+  // Workspace tracking
+  _currentWorkspaceId: string | null;
 
-	// UI state
-	isOpen: boolean;
-	isSidebarOpen: boolean;
-	isLoading: boolean;
-	isStreaming: boolean;
-	isOffline: boolean;
-	error: string | null;
+  // Tags
+  tags: ChatTag[];
 
-	// Search
-	searchQuery: string;
-	bookmarkedOnly: boolean;
-	selectedTagIds: string[];
+  // UI state
+  isOpen: boolean;
+  isSidebarOpen: boolean;
+  isLoading: boolean;
+  isStreaming: boolean;
+  isOffline: boolean;
+  error: string | null;
 
-	// Streaming state
-	currentStreamingMessage: string;
-	streamUnlisten: UnlistenFn | null;
+  // Search
+  searchQuery: string;
+  bookmarkedOnly: boolean;
+  selectedTagIds: string[];
 
-	// Actions - UI
-	openChat: () => void;
-	closeChat: () => void;
-	toggleChat: () => void;
-	toggleSidebar: () => void;
-	setSearchQuery: (query: string) => void;
-	setBookmarkedOnly: (value: boolean) => void;
-	setSelectedTagIds: (tagIds: string[]) => void;
-	setSelectedModel: (model: string) => void;
-	clearError: () => void;
+  // Streaming state
+  currentStreamingMessage: string;
+  streamUnlisten: UnlistenFn | null;
 
-	// Actions - Sessions
-	loadSessions: (workspaceId: string) => Promise<void>;
-	loadAvailableModels: () => Promise<void>;
-	createSession: (workspaceId: string) => Promise<void>;
-	selectSession: (sessionId: string) => Promise<void>;
-	deleteSession: (sessionId: string) => Promise<void>;
-	toggleBookmark: (sessionId: string) => Promise<void>;
-	updateTitle: (sessionId: string, title: string) => Promise<void>;
-	sendMessage: (
-		workspaceId: string,
-		message: string,
-		model?: string,
-	) => Promise<void>;
+  // Actions - UI
+  openChat: () => void;
+  closeChat: () => void;
+  toggleChat: () => void;
+  toggleSidebar: () => void;
+  setSearchQuery: (query: string) => void;
+  setBookmarkedOnly: (value: boolean) => void;
+  setSelectedTagIds: (tagIds: string[]) => void;
+  setSelectedModel: (model: string) => void;
+  clearError: () => void;
 
-	// Actions - Tags
-	loadTags: () => Promise<void>;
-	createTag: (name: string, color: string) => Promise<void>;
-	deleteTag: (tagId: string) => Promise<void>;
-	addTagToSession: (sessionId: string, tagId: string) => Promise<void>;
-	removeTagFromSession: (sessionId: string, tagId: string) => Promise<void>;
+  // Actions - Sessions
+  loadSessions: (workspaceId: string) => Promise<void>;
+  loadAvailableModels: () => Promise<void>;
+  createSession: (workspaceId: string) => Promise<void>;
+  selectSession: (sessionId: string) => Promise<void>;
+  deleteSession: (sessionId: string) => Promise<void>;
+  toggleBookmark: (sessionId: string) => Promise<void>;
+  updateTitle: (sessionId: string, title: string) => Promise<void>;
+  sendMessage: (
+    workspaceId: string,
+    message: string,
+    model?: string
+  ) => Promise<void>;
+
+  // Actions - Tags
+  loadTags: () => Promise<void>;
+  createTag: (name: string, color: string) => Promise<void>;
+  deleteTag: (tagId: string) => Promise<void>;
+  addTagToSession: (sessionId: string, tagId: string) => Promise<void>;
+  removeTagFromSession: (sessionId: string, tagId: string) => Promise<void>;
+  clearState: () => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => {
-	// Load selected model from localStorage on initialization
-	const savedModel =
-		typeof window !== "undefined" &&
-		localStorage.getItem("dblens_selected_model");
-	const initialModel = savedModel || DEFAULT_MODEL;
+  // Load selected model from localStorage on initialization
+  const savedModel =
+    typeof window !== "undefined" &&
+    localStorage.getItem("dblens_selected_model");
+  const initialModel = savedModel || DEFAULT_MODEL;
 
-	// Initial state
-	const state: ChatState = {
-		// Initial state values
-		sessions: [],
-		activeSession: null,
-		availableModels: [],
-		selectedModel: initialModel,
-		tags: [],
-		isOpen: false,
-		isSidebarOpen: true,
-		isLoading: false,
-		isStreaming: false,
-		isOffline: false,
-		error: null,
-		searchQuery: "",
-		bookmarkedOnly: false,
-		selectedTagIds: [],
-		currentStreamingMessage: "",
-		streamUnlisten: null,
+  // Initial state
+  const state: ChatState = {
+    // Initial state values
+    sessions: [],
+    activeSession: null,
+    availableModels: [],
+    selectedModel: initialModel,
+    _currentWorkspaceId: null,
+    tags: [],
+    isOpen: false,
+    isSidebarOpen: true,
+    isLoading: false,
+    isStreaming: false,
+    isOffline: false,
+    error: null,
+    searchQuery: "",
+    bookmarkedOnly: false,
+    selectedTagIds: [],
+    currentStreamingMessage: "",
+    streamUnlisten: null,
 
-		// UI Actions
-		openChat: () => set({ isOpen: true }),
-		closeChat: () => set({ isOpen: false }),
-		toggleChat: () => set((state) => ({ isOpen: !state.isOpen })),
-		toggleSidebar: () =>
-			set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
-		setSearchQuery: (query) => set({ searchQuery: query }),
-		setBookmarkedOnly: (value) => set({ bookmarkedOnly: value }),
-		setSelectedTagIds: (tagIds) => set({ selectedTagIds: tagIds }),
-		setSelectedModel: (model) => {
-			// Save to localStorage
-			if (typeof window !== "undefined") {
-				localStorage.setItem("dblens_selected_model", model);
-			}
-			set({ selectedModel: model });
-		},
-		clearError: () => set({ error: null }),
+    // UI Actions
+    openChat: () => set({ isOpen: true }),
+    closeChat: () => set({ isOpen: false }),
+    toggleChat: () => set((state) => ({ isOpen: !state.isOpen })),
+    toggleSidebar: () =>
+      set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+    setSearchQuery: (query) => set({ searchQuery: query }),
+    setBookmarkedOnly: (value) => set({ bookmarkedOnly: value }),
+    setSelectedTagIds: (tagIds) => set({ selectedTagIds: tagIds }),
+    setSelectedModel: (model) => {
+      // Save to localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("dblens_selected_model", model);
+      }
+      set({ selectedModel: model });
+    },
+    clearError: () => set({ error: null }),
 
-		// Load available models
-		loadAvailableModels: async () => {
-			try {
-				const models = await invoke<AvailableModel[]>(
-					"get_available_models_command",
-				);
-				set({ availableModels: models });
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+    // Load available models
+    loadAvailableModels: async () => {
+      try {
+        const models = await invoke<AvailableModel[]>(
+          "get_available_models_command"
+        );
+        set({ availableModels: models });
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-		// Load sessions for a workspace
-		loadSessions: async (workspaceId) => {
-			const { searchQuery, bookmarkedOnly, selectedTagIds } = get();
-			set({ isLoading: true, error: null, isOffline: false });
+    // Load sessions for a workspace
+    loadSessions: async (workspaceId) => {
+      const {
+        searchQuery,
+        bookmarkedOnly,
+        selectedTagIds,
+        _currentWorkspaceId,
+      } = get();
 
-			try {
-				const { isOnline } = getOnlineStatus();
+      // Clear active session if switching to a different workspace
+      if (_currentWorkspaceId !== workspaceId) {
+        set({ activeSession: null, _currentWorkspaceId: workspaceId });
+      }
 
-				// Try to load from cache first if offline or for instant load
-				const cacheKey = cacheService.generateKey({
-					workspaceId,
-					cacheType: "chat",
-					entityType: "sessions",
-				});
+      set({ isLoading: true, error: null, isOffline: false });
 
-				const cached = await cacheService.get<ChatSessionSummary[]>(cacheKey);
+      try {
+        const { isOnline } = getOnlineStatus();
 
-				if (cached && !isOnline) {
-					// Return cached data if offline
-					set({ sessions: cached.data, isLoading: false, isOffline: true });
-					return;
-				}
+        // Try to load from cache first if offline or for instant load
+        const cacheKey = cacheService.generateKey({
+          workspaceId,
+          cacheType: "chat",
+          entityType: "sessions",
+        });
 
-				// Fetch from backend
-				const sessions = await invoke<ChatSessionSummary[]>(
-					"list_chat_sessions_command",
-					{
-						workspaceId,
-						searchQuery: searchQuery || null,
-						bookmarkedOnly,
-						tagIds: selectedTagIds.length > 0 ? selectedTagIds : null,
-					},
-				);
+        const cached = await cacheService.get<ChatSessionSummary[]>(cacheKey);
 
-				set({ sessions, isLoading: false, isOffline: false });
+        if (cached && !isOnline) {
+          // Return cached data if offline
+          set({ sessions: cached.data, isLoading: false, isOffline: true });
+          return;
+        }
 
-				// Update cache
-				await cacheService.set(cacheKey, sessions, {
-					workspaceId,
-					databaseType: "sqlite", // Will be detected from workspace
-					cacheType: "CHAT",
-				});
-			} catch (error) {
-				// If fetch failed and we have cached data, keep it
-				const { sessions: cachedSessions } = get();
-				if (cachedSessions.length > 0) {
-					set({
-						isOffline: true,
-						isLoading: false,
-						error: error instanceof Error ? error.message : String(error),
-					});
-				} else {
-					set({
-						error: error instanceof Error ? error.message : String(error),
-						isLoading: false,
-						isOffline: false,
-					});
-				}
-			}
-		},
+        // Fetch from backend
+        const sessions = await invoke<ChatSessionSummary[]>(
+          "list_chat_sessions_command",
+          {
+            workspaceId,
+            searchQuery: searchQuery || null,
+            bookmarkedOnly,
+            tagIds: selectedTagIds.length > 0 ? selectedTagIds : null,
+          }
+        );
 
-		// Create a new session
-		createSession: async (workspaceId) => {
-			const { selectedModel } = get();
-			set({ isLoading: true, error: null });
+        set({ sessions, isLoading: false, isOffline: false });
 
-			try {
-				const session = await invoke<ChatSession>(
-					"create_chat_session_command",
-					{
-						workspaceId,
-						model: selectedModel,
-					},
-				);
-				set({ activeSession: session, isLoading: false });
-				// Reload sessions list
-				await get().loadSessions(workspaceId);
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-					isLoading: false,
-				});
-			}
-		},
+        // Update cache
+        await cacheService.set(cacheKey, sessions, {
+          workspaceId,
+          databaseType: "sqlite", // Will be detected from workspace
+          cacheType: "CHAT",
+        });
+      } catch (error) {
+        // If fetch failed and we have cached data, keep it
+        const { sessions: cachedSessions } = get();
+        if (cachedSessions.length > 0) {
+          set({
+            isOffline: true,
+            isLoading: false,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        } else {
+          set({
+            error: error instanceof Error ? error.message : String(error),
+            isLoading: false,
+            isOffline: false,
+          });
+        }
+      }
+    },
 
-		// Select and load a session
-		selectSession: async (sessionId) => {
-			set({ isLoading: true, error: null, isOffline: false });
+    // Create a new session
+    createSession: async (workspaceId) => {
+      const { selectedModel } = get();
+      set({ isLoading: true, error: null });
 
-			try {
-				const { isOnline } = getOnlineStatus();
-				const activeWorkspaceId =
-					useWorkspaceStore.getState().activeWorkspaceId;
+      try {
+        const session = await invoke<ChatSession>(
+          "create_chat_session_command",
+          {
+            workspaceId,
+            model: selectedModel,
+          }
+        );
+        set({ activeSession: session, isLoading: false });
+        // Reload sessions list
+        await get().loadSessions(workspaceId);
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+          isLoading: false,
+        });
+      }
+    },
 
-				if (!activeWorkspaceId) {
-					throw new Error("No active workspace");
-				}
+    // Select and load a session
+    selectSession: async (sessionId) => {
+      set({ isLoading: true, error: null, isOffline: false });
 
-				// Try to load from cache first
-				const cacheKey = cacheService.generateKey({
-					workspaceId: activeWorkspaceId,
-					cacheType: "chat",
-					entityType: "session",
-					entityId: sessionId,
-				});
+      try {
+        const { isOnline } = getOnlineStatus();
+        const activeWorkspaceId =
+          useWorkspaceStore.getState().activeWorkspaceId;
 
-				const cached = await cacheService.get<ChatSession>(cacheKey);
+        if (!activeWorkspaceId) {
+          throw new Error("No active workspace");
+        }
 
-				if (cached && !isOnline) {
-					set({
-						activeSession: cached.data,
-						selectedModel: cached.data.model,
-						isLoading: false,
-						isOffline: true,
-					});
-					return;
-				}
+        // Try to load from cache first
+        const cacheKey = cacheService.generateKey({
+          workspaceId: activeWorkspaceId,
+          cacheType: "chat",
+          entityType: "session",
+          entityId: sessionId,
+        });
 
-				// Fetch from backend
-				const session = await invoke<ChatSession>("get_chat_session_command", {
-					sessionId,
-				});
+        const cached = await cacheService.get<ChatSession>(cacheKey);
 
-				set({
-					activeSession: session,
-					selectedModel: session.model,
-					isLoading: false,
-					isOffline: false,
-				});
+        if (cached && !isOnline) {
+          set({
+            activeSession: cached.data,
+            selectedModel: cached.data.model,
+            isLoading: false,
+            isOffline: true,
+          });
+          return;
+        }
 
-				// Update cache
-				await cacheService.set(cacheKey, session, {
-					workspaceId: activeWorkspaceId,
-					databaseType: "sqlite",
-					cacheType: "CHAT",
-				});
-			} catch (error) {
-				// If fetch failed and we have cached data, keep it
-				const { activeSession: cachedSession } = get();
-				if (cachedSession) {
-					set({
-						isOffline: true,
-						isLoading: false,
-						error: error instanceof Error ? error.message : String(error),
-					});
-				} else {
-					set({
-						error: error instanceof Error ? error.message : String(error),
-						isLoading: false,
-						isOffline: false,
-					});
-				}
-			}
-		},
+        // Fetch from backend
+        const session = await invoke<ChatSession>("get_chat_session_command", {
+          sessionId,
+        });
 
-		// Delete a session
-		deleteSession: async (sessionId) => {
-			const { activeSession } = get();
-			set({ isLoading: true, error: null });
+        set({
+          activeSession: session,
+          selectedModel: session.model,
+          isLoading: false,
+          isOffline: false,
+        });
 
-			try {
-				await invoke("delete_chat_session_command", { sessionId });
+        // Update cache
+        await cacheService.set(cacheKey, session, {
+          workspaceId: activeWorkspaceId,
+          databaseType: "sqlite",
+          cacheType: "CHAT",
+        });
+      } catch (error) {
+        // If fetch failed and we have cached data, keep it
+        const { activeSession: cachedSession } = get();
+        if (cachedSession) {
+          set({
+            isOffline: true,
+            isLoading: false,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        } else {
+          set({
+            error: error instanceof Error ? error.message : String(error),
+            isLoading: false,
+            isOffline: false,
+          });
+        }
+      }
+    },
 
-				// Clear active session if it was deleted
-				if (activeSession?.id === sessionId) {
-					set({ activeSession: null });
-				}
+    // Delete a session
+    deleteSession: async (sessionId) => {
+      const { activeSession } = get();
+      set({ isLoading: true, error: null });
 
-				set({ isLoading: false });
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-					isLoading: false,
-				});
-			}
-		},
+      try {
+        await invoke("delete_chat_session_command", { sessionId });
 
-		// Toggle bookmark
-		toggleBookmark: async (sessionId) => {
-			try {
-				const isBookmarked = await invoke<boolean>(
-					"toggle_chat_bookmark_command",
-					{
-						sessionId,
-					},
-				);
+        // Clear active session if it was deleted
+        if (activeSession?.id === sessionId) {
+          set({ activeSession: null });
+        }
 
-				// Update local state
-				set((state) => ({
-					sessions: state.sessions.map((s) =>
-						s.id === sessionId ? { ...s, is_bookmarked: isBookmarked } : s,
-					),
-					activeSession:
-						state.activeSession?.id === sessionId
-							? { ...state.activeSession, is_bookmarked: isBookmarked }
-							: state.activeSession,
-				}));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+        set({ isLoading: false });
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+          isLoading: false,
+        });
+      }
+    },
 
-		// Update title
-		updateTitle: async (sessionId, title) => {
-			try {
-				await invoke("update_chat_title_command", { sessionId, title });
+    // Toggle bookmark
+    toggleBookmark: async (sessionId) => {
+      try {
+        const isBookmarked = await invoke<boolean>(
+          "toggle_chat_bookmark_command",
+          {
+            sessionId,
+          }
+        );
 
-				// Update local state
-				set((state) => ({
-					sessions: state.sessions.map((s) =>
-						s.id === sessionId ? { ...s, title } : s,
-					),
-					activeSession:
-						state.activeSession?.id === sessionId
-							? { ...state.activeSession, title }
-							: state.activeSession,
-				}));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+        // Update local state
+        set((state) => ({
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId ? { ...s, is_bookmarked: isBookmarked } : s
+          ),
+          activeSession:
+            state.activeSession?.id === sessionId
+              ? { ...state.activeSession, is_bookmarked: isBookmarked }
+              : state.activeSession,
+        }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-		// Send a message
-		sendMessage: async (workspaceId, message, model) => {
-			const { activeSession, selectedModel, streamUnlisten } = get();
-			// Use provided model or fall back to store's selected model
-			const modelToUse = model || selectedModel;
+    // Update title
+    updateTitle: async (sessionId, title) => {
+      try {
+        await invoke("update_chat_title_command", { sessionId, title });
 
-			if (!activeSession) {
-				set({ error: "No active session" });
-				return;
-			}
+        // Update local state
+        set((state) => ({
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId ? { ...s, title } : s
+          ),
+          activeSession:
+            state.activeSession?.id === sessionId
+              ? { ...state.activeSession, title }
+              : state.activeSession,
+        }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-			// Clean up previous listener if any
-			if (streamUnlisten) {
-				streamUnlisten();
-			}
+    // Send a message
+    sendMessage: async (workspaceId, message, model) => {
+      const { activeSession, selectedModel, streamUnlisten } = get();
+      // Use provided model or fall back to store's selected model
+      const modelToUse = model || selectedModel;
 
-			// Add user message to UI immediately
-			const userMessage: ChatMessage = {
-				id: crypto.randomUUID(),
-				role: "user",
-				content: message,
-				created_at: new Date().toISOString(),
-			};
+      if (!activeSession) {
+        set({ error: "No active session" });
+        return;
+      }
 
-			// Add placeholder assistant message
-			const assistantMessageId = crypto.randomUUID();
-			const assistantMessage: ChatMessage = {
-				id: assistantMessageId,
-				role: "assistant",
-				content: "",
-				created_at: new Date().toISOString(),
-			};
+      // Clean up previous listener if any
+      if (streamUnlisten) {
+        streamUnlisten();
+      }
 
-			set((state) => ({
-				activeSession: state.activeSession
-					? {
-							...state.activeSession,
-							messages: [
-								...state.activeSession.messages,
-								userMessage,
-								assistantMessage,
-							],
-						}
-					: null,
-				isStreaming: true,
-				error: null,
-				currentStreamingMessage: "",
-			}));
+      // Add user message to UI immediately
+      const userMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "user",
+        content: message,
+        created_at: new Date().toISOString(),
+      };
 
-			try {
-				// Set up event listener for streaming chunks
-				const unlisten = await listen<{ content: string; is_final: boolean }>(
-					"chat-stream-chunk",
-					(event) => {
-						const { content, is_final } = event.payload;
+      // Add placeholder assistant message
+      const assistantMessageId = crypto.randomUUID();
+      const assistantMessage: ChatMessage = {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "",
+        created_at: new Date().toISOString(),
+      };
 
-						set((state) => {
-							const newContent = state.currentStreamingMessage + content;
+      set((state) => ({
+        activeSession: state.activeSession
+          ? {
+              ...state.activeSession,
+              messages: [
+                ...state.activeSession.messages,
+                userMessage,
+                assistantMessage,
+              ],
+            }
+          : null,
+        isStreaming: true,
+        error: null,
+        currentStreamingMessage: "",
+      }));
 
-							// Update the assistant message content
-							const updatedMessages = state.activeSession?.messages.map(
-								(msg) =>
-									msg.id === assistantMessageId
-										? { ...msg, content: newContent }
-										: msg,
-							);
+      try {
+        // Set up event listener for streaming chunks
+        const unlisten = await listen<{ content: string; is_final: boolean }>(
+          "chat-stream-chunk",
+          (event) => {
+            const { content, is_final } = event.payload;
 
-							// Update message count in sessions list when streaming completes
-							const updatedSessions = is_final
-								? state.sessions.map((s) =>
-										s.id === activeSession.id
-											? { ...s, message_count: s.message_count + 1 }
-											: s,
-									)
-								: state.sessions;
+            set((state) => {
+              const newContent = state.currentStreamingMessage + content;
 
-							return {
-								activeSession: state.activeSession
-									? { ...state.activeSession, messages: updatedMessages || [] }
-									: null,
-								sessions: updatedSessions,
-								currentStreamingMessage: newContent,
-								isStreaming: !is_final,
-							};
-						});
-					},
-				);
+              // Update the assistant message content
+              const updatedMessages = state.activeSession?.messages.map((msg) =>
+                msg.id === assistantMessageId
+                  ? { ...msg, content: newContent }
+                  : msg
+              );
 
-				set({ streamUnlisten: unlisten });
+              // Update message count in sessions list when streaming completes
+              const updatedSessions = is_final
+                ? state.sessions.map((s) =>
+                    s.id === activeSession.id
+                      ? { ...s, message_count: s.message_count + 1 }
+                      : s
+                  )
+                : state.sessions;
 
-				// Get provider ID and API key from LLM store
-				const llmConfig = useLLMStore.getState().config;
-				const providerId = llmConfig?.providerId || "vercel-ai-gateway";
-				const apiKey = await KeychainStorage.getApiKey(providerId);
+              return {
+                activeSession: state.activeSession
+                  ? { ...state.activeSession, messages: updatedMessages || [] }
+                  : null,
+                sessions: updatedSessions,
+                currentStreamingMessage: newContent,
+                isStreaming: !is_final,
+              };
+            });
+          }
+        );
 
-				// Call the backend command
-				await invoke("database_chat_command", {
-					workspaceId,
-					sessionId: activeSession.id,
-					message,
-					providerId,
-					model: modelToUse,
-					apiKey,
-				});
-			} catch (error) {
-				set((state) => ({
-					error: error instanceof Error ? error.message : String(error),
-					isStreaming: false,
-					// Remove the empty assistant message on error
-					activeSession: state.activeSession
-						? {
-								...state.activeSession,
-								messages: state.activeSession.messages.filter(
-									(msg) => msg.id !== assistantMessageId,
-								),
-							}
-						: null,
-				}));
-			}
-		},
+        set({ streamUnlisten: unlisten });
 
-		// Tags Actions
-		loadTags: async () => {
-			try {
-				const tags = await invoke<ChatTag[]>("list_chat_tags_command");
-				set({ tags });
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+        // Get provider ID and API key from LLM store
+        const llmConfig = useLLMStore.getState().config;
+        const providerId = llmConfig?.providerId || "vercel-ai-gateway";
+        const apiKey = await KeychainStorage.getApiKey(providerId);
 
-		createTag: async (name, color) => {
-			try {
-				const tag = await invoke<ChatTag>("create_chat_tag_command", {
-					name,
-					color,
-				});
-				set((state) => ({ tags: [...state.tags, tag] }));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+        // Call the backend command
+        await invoke("database_chat_command", {
+          workspaceId,
+          sessionId: activeSession.id,
+          message,
+          providerId,
+          model: modelToUse,
+          apiKey,
+        });
+      } catch (error) {
+        set((state) => ({
+          error: error instanceof Error ? error.message : String(error),
+          isStreaming: false,
+          // Remove the empty assistant message on error
+          activeSession: state.activeSession
+            ? {
+                ...state.activeSession,
+                messages: state.activeSession.messages.filter(
+                  (msg) => msg.id !== assistantMessageId
+                ),
+              }
+            : null,
+        }));
+      }
+    },
 
-		deleteTag: async (tagId) => {
-			try {
-				await invoke("delete_chat_tag_command", { tagId });
-				set((state) => ({
-					tags: state.tags.filter((t) => t.id !== tagId),
-					selectedTagIds: state.selectedTagIds.filter((id) => id !== tagId),
-				}));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+    // Tags Actions
+    loadTags: async () => {
+      try {
+        const tags = await invoke<ChatTag[]>("list_chat_tags_command");
+        set({ tags });
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-		addTagToSession: async (sessionId, tagId) => {
-			try {
-				await invoke("add_tag_to_session_command", { sessionId, tagId });
+    createTag: async (name, color) => {
+      try {
+        const tag = await invoke<ChatTag>("create_chat_tag_command", {
+          name,
+          color,
+        });
+        set((state) => ({ tags: [...state.tags, tag] }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-				const { tags } = get();
-				const tag = tags.find((t) => t.id === tagId);
-				if (!tag) return;
+    deleteTag: async (tagId) => {
+      try {
+        await invoke("delete_chat_tag_command", { tagId });
+        set((state) => ({
+          tags: state.tags.filter((t) => t.id !== tagId),
+          selectedTagIds: state.selectedTagIds.filter((id) => id !== tagId),
+        }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-				set((state) => ({
-					sessions: state.sessions.map((s) =>
-						s.id === sessionId ? { ...s, tags: [...s.tags, tag] } : s,
-					),
-					activeSession:
-						state.activeSession?.id === sessionId
-							? {
-									...state.activeSession,
-									tags: [...state.activeSession.tags, tag],
-								}
-							: state.activeSession,
-				}));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
+    addTagToSession: async (sessionId, tagId) => {
+      try {
+        await invoke("add_tag_to_session_command", { sessionId, tagId });
 
-		removeTagFromSession: async (sessionId, tagId) => {
-			try {
-				await invoke("remove_tag_from_session_command", { sessionId, tagId });
+        const { tags } = get();
+        const tag = tags.find((t) => t.id === tagId);
+        if (!tag) return;
 
-				set((state) => ({
-					sessions: state.sessions.map((s) =>
-						s.id === sessionId
-							? { ...s, tags: s.tags.filter((t) => t.id !== tagId) }
-							: s,
-					),
-					activeSession:
-						state.activeSession?.id === sessionId
-							? {
-									...state.activeSession,
-									tags: state.activeSession.tags.filter((t) => t.id !== tagId),
-								}
-							: state.activeSession,
-				}));
-			} catch (error) {
-				set({
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}
-		},
-	};
+        set((state) => ({
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId ? { ...s, tags: [...s.tags, tag] } : s
+          ),
+          activeSession:
+            state.activeSession?.id === sessionId
+              ? {
+                  ...state.activeSession,
+                  tags: [...state.activeSession.tags, tag],
+                }
+              : state.activeSession,
+        }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
 
-	return state;
+    removeTagFromSession: async (sessionId, tagId) => {
+      try {
+        await invoke("remove_tag_from_session_command", { sessionId, tagId });
+
+        set((state) => ({
+          sessions: state.sessions.map((s) =>
+            s.id === sessionId
+              ? { ...s, tags: s.tags.filter((t) => t.id !== tagId) }
+              : s
+          ),
+          activeSession:
+            state.activeSession?.id === sessionId
+              ? {
+                  ...state.activeSession,
+                  tags: state.activeSession.tags.filter((t) => t.id !== tagId),
+                }
+              : state.activeSession,
+        }));
+      } catch (error) {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
+
+    // Clear all state when switching workspaces
+    clearState: () => {
+      // Clean up streaming listener
+      const { streamUnlisten } = get();
+      if (streamUnlisten) {
+        streamUnlisten();
+      }
+
+      set({
+        sessions: [],
+        activeSession: null,
+        _currentWorkspaceId: null,
+        isLoading: false,
+        isStreaming: false,
+        isOffline: false,
+        error: null,
+        currentStreamingMessage: "",
+        streamUnlisten: null,
+      });
+    },
+  };
+
+  return state;
 });
 
 // Set up event listener for title updates from backend
 let titleUpdateUnlisten: UnlistenFn | null = null;
 
 export function initializeTitleUpdateListener() {
-	if (titleUpdateUnlisten) {
-		return; // Already initialized
-	}
+  if (titleUpdateUnlisten) {
+    return; // Already initialized
+  }
 
-	listen<[string, string]>("chat-title-updated", (event) => {
-		const [sessionId, newTitle] = event.payload;
-		useChatStore.setState((state) => ({
-			// Update sessions list
-			sessions: state.sessions.map((s) =>
-				s.id === sessionId ? { ...s, title: newTitle } : s,
-			),
-			// Update active session if it matches
-			activeSession:
-				state.activeSession?.id === sessionId
-					? { ...state.activeSession, title: newTitle }
-					: state.activeSession,
-		}));
-	}).then((unlisten) => {
-		titleUpdateUnlisten = unlisten;
-	});
+  listen<[string, string]>("chat-title-updated", (event) => {
+    const [sessionId, newTitle] = event.payload;
+    useChatStore.setState((state) => ({
+      // Update sessions list
+      sessions: state.sessions.map((s) =>
+        s.id === sessionId ? { ...s, title: newTitle } : s
+      ),
+      // Update active session if it matches
+      activeSession:
+        state.activeSession?.id === sessionId
+          ? { ...state.activeSession, title: newTitle }
+          : state.activeSession,
+    }));
+  }).then((unlisten) => {
+    titleUpdateUnlisten = unlisten;
+  });
 }
 
 export function cleanupTitleUpdateListener() {
-	titleUpdateUnlisten?.();
-	titleUpdateUnlisten = null;
+  titleUpdateUnlisten?.();
+  titleUpdateUnlisten = null;
 }

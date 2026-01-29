@@ -5,6 +5,7 @@ This document explains the build optimizations configured for the Kno applicatio
 ## Overview
 
 The optimizations include:
+
 - **Rust compiler flags** for faster linking and code generation
 - **Cargo configuration** for better incremental compilation
 - **GitHub Actions caching** for faster CI/CD
@@ -24,15 +25,18 @@ The optimizations include:
 This file contains platform-specific compiler optimizations:
 
 #### Linker Optimizations
+
 - **Linux**: Uses `lld` linker (much faster than default `ld`)
 - **macOS**: Uses `ld64.lld` for faster linking
 - **Windows**: Optimized subsystem configuration
 
 #### Code Generation Units
+
 - **Debug builds**: 256 codegen units (max parallelism)
 - **Release builds**: 1 codegen unit (max optimization)
 
 #### Profile Configurations
+
 ```toml
 [profile.dev]
 opt-level = 0                    # Fast compiles, slower runtime
@@ -51,6 +55,7 @@ strip = true                     # Smaller binary size
 Extended profile configurations:
 
 #### Development Profile
+
 ```toml
 [profile.dev]
 split-debuginfo = "unpacked"     # Faster linking on all platforms
@@ -58,6 +63,7 @@ incremental = true               # Enable incremental compilation
 ```
 
 #### Optimized Dependencies
+
 ```toml
 [profile.dev.package."*"]
 opt-level = 2                    # Pre-compile dependencies with optimizations
@@ -66,6 +72,7 @@ opt-level = 2                    # Pre-compile dependencies with optimizations
 ## Available Build Commands
 
 ### Standard Development
+
 ```bash
 # Regular development build
 pnpm tauri:dev
@@ -75,6 +82,7 @@ pnpm tauri:dev:fast
 ```
 
 ### Production Builds
+
 ```bash
 # Standard release build (maximum optimization)
 pnpm tauri:build
@@ -84,6 +92,7 @@ pnpm tauri:build:fast
 ```
 
 ### Cargo Direct Commands
+
 ```bash
 # Quick type check
 pnpm cargo:check
@@ -101,16 +110,19 @@ pnpm cargo:clean
 ## Platform-Specific Notes
 
 ### Linux
+
 - Requires `lld` linker: `sudo apt install lld`
 - Falls back to default linker if `lld` not available
 - Works best on Ubuntu 22.04+, Debian 12+, Fedora 37+
 
 ### macOS
+
 - Uses Xcode's built-in `ld64.lld`
 - No additional dependencies required
 - Compatible with both Intel and Apple Silicon
 
 ### Windows
+
 - Uses MSVC linker optimizations
 - Requires Visual Studio Build Tools 2022 or later
 - Works on both x64 and ARM64
@@ -118,6 +130,7 @@ pnpm cargo:clean
 ## GitHub Actions Optimizations
 
 ### Cache Layers
+
 The CI workflow caches three layers:
 
 1. **Cargo Registry** (`~/.cargo/registry`)
@@ -133,9 +146,10 @@ The CI workflow caches three layers:
    - Key: `Cargo.lock` hash
 
 ### Environment Variables
+
 ```yaml
-CARGO_INCREMENTAL: 0          # Disable incremental in CI (cleaner builds)
-CARGO_NET_RETRY: 10           # Retry network requests
+CARGO_INCREMENTAL: 0 # Disable incremental in CI (cleaner builds)
+CARGO_NET_RETRY: 10 # Retry network requests
 CARGO_HTTP_MULTIPLEXING: false # More reliable downloads
 ```
 
@@ -187,6 +201,7 @@ softwareupdate --install-rosetta
 In `.cargo/config.toml`:
 
 **Faster compilation, slower runtime:**
+
 ```toml
 [profile.dev]
 codegen-units = 256  # Max parallelism
@@ -194,6 +209,7 @@ opt-level = 0
 ```
 
 **Slower compilation, faster runtime:**
+
 ```toml
 [profile.dev]
 codegen-units = 16
@@ -244,15 +260,15 @@ CARGO_LOG= cargo::util::profiling cargo build
 
 ## Summary of Optimizations
 
-| Optimization | Benefit | Trade-off |
-|--------------|---------|-----------|
-| `lld` linker | 2-3x faster linking | Small download (~10MB) |
-| 256 codegen units (dev) | 3-4x parallelism | Slightly slower runtime |
-| Dependency opt-level 2 | Faster runtime | Slightly slower compile |
-| LTO (release) | 10-20% faster runtime | 2-3x slower linking |
-| Split debuginfo | Faster linking | More disk space |
-| CI caching | 50-70% faster CI | Cache management |
-| Incremental compilation | 60-80% faster rebuilds | More disk space |
+| Optimization            | Benefit                | Trade-off               |
+| ----------------------- | ---------------------- | ----------------------- |
+| `lld` linker            | 2-3x faster linking    | Small download (~10MB)  |
+| 256 codegen units (dev) | 3-4x parallelism       | Slightly slower runtime |
+| Dependency opt-level 2  | Faster runtime         | Slightly slower compile |
+| LTO (release)           | 10-20% faster runtime  | 2-3x slower linking     |
+| Split debuginfo         | Faster linking         | More disk space         |
+| CI caching              | 50-70% faster CI       | Cache management        |
+| Incremental compilation | 60-80% faster rebuilds | More disk space         |
 
 ## Further Reading
 
@@ -264,6 +280,7 @@ CARGO_LOG= cargo::util::profiling cargo build
 ## Questions?
 
 If you encounter issues or need further optimizations:
+
 1. Check the troubleshooting section above
 2. Review [Tauri Performance Guide](https://v2.tauri.app/start//)
 3. Open an issue with build logs and system info

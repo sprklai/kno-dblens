@@ -2,6 +2,7 @@ pub mod config;
 pub mod connection_manager;
 pub mod error;
 pub mod metadata;
+pub mod methods;
 pub mod models;
 pub mod pool;
 pub mod provider;

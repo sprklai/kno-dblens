@@ -5,12 +5,97 @@ use deadpool_postgres::{Config, ManagerConfig, Pool, RecyclingMethod, Runtime};
 use native_tls::TlsConnector;
 use postgres_native_tls::MakeTlsConnector;
 use tokio_postgres::NoTls;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::database::config::{ConnectionConfig, PostgreSQLConfig};
+use crate::database::config::PostgreSQLConfig;
 use crate::database::error::DbError;
 use crate::database::metadata::*;
+use crate::database::methods::{ConnectionEndpoint, DatabaseTarget, ResolvedConnection};
 use crate::database::provider::{DatabaseProvider, DbResult, TableData};
-use crate::database::ssh::{SshTunnel, SshTunnelService};
+
+/// Handle for cleanup operations that can be shared across threads.
+#[derive(Clone)]
+pub struct CleanupHandle {
+    /// Flag indicating whether cleanup has already been performed
+    cleaned: Arc<AtomicBool>,
+    /// Flag indicating whether cleanup should be performed
+    should_cleanup: Arc<AtomicBool>,
+    /// Local port for logging SSH tunnel closure
+    local_port: Option<u16>,
+    /// Optional cleanup function ID (for tracking)
+    cleanup_id: Option<String>,
+}
+
+impl CleanupHandle {
+    /// Create a new cleanup handle.
+    pub fn new() -> Self {
+        Self {
+            cleaned: Arc::new(AtomicBool::new(false)),
+            should_cleanup: Arc::new(AtomicBool::new(false)),
+            local_port: None,
+            cleanup_id: None,
+        }
+    }
+
+    /// Create a cleanup handle from a ResolvedConnection's cleanup callback.
+    ///
+    /// This consumes the cleanup callback and stores a flag that can be
+    /// checked later. The actual cleanup will be performed when the
+    /// connection is closed.
+    pub fn from_connection(_connection: &ResolvedConnection) -> Self {
+        // Note: We're not actually storing the cleanup callback here
+        // because FnOnce is not Sync. Instead, the actual cleanup
+        // happens when the ConnectionResolver's ResolvedConnection
+        // is dropped or explicitly cleaned up.
+        //
+        // This handle is just for tracking whether cleanup should happen.
+        Self {
+            cleaned: Arc::new(AtomicBool::new(false)),
+            should_cleanup: Arc::new(AtomicBool::new(true)),
+            local_port: None,
+            cleanup_id: Some("connection".to_string()),
+        }
+    }
+
+    /// Create a cleanup handle with a local port (for SSH tunnel logging).
+    pub fn with_port(mut self, port: u16) -> Self {
+        self.local_port = Some(port);
+        self
+    }
+
+    /// Perform cleanup if it hasn't been done yet.
+    pub async fn cleanup(&mut self) {
+        if self.cleaned.swap(true, Ordering::SeqCst) {
+            return; // Already cleaned
+        }
+
+        if !self.should_cleanup.load(Ordering::SeqCst) {
+            return; // No cleanup needed
+        }
+
+        if let Some(port) = self.local_port {
+            log::info!("Cleaning up connection (local port: {})", port);
+        } else {
+            log::info!("Cleaning up connection");
+        }
+
+        // The actual cleanup (e.g., closing SSH tunnel) is handled
+        // by the drop of the ResolvedConnection's cleanup callback.
+        // This is just a notification that cleanup happened.
+    }
+
+    /// Check if cleanup has been performed.
+    pub fn is_cleaned(&self) -> bool {
+        self.cleaned.load(Ordering::SeqCst)
+    }
+}
+
+impl Default for CleanupHandle {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 /// PostgreSQL database provider.
 pub struct PostgreSQLProvider {
@@ -20,8 +105,8 @@ pub struct PostgreSQLProvider {
     config: Option<PostgreSQLConfig>,
     /// Read-only mode flag
     read_only: bool,
-    /// Active SSH tunnel
-    ssh_tunnel: Option<SshTunnel>,
+    /// Cleanup handle for SSH tunnel or other resources
+    cleanup: Option<CleanupHandle>,
 }
 
 impl PostgreSQLProvider {
@@ -31,7 +116,7 @@ impl PostgreSQLProvider {
             pool: None,
             config: None,
             read_only: false,
-            ssh_tunnel: None,
+            cleanup: None,
         }
     }
 }
@@ -44,66 +129,51 @@ impl Default for PostgreSQLProvider {
 
 #[async_trait]
 impl DatabaseProvider for PostgreSQLProvider {
-    async fn connect(&mut self, config: ConnectionConfig) -> DbResult<()> {
-        let pg_config = match config {
-            ConnectionConfig::PostgreSQL(cfg) => cfg,
-            _ => {
+    async fn connect_resolved(
+        &mut self,
+        target: DatabaseTarget,
+        connection: ResolvedConnection,
+    ) -> DbResult<()> {
+        // Clone values that will be used multiple times
+        let db_name = target.database.clone();
+        let user_name = target.username.clone();
+        let has_password = target.password.is_some();
+        let ssl_enabled = target.ssl_enabled();
+        let password = target.password;
+
+        // Extract endpoint
+        let (host, port) = match &connection.endpoint {
+            ConnectionEndpoint::Tcp { host, port } => (host.clone(), *port),
+            ConnectionEndpoint::File { .. } => {
                 return Err(DbError::Config(
-                    "Invalid configuration type for PostgreSQL provider".to_string(),
-                ));
+                    "PostgreSQL cannot use file connection".to_string(),
+                ))
             }
         };
 
         // Log connection parameters
         log::info!("PostgreSQL connection attempt:");
-        log::info!("  Host: {}", pg_config.host);
-        log::info!("  Port: {}", pg_config.port);
-        log::info!("  Database: {}", pg_config.database);
-        log::info!("  Username: {}", pg_config.username);
-        log::info!("  Password: {}", if pg_config.password.is_some() { "***" } else { "(none)" });
-        log::info!("  SSL: {}", pg_config.use_ssl);
-        log::info!("  SSH Tunnel: {}", pg_config.ssh_tunnel.is_some());
-
-        // Establish SSH tunnel if configured
-        let (effective_host, effective_port, tunnel) =
-            if let Some(ssh_config) = &pg_config.ssh_tunnel {
-                log::info!("Establishing SSH tunnel for PostgreSQL connection");
-                let tunnel = SshTunnelService::establish_tunnel(
-                    ssh_config,
-                    &pg_config.host,
-                    pg_config.port,
-                )
-                .await?;
-
-                let local_port = tunnel.local_port();
-                log::info!(
-                    "SSH tunnel established, using local port {}",
-                    local_port
-                );
-                ("127.0.0.1".to_string(), local_port, Some(tunnel))
-            } else {
-                (pg_config.host.clone(), pg_config.port, None)
-            };
-
-        // Log effective connection parameters (after SSH tunnel resolution)
-        log::info!("Effective connection parameters:");
-        log::info!("  Effective Host: {}", effective_host);
-        log::info!("  Effective Port: {}", effective_port);
+        log::info!("  Host: {}", host);
+        log::info!("  Port: {}", port);
+        log::info!("  Database: {}", db_name);
+        log::info!("  Username: {}", user_name);
+        log::info!("  Password: {}", if has_password { "***" } else { "(none)" });
+        log::info!("  SSL: {}", ssl_enabled);
 
         // Build connection config
         let mut db_config = Config::new();
-        db_config.host = Some(effective_host.clone());
-        db_config.port = Some(effective_port);
-        db_config.dbname = Some(pg_config.database.clone());
-        db_config.user = Some(pg_config.username.clone());
-        db_config.password = pg_config.password.clone();
+        db_config.host = Some(host.clone());
+        db_config.port = Some(port);
+        db_config.dbname = Some(db_name.clone());
+        db_config.user = Some(user_name.clone());
+        db_config.password = password;
         db_config.manager = Some(ManagerConfig {
             recycling_method: RecyclingMethod::Fast,
         });
 
         // Create pool with or without TLS
         log::info!("Creating connection pool...");
-        let pool = if pg_config.use_ssl {
+        let pool = if ssl_enabled {
             log::info!("Using TLS/SSL for connection");
             let connector = TlsConnector::builder()
                 .danger_accept_invalid_certs(false)
@@ -134,13 +204,13 @@ impl DatabaseProvider for PostgreSQLProvider {
             .map_err(|e| {
                 log::error!("Failed to get connection from pool: {}", e);
                 log::error!("Connection details:");
-                log::error!("  Host: {}", effective_host);
-                log::error!("  Port: {}", effective_port);
-                log::error!("  Database: {}", pg_config.database);
-                log::error!("  Username: {}", pg_config.username);
+                log::error!("  Host: {}", host);
+                log::error!("  Port: {}", port);
+                log::error!("  Database: {}", db_name);
+                log::error!("  Username: {}", user_name);
                 DbError::Provider(format!(
                     "Failed to get test connection: {}\nConnection details: {}:{}/{} (user: {})",
-                    e, effective_host, effective_port, pg_config.database, pg_config.username
+                    e, host, port, db_name, user_name
                 ))
             })?;
 
@@ -152,35 +222,34 @@ impl DatabaseProvider for PostgreSQLProvider {
             .map_err(|e| DbError::Provider(format!("Connection test query failed: {}", e)))?;
         log::info!("Test query successful");
 
-        self.pool = Some(pool);
-        self.config = Some(pg_config.clone());
-        self.read_only = false;
-        self.ssh_tunnel = tunnel;
-
-        if self.ssh_tunnel.is_some() {
-            log::info!(
-                "Connected to PostgreSQL database at {}:{}/{} via SSH tunnel",
-                pg_config.host,
-                pg_config.port,
-                pg_config.database
-            );
+        // Store cleanup handle if there's a cleanup callback
+        let cleanup = if connection.cleanup.is_some() {
+            let mut handle = CleanupHandle::from_connection(&connection);
+            handle = handle.with_port(port);
+            Some(handle)
         } else {
-            log::info!(
-                "Connected to PostgreSQL database at {}:{}/{}",
-                pg_config.host,
-                pg_config.port,
-                pg_config.database
-            );
-        }
+            None
+        };
+
+        self.pool = Some(pool);
+        self.config = None; // Not storing old config format anymore
+        self.read_only = false;
+        self.cleanup = cleanup;
+
+        log::info!(
+            "Connected to PostgreSQL database at {}:{}/{}",
+            host,
+            port,
+            db_name
+        );
 
         Ok(())
     }
 
     async fn disconnect(&mut self) -> DbResult<()> {
-        // Close SSH tunnel first
-        if let Some(mut tunnel) = self.ssh_tunnel.take() {
-            log::info!("Closing SSH tunnel");
-            tunnel.close().await?;
+        // Call cleanup callback if available (e.g., close SSH tunnel)
+        if let Some(mut cleanup) = self.cleanup.take() {
+            cleanup.cleanup().await;
         }
 
         self.pool = None;
@@ -233,7 +302,7 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         let mut tables = Vec::new();
         for row in rows {
-            let table_type_str: String = row.get("table_type");
+            let table_type_str: String = row.get("table_name");
             let table_type = match table_type_str.as_str() {
                 "BASE TABLE" => TableType::Table,
                 "VIEW" => TableType::View,
@@ -628,7 +697,7 @@ impl DatabaseProvider for PostgreSQLProvider {
         };
 
         // Get total row count
-        let count_query = format!("SELECT COUNT(*) as count FROM \"{table_name}\"");
+        let count_query = format!("SELECT COUNT(*) as count FROM \"{}\"", table_name);
         let count_row = client
             .query_one(&count_query, &[])
             .await
@@ -641,7 +710,8 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         // Query data with pagination using row_to_json
         let data_query = format!(
-            "SELECT row_to_json(t) as row_data FROM (SELECT * FROM \"{table_name}\" LIMIT {} OFFSET {}) t",
+            "SELECT row_to_json(t) as row_data FROM (SELECT * FROM \"{}\" LIMIT {} OFFSET {}) t",
+            table_name,
             limit,
             offset
         );

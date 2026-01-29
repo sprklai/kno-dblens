@@ -42,10 +42,10 @@ split-debuginfo = "unpacked"
 [profile.release]
 # Maximize performance for release builds
 opt-level = 3
-lto = "fat"          # Link-time optimization for better runtime performance
-codegen-units = 1    # Single codegen unit for best optimization
-strip = true         # Strip symbols for smaller binary size
-panic = "abort"      # Reduce binary size
+lto = "fat" # Link-time optimization for better runtime performance
+codegen-units = 1 # Single codegen unit for best optimization
+strip = true # Strip symbols for smaller binary size
+panic = "abort" # Reduce binary size
 
 # Profile for development builds that are fast to compile but still performant
 [profile.dev-fast]

@@ -7,8 +7,12 @@ use mysql_async::{Opts, Pool as MySqlPool, Row};
 use crate::database::config::{ConnectionConfig, MySQLConfig};
 use crate::database::error::DbError;
 use crate::database::metadata::*;
+use crate::database::methods::{ConnectionEndpoint, DatabaseTarget, ResolvedConnection};
 use crate::database::provider::{DatabaseProvider, DbResult, TableData};
-use crate::database::ssh::{SshTunnel, SshTunnelService};
+use crate::database::ssh::SshTunnelService;
+
+/// Cleanup handle for MySQL connections (reused from PostgreSQL).
+pub type CleanupHandle = crate::database::providers::postgresql::CleanupHandle;
 
 /// MySQL database provider.
 pub struct MySQLProvider {
@@ -18,8 +22,8 @@ pub struct MySQLProvider {
     config: Option<MySQLConfig>,
     /// Read-only mode flag
     read_only: bool,
-    /// Active SSH tunnel
-    ssh_tunnel: Option<SshTunnel>,
+    /// Cleanup handle for SSH tunnel or other resources
+    cleanup: Option<CleanupHandle>,
 }
 
 impl MySQLProvider {
@@ -29,7 +33,7 @@ impl MySQLProvider {
             pool: None,
             config: None,
             read_only: false,
-            ssh_tunnel: None,
+            cleanup: None,
         }
     }
 }
@@ -145,9 +149,19 @@ impl DatabaseProvider for MySQLProvider {
         self.pool = Some(pool);
         self.config = Some(mysql_config.clone());
         self.read_only = false;
-        self.ssh_tunnel = tunnel;
 
-        if self.ssh_tunnel.is_some() {
+        // Store cleanup handle if there's a tunnel
+        self.cleanup = if tunnel.is_some() {
+            let mut handle = CleanupHandle::new();
+            if let Some(t) = &tunnel {
+                handle = handle.with_port(t.local_port());
+            }
+            Some(handle)
+        } else {
+            None
+        };
+
+        if self.cleanup.is_some() {
             log::info!(
                 "Connected to MySQL database at {}:{}/{} via SSH tunnel",
                 mysql_config.host,
@@ -167,16 +181,91 @@ impl DatabaseProvider for MySQLProvider {
     }
 
     async fn disconnect(&mut self) -> DbResult<()> {
-        // Close SSH tunnel first
-        if let Some(mut tunnel) = self.ssh_tunnel.take() {
-            log::info!("Closing SSH tunnel");
-            tunnel.close().await?;
+        // Call cleanup callback if available (e.g., close SSH tunnel)
+        if let Some(mut cleanup) = self.cleanup.take() {
+            cleanup.cleanup().await;
         }
 
         self.pool = None;
         self.config = None;
         self.read_only = false;
         log::info!("Disconnected from MySQL database");
+        Ok(())
+    }
+
+    async fn connect_resolved(
+        &mut self,
+        target: DatabaseTarget,
+        connection: ResolvedConnection,
+    ) -> DbResult<()> {
+        // Extract endpoint
+        let (host, port) = match &connection.endpoint {
+            ConnectionEndpoint::Tcp { host, port } => (host.clone(), *port),
+            ConnectionEndpoint::File { .. } => {
+                return Err(DbError::Config(
+                    "MySQL cannot use file connection".to_string(),
+                ))
+            }
+        };
+
+        // Log connection parameters
+        log::info!("MySQL connection attempt:");
+        log::info!("  Host: {}", host);
+        log::info!("  Port: {}", port);
+        log::info!("  Database: {}", target.database);
+        log::info!("  Username: {}", target.username);
+        log::info!("  Password: {}", if target.password.is_some() { "***" } else { "(none)" });
+        log::info!("  SSL: {}", target.ssl_enabled());
+
+        // Build connection URL
+        let mut url = format!(
+            "mysql://{}:{}@{}:{}/{}",
+            target.username,
+            target.password.as_deref().unwrap_or(""),
+            host,
+            port,
+            target.database
+        );
+
+        if target.ssl_enabled() {
+            url.push_str("?ssl-mode=require");
+        }
+
+        // Create pool
+        let opts = Opts::from_url(&url)
+            .map_err(|e| DbError::Provider(format!("Invalid connection URL: {}", e)))?;
+
+        let pool = MySqlPool::new(opts);
+
+        // Test connection
+        let mut conn = pool
+            .get_conn()
+            .await
+            .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
+
+        let result: Option<Vec<u8>> = conn.query("SELECT 1").await.ok();
+        if !result.iter().any(|v| v.contains(&1)) {
+            return Err(DbError::Provider("Connection test returned unexpected result".to_string()));
+        }
+
+        self.pool = Some(pool);
+        self.config = None; // Not storing old config format anymore
+        self.read_only = false;
+        self.cleanup = if connection.cleanup.is_some() {
+            let mut handle = CleanupHandle::from_connection(&connection);
+            handle = handle.with_port(port);
+            Some(handle)
+        } else {
+            None
+        };
+
+        log::info!(
+            "Connected to MySQL database at {}:{}/{}",
+            host,
+            port,
+            target.database
+        );
+
         Ok(())
     }
 

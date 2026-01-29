@@ -16,18 +16,18 @@ attachConsole();
 const router = createRouter({ routeTree });
 
 declare module "@tanstack/react-router" {
-	interface Register {
-		router: typeof router;
-	}
+  interface Register {
+    router: typeof router;
+  }
 }
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-	<React.StrictMode>
-		<StoreInitializer>
-			<ThemeProvider>
-				<RouterProvider router={router} />
-				<Toaster position={"bottom-right"} />
-			</ThemeProvider>
-		</StoreInitializer>
-	</React.StrictMode>,
+  <React.StrictMode>
+    <StoreInitializer>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+        <Toaster position={"bottom-right"} />
+      </ThemeProvider>
+    </StoreInitializer>
+  </React.StrictMode>
 );

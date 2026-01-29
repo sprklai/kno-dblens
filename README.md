@@ -325,6 +325,24 @@ See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and
 - OS keyring storage for SSH passwords and passphrases
 - Automatic keyring cleanup on workspace deletion
 
+## MongoDB Integration (Planned)
+
+**Status**: Planned for post-MVP - See [plans/TASKS_MONGODB.md](docs/plans/TASKS_MONGODB.md) for implementation details
+
+MongoDB integration adds support for document-based NoSQL databases, requiring significant architectural changes to support schema-less collections, field inference, and reference pattern detection.
+
+**Planned Features:**
+
+- Database category abstraction (Relational vs Document)
+- MongoDB provider with connection string parsing (standard + SRV)
+- Schema inference engine for heterogeneous collections
+- Field metadata with multiple BSON types and presence percentages
+- Relationship detection (manual references, DBRef, embedded documents)
+- Collection types (regular, capped, view, time-series)
+- SSH tunnel support for MongoDB
+
+**Estimated Effort**: 178-239 hours of development (65+ tasks across 14 phases)
+
 ## Supabase Database Integration (Planned)
 
 **Status**: Planned for post-MVP - See [plans/TASKS_SUPABASE.md](docs/plans/TASKS_SUPABASE.md) for implementation details
@@ -350,6 +368,7 @@ Supabase integration will add specialized support for Supabase-hosted PostgreSQL
 - **Read-only** — Safe introspection without modifying your database
 - **Multi-database** — SQLite (complete), PostgreSQL and MySQL (in progress)
 - **SSH Tunneling** — Secure remote database connections via SSH tunnel (in progress)
+- **MongoDB Support** — NoSQL/document database support with schema inference (planned)
 - **Supabase Support** — Specialized Supabase integration with connection string parsing and schema detection (planned)
 
 ## MVP Scope
@@ -361,7 +380,8 @@ Supabase integration will add specialized support for Supabase-hosted PostgreSQL
 **Post-MVP Plans:**
 
 - SSH tunnel support (in development - ~85% complete)
-- Supabase database integration (planned)
+- MongoDB/NoSQL database integration (planned - 178-239 hours)
+- Supabase database integration (planned - 26-38 hours)
 - Local LLM support (planned)
 
 ## Quick Start
@@ -416,6 +436,11 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 - [Implementation Plan](PLAN.md) - Complete architecture and design
 - [Task Breakdown](TASKS.md) - Detailed implementation tasks
 
+### Active Issues & Analysis
+
+- [Workspace Switching Analysis](docs/workspace-switching-analysis.md) - Critical bugs in workspace switching causing data leakage between databases
+- [Workspace Switching Tasks](docs/workspace-switching-tasks.md) - Detailed implementation plan with 12 tasks across 4 phases
+
 ### Phase Documentation
 
 #### Phase 1: Backend Infrastructure
@@ -463,7 +488,8 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 - [Database Connection Problems](docs/database/DATABASE_CONNECTION_PROBLEMS.md) - Common issues and solutions
 - [Testing Database Connections](docs/database/TESTING_DATABASE_CONNECTIONS.md) - Comprehensive testing procedures
 - [Giant Database Handling](docs/database/GIANT_DATABASE_HANDLING.md) - Strategies for large-scale databases
-- [MongoDB & Document Databases](docs/database/MONGODB_DOCUMENT_DATABASES.md) - MongoDB integration design and effort estimation
+- [MongoDB & Document Databases](docs/database/MONGODB_DOCUMENT_DATABASES.md) - MongoDB integration design and architecture
+- [MongoDB Implementation Tasks](docs/plans/TASKS_MONGODB.md) - Detailed task breakdown for MongoDB support
 - [PostgreSQL Support](docs/database/PostgreSQL-Support.md) - PostgreSQL implementation details
 
 ## Tech Stack
@@ -489,8 +515,9 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 ├─────────────────────────────────────────────────────────┤
 │  Database Provider Abstraction                          │
 │  ├─ SQLite Provider ✅                                  │
-│  ├─ PostgreSQL Provider (future)                        │
-│  └─ MySQL Provider (future)                             │
+│  ├─ PostgreSQL Provider ✅                              │
+│  ├─ MySQL Provider ✅                                   │
+│  └─ MongoDB Provider (planned)                          │
 ├─────────────────────────────────────────────────────────┤
 │  Schema Intelligence                                     │
 │  ├─ Introspection Engine ✅                             │

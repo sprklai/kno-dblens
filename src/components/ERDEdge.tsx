@@ -1,9 +1,9 @@
 import {
-	BaseEdge,
-	EdgeLabelRenderer,
-	getBezierPath,
-	type EdgeProps,
-	MarkerType,
+  BaseEdge,
+  EdgeLabelRenderer,
+  getBezierPath,
+  type EdgeProps,
+  MarkerType,
 } from "reactflow";
 
 import type { RelationshipMetadata } from "@/types/schema";
@@ -11,101 +11,101 @@ import type { RelationshipMetadata } from "@/types/schema";
 import { cn } from "@/lib/utils";
 
 interface ERDEdgeData {
-	relationship: RelationshipMetadata;
+  relationship: RelationshipMetadata;
 }
 
 export function ERDEdge({
-	id,
-	sourceX,
-	sourceY,
-	targetX,
-	targetY,
-	sourcePosition,
-	targetPosition,
-	data,
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  data,
 }: EdgeProps<ERDEdgeData>) {
-	const relationship = data?.relationship;
-	console.log("ERDEdge rendering:", id, relationship);
-	if (!relationship) {
-		console.log("ERDEdge: No relationship data for edge", id);
-		return null;
-	}
+  const relationship = data?.relationship;
+  console.log("ERDEdge rendering:", id, relationship);
+  if (!relationship) {
+    console.log("ERDEdge: No relationship data for edge", id);
+    return null;
+  }
 
-	const [edgePath, labelX, labelY] = getBezierPath({
-		sourceX,
-		sourceY,
-		sourcePosition,
-		targetX,
-		targetY,
-		targetPosition,
-	});
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+  });
 
-	// Get relationship type label
-	const getTypeLabel = (type: string) => {
-		const typeMap: Record<string, string> = {
-			OneToOne: "1:1",
-			OneToMany: "1:N",
-			ManyToOne: "N:1",
-			ManyToMany: "N:N",
-		};
-		return typeMap[type] || "";
-	};
+  // Get relationship type label
+  const getTypeLabel = (type: string) => {
+    const typeMap: Record<string, string> = {
+      OneToOne: "1:1",
+      OneToMany: "1:N",
+      ManyToOne: "N:1",
+      ManyToMany: "N:N",
+    };
+    return typeMap[type] || "";
+  };
 
-	// Determine edge color and style
-	const isExplicit = relationship.is_explicit;
-	const edgeColor = isExplicit
-		? "hsl(var(--primary))"
-		: "hsl(var(--muted-foreground))";
-	const edgeStroke = isExplicit ? 2 : 1;
-	const edgeDashArray = isExplicit ? "0" : "5,5";
-	const opacity = isExplicit ? 1 : 0.6;
+  // Determine edge color and style
+  const isExplicit = relationship.is_explicit;
+  const edgeColor = isExplicit
+    ? "hsl(var(--primary))"
+    : "hsl(var(--muted-foreground))";
+  const edgeStroke = isExplicit ? 2 : 1;
+  const edgeDashArray = isExplicit ? "0" : "5,5";
+  const opacity = isExplicit ? 1 : 0.6;
 
-	const typeLabel = getTypeLabel(relationship.relationship_type);
-	const columnLabel = `${relationship.from_column} → ${relationship.to_column}`;
-	const label = `${typeLabel} | ${columnLabel}`;
-	const confidence = relationship.confidence
-		? ` (${Math.round(relationship.confidence * 100)}%)`
-		: "";
+  const typeLabel = getTypeLabel(relationship.relationship_type);
+  const columnLabel = `${relationship.from_column} → ${relationship.to_column}`;
+  const label = `${typeLabel} | ${columnLabel}`;
+  const confidence = relationship.confidence
+    ? ` (${Math.round(relationship.confidence * 100)}%)`
+    : "";
 
-	return (
-		<>
-			<BaseEdge
-				id={id}
-				path={edgePath}
-				markerEnd={MarkerType.ArrowClosed}
-				style={{
-					stroke: edgeColor,
-					strokeWidth: edgeStroke,
-					strokeDasharray: edgeDashArray,
-					opacity,
-				}}
-			/>
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        markerEnd={MarkerType.ArrowClosed}
+        style={{
+          stroke: edgeColor,
+          strokeWidth: edgeStroke,
+          strokeDasharray: edgeDashArray,
+          opacity,
+        }}
+      />
 
-			{/* Edge Label */}
-			<EdgeLabelRenderer>
-				<div
-					style={{
-						position: "absolute",
-						transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-						pointerEvents: "all",
-					}}
-					className="flex items-center gap-1 rounded-md bg-background px-2 py-1 text-xs shadow-sm transition-colors hover:bg-muted"
-				>
-					<span
-						className={cn(
-							"font-medium",
-							isExplicit ? "text-primary" : "text-muted-foreground",
-						)}
-					>
-						{label}
-					</span>
-					{!isExplicit && confidence && (
-						<span className="text-[10px] text-muted-foreground">
-							{confidence}
-						</span>
-					)}
-				</div>
-			</EdgeLabelRenderer>
-		</>
-	);
+      {/* Edge Label */}
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: "absolute",
+            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+            pointerEvents: "all",
+          }}
+          className="flex items-center gap-1 rounded-md bg-background px-2 py-1 text-xs shadow-sm transition-colors hover:bg-muted"
+        >
+          <span
+            className={cn(
+              "font-medium",
+              isExplicit ? "text-primary" : "text-muted-foreground"
+            )}
+          >
+            {label}
+          </span>
+          {!isExplicit && confidence && (
+            <span className="text-[10px] text-muted-foreground">
+              {confidence}
+            </span>
+          )}
+        </div>
+      </EdgeLabelRenderer>
+    </>
+  );
 }

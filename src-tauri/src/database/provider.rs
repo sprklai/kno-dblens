@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use super::config::ConnectionConfig;
 use super::error::DbError;
 use super::metadata::*;
+use super::methods::{DatabaseTarget, ResolvedConnection};
 
 /// Result type for database operations.
 pub type DbResult<T> = Result<T, DbError>;
@@ -17,14 +18,143 @@ pub type DbResult<T> = Result<T, DbError>;
 /// This trait defines a unified interface for connecting to and introspecting
 /// different relational databases. Implementations handle database-specific
 /// details while presenting a consistent API.
+///
+/// # Connection Methods
+///
+/// Providers support two connection methods:
+///
+/// 1. **`connect_resolved()`** - New method that accepts a pre-resolved connection.
+///    This is the preferred method as it works with the database-agnostic
+///    connection method architecture.
+///
+/// 2. **`connect()`** - Legacy method for backward compatibility.
+///    The default implementation converts the old config format and calls
+///    `connect_resolved()`.
+///
+/// # Example
+///
+/// ```rust,ignore
+/// // New approach (preferred)
+/// let target = DatabaseTarget::new(DatabaseType::PostgreSQL, "mydb", "user")
+///     .with_password("pass");
+/// let method = ConnectionMethod::DirectTcp {
+///     host: "localhost".to_string(),
+///     port: 5432,
+/// };
+/// let resolver = create_resolver(&method)?;
+/// let resolved = resolver.resolve().await?;
+/// provider.connect_resolved(target, resolved).await?;
+///
+/// // Legacy approach (still supported)
+/// let config = ConnectionConfig::PostgreSQL(PostgreSQLConfig { /* ... */ });
+/// provider.connect(config).await?;
+/// ```
 #[async_trait]
 pub trait DatabaseProvider: Send + Sync {
     // ========================================================================
     // Connection Lifecycle
     // ========================================================================
 
+    /// Connect to the database using a pre-resolved connection.
+    ///
+    /// This is the preferred connection method that works with the
+    /// database-agnostic connection method architecture. The connection
+    /// has already been resolved to a concrete endpoint by a `ConnectionResolver`.
+    ///
+    /// # Arguments
+    ///
+    /// * `target` - Database target information (type, credentials, SSL config)
+    /// * `connection` - Resolved connection with endpoint and optional cleanup callback
+    ///
+    /// # Example
+    ///
+    /// ```rust,ignore
+    /// let target = DatabaseTarget::new(DatabaseType::PostgreSQL, "mydb", "user")
+    ///     .with_password("pass")
+    ///     .with_ssl(true);
+    /// let resolved = resolver.resolve().await?;
+    /// provider.connect_resolved(target, resolved).await?;
+    /// ```
+    async fn connect_resolved(
+        &mut self,
+        target: DatabaseTarget,
+        connection: ResolvedConnection,
+    ) -> DbResult<()>;
+
     /// Connect to the database using the provided configuration.
-    async fn connect(&mut self, config: ConnectionConfig) -> DbResult<()>;
+    ///
+    /// This is the legacy connection method. The default implementation
+    /// converts the configuration to the new format and calls `connect_resolved()`.
+    ///
+    /// # Note
+    ///
+    /// Implementations can override this method for custom behavior,
+    /// but the default implementation should work for most cases.
+    async fn connect(&mut self, config: ConnectionConfig) -> DbResult<()> {
+        // Convert legacy config to new format
+        let (target, method) = match config {
+            ConnectionConfig::SQLite(cfg) => {
+                let path = cfg.path.to_string_lossy().to_string();
+                let target = DatabaseTarget::new(DatabaseType::SQLite, &path, "");
+                let method = crate::database::methods::ConnectionMethod::LocalFile {
+                    path: cfg.path,
+                    read_only: cfg.read_only,
+                };
+                (target, method)
+            }
+            ConnectionConfig::PostgreSQL(cfg) => {
+                let mut target = DatabaseTarget::new(DatabaseType::PostgreSQL, &cfg.database, &cfg.username);
+                if let Some(pwd) = cfg.password {
+                    target = target.with_password(pwd);
+                }
+                if cfg.use_ssl {
+                    target = target.with_ssl(true);
+                }
+                let method = if let Some(ssh) = cfg.ssh_tunnel {
+                    crate::database::methods::ConnectionMethod::SshTunnel {
+                        bastion: ssh,
+                        target_host: cfg.host,
+                        target_port: cfg.port,
+                    }
+                } else {
+                    crate::database::methods::ConnectionMethod::DirectTcp {
+                        host: cfg.host,
+                        port: cfg.port,
+                    }
+                };
+                (target, method)
+            }
+            ConnectionConfig::MySQL(cfg) => {
+                let mut target = DatabaseTarget::new(DatabaseType::MySQL, &cfg.database, &cfg.username);
+                if let Some(pwd) = cfg.password {
+                    target = target.with_password(pwd);
+                }
+                if cfg.use_ssl {
+                    target = target.with_ssl(true);
+                }
+                let method = if let Some(ssh) = cfg.ssh_tunnel {
+                    crate::database::methods::ConnectionMethod::SshTunnel {
+                        bastion: ssh,
+                        target_host: cfg.host,
+                        target_port: cfg.port,
+                    }
+                } else {
+                    crate::database::methods::ConnectionMethod::DirectTcp {
+                        host: cfg.host,
+                        port: cfg.port,
+                    }
+                };
+                (target, method)
+            }
+        };
+
+        // Create resolver and resolve connection
+        let resolver = crate::database::methods::create_resolver(&method)?;
+        let resolved = resolver.resolve().await?;
+
+        // Call the new method
+        self.connect_resolved(target, resolved).await
+    }
 
     /// Disconnect from the database.
     async fn disconnect(&mut self) -> DbResult<()>;

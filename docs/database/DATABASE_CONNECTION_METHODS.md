@@ -5,17 +5,28 @@ This document covers all supported database connection methods in Kno, including
 **Table of Contents**
 
 - [Overview](#overview)
+- [Database-Agnostic Architecture](#database-agnostic-architecture) ⭐ NEW
 - [Connection Types](#connection-types)
 - [Connection String Formats](#connection-string-formats)
 - [Database-Specific Connection Methods](#database-specific-connection-methods)
 - [Connection Security](#connection-security)
 - [Architecture Considerations](#architecture-considerations)
+- [API Reference](#api-reference) ⭐ NEW
 
 ---
 
 ## Overview
 
-Kno supports multiple database connection methods:
+Kno supports multiple database connection methods through a **database-agnostic** architecture:
+
+| Method                | Use Case                               | Databases           | Complexity |
+| --------------------- | -------------------------------------- | ------------------- | ---------- |
+| **Local File**        | Development, local SQLite files        | SQLite              | Simple     |
+| **Direct TCP**        | Local/Docker databases                 | PostgreSQL, MySQL   | Simple     |
+| **SSH Tunnel**        | Remote databases behind firewalls      | PostgreSQL, MySQL   | Moderate   |
+| **Connection Pooler** | Cloud databases (Supabase, Neon, etc.) | PostgreSQL (future) | Simple     |
+
+> **⭐ NEW:** Connection methods are now **reusable components** independent of database types. Adding a new database (e.g., MongoDB) automatically works with all existing connection methods!
 
 | Method                | Use Case                               | Databases         | Complexity |
 | --------------------- | -------------------------------------- | ----------------- | ---------- |
@@ -23,6 +34,111 @@ Kno supports multiple database connection methods:
 | **Direct TCP**        | Local/Docker databases                 | PostgreSQL, MySQL | Simple     |
 | **SSH Tunnel**        | Remote databases behind firewalls      | PostgreSQL, MySQL | Moderate   |
 | **Connection Pooler** | Cloud databases (Supabase, Neon, etc.) | PostgreSQL        | Simple     |
+
+---
+
+## Database-Agnostic Architecture ⭐ NEW
+
+### Architecture Overview
+
+Kno now uses a **layered architecture** that separates connection methods (how to reach the database) from database providers (how to speak the database protocol):
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  Application Layer                         │
+│              (Commands, Frontend, etc.)                    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Connection Resolution Layer                    │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  DatabaseTarget + ConnectionMethod                   │   │
+│  │  • What: database type, credentials, SSL            │   │
+│  │  • How: Direct TCP, SSH Tunnel, Local File         │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│           Connection Method Layer (Reusable)                │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  DirectTcp  │  SshTunnel  │  LocalFile              │   │
+│  │  (Reusable for all TCP databases)                    │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Database Provider Layer                        │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  SQLiteProvider  │  PostgreSQLProvider  │  MySQLProvider│
+│  │  (Knows database protocol only)                       │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Key Benefits
+
+| Benefit              | Description                                                  | Example                                        |
+| -------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
+| **Reusable Methods** | SSH tunnel works for PostgreSQL, MySQL, and future databases | Add MongoDB → SSH tunnel just works            |
+| **Easier Extension** | Add new databases without modifying connection methods       | Connection pooler applies to all TCP databases |
+| **Clean Separation** | Each layer has a single responsibility                       | Database providers don't know about SSH        |
+| **Type Safety**      | Compile-time guarantees correct combinations                 | SQLite can't use DirectTcp                     |
+
+### How It Works
+
+#### Backend (Rust)
+
+```rust
+// 1. Define what to connect to
+let target = DatabaseTarget::new(DatabaseType::PostgreSQL, "mydb", "user")
+    .with_password("pass")
+    .with_ssl(true);
+
+// 2. Define how to reach it
+let method = ConnectionMethod::SshTunnel {
+    bastion: ssh_config,
+    target_host: "db.internal",
+    target_port: 5432,
+};
+
+// 3. Resolve connection
+let resolver = create_resolver(&method)?;
+let resolved = resolver.resolve().await?;
+
+// 4. Connect
+provider.connect_resolved(target, resolved).await?;
+```
+
+#### Frontend (TypeScript) - Future Design
+
+```typescript
+// Separated configuration
+const config = {
+  databaseType: 'PostgreSQL',
+  database: { database: 'mydb', username: 'user' },
+  connectionMethod: 'SshTunnel',
+  methodConfig: { bastion: {...}, targetHost: 'db.internal' }
+};
+```
+
+### Adding a New Database
+
+With the new architecture, adding a new database type requires:
+
+**Backend:**
+
+1. Create `MongoDBProvider` (implements `DatabaseProvider`)
+2. Add `DatabaseType::MongoDB` variant
+3. Provider automatically works with all connection methods!
+
+**Frontend:**
+
+1. Add metadata to database registry
+2. Dynamic forms automatically generated
+3. Connection methods reused (no new SSH code needed)
 
 ---
 
@@ -629,6 +745,187 @@ psql -h localhost -p 5433 -U user -d mydb
 
 # Kill tunnel
 pkill -f "5433:postgres.internal:5432"
+```
+
+---
+
+## API Reference ⭐ NEW
+
+### Core Types
+
+#### DatabaseTarget
+
+Represents **what** to connect to (database type, credentials, SSL).
+
+```rust
+pub struct DatabaseTarget {
+    pub database_type: DatabaseType,
+    pub database: String,
+    pub username: String,
+    pub password: Option<String>,
+    pub ssl_config: Option<SslConfig>,
+}
+
+impl DatabaseTarget {
+    pub fn new(db_type: DatabaseType, database: &str, username: &str) -> Self;
+    pub fn with_password(self, password: String) -> Self;
+    pub fn with_ssl(self, enabled: bool) -> Self;
+}
+```
+
+#### ConnectionMethod
+
+Represents **how** to reach the database.
+
+```rust
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "method")]
+pub enum ConnectionMethod {
+    DirectTcp { host: String, port: u16 },
+    SshTunnel {
+        bastion: SshConfig,
+        target_host: String,
+        target_port: u16,
+    },
+    LocalFile { path: PathBuf, read_only: bool },
+}
+```
+
+#### ConnectionEndpoint
+
+The resolved endpoint after method resolution.
+
+```rust
+pub enum ConnectionEndpoint {
+    Tcp { host: String, port: u16 },
+    File { path: PathBuf },
+}
+```
+
+#### ResolvedConnection
+
+Contains the resolved endpoint and optional cleanup callback.
+
+```rust
+pub struct ResolvedConnection {
+    pub endpoint: ConnectionEndpoint,
+    pub cleanup: Option<CleanupCallback>,
+}
+```
+
+### Connection Resolver Trait
+
+```rust
+#[async_trait]
+pub trait ConnectionResolver: Send + Sync {
+    async fn resolve(&self) -> Result<ResolvedConnection, DbError>;
+    fn name(&self) -> String;
+}
+```
+
+Implementations:
+
+- `DirectTcpResolver`
+- `SshTunnelResolver`
+- `LocalFileResolver`
+
+### Factory Function
+
+```rust
+pub fn create_resolver(
+    config: &ConnectionMethod,
+) -> Result<Box<dyn ConnectionResolver>, DbError>
+```
+
+### Provider API
+
+```rust
+#[async_trait]
+pub trait DatabaseProvider: Send + Sync {
+    // New method (preferred)
+    async fn connect_resolved(
+        &mut self,
+        target: DatabaseTarget,
+        connection: ResolvedConnection,
+    ) -> DbResult<()>;
+
+    // Legacy method (backward compatible)
+    async fn connect(&mut self, config: ConnectionConfig) -> DbResult<()>;
+
+    // ... other methods
+}
+```
+
+### Usage Examples
+
+#### Direct TCP Connection
+
+```rust
+let target = DatabaseTarget::new(DatabaseType::PostgreSQL, "mydb", "user")
+    .with_password("pass".to_string());
+
+let method = ConnectionMethod::DirectTcp {
+    host: "localhost".to_string(),
+    port: 5432,
+};
+
+let resolver = create_resolver(&method)?;
+let resolved = resolver.resolve().await?;
+provider.connect_resolved(target, resolved).await?;
+```
+
+#### SSH Tunnel Connection
+
+```rust
+let ssh_config = SshConfig {
+    host: "bastion.example.com".to_string(),
+    port: 22,
+    username: "sshuser".to_string(),
+    auth: SshAuth::Password { password: "...".to_string() },
+    local_port: None,
+};
+
+let target = DatabaseTarget::new(DatabaseType::PostgreSQL, "mydb", "user")
+    .with_password("pass".to_string());
+
+let method = ConnectionMethod::SshTunnel {
+    bastion: ssh_config,
+    target_host: "db.internal".to_string(),
+    target_port: 5432,
+};
+
+let resolver = create_resolver(&method)?;
+let resolved = resolver.resolve().await?;
+provider.connect_resolved(target, resolved).await?;
+```
+
+#### Legacy Configuration (Still Supported)
+
+```rust
+// Old format still works!
+let config = ConnectionConfig::PostgreSQL(PostgreSQLConfig {
+    host: "localhost".to_string(),
+    port: 5432,
+    database: "mydb".to_string(),
+    username: "user".to_string(),
+    password: Some("pass".to_string()),
+    use_ssl: false,
+    ssh_tunnel: None,
+});
+
+provider.connect(config).await?;  // Automatically converted to new format
+```
+
+### Cleanup Management
+
+```rust
+// Cleanup is automatic when using connect_resolved()
+// The cleanup callback is executed when the connection is dropped
+
+// For manual cleanup:
+let mut cleanup_handle = CleanupHandle::new();
+cleanup_handle = cleanup_handle.with_port(local_port);
+cleanup_handle.cleanup().await;
 ```
 
 ---

@@ -9,6 +9,7 @@ use std::time::Duration;
 use crate::database::config::{ConnectionConfig, SQLiteConfig};
 use crate::database::error::DbError;
 use crate::database::metadata::*;
+use crate::database::methods::{ConnectionEndpoint, DatabaseTarget, ResolvedConnection};
 use crate::database::provider::{DatabaseProvider, DbResult, TableData};
 
 /// SQLite database provider.
@@ -58,15 +59,15 @@ impl DatabaseProvider for SQLiteProvider {
             }
         };
 
-        // Verify the database file exists
-        if !sqlite_config.path.exists() {
+        // Verify the database file exists (skip for :memory: databases)
+        let db_url = sqlite_config.path.to_string_lossy().to_string();
+        if db_url != ":memory:" && !sqlite_config.path.exists() {
             return Err(DbError::Config(format!(
                 "Database file does not exist: {}",
                 sqlite_config.path.display()
             )));
         }
 
-        let db_url = sqlite_config.path.to_string_lossy().to_string();
         let manager = ConnectionManager::<SqliteConnection>::new(&db_url);
 
         let pool = Pool::builder()
@@ -114,6 +115,83 @@ impl DatabaseProvider for SQLiteProvider {
 
         self.pool = Some(pool);
         self.config = Some(sqlite_config);
+
+        log::info!("Connected to SQLite database at: {}", db_url);
+
+        Ok(())
+    }
+
+    async fn connect_resolved(
+        &mut self,
+        _target: DatabaseTarget,
+        connection: ResolvedConnection,
+    ) -> DbResult<()> {
+        // Extract the file path from the endpoint
+        let path = match connection.endpoint {
+            ConnectionEndpoint::File { path } => path,
+            ConnectionEndpoint::Tcp { .. } => {
+                return Err(DbError::Config(
+                    "SQLite requires a file endpoint, not TCP".to_string(),
+                ));
+            }
+        };
+
+        let db_url = path.to_string_lossy().to_string();
+
+        // Verify the database file exists (skip for :memory: databases)
+        if db_url != ":memory:" && !path.exists() {
+            return Err(DbError::Config(format!(
+                "Database file does not exist: {}",
+                path.display()
+            )));
+        }
+
+        let manager = ConnectionManager::<SqliteConnection>::new(&db_url);
+
+        let pool = Pool::builder()
+            .max_size(5)
+            .connection_timeout(Duration::from_secs(30))
+            .idle_timeout(Some(Duration::from_secs(300)))
+            .max_lifetime(Some(Duration::from_secs(1800)))
+            .build(manager)
+            .map_err(|e| DbError::Provider(format!("Failed to create connection pool: {}", e)))?;
+
+        // Test the connection and configure SQLite pragmas
+        let mut conn = pool
+            .get()
+            .map_err(|e| DbError::Provider(format!("Failed to get test connection: {}", e)))?;
+
+        // Configure SQLite for better concurrency and reduce lock contention
+        // WAL mode allows concurrent readers and writers
+        diesel::sql_query("PRAGMA journal_mode = WAL")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to enable WAL mode: {}", e)))?;
+
+        // Set busy timeout to handle temporary locks (30 seconds)
+        diesel::sql_query("PRAGMA busy_timeout = 30000")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set busy timeout: {}", e)))?;
+
+        // Use NORMAL synchronous mode for better performance while maintaining safety
+        diesel::sql_query("PRAGMA synchronous = NORMAL")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set synchronous mode: {}", e)))?;
+
+        // Set WAL auto-checkpoint to 1000 pages (default is 1000)
+        diesel::sql_query("PRAGMA wal_autocheckpoint = 1000")
+            .execute(&mut conn)
+            .map_err(|e| DbError::Provider(format!("Failed to set WAL autocheckpoint: {}", e)))?;
+
+        self.pool = Some(pool);
+        self.config = Some(SQLiteConfig {
+            path,
+            read_only: false, // Default to false; use legacy connect() for read_only support
+        });
+
+        // Execute cleanup callback if present (typically not for SQLite)
+        if let Some(cleanup) = connection.cleanup {
+            cleanup().await;
+        }
 
         log::info!("Connected to SQLite database at: {}", db_url);
 

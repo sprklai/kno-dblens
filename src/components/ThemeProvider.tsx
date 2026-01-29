@@ -4,7 +4,7 @@ import { useSettings } from "@/stores/settings";
 import { useTheme } from "@/stores/theme";
 
 interface ThemeProviderProps {
-	children: React.ReactNode;
+  children: React.ReactNode;
 }
 
 /**
@@ -19,43 +19,43 @@ interface ThemeProviderProps {
  * Place this component high in the component tree (wrapping RouterProvider)
  */
 export function ThemeProvider({ children }: ThemeProviderProps) {
-	const settings = useSettings((state) => state.settings);
-	const theme = useTheme((state) => state.theme);
-	const resolvedTheme = useTheme((state) => state.resolvedTheme);
-	const applyTheme = useTheme((state) => state.applyTheme);
+  const settings = useSettings((state) => state.settings);
+  const theme = useTheme((state) => state.theme);
+  const resolvedTheme = useTheme((state) => state.resolvedTheme);
+  const applyTheme = useTheme((state) => state.applyTheme);
 
-	// Apply theme to DOM when theme setting changes
-	useEffect(() => {
-		if (settings?.theme) {
-			applyTheme(settings.theme);
-		}
-	}, [settings?.theme, applyTheme]);
+  // Apply theme to DOM when theme setting changes
+  useEffect(() => {
+    if (settings?.theme) {
+      applyTheme(settings.theme);
+    }
+  }, [settings?.theme, applyTheme]);
 
-	// Listen for system theme preference changes
-	useEffect(() => {
-		if (theme !== "system") return;
+  // Listen for system theme preference changes
+  useEffect(() => {
+    if (theme !== "system") return;
 
-		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-		const handleChange = () => {
-			applyTheme("system");
-		};
+    const handleChange = () => {
+      applyTheme("system");
+    };
 
-		// Add event listener
-		mediaQuery.addEventListener("change", handleChange);
+    // Add event listener
+    mediaQuery.addEventListener("change", handleChange);
 
-		// Cleanup
-		return () => {
-			mediaQuery.removeEventListener("change", handleChange);
-		};
-	}, [theme, applyTheme]);
+    // Cleanup
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, [theme, applyTheme]);
 
-	// Add data-theme attribute to document for potential CSS selectors
-	useEffect(() => {
-		if (resolvedTheme) {
-			document.documentElement.setAttribute("data-theme", resolvedTheme);
-		}
-	}, [resolvedTheme]);
+  // Add data-theme attribute to document for potential CSS selectors
+  useEffect(() => {
+    if (resolvedTheme) {
+      document.documentElement.setAttribute("data-theme", resolvedTheme);
+    }
+  }, [resolvedTheme]);
 
-	return <>{children}</>;
+  return <>{children}</>;
 }
