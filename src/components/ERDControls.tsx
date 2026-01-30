@@ -1,4 +1,13 @@
-import { Search, Filter, Maximize2, Minimize2 } from "lucide-react";
+import {
+  Search,
+  Filter,
+  Maximize2,
+  Minimize2,
+  Settings,
+  Loader2,
+} from "lucide-react";
+
+import type { LayoutAlgorithm } from "@/lib/erd/types";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +17,8 @@ import {
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
 
 interface ERDControlsProps {
   filterQuery: string;
@@ -18,6 +29,11 @@ interface ERDControlsProps {
   onShowOnlyWithRelationshipsChange: (show: boolean) => void;
   onFitView: () => void;
   onResetLayout: () => void;
+  // New props for layout options
+  currentLayout?: LayoutAlgorithm;
+  onLayoutChange?: (algorithm: LayoutAlgorithm) => void;
+  onOpenSettings?: () => void;
+  isLayoutLoading?: boolean;
 }
 
 export function ERDControls({
@@ -29,7 +45,17 @@ export function ERDControls({
   onShowOnlyWithRelationshipsChange,
   onFitView,
   onResetLayout,
+  currentLayout = "dagre",
+  onLayoutChange,
+  onOpenSettings,
+  isLayoutLoading = false,
 }: ERDControlsProps) {
+  const layoutEngines = getAvailableLayoutEngines();
+  const layoutOptions = layoutEngines.map((engine) => ({
+    value: engine.name,
+    label: engine.displayName,
+  }));
+
   return (
     <div className="flex items-center gap-2 border-b border-border bg-card p-3">
       {/* Search/Filter */}
@@ -43,6 +69,22 @@ export function ERDControls({
           className="pl-9"
         />
       </div>
+
+      {/* Layout Algorithm Selector */}
+      {onLayoutChange && (
+        <div className="flex items-center gap-2">
+          <Select
+            value={currentLayout}
+            onValueChange={(value) => onLayoutChange(value as LayoutAlgorithm)}
+            options={layoutOptions}
+            className="w-[160px]"
+            disabled={isLayoutLoading}
+          />
+          {isLayoutLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          )}
+        </div>
+      )}
 
       {/* Filter Options */}
       <DropdownMenu>
@@ -77,6 +119,13 @@ export function ERDControls({
         <Minimize2 className="mr-2 h-4 w-4" />
         Reset Layout
       </Button>
+
+      {/* Settings Button */}
+      {onOpenSettings && (
+        <Button variant="outline" size="sm" onClick={onOpenSettings}>
+          <Settings className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   );
 }

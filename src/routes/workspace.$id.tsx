@@ -17,7 +17,7 @@ import {
 } from "@/components/ai/AIModelQuickAccess";
 import { ChatPanel } from "@/components/ChatPanel";
 import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
-import { ERDPanel } from "@/components/ERDPanel";
+import { ERDDispatcher } from "@/components/erd";
 import { FloatingChatButton } from "@/components/FloatingChatButton";
 import { InsightsPanel } from "@/components/InsightsPanel";
 import { MetadataPanel } from "@/components/MetadataPanel";
@@ -307,7 +307,7 @@ function WorkspacePage() {
         {activeTab === "erd" && (
           <div className="h-full overflow-hidden rounded-lg border border-border bg-card">
             <ReactFlowProvider>
-              <ERDPanel />
+              <ERDDispatcher />
             </ReactFlowProvider>
           </div>
         )}

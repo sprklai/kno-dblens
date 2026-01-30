@@ -1,4 +1,3 @@
-import dagre from "dagre";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactFlow, {
   Background,
@@ -14,35 +13,21 @@ import ReactFlow, {
   Position,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import type { RelationshipMetadata } from "@/types/schema";
+import type { LayoutAlgorithm } from "@/lib/erd/types";
+import type { RelationshipMetadata, TableMetadata } from "@/types/schema";
 
+import { applyLayout, getNodeDimensions } from "@/lib/erd";
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
+import { ERDLayoutSettings } from "./erd/ERDLayoutSettings";
 import { ERDControls } from "./ERDControls";
 import { ERDTableNode } from "./ERDTableNode";
 
 // Register custom node types (memoized to avoid React Flow warnings)
 const nodeTypes = {
   erdTable: ERDTableNode,
-};
-
-// Dagre layout configuration
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-// Get node dimensions based on content
-const getNodeDimensions = (
-  columnCount: number
-): { width: number; height: number } => {
-  const minWidth = 200;
-  const headerHeight = 50;
-  const columnRowHeight = 20;
-
-  const width = minWidth;
-  const height = headerHeight + columnCount * columnRowHeight;
-
-  return { width, height };
 };
 
 // Format cache timestamp for display
@@ -52,9 +37,7 @@ function formatCacheTimestamp(timestamp: number | null): string {
   const now = new Date();
 
   // Check if the date is invalid or from epoch (1970)
-  // Unix epoch is January 1, 1970 00:00:00 UTC
   const epochTime = new Date(0).getTime();
-  // Reject timestamps from 1970 or before January 1, 2020 (reasonable minimum)
   const minimumValidTime = new Date("2020-01-01").getTime();
 
   if (date.getTime() <= epochTime || date.getTime() < minimumValidTime) {
@@ -76,196 +59,72 @@ function formatCacheTimestamp(timestamp: number | null): string {
   return date.toLocaleDateString();
 }
 
-// Calculate optimal spacing based on graph density
-const calculateOptimalSpacing = (
-  nodes: Node[],
-  edges: Edge[],
-  schema: any
-): { nodesep: number; ranksep: number; edgesep: number } => {
-  const nodeCount = nodes.length;
-  const edgeCount = edges.length;
-
-  // Calculate average columns per table for height estimation
-  let totalColumns = 0;
-  for (const node of nodes) {
-    const cols =
-      schema.columns?.filter((c: any) => c.table_name === node.id) || [];
-    totalColumns += cols.length;
+/**
+ * Get node background color based on color mode and table type.
+ */
+function getNodeBackgroundColor(
+  table: TableMetadata,
+  colorMode: string,
+  colors: {
+    nodeTableColor: string;
+    nodeViewColor: string;
+    nodeCustomColor: string;
   }
-  const avgColumns = nodeCount > 0 ? totalColumns / nodeCount : 5;
-
-  // Graph density: ratio of edges to possible edges
-  const maxEdges = (nodeCount * (nodeCount - 1)) / 2;
-  const density = maxEdges > 0 ? edgeCount / maxEdges : 0;
-
-  // Base spacing - smaller for denser graphs
-  let nodesep: number;
-  let ranksep: number;
-  let edgesep: number;
-
-  if (nodeCount <= 5) {
-    // Very small graph - generous spacing
-    nodesep = 60;
-    ranksep = 80;
-    edgesep = 30;
-  } else if (nodeCount <= 15) {
-    // Medium graph - moderate spacing
-    nodesep = 50;
-    ranksep = 70;
-    edgesep = 25;
-  } else if (nodeCount <= 30) {
-    // Large graph - compact spacing
-    nodesep = 40;
-    ranksep = 60;
-    edgesep = 20;
-  } else {
-    // Very large graph - minimal spacing
-    nodesep = 30;
-    ranksep = 50;
-    edgesep = 15;
+): string | undefined {
+  switch (colorMode) {
+    case "by-table-type":
+      return table.table_type === "Table"
+        ? colors.nodeTableColor
+        : colors.nodeViewColor;
+    case "custom":
+      return colors.nodeCustomColor;
+    default:
+      return undefined;
   }
+}
 
-  // Adjust for density - denser graphs need slightly more space for edges
-  if (density > 0.3) {
-    edgesep = Math.min(edgesep * 1.5, 40);
+/**
+ * Get edge color based on color mode and relationship.
+ */
+function getEdgeColor(
+  relationship: RelationshipMetadata,
+  colorMode: string,
+  colors: {
+    edgeExplicitColor: string;
+    edgeInferredColor: string;
+    edgeCustomColor: string;
+    edgeOneToOneColor: string;
+    edgeOneToManyColor: string;
+    edgeManyToOneColor: string;
+    edgeManyToManyColor: string;
   }
-
-  // Adjust for average columns - more columns mean taller nodes
-  if (avgColumns > 10) {
-    nodesep = Math.max(nodesep * 0.8, 25);
+): string {
+  switch (colorMode) {
+    case "by-explicit":
+      return relationship.is_explicit
+        ? colors.edgeExplicitColor
+        : colors.edgeInferredColor;
+    case "by-relationship":
+      switch (relationship.relationship_type) {
+        case "OneToOne":
+          return colors.edgeOneToOneColor;
+        case "OneToMany":
+          return colors.edgeOneToManyColor;
+        case "ManyToOne":
+          return colors.edgeManyToOneColor;
+        case "ManyToMany":
+          return colors.edgeManyToManyColor;
+        default:
+          return colors.edgeExplicitColor;
+      }
+    case "custom":
+      return colors.edgeCustomColor;
+    default:
+      return relationship.is_explicit
+        ? "hsl(var(--primary))"
+        : "hsl(var(--muted-foreground))";
   }
-
-  return { nodesep, ranksep, edgesep };
-};
-
-// Apply dagre layout to nodes and edges
-const applyDagreLayout = (
-  nodes: Node[],
-  edges: Edge[],
-  schema: any
-): { nodes: Node[]; edges: Edge[] } => {
-  // Guard against missing schema - columns can be empty
-  if (!schema) {
-    return { nodes, edges };
-  }
-  const schemaColumns = schema.columns || [];
-
-  // When no edges exist, use grid layout for better visualization
-  if (edges.length === 0 && nodes.length > 0) {
-    return applyGridLayout(nodes, schema);
-  }
-
-  // Calculate optimal spacing based on graph characteristics
-  const { nodesep, ranksep, edgesep } = calculateOptimalSpacing(
-    nodes,
-    edges,
-    schema
-  );
-
-  // Configure dagre for better ERD layout
-  // Use TB (Top to Bottom) for more compact layout when many tables
-  const useTopBottom = nodes.length > 15;
-  dagreGraph.setGraph({
-    rankdir: useTopBottom ? "TB" : "LR",
-    nodesep,
-    ranksep,
-    edgesep,
-    marginx: 40,
-    marginy: 40,
-  });
-
-  // Add nodes to dagre graph
-  for (const node of nodes) {
-    const nodeColumns = schemaColumns.filter((c: any) => c.table_name === node.id);
-    const dimensions = getNodeDimensions(nodeColumns.length);
-
-    dagreGraph.setNode(node.id, {
-      width: dimensions.width,
-      height: dimensions.height,
-    });
-  }
-
-  // Add edges to dagre graph
-  for (const edge of edges) {
-    dagreGraph.setEdge(edge.source, edge.target);
-  }
-
-  // Calculate layout
-  dagre.layout(dagreGraph);
-
-  // Apply calculated positions to nodes
-  const layoutedNodes = nodes.map((node) => {
-    const nodeWithPosition = dagreGraph.node(node.id);
-    return {
-      ...node,
-      position: {
-        x: nodeWithPosition.x - nodeWithPosition.width / 2,
-        y: nodeWithPosition.y - nodeWithPosition.height / 2,
-      },
-      draggable: true,
-    };
-  });
-
-  return { nodes: layoutedNodes, edges };
-};
-
-// Grid layout for when no relationships exist (fallback)
-const applyGridLayout = (
-  nodes: Node[],
-  schema: any
-): { nodes: Node[]; edges: Edge[] } => {
-  // Calculate optimal grid columns based on node count
-  const nodeCount = nodes.length;
-  const cols = Math.ceil(Math.sqrt(nodeCount));
-
-  // Calculate actual node dimensions for proper spacing
-  const nodeDimensions = nodes.map((node) => {
-    const columns =
-      schema.columns?.filter((c: any) => c.table_name === node.id) || [];
-    return getNodeDimensions(columns.length);
-  });
-
-  // Find max dimensions in each column for alignment
-  const maxWidthPerCol: number[] = [];
-  const maxHeightPerRow: number[] = [];
-
-  for (let i = 0; i < nodes.length; i++) {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const dims = nodeDimensions[i];
-
-    maxWidthPerCol[col] = Math.max(maxWidthPerCol[col] || 0, dims.width);
-    maxHeightPerRow[row] = Math.max(maxHeightPerRow[row] || 0, dims.height);
-  }
-
-  // Dynamic gap based on node count
-  const gapX = nodeCount > 20 ? 30 : nodeCount > 10 ? 40 : 50;
-  const gapY = nodeCount > 20 ? 25 : nodeCount > 10 ? 35 : 45;
-
-  const layoutedNodes = nodes.map((node, index) => {
-    const col = index % cols;
-    const row = Math.floor(index / cols);
-
-    // Calculate position based on preceding column/row widths
-    let x = 30; // Initial margin
-    for (let c = 0; c < col; c++) {
-      x += (maxWidthPerCol[c] || 200) + gapX;
-    }
-
-    let y = 30; // Initial margin
-    for (let r = 0; r < row; r++) {
-      y += (maxHeightPerRow[r] || 100) + gapY;
-    }
-
-    return {
-      ...node,
-      position: { x, y },
-      draggable: true,
-    };
-  });
-
-  return { nodes: layoutedNodes, edges: [] };
-};
+}
 
 export function ERDPanel() {
   const {
@@ -278,6 +137,7 @@ export function ERDPanel() {
     filter,
   } = useSchemaStore();
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
+  const { layout, colors, display, setLayoutAlgorithm } = useERDSettingsStore();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -289,10 +149,18 @@ export function ERDPanel() {
     useState(false);
   const [highlightedTable, setHighlightedTable] = useState<string | null>(null);
 
+  // Settings dialog state
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Layout loading state (for async layouts like ELK)
+  const [isLayoutLoading, setIsLayoutLoading] = useState(false);
+
   // Track if initial fit view has been done
   const hasInitialFitRef = useRef(false);
   // Track the layout key to detect actual layout changes (not just selection/highlight)
   const layoutKeyRef = useRef("");
+  // Track layout config to detect config changes
+  const layoutConfigRef = useRef<string>("");
 
   // Compute filtered tables - this determines WHICH nodes exist (affects layout)
   const { filteredTables, filteredRelationships } = useMemo(() => {
@@ -355,7 +223,7 @@ export function ERDPanel() {
       }
 
       if (crossSchemaRefs.size > 0) {
-        const additionalTables = schema.tables.filter((t: any) =>
+        const additionalTables = schema.tables.filter((t) =>
           crossSchemaRefs.has(t.name)
         );
         tables = [...tables, ...additionalTables];
@@ -393,6 +261,11 @@ export function ERDPanel() {
     return `${tableNames}|${relIds}`;
   }, [filteredTables, filteredRelationships]);
 
+  // Generate a config key to detect layout config changes
+  const layoutConfigKey = useMemo(() => {
+    return JSON.stringify(layout);
+  }, [layout]);
+
   // Convert schema to nodes and edges - includes selection/highlight state
   // but these don't affect layout
   const { filteredNodes, filteredEdges } = useMemo(() => {
@@ -403,8 +276,14 @@ export function ERDPanel() {
     // Create nodes
     const newNodes: Node[] = filteredTables.map((table) => {
       const tableColumns =
-        schema?.columns?.filter((c: any) => c.table_name === table.name) || [];
+        schema?.columns?.filter((c) => c.table_name === table.name) || [];
       const dimensions = getNodeDimensions(tableColumns.length);
+
+      const backgroundColor = getNodeBackgroundColor(
+        table,
+        colors.nodeColorMode,
+        colors
+      );
 
       return {
         id: table.name,
@@ -415,6 +294,7 @@ export function ERDPanel() {
           columns: tableColumns,
           isSelected: selectedTableName === table.name,
           isHighlighted: highlightedTable === table.name,
+          backgroundColor,
         },
         style: {
           width: dimensions.width,
@@ -427,18 +307,13 @@ export function ERDPanel() {
     // Create edges from relationships
     const newEdges: Edge[] = filteredRelationships.map(
       (rel: RelationshipMetadata) => {
-        const getEdgeColor = (relationship: RelationshipMetadata) => {
-          if (relationship.is_explicit) {
-            return "hsl(var(--primary))";
-          }
-          return "hsl(var(--muted-foreground))";
-        };
+        const edgeColor = getEdgeColor(rel, colors.edgeColorMode, colors);
 
         const getEdgeStyle = (relationship: RelationshipMetadata) => {
           if (relationship.is_explicit) {
-            return { strokeWidth: 2 };
+            return { strokeWidth: 2, stroke: edgeColor };
           }
-          return { strokeWidth: 1, strokeDasharray: "5,5" };
+          return { strokeWidth: 1, strokeDasharray: "5,5", stroke: edgeColor };
         };
 
         const getTypeLabel = (type: string) => {
@@ -453,9 +328,11 @@ export function ERDPanel() {
 
         const typeLabel = getTypeLabel(rel.relationship_type);
         const columnLabel = `${rel.from_column} → ${rel.to_column}`;
-        let label = `${typeLabel} | ${columnLabel}`;
+        let label = display.showEdgeLabels
+          ? `${typeLabel} | ${columnLabel}`
+          : "";
 
-        if (!rel.is_explicit && rel.confidence) {
+        if (!rel.is_explicit && rel.confidence && display.showEdgeLabels) {
           label += ` (${Math.round(rel.confidence * 100)}%)`;
         }
 
@@ -468,23 +345,27 @@ export function ERDPanel() {
           source: rel.from_table,
           target: rel.to_table,
           label,
-          labelStyle: {
-            fontSize: 14,
-            fontWeight: 700,
-            fill: labelColor,
-          },
-          labelBgStyle: {
-            fill: bgColor,
-            fillOpacity: 1,
-            stroke: labelColor,
-            strokeWidth: 2,
-          },
+          labelStyle: display.showEdgeLabels
+            ? {
+                fontSize: 14,
+                fontWeight: 700,
+                fill: labelColor,
+              }
+            : undefined,
+          labelBgStyle: display.showEdgeLabels
+            ? {
+                fill: bgColor,
+                fillOpacity: 1,
+                stroke: labelColor,
+                strokeWidth: 2,
+              }
+            : undefined,
           style: getEdgeStyle(rel),
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: getEdgeColor(rel),
+            color: edgeColor,
           },
-          animated: !rel.is_explicit,
+          animated: display.animateEdges && !rel.is_explicit,
         };
       }
     );
@@ -496,44 +377,65 @@ export function ERDPanel() {
     schema?.columns,
     selectedTableName,
     highlightedTable,
+    colors,
+    display.showEdgeLabels,
+    display.animateEdges,
   ]);
 
-  // Apply dagre layout when graph structure changes
+  // Apply layout when graph structure or config changes
   useEffect(() => {
     if (filteredNodes.length === 0) {
       setNodes([]);
       setEdges([]);
       layoutKeyRef.current = "";
+      layoutConfigRef.current = "";
       return;
     }
 
-    // Check if layout actually needs to change (structure changed, not just selection)
-    const needsNewLayout = layoutKey !== layoutKeyRef.current;
+    // Check if layout needs to change
+    const structureChanged = layoutKey !== layoutKeyRef.current;
+    const configChanged = layoutConfigKey !== layoutConfigRef.current;
+    const needsNewLayout = structureChanged || configChanged;
     const isInitialLoad = !hasInitialFitRef.current;
 
     if (needsNewLayout) {
-      // Structure changed - apply new layout
-      const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
+      // Structure or config changed - apply new layout
+      setIsLayoutLoading(true);
+
+      applyLayout(
+        layout.algorithm,
         filteredNodes,
         filteredEdges,
-        schema
-      );
-      layoutKeyRef.current = layoutKey;
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
+        schema,
+        layout
+      )
+        .then(({ nodes: layoutedNodes, edges: layoutedEdges }) => {
+          layoutKeyRef.current = layoutKey;
+          layoutConfigRef.current = layoutConfigKey;
+          setNodes(layoutedNodes);
+          setEdges(layoutedEdges);
 
-      // Fit view to center: on initial load OR when filters change structure
-      hasInitialFitRef.current = true;
-      setTimeout(() => {
-        fitView({
-          padding: 0.1,
-          duration: isInitialLoad ? 0 : 250, // Instant on initial, animated on filter
-          includeHiddenNodes: false,
+          // Fit view to center: on initial load OR when filters change structure
+          hasInitialFitRef.current = true;
+          setTimeout(
+            () => {
+              fitView({
+                padding: 0.1,
+                duration: isInitialLoad ? 0 : 250,
+                includeHiddenNodes: false,
+              });
+            },
+            isInitialLoad ? 100 : 50
+          );
+        })
+        .catch((error) => {
+          console.error("Layout failed:", error);
+        })
+        .finally(() => {
+          setIsLayoutLoading(false);
         });
-      }, isInitialLoad ? 100 : 50);
     } else {
-      // Only selection/highlight changed - update node data without changing positions
-      // This preserves user's current zoom and pan
+      // Only selection/highlight/colors changed - update node/edge data without changing positions
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
           const matchingNew = filteredNodes.find((n) => n.id === node.id);
@@ -556,7 +458,17 @@ export function ERDPanel() {
     setEdges,
     fitView,
     layoutKey,
+    layoutConfigKey,
+    layout,
   ]);
+
+  // Handle layout algorithm change
+  const handleLayoutChange = useCallback(
+    (algorithm: LayoutAlgorithm) => {
+      setLayoutAlgorithm(algorithm);
+    },
+    [setLayoutAlgorithm]
+  );
 
   // Handle node click
   const onNodeClick = useCallback(
@@ -589,34 +501,49 @@ export function ERDPanel() {
     });
   }, [fitView]);
 
-  // Handle reset layout - re-applies dagre layout and centers
+  // Handle reset layout - re-applies current layout algorithm and centers
   const handleResetLayout = useCallback(() => {
     if (filteredNodes.length > 0) {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
+      setIsLayoutLoading(true);
+
+      applyLayout(
+        layout.algorithm,
         filteredNodes,
         filteredEdges,
-        schema
-      );
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
-      // Force layout key update to prevent immediate re-layout
-      layoutKeyRef.current = layoutKey;
-      setTimeout(() => {
-        fitView({
-          padding: 0.1,
-          duration: 250,
-          includeHiddenNodes: false,
+        schema,
+        layout
+      )
+        .then(({ nodes: layoutedNodes, edges: layoutedEdges }) => {
+          setNodes(layoutedNodes);
+          setEdges(layoutedEdges);
+          // Force layout key update to prevent immediate re-layout
+          layoutKeyRef.current = layoutKey;
+          layoutConfigRef.current = layoutConfigKey;
+          setTimeout(() => {
+            fitView({
+              padding: 0.1,
+              duration: 250,
+              includeHiddenNodes: false,
+            });
+          }, 50);
+        })
+        .catch((error) => {
+          console.error("Reset layout failed:", error);
+        })
+        .finally(() => {
+          setIsLayoutLoading(false);
         });
-      }, 50);
     }
   }, [
     filteredNodes,
     filteredEdges,
     schema,
+    layout,
     setNodes,
     setEdges,
     fitView,
     layoutKey,
+    layoutConfigKey,
   ]);
 
   // Loading and empty states
@@ -677,6 +604,10 @@ export function ERDPanel() {
         onShowOnlyWithRelationshipsChange={setShowOnlyWithRelationships}
         onFitView={handleFitView}
         onResetLayout={handleResetLayout}
+        currentLayout={layout.algorithm}
+        onLayoutChange={handleLayoutChange}
+        onOpenSettings={() => setSettingsOpen(true)}
+        isLayoutLoading={isLayoutLoading}
       />
 
       {/* Graph */}
@@ -696,52 +627,59 @@ export function ERDPanel() {
         >
           <Background />
           <Controls />
-          <MiniMap
-            nodeColor={(node) => {
-              if (node.id === selectedTableName) {
-                return "hsl(var(--primary))";
-              }
-              if (highlightedTable && node.id === highlightedTable) {
-                return "hsl(var(--primary) / 0.5)";
-              }
-              return "hsl(var(--muted))";
-            }}
-            nodeStrokeWidth={3}
-            zoomable
-            pannable
-          />
+          {display.showMinimap && (
+            <MiniMap
+              nodeColor={(node) => {
+                if (node.id === selectedTableName) {
+                  return "hsl(var(--primary))";
+                }
+                if (highlightedTable && node.id === highlightedTable) {
+                  return "hsl(var(--primary) / 0.5)";
+                }
+                return "hsl(var(--muted))";
+              }}
+              nodeStrokeWidth={3}
+              zoomable
+              pannable
+            />
+          )}
           {/* Legend */}
-          <Panel position="top-right" className="bg-background/95">
-            <div className="rounded-lg border border-border bg-card p-3 text-xs">
-              <div className="mb-2 font-semibold">Legend</div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-8 bg-primary" />
-                  <span className="text-muted-foreground">Foreign Key</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-8 border-b border-dashed border-muted-foreground" />
-                  <span className="text-muted-foreground">Inferred</span>
-                </div>
-                <div className="mt-2 pt-2 border-t border-border">
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">1:1</span> One-to-One
+          {display.showLegend && (
+            <Panel position="top-right" className="bg-background/95">
+              <div className="rounded-lg border border-border bg-card p-3 text-xs">
+                <div className="mb-2 font-semibold">Legend</div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-8 bg-primary" />
+                    <span className="text-muted-foreground">Foreign Key</span>
                   </div>
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">1:N</span> One-to-Many
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-8 border-b border-dashed border-muted-foreground" />
+                    <span className="text-muted-foreground">Inferred</span>
                   </div>
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">N:1</span> Many-to-One
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">N:N</span> Many-to-Many
+                  <div className="mt-2 pt-2 border-t border-border">
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">1:1</span> One-to-One
+                    </div>
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">1:N</span> One-to-Many
+                    </div>
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">N:1</span> Many-to-One
+                    </div>
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">N:N</span> Many-to-Many
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )}
         </ReactFlow>
       </div>
+
+      {/* Settings Dialog */}
+      <ERDLayoutSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   );
 }

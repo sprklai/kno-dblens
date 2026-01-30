@@ -9,22 +9,46 @@ interface ERDTableNodeData {
   table: TableMetadata;
   columns: ColumnMetadata[];
   isSelected: boolean;
+  isHighlighted?: boolean;
+  // Dynamic color props from settings
+  backgroundColor?: string;
+  borderColor?: string;
 }
 
 export function ERDTableNode({ data }: { data: ERDTableNodeData }) {
-  const { table, columns, isSelected } = data;
+  const {
+    table,
+    columns,
+    isSelected,
+    isHighlighted,
+    backgroundColor,
+    borderColor,
+  } = data;
 
   const pkColumns = columns.filter((col) => col.is_primary_key);
   const regularColumns = columns.filter((col) => !col.is_primary_key);
 
+  // Build dynamic style object for custom colors
+  const nodeStyle: React.CSSProperties = {};
+  if (backgroundColor) {
+    nodeStyle.backgroundColor = backgroundColor;
+  }
+  if (borderColor && !isSelected) {
+    nodeStyle.borderColor = borderColor;
+  }
+
   return (
     <div
       className={cn(
-        "min-w-[180px] max-w-[240px] rounded-lg border-2 bg-card shadow-sm",
+        "min-w-[180px] max-w-[240px] rounded-lg border-2 shadow-sm",
+        !backgroundColor && "bg-card",
         isSelected
           ? "border-primary shadow-md"
-          : "border-border hover:border-primary/50"
+          : isHighlighted
+            ? "border-primary/70 shadow-sm"
+            : "border-border hover:border-primary/50"
       )}
+      style={nodeStyle}
     >
       {/* Table Header */}
       <div
