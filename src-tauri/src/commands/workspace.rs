@@ -72,6 +72,7 @@ pub fn create_workspace_command(
     database: Option<String>,
     username: Option<String>,
     password: Option<String>,
+    use_ssl: Option<bool>,
     ssh_tunnel: Option<SshConfig>,
 ) -> Result<WorkspaceResponse, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -103,7 +104,7 @@ pub fn create_workspace_command(
                 database,
                 username,
                 password,
-                use_ssl: false, // TODO: Add SSL configuration in future
+                use_ssl: use_ssl.unwrap_or(false),
                 ssh_tunnel,
             })
         }
@@ -119,7 +120,7 @@ pub fn create_workspace_command(
                 database,
                 username,
                 password,
-                use_ssl: false, // TODO: Add SSL configuration in future
+                use_ssl: use_ssl.unwrap_or(false),
                 ssh_tunnel,
             })
         }
@@ -217,6 +218,7 @@ pub fn update_workspace_connection_command(
     database: Option<String>,
     username: Option<String>,
     password: Option<String>,
+    use_ssl: Option<bool>,
     ssh_tunnel: Option<SshConfig>,
 ) -> Result<WorkspaceResponse, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -238,14 +240,14 @@ pub fn update_workspace_connection_command(
                 let port = port.unwrap_or(5432);
                 let database = database.ok_or("PostgreSQL requires database parameter")?;
                 let username = username.ok_or("PostgreSQL requires username parameter")?;
-                
+
                 ConnectionConfig::PostgreSQL(PostgreSQLConfig {
                     host,
                     port,
                     database,
                     username,
                     password,
-                    use_ssl: false,
+                    use_ssl: use_ssl.unwrap_or(false),
                     ssh_tunnel,
                 })
             }
@@ -254,14 +256,14 @@ pub fn update_workspace_connection_command(
                 let port = port.unwrap_or(3306);
                 let database = database.ok_or("MySQL requires database parameter")?;
                 let username = username.ok_or("MySQL requires username parameter")?;
-                
+
                 ConnectionConfig::MySQL(crate::database::config::MySQLConfig {
                     host,
                     port,
                     database,
                     username,
                     password,
-                    use_ssl: false,
+                    use_ssl: use_ssl.unwrap_or(false),
                     ssh_tunnel,
                 })
             }
@@ -343,6 +345,7 @@ pub async fn test_connection_command(
     database: Option<String>,
     username: Option<String>,
     password: Option<String>,
+    use_ssl: Option<bool>,
     ssh_tunnel: Option<SshConfig>,
     pool: State<'_, DbPool>,
 ) -> Result<ConnectionTestResult, String> {
@@ -390,7 +393,7 @@ pub async fn test_connection_command(
                     database,
                     username,
                     password,
-                    use_ssl: false,
+                    use_ssl: use_ssl.unwrap_or(false),
                     ssh_tunnel,
                 })
             }
@@ -406,7 +409,7 @@ pub async fn test_connection_command(
                     database,
                     username,
                     password,
-                    use_ssl: false,
+                    use_ssl: use_ssl.unwrap_or(false),
                     ssh_tunnel,
                 })
             }

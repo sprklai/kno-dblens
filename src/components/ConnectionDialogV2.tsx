@@ -1,19 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
 import type { SshConfig } from "@/types/workspace";
 import type { Workspace } from "@/types/workspace";
 
-import { FileBrowserDialog } from "@/components/FileBrowserDialog";
-
 import {
   ConnectionMethodSelector,
-  DatabaseTypeSelector,
+  DatabaseSelector,
   DynamicDatabaseForm,
   SshTunnelConfig,
 } from "@/components/connection-methods";
+import { FileBrowserDialog } from "@/components/FileBrowserDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,6 +24,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  getSupabasePort,
+  parseSupabaseConnectionString,
+} from "@/lib/supabase-utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {
   ConnectionMethodType as CMT,
@@ -55,8 +58,12 @@ export function ConnectionDialogV2({
   onOpenChange,
   workspace,
 }: ConnectionDialogV2Props) {
-  const { createWorkspace, testConnection, testSshConnection, updateWorkspaceConnection } =
-    useWorkspaceStore();
+  const {
+    createWorkspace,
+    testConnection,
+    testSshConnection,
+    updateWorkspaceConnection,
+  } = useWorkspaceStore();
 
   const isEditMode = !!workspace;
 
@@ -100,6 +107,9 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
+        // Reset Supabase refs
+        prevSupabaseMode.current = "";
+        lastParsedConnectionString.current = "";
         return;
       }
 
@@ -113,6 +123,9 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
+        // Reset Supabase refs
+        prevSupabaseMode.current = "";
+        lastParsedConnectionString.current = "";
         return;
       }
 
@@ -231,16 +244,109 @@ export function ConnectionDialogV2({
 
     loadWorkspaceData();
   }, [open, workspace]);
+
+  // Track previous mode for Supabase auto-fill logic
+  const prevSupabaseMode = useRef<string>("");
+
+  // Track the last parsed connection string to avoid redundant parsing
+  const lastParsedConnectionString = useRef<string>("");
+
+  // Parse Supabase connection string and return updated config
+  // This is called synchronously when the connection string changes
+  const parseAndUpdateSupabaseConfig = (
+    connectionString: string,
+    currentConfig: Record<string, unknown>
+  ): Record<string, unknown> => {
+    // Don't parse if empty or same as last parsed
+    if (
+      !connectionString?.trim() ||
+      connectionString === lastParsedConnectionString.current
+    ) {
+      return currentConfig;
+    }
+
+    const parsed = parseSupabaseConnectionString(connectionString);
+    if (parsed) {
+      lastParsedConnectionString.current = connectionString;
+      prevSupabaseMode.current = parsed.mode;
+      return {
+        ...currentConfig,
+        connection_string: connectionString,
+        host: parsed.host,
+        port: parsed.port,
+        database: parsed.database,
+        username: parsed.username,
+        password: parsed.password || currentConfig.password,
+        supabase_mode: parsed.mode,
+        use_ssl: parsed.useSsl,
+      };
+    }
+
+    // If parsing failed, just update the connection_string
+    return { ...currentConfig, connection_string: connectionString };
+  };
+
+  // Custom onChange handler for Supabase that parses connection string synchronously
+  const handleSupabaseConfigChange = (newConfig: Record<string, unknown>) => {
+    // Check if this is a connection_string change
+    const newConnectionString = newConfig.connection_string as string;
+    const currentConnectionString = databaseConfig.connection_string as string;
+
+    if (
+      selectedDatabaseType === DatabaseType.Supabase &&
+      newConnectionString !== undefined &&
+      newConnectionString !== currentConnectionString
+    ) {
+      // Parse the connection string synchronously and merge with the new config
+      const parsedConfig = parseAndUpdateSupabaseConfig(
+        newConnectionString,
+        newConfig
+      );
+      setDatabaseConfig(parsedConfig);
+    } else {
+      setDatabaseConfig(newConfig);
+    }
+  };
+
+  // Handle Supabase mode change - auto-updates port
+  const handleSupabaseModeChange = (mode: string) => {
+    if (mode === prevSupabaseMode.current) return;
+
+    prevSupabaseMode.current = mode;
+    const port = getSupabasePort(
+      mode as "direct" | "pooler-session" | "pooler-transaction"
+    );
+    setDatabaseConfig((prev) => ({
+      ...prev,
+      supabase_mode: mode,
+      port,
+    }));
+  };
+
   const handleDatabaseTypeChange = (newType: DatabaseType) => {
     setSelectedDatabaseType(newType);
-    setDatabaseConfig({});
+
+    // Initialize config with default values from registry
+    const newMetadata = DATABASE_REGISTRY[newType];
+    const defaultConfig: Record<string, unknown> = {};
+    for (const field of newMetadata.fields) {
+      if (field.default !== undefined) {
+        defaultConfig[field.name] = field.default;
+      }
+    }
+    setDatabaseConfig(defaultConfig);
+
     setUseSshTunnel(false);
     setSshConfig(undefined);
     setTestResult(null);
     setErrors({});
 
+    // Reset Supabase refs
+    prevSupabaseMode.current = "";
+    lastParsedConnectionString.current = "";
+
     // Set default connection method
-    const methods = DATABASE_REGISTRY[newType].supportedConnectionMethods;
+    const methods = newMetadata.supportedConnectionMethods;
     setSelectedConnectionMethod(methods[0]);
   };
 
@@ -274,6 +380,9 @@ export function ConnectionDialogV2({
       }
 
       // Build connection config based on database type
+      // Resolve baseType for PostgreSQL-compatible databases (e.g., Supabase → PostgreSQL)
+      const effectiveType = metadata.baseType || selectedDatabaseType;
+
       let connectionParams;
       switch (selectedDatabaseType) {
         case DatabaseType.SQLite: {
@@ -284,14 +393,17 @@ export function ConnectionDialogV2({
           break;
         }
         case DatabaseType.PostgreSQL:
-        case DatabaseType.MySQL: {
+        case DatabaseType.MySQL:
+        case DatabaseType.Supabase: {
+          // Use effectiveType for backend (Supabase uses PostgreSQL provider)
           connectionParams = {
-            databaseType: selectedDatabaseType,
+            databaseType: effectiveType as "PostgreSQL" | "MySQL",
             host: databaseConfig.host as string,
             port: databaseConfig.port as number,
             database: databaseConfig.database as string,
             username: databaseConfig.username as string,
             password: databaseConfig.password as string | undefined,
+            useSsl: databaseConfig.use_ssl as boolean | undefined,
             sshTunnel: useSshTunnel ? sshConfig : undefined,
           };
           break;
@@ -382,6 +494,7 @@ export function ConnectionDialogV2({
           database?: string;
           username?: string;
           password?: string;
+          useSsl?: boolean;
           sshTunnel?: SshConfig;
         } = {
           workspaceId: workspace.id,
@@ -392,6 +505,9 @@ export function ConnectionDialogV2({
           updateParams.name = workspaceName;
         }
 
+        // Resolve baseType for PostgreSQL-compatible databases
+        const effectiveType = metadata.baseType || selectedDatabaseType;
+
         // Build update params based on database type
         switch (selectedDatabaseType) {
           case DatabaseType.SQLite: {
@@ -399,31 +515,43 @@ export function ConnectionDialogV2({
             break;
           }
           case DatabaseType.PostgreSQL:
-          case DatabaseType.MySQL: {
-            updateParams.databaseType = selectedDatabaseType;
+          case DatabaseType.MySQL:
+          case DatabaseType.Supabase: {
+            // Use effectiveType for backend (Supabase uses PostgreSQL provider)
+            updateParams.databaseType = effectiveType as "PostgreSQL" | "MySQL";
             updateParams.host = databaseConfig.host as string;
             updateParams.port = databaseConfig.port as number;
             updateParams.database = databaseConfig.database as string;
             updateParams.username = databaseConfig.username as string;
             // Only include password if provided (user entered a new one)
-            if (databaseConfig.password && String(databaseConfig.password).trim() !== "") {
+            if (
+              databaseConfig.password &&
+              String(databaseConfig.password).trim() !== ""
+            ) {
               updateParams.password = String(databaseConfig.password);
             }
+            updateParams.useSsl = databaseConfig.use_ssl as boolean | undefined;
             updateParams.sshTunnel = useSshTunnel ? sshConfig : undefined;
             break;
           }
           default:
-            throw new Error(`Unsupported database type: ${selectedDatabaseType}`);
+            throw new Error(
+              `Unsupported database type: ${selectedDatabaseType}`
+            );
         }
 
         await updateWorkspaceConnection(updateParams);
 
         // Save connection details to Tauri store
-        if (selectedDatabaseType === DatabaseType.PostgreSQL || selectedDatabaseType === DatabaseType.MySQL) {
+        if (
+          selectedDatabaseType === DatabaseType.PostgreSQL ||
+          selectedDatabaseType === DatabaseType.MySQL ||
+          selectedDatabaseType === DatabaseType.Supabase
+        ) {
           try {
             await invoke("save_connection_details_command", {
               workspaceId: workspace.id,
-              databaseType: selectedDatabaseType,
+              databaseType: effectiveType,
               host: databaseConfig.host ?? null,
               port: databaseConfig.port ?? null,
               database: databaseConfig.database ?? null,
@@ -441,6 +569,9 @@ export function ConnectionDialogV2({
         // CREATE MODE: Create new workspace
         let workspaceId: string;
 
+        // Resolve baseType for PostgreSQL-compatible databases
+        const effectiveType = metadata.baseType || selectedDatabaseType;
+
         switch (selectedDatabaseType) {
           case DatabaseType.SQLite: {
             workspaceId = await createWorkspace({
@@ -451,15 +582,18 @@ export function ConnectionDialogV2({
             break;
           }
           case DatabaseType.PostgreSQL:
-          case DatabaseType.MySQL: {
+          case DatabaseType.MySQL:
+          case DatabaseType.Supabase: {
+            // Use effectiveType for backend (Supabase uses PostgreSQL provider)
             workspaceId = await createWorkspace({
               name: workspaceName,
-              databaseType: selectedDatabaseType,
+              databaseType: effectiveType as "PostgreSQL" | "MySQL",
               host: databaseConfig.host as string,
               port: databaseConfig.port as number,
               database: databaseConfig.database as string,
               username: databaseConfig.username as string,
               password: databaseConfig.password as string | undefined,
+              useSsl: databaseConfig.use_ssl as boolean | undefined,
               sshTunnel: useSshTunnel ? sshConfig : undefined,
             });
 
@@ -467,7 +601,7 @@ export function ConnectionDialogV2({
             try {
               await invoke("save_connection_details_command", {
                 workspaceId,
-                databaseType: selectedDatabaseType,
+                databaseType: effectiveType,
                 host: databaseConfig.host ?? null,
                 port: databaseConfig.port ?? null,
                 database: databaseConfig.database ?? null,
@@ -483,7 +617,9 @@ export function ConnectionDialogV2({
             break;
           }
           default:
-            throw new Error(`Unsupported database type: ${selectedDatabaseType}`);
+            throw new Error(
+              `Unsupported database type: ${selectedDatabaseType}`
+            );
         }
       }
 
@@ -496,7 +632,10 @@ export function ConnectionDialogV2({
       setErrors({});
       onOpenChange(false);
     } catch (error) {
-      console.error(`Failed to ${isEditMode ? "update" : "create"} workspace:`, error);
+      console.error(
+        `Failed to ${isEditMode ? "update" : "create"} workspace:`,
+        error
+      );
       setTestResult({
         success: false,
         message:
@@ -530,7 +669,9 @@ export function ConnectionDialogV2({
       <DialogContent className="max-w-[95vw] md:max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {isEditMode ? "Edit Connection Settings" : "New Database Connection"}
+            {isEditMode
+              ? "Edit Connection Settings"
+              : "New Database Connection"}
           </DialogTitle>
           <DialogDescription>
             {isEditMode
@@ -542,11 +683,14 @@ export function ConnectionDialogV2({
         <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Database Type Selector */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">Select Database Type</Label>
-            <DatabaseTypeSelector
+            <Label className="text-base font-semibold">
+              Select Database Type
+            </Label>
+            <DatabaseSelector
               selectedType={selectedDatabaseType}
               onTypeChange={handleDatabaseTypeChange}
               disabled={isSubmitting || isEditMode}
+              showComingSoon={true}
             />
           </div>
 
@@ -582,12 +726,16 @@ export function ConnectionDialogV2({
             <DynamicDatabaseForm
               databaseType={selectedDatabaseType}
               config={databaseConfig}
-              onChange={setDatabaseConfig}
+              onChange={
+                selectedDatabaseType === DatabaseType.Supabase
+                  ? handleSupabaseConfigChange
+                  : setDatabaseConfig
+              }
               errors={errors}
               customFieldRenderers={{
                 path: ({ value, onChange }) => (
                   <div className="space-y-2">
-                    <Label htmlFor="path">Database File</Label>
+                    {/* <Label htmlFor="path">Database File</Label> */}
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Input
@@ -611,8 +759,31 @@ export function ConnectionDialogV2({
                     {errors.path && (
                       <p className="text-sm text-destructive">{errors.path}</p>
                     )}
-                    <p className="text-xs text-muted-foreground">
+                    {/* <p className="text-xs text-muted-foreground">
                       Path to the SQLite database file
+                    </p> */}
+                  </div>
+                ),
+                // Supabase mode with auto-port update
+                supabase_mode: ({ value }) => (
+                  <div className="space-y-2">
+                    <select
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      id="supabase_mode"
+                      value={String(value || "direct")}
+                      onChange={(e) => handleSupabaseModeChange(e.target.value)}
+                    >
+                      <option value="direct">Direct (Port 5432)</option>
+                      <option value="pooler-session">
+                        Pooler Session (Port 6543)
+                      </option>
+                      <option value="pooler-transaction">
+                        Pooler Transaction (Port 5433)
+                      </option>
+                    </select>
+                    <p className="text-xs text-muted-foreground">
+                      Direct for migrations, Pooler Session for apps,
+                      Transaction for serverless
                     </p>
                   </div>
                 ),

@@ -15,6 +15,11 @@ This directory contains Docker Compose configurations for testing Kno with vario
   - [Connection Parameters](#connection-parameters-1)
   - [Database-Specific Guides](#database-specific-guides-1)
   - [SSH Authentication Methods](#ssh-authentication-methods)
+- [Mode 3: Supabase Testing](#mode-3-supabase-testing)
+  - [Supabase Local (Docker)](#supabase-local-docker)
+  - [Supabase Cloud](#supabase-cloud)
+  - [Connection Modes Explained](#connection-modes-explained)
+  - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno)
 - [Testing Integration](#testing-integration)
 - [Troubleshooting](#troubleshooting)
   - [Port Conflicts](#port-conflicts)
@@ -347,6 +352,207 @@ ssh -p 2222 -i ssh-keys/testpassphrase kno@localhost
 ```bash
 ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 kno@localhost
 ```
+
+---
+
+## Mode 3: Supabase Testing
+
+Supabase is an open-source Firebase alternative built on PostgreSQL. Kno supports connecting to both local Supabase instances (Docker) and Supabase Cloud.
+
+### Supabase Local (Docker)
+
+For local development, Supabase provides a Docker-based setup that runs the entire Supabase stack locally.
+
+#### Quick Start
+
+```bash
+# Install Supabase CLI (if not installed)
+npm install -g supabase
+
+# Initialize a new Supabase project
+mkdir my-supabase-project && cd my-supabase-project
+supabase init
+
+# Start Supabase locally
+supabase start
+```
+
+After starting, you'll see output like:
+
+```
+Started supabase local development setup.
+
+         API URL: http://127.0.0.1:54321
+     GraphQL URL: http://127.0.0.1:54321/graphql/v1
+          DB URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      Studio URL: http://127.0.0.1:54323
+    Inbucket URL: http://127.0.0.1:54324
+```
+
+#### Connection Parameters (Local)
+
+| Parameter | Value |
+|-----------|-------|
+| Host | `127.0.0.1` |
+| Port | `54322` (default Supabase local port) |
+| Database | `postgres` |
+| Username | `postgres` |
+| Password | `postgres` |
+| SSL | **OFF** (not required for local) |
+
+#### Connection String (Local)
+
+```
+postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
+
+#### Stop Local Supabase
+
+```bash
+supabase stop
+```
+
+---
+
+### Supabase Cloud
+
+Supabase Cloud provides hosted PostgreSQL databases with three connection modes.
+
+#### Getting Your Connection String
+
+1. Go to [Supabase Dashboard](https://supabase.com/dashboard)
+2. Select your project
+3. Navigate to **Settings** → **Database**
+4. Copy the connection string from the **Connection string** section
+
+#### Connection Modes
+
+| Mode | Port | Best For | Connection Limit |
+|------|------|----------|------------------|
+| **Direct** | 5432 | Migrations, long-running queries, schema changes | Lower (project limit) |
+| **Pooler Session** | 6543 | Web apps, persistent connections | Higher (pooled) |
+| **Pooler Transaction** | 5433 | Serverless, edge functions, short-lived connections | Highest (stateless) |
+
+#### Connection String Formats
+
+**Direct Connection (IPv4):**
+```
+postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
+```
+
+**Pooler - Session Mode (Recommended for most apps):**
+```
+postgres://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres
+```
+
+**Pooler - Transaction Mode (For serverless):**
+```
+postgres://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5433/postgres
+```
+
+#### Connection Parameters (Cloud)
+
+| Parameter | Direct | Pooler Session | Pooler Transaction |
+|-----------|--------|----------------|-------------------|
+| Host | `db.[PROJECT].supabase.co` | `aws-0-[REGION].pooler.supabase.com` | `aws-0-[REGION].pooler.supabase.com` |
+| Port | `5432` | `6543` | `5433` |
+| Database | `postgres` | `postgres` | `postgres` |
+| Username | `postgres` | `postgres.[PROJECT]` | `postgres.[PROJECT]` |
+| Password | Your database password | Your database password | Your database password |
+| SSL | **ON** (required) | **ON** (required) | **ON** (required) |
+
+---
+
+### Connection Modes Explained
+
+#### Direct Connection (Port 5432)
+
+- Connects directly to your PostgreSQL database
+- Best for: migrations, schema changes, long-running queries
+- Lower connection limit (based on your plan)
+- Use when you need full PostgreSQL features
+
+#### Pooler Session Mode (Port 6543)
+
+- Uses Supavisor connection pooler
+- Maintains session state across queries
+- Best for: traditional web applications
+- Higher connection limit through pooling
+- **Recommended for most use cases**
+
+#### Pooler Transaction Mode (Port 5433)
+
+- Uses Supavisor with transaction-level pooling
+- Connection released after each transaction
+- Best for: serverless functions, edge computing
+- Highest throughput, but no session state
+- Some PostgreSQL features may not work (e.g., prepared statements)
+
+---
+
+### Step-by-Step: Connect in Kno
+
+#### Option A: Using Connection String (Fastest)
+
+1. Open Kno and click **"New Connection"**
+2. Select **"Supabase"** from the database selector
+3. Paste your connection string in the **"Connection String"** field
+4. Fields will auto-fill automatically
+5. Click **"Test Connection"** to verify
+6. Click **"Create Workspace"** to save
+
+#### Option B: Manual Configuration
+
+1. Open Kno and click **"New Connection"**
+2. Select **"Supabase"** from the database selector
+3. Choose your **Connection Mode**:
+   - `direct` - for migrations and long queries
+   - `pooler-session` - for web apps (recommended)
+   - `pooler-transaction` - for serverless
+4. Fill in the fields:
+
+   **For Local Supabase:**
+   | Field | Value |
+   |-------|-------|
+   | Host | `127.0.0.1` |
+   | Port | `54322` |
+   | Database | `postgres` |
+   | Username | `postgres` |
+   | Password | `postgres` |
+   | SSL | ☐ OFF |
+
+   **For Supabase Cloud (Direct):**
+   | Field | Value |
+   |-------|-------|
+   | Host | `db.[PROJECT].supabase.co` |
+   | Port | `5432` |
+   | Database | `postgres` |
+   | Username | `postgres` |
+   | Password | Your database password |
+   | SSL | ☑ ON |
+
+   **For Supabase Cloud (Pooler Session):**
+   | Field | Value |
+   |-------|-------|
+   | Host | `aws-0-[REGION].pooler.supabase.com` |
+   | Port | `6543` |
+   | Database | `postgres` |
+   | Username | `postgres.[PROJECT]` |
+   | Password | Your database password |
+   | SSL | ☑ ON |
+
+5. Click **"Test Connection"** to verify
+6. Click **"Create Workspace"** to save
+
+#### Troubleshooting Supabase Connections
+
+| Issue | Solution |
+|-------|----------|
+| "SSL required" error | Enable SSL in connection settings (required for cloud) |
+| "Password authentication failed" | Verify password in Supabase Dashboard → Settings → Database |
+| "Connection refused" (local) | Ensure `supabase start` is running |
+| "Timeout" on cloud | Check if your IP is allowed in Database Settings |
+| Port confusion | Direct=5432, Session=6543, Transaction=5433 |
 
 ---
 

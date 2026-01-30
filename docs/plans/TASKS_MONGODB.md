@@ -17,14 +17,14 @@ MongoDB integration adds support for document-based databases, requiring new abs
 
 ### Key Architectural Differences
 
-| Concept | Relational | MongoDB (Document) |
-|---------|-----------|-------------------|
-| Container | Table | Collection |
-| Row | Record (fixed schema) | Document (flexible schema) |
-| Column | Column (fixed type) | Field (multiple types) |
-| Relationships | Foreign Keys | Manual references / DBRef / Embedded |
-| Query Language | SQL | MQL (MongoDB Query Language) |
-| Joins | JOIN | $lookup (aggregation) |
+| Concept        | Relational            | MongoDB (Document)                   |
+| -------------- | --------------------- | ------------------------------------ |
+| Container      | Table                 | Collection                           |
+| Row            | Record (fixed schema) | Document (flexible schema)           |
+| Column         | Column (fixed type)   | Field (multiple types)               |
+| Relationships  | Foreign Keys          | Manual references / DBRef / Embedded |
+| Query Language | SQL                   | MQL (MongoDB Query Language)         |
+| Joins          | JOIN                  | $lookup (aggregation)                |
 
 ### Dependencies
 
@@ -754,7 +754,7 @@ impl DocumentRelationshipDetector {
 ### 7.6.2 Manual Reference Detection
 
 - [ ] Implement `detect_manual_references()` method
-- [ ] Find fields ending with "_id"
+- [ ] Find fields ending with "\_id"
 - [ ] Verify values are ObjectId type
 - [ ] Match field name to collection names
 - [ ] Create DocumentRelationshipMetadata results
@@ -1610,45 +1610,45 @@ bson = "2.0"
 
 ### Estimated Effort by Phase
 
-| Phase | Tasks | Hours | Complexity | Risk |
-|-------|-------|-------|-----------|------|
-| 7.1 - Category Abstraction | 6 | 12-16 | High | High |
-| 7.2 - Configuration | 3 | 6-8 | Medium | Low |
-| 7.3 - Dependencies | 2 | 2-3 | Low | None |
-| 7.4 - Provider | 10 | 30-40 | Very High | High |
-| 7.5 - Schema Inference | 5 | 24-32 | Very High | Medium |
-| 7.6 - Relationships | 7 | 18-24 | High | Medium |
-| 7.7 - Commands | 4 | 8-12 | Medium | Low |
-| 7.8 - AI Prompts | 5 | 12-16 | Medium | Low |
-| 7.9 - Frontend Types | 3 | 4-6 | Low | None |
-| 7.10 - Frontend UI | 8 | 24-32 | Medium | Low |
-| 7.11 - Workspace Store | 3 | 6-8 | Medium | Low |
-| 7.12 - Schema Store | 2 | 4-6 | Medium | Low |
-| 7.13 - Testing | 4 | 16-20 | Medium | Low |
-| 7.14 - Documentation | 3 | 12-16 | Low | None |
-| **Total** | **65+ tasks** | **178-239 hours** | | |
+| Phase                      | Tasks         | Hours             | Complexity | Risk   |
+| -------------------------- | ------------- | ----------------- | ---------- | ------ |
+| 7.1 - Category Abstraction | 6             | 12-16             | High       | High   |
+| 7.2 - Configuration        | 3             | 6-8               | Medium     | Low    |
+| 7.3 - Dependencies         | 2             | 2-3               | Low        | None   |
+| 7.4 - Provider             | 10            | 30-40             | Very High  | High   |
+| 7.5 - Schema Inference     | 5             | 24-32             | Very High  | Medium |
+| 7.6 - Relationships        | 7             | 18-24             | High       | Medium |
+| 7.7 - Commands             | 4             | 8-12              | Medium     | Low    |
+| 7.8 - AI Prompts           | 5             | 12-16             | Medium     | Low    |
+| 7.9 - Frontend Types       | 3             | 4-6               | Low        | None   |
+| 7.10 - Frontend UI         | 8             | 24-32             | Medium     | Low    |
+| 7.11 - Workspace Store     | 3             | 6-8               | Medium     | Low    |
+| 7.12 - Schema Store        | 2             | 4-6               | Medium     | Low    |
+| 7.13 - Testing             | 4             | 16-20             | Medium     | Low    |
+| 7.14 - Documentation       | 3             | 12-16             | Low        | None   |
+| **Total**                  | **65+ tasks** | **178-239 hours** |            |        |
 
 ### Timeline (Parallel Work)
 
 With **2 developers** working in parallel:
 
-| Phase | Duration | Dependencies |
-|-------|----------|--------------|
-| 7.1 | 1.5-2 weeks | None |
-| 7.2 | 3-4 days | None (parallel with 7.1) |
-| 7.3 | 1 day | None (parallel with 7.1) |
-| 7.4 | 3-4 weeks | 7.1, 7.2, 7.3 |
-| 7.5 | 2-3 weeks | 7.4 (partial) |
-| 7.6 | 1.5-2 weeks | 7.4, 7.5 |
-| 7.7 | 1 week | 7.4 |
-| 7.8 | 1 week | 7.5 |
-| 7.9 | 2-3 days | 7.1 (parallel with 7.4+) |
-| 7.10 | 2-3 weeks | 7.9 |
-| 7.11 | 3-4 days | 7.7, 7.9 |
-| 7.12 | 2-3 days | 7.7, 7.9 |
-| 7.13 | 1.5-2 weeks | All phases |
-| 7.14 | 1 week | All phases |
-| **Total** | **12-16 weeks** | |
+| Phase     | Duration        | Dependencies             |
+| --------- | --------------- | ------------------------ |
+| 7.1       | 1.5-2 weeks     | None                     |
+| 7.2       | 3-4 days        | None (parallel with 7.1) |
+| 7.3       | 1 day           | None (parallel with 7.1) |
+| 7.4       | 3-4 weeks       | 7.1, 7.2, 7.3            |
+| 7.5       | 2-3 weeks       | 7.4 (partial)            |
+| 7.6       | 1.5-2 weeks     | 7.4, 7.5                 |
+| 7.7       | 1 week          | 7.4                      |
+| 7.8       | 1 week          | 7.5                      |
+| 7.9       | 2-3 days        | 7.1 (parallel with 7.4+) |
+| 7.10      | 2-3 weeks       | 7.9                      |
+| 7.11      | 3-4 days        | 7.7, 7.9                 |
+| 7.12      | 2-3 days        | 7.7, 7.9                 |
+| 7.13      | 1.5-2 weeks     | All phases               |
+| 7.14      | 1 week          | All phases               |
+| **Total** | **12-16 weeks** |                          |
 
 **With 1 developer:** 24-32 weeks
 
@@ -1674,15 +1674,15 @@ With **2 developers** working in parallel:
 
 After MongoDB implementation, the architecture will support:
 
-| Database | Type | Effort | Notes |
-|----------|------|--------|-------|
-| CouchDB | Document | 60-80 hrs | HTTP-based, reuse patterns |
-| Amazon DocumentDB | Document | 20-30 hrs | MongoDB-compatible |
-| Firebase Firestore | Document | 80-100 hrs | Separate implementation |
-| Elasticsearch | Search | 100-120 hrs | Search-focused, different model |
-| Redis | Key-value | 50-70 hrs | Simple key-value model |
-| Neo4j | Graph | 120-150 hrs | Graph database model |
-| InfluxDB | TimeSeries | 80-100 hrs | Time-series optimization |
+| Database           | Type       | Effort      | Notes                           |
+| ------------------ | ---------- | ----------- | ------------------------------- |
+| CouchDB            | Document   | 60-80 hrs   | HTTP-based, reuse patterns      |
+| Amazon DocumentDB  | Document   | 20-30 hrs   | MongoDB-compatible              |
+| Firebase Firestore | Document   | 80-100 hrs  | Separate implementation         |
+| Elasticsearch      | Search     | 100-120 hrs | Search-focused, different model |
+| Redis              | Key-value  | 50-70 hrs   | Simple key-value model          |
+| Neo4j              | Graph      | 120-150 hrs | Graph database model            |
+| InfluxDB           | TimeSeries | 80-100 hrs  | Time-series optimization        |
 
 ### Current Progress
 

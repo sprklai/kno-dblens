@@ -12,16 +12,35 @@
  */
 
 /**
+ * Database categories for grouping in the selector UI
+ */
+export enum DatabaseCategory {
+  Local = "Local",
+  PostgreSQL = "PostgreSQL",
+  MySQL = "MySQL",
+}
+
+/**
  * Supported database types
  */
 export enum DatabaseType {
+  // Implemented
   SQLite = "SQLite",
   PostgreSQL = "PostgreSQL",
   MySQL = "MySQL",
-  // Future databases can be added here without modifying UI code:
-  // MongoDB = 'MongoDB',
-  // Redis = 'Redis',
-  // ClickHouse = 'ClickHouse',
+
+  // Coming Soon - Local
+  DuckDB = "DuckDB",
+
+  // Coming Soon - PostgreSQL Family
+  Supabase = "Supabase",
+  Neon = "Neon",
+  CockroachDB = "CockroachDB",
+
+  // Coming Soon - MySQL Family
+  MariaDB = "MariaDB",
+  PlanetScale = "PlanetScale",
+  TiDB = "TiDB",
 }
 
 /**
@@ -88,6 +107,22 @@ export interface DatabaseCapabilities {
 }
 
 /**
+ * Implementation status for a database type
+ */
+export type DatabaseStatus = "implemented" | "coming-soon";
+
+/**
+ * Category metadata for UI rendering
+ */
+export interface DatabaseCategoryMetadata {
+  id: DatabaseCategory;
+  displayName: string;
+  description: string;
+  icon: string;
+  sortOrder: number;
+}
+
+/**
  * Metadata for a database type
  */
 export interface DatabaseTypeMetadata {
@@ -109,7 +144,45 @@ export interface DatabaseTypeMetadata {
   fields: ConnectionField[];
   /** What this database can do */
   capabilities: DatabaseCapabilities;
+  /** Which category this database belongs to */
+  category: DatabaseCategory;
+  /** Implementation status */
+  status: DatabaseStatus;
+  /** For variants: which base type this uses (e.g., Supabase uses PostgreSQL) */
+  baseType?: DatabaseType;
+  /** Order within category */
+  sortOrder?: number;
 }
+
+/**
+ * Category registry for grouping databases in the UI
+ */
+export const DATABASE_CATEGORY_REGISTRY: Record<
+  DatabaseCategory,
+  DatabaseCategoryMetadata
+> = {
+  [DatabaseCategory.Local]: {
+    id: DatabaseCategory.Local,
+    displayName: "Local Databases",
+    description: "File-based databases",
+    icon: "hard-drive",
+    sortOrder: 1,
+  },
+  [DatabaseCategory.PostgreSQL]: {
+    id: DatabaseCategory.PostgreSQL,
+    displayName: "PostgreSQL",
+    description: "PostgreSQL compatible",
+    icon: "database",
+    sortOrder: 2,
+  },
+  [DatabaseCategory.MySQL]: {
+    id: DatabaseCategory.MySQL,
+    displayName: "MySQL",
+    description: "MySQL compatible",
+    icon: "database",
+    sortOrder: 3,
+  },
+};
 
 /**
  * Central registry of supported database types
@@ -122,6 +195,9 @@ export interface DatabaseTypeMetadata {
  * That's it! The UI will automatically support the new database.
  */
 export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
+  // ============================================
+  // LOCAL DATABASES
+  // ============================================
   [DatabaseType.SQLite]: {
     id: DatabaseType.SQLite,
     displayName: "SQLite",
@@ -152,12 +228,53 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
       supportsSsl: false,
       supportsMultipleConnections: false,
     },
+    category: DatabaseCategory.Local,
+    status: "implemented",
+    sortOrder: 1,
   },
 
+  [DatabaseType.DuckDB]: {
+    id: DatabaseType.DuckDB,
+    displayName: "DuckDB",
+    description: "In-process analytical database",
+    icon: "database",
+    defaultPort: 0,
+    connectionMode: "file",
+    supportedConnectionMethods: [ConnectionMethodType.LocalFile],
+    fields: [
+      {
+        name: "path",
+        label: "Database File",
+        type: "file",
+        required: true,
+        accept: ".duckdb,.db",
+        helperText: "Path to the DuckDB database file",
+      },
+      {
+        name: "read_only",
+        label: "Read-Only Mode",
+        type: "boolean",
+        default: false,
+        helperText: "Prevent accidental data modifications",
+      },
+    ],
+    capabilities: {
+      supportsSsh: false,
+      supportsSsl: false,
+      supportsMultipleConnections: false,
+    },
+    category: DatabaseCategory.Local,
+    status: "coming-soon",
+    sortOrder: 2,
+  },
+
+  // ============================================
+  // POSTGRESQL FAMILY
+  // ============================================
   [DatabaseType.PostgreSQL]: {
     id: DatabaseType.PostgreSQL,
     displayName: "PostgreSQL",
-    description: "Enterprise-grade open-source relational database",
+    description: "Enterprise-grade open-source database",
     icon: "database",
     defaultPort: 5432,
     connectionMode: "network",
@@ -215,12 +332,148 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
       supportsSsl: true,
       supportsMultipleConnections: true,
     },
+    category: DatabaseCategory.PostgreSQL,
+    status: "implemented",
+    sortOrder: 1,
   },
 
+  [DatabaseType.Supabase]: {
+    id: DatabaseType.Supabase,
+    displayName: "Supabase",
+    description: "Open-source Firebase alternative with PostgreSQL",
+    icon: "database",
+    defaultPort: 5432,
+    connectionMode: "network",
+    supportedConnectionMethods: [
+      ConnectionMethodType.DirectTcp,
+      ConnectionMethodType.SshTunnel,
+    ],
+    fields: [
+      {
+        name: "connection_string",
+        label: "Connection String",
+        type: "textarea",
+        required: false,
+        placeholder:
+          "postgresql://postgres:[PASSWORD]@db.[PROJECT].supabase.co:5432/postgres",
+        helperText:
+          "Paste your Supabase connection string to auto-fill fields below",
+      },
+      {
+        name: "supabase_mode",
+        label: "Connection Mode",
+        type: "select",
+        required: false,
+        default: "direct",
+        options: ["direct", "pooler-session", "pooler-transaction"],
+        helperText:
+          "Direct (5432) for migrations, Pooler Session (6543) for apps, Transaction (5433) for serverless",
+      },
+      {
+        name: "host",
+        label: "Host",
+        type: "text",
+        required: true,
+        placeholder: "db.xxxxxxxxxxxx.supabase.co",
+        helperText: "Your Supabase project host",
+      },
+      {
+        name: "port",
+        label: "Port",
+        type: "number",
+        default: 5432,
+        helperText:
+          "5432 for direct, 6543 for pooler session, 5433 for pooler transaction",
+      },
+      {
+        name: "database",
+        label: "Database",
+        type: "text",
+        required: true,
+        default: "postgres",
+        helperText: "Usually 'postgres' for Supabase",
+      },
+      {
+        name: "username",
+        label: "Username",
+        type: "text",
+        required: true,
+        default: "postgres",
+        helperText: "For pooler mode: postgres.[PROJECT]",
+      },
+      {
+        name: "password",
+        label: "Password",
+        type: "password",
+        required: true,
+        helperText: "Your Supabase database password",
+      },
+      {
+        name: "use_ssl",
+        label: "Use SSL/TLS",
+        type: "boolean",
+        default: true,
+        helperText: "Required for Supabase (always enabled)",
+      },
+    ],
+    capabilities: {
+      supportsSsh: true,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.PostgreSQL,
+    status: "implemented",
+    baseType: DatabaseType.PostgreSQL,
+    sortOrder: 2,
+  },
+
+  [DatabaseType.Neon]: {
+    id: DatabaseType.Neon,
+    displayName: "Neon",
+    description: "Serverless PostgreSQL",
+    icon: "database",
+    defaultPort: 5432,
+    connectionMode: "network",
+    supportedConnectionMethods: [ConnectionMethodType.DirectTcp],
+    fields: [],
+    capabilities: {
+      supportsSsh: false,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.PostgreSQL,
+    status: "coming-soon",
+    baseType: DatabaseType.PostgreSQL,
+    sortOrder: 3,
+  },
+
+  [DatabaseType.CockroachDB]: {
+    id: DatabaseType.CockroachDB,
+    displayName: "CockroachDB",
+    description: "Distributed SQL database",
+    icon: "database",
+    defaultPort: 26257,
+    connectionMode: "network",
+    supportedConnectionMethods: [ConnectionMethodType.DirectTcp],
+    fields: [],
+    capabilities: {
+      supportsSsh: false,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.PostgreSQL,
+    status: "coming-soon",
+    baseType: DatabaseType.PostgreSQL,
+    sortOrder: 4,
+  },
+
+  // ============================================
+  // MYSQL FAMILY
+  // ============================================
   [DatabaseType.MySQL]: {
     id: DatabaseType.MySQL,
     displayName: "MySQL",
-    description: "Popular open-source relational database",
+    description: "Popular open-source database",
     icon: "database",
     defaultPort: 3306,
     connectionMode: "network",
@@ -278,32 +531,73 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
       supportsSsl: true,
       supportsMultipleConnections: true,
     },
+    category: DatabaseCategory.MySQL,
+    status: "implemented",
+    sortOrder: 1,
   },
 
-  // Example: Adding a future database type
-  // [DatabaseType.MongoDB]: {
-  //   id: DatabaseType.MongoDB,
-  //   displayName: 'MongoDB',
-  //   description: 'NoSQL document database',
-  //   icon: 'database',
-  //   defaultPort: 27017,
-  //   connectionMode: 'network',
-  //   supportedConnectionMethods: [
-  //     ConnectionMethodType.DirectTcp,
-  //     ConnectionMethodType.SshTunnel,
-  //   ],
-  //   fields: [
-  //     { name: 'host', label: 'Host', type: 'text', required: true },
-  //     { name: 'port', label: 'Port', type: 'number', default: 27017 },
-  //     { name: 'database', label: 'Database', type: 'text', required: true },
-  //     { name: 'username', label: 'Username', type: 'text', required: true },
-  //     { name: 'password', label: 'Password', type: 'password', required: false },
-  //     { name: 'authDatabase', label: 'Auth Database', type: 'text' },
-  //     { name: 'authMechanism', label: 'Auth Mechanism', type: 'select',
-  //       options: ['SCRAM-SHA-256', 'SCRAM-SHA-1', 'MONGODB-X509'] },
-  //   ],
-  //   capabilities: { supportsSsh: true, supportsSsl: true, supportsMultipleConnections: true },
-  // },
+  [DatabaseType.MariaDB]: {
+    id: DatabaseType.MariaDB,
+    displayName: "MariaDB",
+    description: "Community MySQL fork",
+    icon: "database",
+    defaultPort: 3306,
+    connectionMode: "network",
+    supportedConnectionMethods: [
+      ConnectionMethodType.DirectTcp,
+      ConnectionMethodType.SshTunnel,
+    ],
+    fields: [],
+    capabilities: {
+      supportsSsh: true,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.MySQL,
+    status: "coming-soon",
+    baseType: DatabaseType.MySQL,
+    sortOrder: 2,
+  },
+
+  [DatabaseType.PlanetScale]: {
+    id: DatabaseType.PlanetScale,
+    displayName: "PlanetScale",
+    description: "MySQL serverless platform",
+    icon: "database",
+    defaultPort: 3306,
+    connectionMode: "network",
+    supportedConnectionMethods: [ConnectionMethodType.DirectTcp],
+    fields: [],
+    capabilities: {
+      supportsSsh: false,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.MySQL,
+    status: "coming-soon",
+    baseType: DatabaseType.MySQL,
+    sortOrder: 3,
+  },
+
+  [DatabaseType.TiDB]: {
+    id: DatabaseType.TiDB,
+    displayName: "TiDB",
+    description: "Distributed MySQL-compatible",
+    icon: "database",
+    defaultPort: 4000,
+    connectionMode: "network",
+    supportedConnectionMethods: [ConnectionMethodType.DirectTcp],
+    fields: [],
+    capabilities: {
+      supportsSsh: false,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.MySQL,
+    status: "coming-soon",
+    baseType: DatabaseType.MySQL,
+    sortOrder: 4,
+  },
 };
 
 /**
@@ -367,4 +661,53 @@ export function getSupportedConnectionMethods(
   dbType: DatabaseType
 ): ConnectionMethodType[] {
   return DATABASE_REGISTRY[dbType].supportedConnectionMethods;
+}
+
+// ============================================
+// CATEGORY HELPER FUNCTIONS
+// ============================================
+
+/**
+ * Get all categories sorted by sortOrder
+ */
+export function getSortedCategories(): DatabaseCategory[] {
+  return Object.values(DATABASE_CATEGORY_REGISTRY)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((cat) => cat.id);
+}
+
+/**
+ * Get databases by category, sorted by sortOrder
+ */
+export function getDatabasesByCategory(
+  category: DatabaseCategory
+): DatabaseTypeMetadata[] {
+  return Object.values(DATABASE_REGISTRY)
+    .filter((db) => db.category === category)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+}
+
+/**
+ * Check if a database is implemented (vs coming soon)
+ */
+export function isDatabaseImplemented(dbType: DatabaseType): boolean {
+  return DATABASE_REGISTRY[dbType].status === "implemented";
+}
+
+/**
+ * Get category metadata
+ */
+export function getCategoryMetadata(
+  category: DatabaseCategory
+): DatabaseCategoryMetadata {
+  return DATABASE_CATEGORY_REGISTRY[category];
+}
+
+/**
+ * Get all implemented database types (excludes coming-soon)
+ */
+export function getImplementedDatabaseTypes(): DatabaseType[] {
+  return Object.values(DATABASE_REGISTRY)
+    .filter((db) => db.status === "implemented")
+    .map((db) => db.id);
 }

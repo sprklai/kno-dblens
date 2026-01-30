@@ -48,20 +48,20 @@ export enum DatabaseType {
 
 // Connection methods (how to reach the database)
 export enum ConnectionMethodType {
-  DirectTcp = "DirectTcp",      // Direct TCP connection
-  SshTunnel = "SshTunnel",      // SSH tunnel to bastion host
-  LocalFile = "LocalFile",      // Local file access (SQLite only)
+  DirectTcp = "DirectTcp", // Direct TCP connection
+  SshTunnel = "SshTunnel", // SSH tunnel to bastion host
+  LocalFile = "LocalFile", // Local file access (SQLite only)
 }
 
 // Connection field types supported by the dynamic form
 export type ConnectionFieldType =
-  | "text"       // Text input
-  | "number"     // Number input with port defaults
-  | "password"   // Password field (keyring storage)
-  | "boolean"    // Toggle switch
-  | "file"       // File picker dialog
-  | "select"     // Dropdown with options
-  | "textarea";  // Multi-line text input
+  | "text" // Text input
+  | "number" // Number input with port defaults
+  | "password" // Password field (keyring storage)
+  | "boolean" // Toggle switch
+  | "file" // File picker dialog
+  | "select" // Dropdown with options
+  | "textarea"; // Multi-line text input
 ```
 
 ### Database Registry
@@ -70,15 +70,15 @@ Each database type in the registry defines:
 
 ```typescript
 export interface DatabaseTypeMetadata {
-  id: DatabaseType;                           // Unique identifier
-  displayName: string;                        // Human-readable name
-  description: string;                        // Short description
-  icon: string;                               // Icon name (lucide-react)
-  defaultPort: number;                        // Default TCP port
-  connectionMode: "file" | "network";         // File or network
+  id: DatabaseType; // Unique identifier
+  displayName: string; // Human-readable name
+  description: string; // Short description
+  icon: string; // Icon name (lucide-react)
+  defaultPort: number; // Default TCP port
+  connectionMode: "file" | "network"; // File or network
   supportedConnectionMethods: ConnectionMethodType[]; // Available methods
-  fields: ConnectionField[];                  // Form field definitions
-  capabilities: DatabaseCapabilities;         // SSH/SSL support
+  fields: ConnectionField[]; // Form field definitions
+  capabilities: DatabaseCapabilities; // SSH/SSL support
 }
 ```
 
@@ -94,17 +94,17 @@ Main dialog component that orchestrates the connection workflow.
 
 **State Management:**
 
-| State | Type | Purpose |
-|-------|------|---------|
-| `workspaceName` | `string` | Name for the new workspace |
-| `selectedDatabaseType` | `DatabaseType` | Currently selected database |
-| `databaseConfig` | `Record<string, unknown>` | Database-specific configuration |
-| `selectedConnectionMethod` | `ConnectionMethodType` | How to connect to database |
-| `sshConfig` | `SshConfig \| undefined` | SSH tunnel configuration |
-| `isTestingConnection` | `boolean` | Connection test in progress |
-| `testResult` | `{ success, message } \| null` | Test connection result |
-| `isSubmitting` | `boolean` | Workspace creation in progress |
-| `errors` | `Record<string, string>` | Form validation errors |
+| State                      | Type                           | Purpose                         |
+| -------------------------- | ------------------------------ | ------------------------------- |
+| `workspaceName`            | `string`                       | Name for the new workspace      |
+| `selectedDatabaseType`     | `DatabaseType`                 | Currently selected database     |
+| `databaseConfig`           | `Record<string, unknown>`      | Database-specific configuration |
+| `selectedConnectionMethod` | `ConnectionMethodType`         | How to connect to database      |
+| `sshConfig`                | `SshConfig \| undefined`       | SSH tunnel configuration        |
+| `isTestingConnection`      | `boolean`                      | Connection test in progress     |
+| `testResult`               | `{ success, message } \| null` | Test connection result          |
+| `isSubmitting`             | `boolean`                      | Workspace creation in progress  |
+| `errors`                   | `Record<string, string>`       | Form validation errors          |
 
 **Key Methods:**
 
@@ -121,6 +121,7 @@ Card-based selection for database types.
 **File:** `src/components/connection-methods/DatabaseTypeSelector.tsx`
 
 **Features:**
+
 - Grid layout with database cards
 - Shows icon, name, and description
 - Highlights selected database
@@ -133,6 +134,7 @@ Shows available connection methods for the selected database.
 **File:** `src/components/connection-methods/ConnectionMethodSelector.tsx`
 
 **Features:**
+
 - Radio button selection
 - Shows method name and description
 - Only appears for network databases
@@ -145,6 +147,7 @@ Generates form fields from registry metadata.
 **File:** `src/components/connection-methods/DynamicDatabaseForm.tsx`
 
 **Features:**
+
 - Renders fields based on database type
 - Supports all field types (text, number, password, boolean, file, select)
 - Applies validation rules from registry
@@ -152,14 +155,14 @@ Generates form fields from registry metadata.
 
 **Field Rendering:**
 
-| Field Type | Component | Example |
-|------------|-----------|---------|
-| `text` | `<Input>` | Host, Database, Username |
-| `number` | `<Input type="number">` | Port |
-| `password` | `<Input type="password">` | Password (keyring) |
-| `boolean` | `<Switch>` | Use SSL/TLS |
-| `file` | File picker dialog | SQLite database file |
-| `select` | `<Select>` | Auth mechanism (future) |
+| Field Type | Component                 | Example                  |
+| ---------- | ------------------------- | ------------------------ |
+| `text`     | `<Input>`                 | Host, Database, Username |
+| `number`   | `<Input type="number">`   | Port                     |
+| `password` | `<Input type="password">` | Password (keyring)       |
+| `boolean`  | `<Switch>`                | Use SSL/TLS              |
+| `file`     | File picker dialog        | SQLite database file     |
+| `select`   | `<Select>`                | Auth mechanism (future)  |
 
 ### SshTunnelConfig
 
@@ -168,6 +171,7 @@ Reusable SSH tunnel configuration form.
 **File:** `src/components/connection-methods/SshTunnelConfig.tsx`
 
 **Features:**
+
 - Bastion host configuration (host, port, username)
 - Authentication type (Password/Private Key)
 - Target host and port configuration
@@ -286,7 +290,7 @@ export enum DatabaseType {
   SQLite = "SQLite",
   PostgreSQL = "PostgreSQL",
   MySQL = "MySQL",
-  MongoDB = "MongoDB",  // ← Add this
+  MongoDB = "MongoDB", // ← Add this
 }
 ```
 
@@ -371,9 +375,14 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
 ```typescript
 export interface DatabaseSpecificConfig {
   SQLite?: { path: string; readOnly?: boolean };
-  PostgreSQL?: { /* ... */ };
-  MySQL?: { /* ... */ };
-  MongoDB?: {  // ← Add this
+  PostgreSQL?: {
+    /* ... */
+  };
+  MySQL?: {
+    /* ... */
+  };
+  MongoDB?: {
+    // ← Add this
     host?: string;
     port?: number;
     database: string;
@@ -419,6 +428,7 @@ pub fn create_provider(db_type: &DatabaseType) -> Box<dyn DatabaseProvider> {
 ```
 
 **Result:** MongoDB immediately appears in ConnectionDialogV2 with:
+
 - Card in database type selector
 - Dynamic form with all defined fields
 - SSH tunnel support
@@ -517,14 +527,17 @@ The architecture supports adding new:
 ### Common Issues
 
 **Issue:** Connection test fails but credentials are correct
+
 - **Solution:** Check if SSH tunnel is needed for remote databases
 - **Solution:** Verify firewall rules allow outbound connections
 
 **Issue:** SSH tunnel test succeeds but database connection fails
+
 - **Solution:** Check target host and port are correct
 - **Solution:** Verify database allows connections from bastion host
 
 **Issue:** New database type not appearing in dialog
+
 - **Solution:** Ensure registry entry has all required fields
 - **Solution:** Check database type is added to enum
 - **Solution:** Verify component is exported from index

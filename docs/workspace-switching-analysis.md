@@ -11,7 +11,7 @@
 This document outlines critical bugs found in the workspace switching mechanism that cause data from one database to appear in another workspace. The analysis identified **3 critical bugs** and **2 important improvements** needed.
 
 ### Critical Issues Found
-
+cl
 1. **Overview Store Not Cleared on Workspace Switch** (Frontend)
    - Overview statistics from previous workspace persist when switching
    - Causes incorrect table counts to be displayed

@@ -18,6 +18,7 @@ type CreateWorkspaceParams =
       database: string;
       username: string;
       password?: string;
+      useSsl?: boolean;
       sshTunnel?: SshConfig;
     };
 
@@ -30,6 +31,7 @@ type TestConnectionParams =
       database: string;
       username: string;
       password?: string;
+      useSsl?: boolean;
       sshTunnel?: SshConfig;
       workspaceId?: string;
     }
@@ -154,6 +156,7 @@ interface WorkspaceState {
     database?: string;
     username?: string;
     password?: string;
+    useSsl?: boolean;
     sshTunnel?: SshConfig;
   }) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
@@ -244,6 +247,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
             database: params.database,
             username: params.username,
             password: params.password ?? null,
+            useSsl: params.useSsl ?? false,
             sshTunnel: params.sshTunnel ?? null,
           }
         );
@@ -381,6 +385,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     database?: string;
     username?: string;
     password?: string;
+    useSsl?: boolean;
     sshTunnel?: SshConfig;
   }) => {
     set({ isLoading: true, error: null });
@@ -397,6 +402,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
           database: params.database ?? null,
           username: params.username ?? null,
           password: params.password ?? null,
+          useSsl: params.useSsl ?? false,
           ssh_tunnel: params.sshTunnel ?? null,
         }
       );
@@ -482,6 +488,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
           database: params.database,
           username: params.username,
           password: params.password ?? null,
+          useSsl: params.useSsl ?? false,
           sshTunnel: params.sshTunnel ?? null,
           workspaceId: params.workspaceId,
         });

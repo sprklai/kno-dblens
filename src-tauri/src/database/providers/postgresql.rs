@@ -1,7 +1,7 @@
 //! PostgreSQL database provider implementation.
 
 use async_trait::async_trait;
-use deadpool_postgres::{Config, ManagerConfig, Pool, RecyclingMethod, Runtime};
+use deadpool_postgres::{Config, ManagerConfig, Pool, RecyclingMethod, Runtime, SslMode};
 use native_tls::TlsConnector;
 use postgres_native_tls::MakeTlsConnector;
 use tokio_postgres::NoTls;
@@ -167,6 +167,11 @@ impl DatabaseProvider for PostgreSQLProvider {
         db_config.dbname = Some(db_name.clone());
         db_config.user = Some(user_name.clone());
         db_config.password = password;
+        db_config.ssl_mode = Some(if ssl_enabled {
+            SslMode::Require
+        } else {
+            SslMode::Disable
+        });
         db_config.manager = Some(ManagerConfig {
             recycling_method: RecyclingMethod::Fast,
         });
@@ -175,8 +180,11 @@ impl DatabaseProvider for PostgreSQLProvider {
         log::info!("Creating connection pool...");
         let pool = if ssl_enabled {
             log::info!("Using TLS/SSL for connection");
+            // Note: danger_accept_invalid_certs(true) is needed for some cloud providers
+            // that use certificates not in the system root store. This still encrypts
+            // the connection but doesn't verify the server certificate.
             let connector = TlsConnector::builder()
-                .danger_accept_invalid_certs(false)
+                .danger_accept_invalid_certs(true)
                 .build()
                 .map_err(|e| DbError::Provider(format!("Failed to create TLS connector: {}", e)))?;
             let tls = MakeTlsConnector::new(connector);

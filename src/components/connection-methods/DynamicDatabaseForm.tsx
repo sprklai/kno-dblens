@@ -51,7 +51,9 @@ export function DynamicDatabaseForm({
   const [showPassword, setShowPassword] = useState(false);
 
   if (metadata.fields.length === 0) {
-    return <div className="text-destructive">No fields found for {databaseType}</div>;
+    return (
+      <div className="text-destructive">No fields found for {databaseType}</div>
+    );
   }
 
   const renderField = (field: {

@@ -36,7 +36,9 @@ export function WorkspaceSwitcherSimple() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =
     useWorkspaceStore();
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [editingWorkspace, setEditingWorkspace] = useState<Workspace | null>(null);
+  const [editingWorkspace, setEditingWorkspace] = useState<Workspace | null>(
+    null
+  );
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
   );
