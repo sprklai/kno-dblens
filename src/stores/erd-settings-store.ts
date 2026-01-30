@@ -133,14 +133,15 @@ const DEFAULT_COLORS: ERDColorSettings = {
   nodeCustomColor: "hsl(200 80% 60%)",
 
   edgeColorMode: "by-explicit",
-  edgeExplicitColor: "hsl(var(--primary))",
-  edgeInferredColor: "hsl(var(--muted-foreground))",
-  edgeCustomColor: "hsl(200 80% 50%)",
+  // Use actual color values for SVG compatibility (CSS variables don't work in SVG inline styles)
+  edgeExplicitColor: "#3b82f6", // blue-500
+  edgeInferredColor: "#9ca3af", // gray-400
+  edgeCustomColor: "#0ea5e9", // sky-500
 
-  edgeOneToOneColor: "hsl(142 70% 45%)",
-  edgeOneToManyColor: "hsl(217 90% 60%)",
-  edgeManyToOneColor: "hsl(280 70% 60%)",
-  edgeManyToManyColor: "hsl(25 90% 55%)",
+  edgeOneToOneColor: "#22c55e", // green-500
+  edgeOneToManyColor: "#3b82f6", // blue-500
+  edgeManyToOneColor: "#a855f7", // purple-500
+  edgeManyToManyColor: "#f97316", // orange-500
 };
 
 /**
@@ -361,7 +362,18 @@ export const useERDSettingsStore = create<ERDSettingsStore>()(
     }),
     {
       name: "erd-settings-storage",
-      version: 1,
+      version: 2,
+      // Migrate from v1 (CSS variable colors) to v2 (hex colors)
+      migrate: (persistedState, version) => {
+        if (version === 1) {
+          // Reset colors to defaults since v1 used CSS variables that don't work in SVG
+          return {
+            ...(persistedState as ERDSettings),
+            colors: DEFAULT_COLORS,
+          };
+        }
+        return persistedState as ERDSettings;
+      },
     }
   )
 );

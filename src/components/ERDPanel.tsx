@@ -120,9 +120,8 @@ function getEdgeColor(
     case "custom":
       return colors.edgeCustomColor;
     default:
-      return relationship.is_explicit
-        ? "hsl(var(--primary))"
-        : "hsl(var(--muted-foreground))";
+      // Use actual color values (CSS variables don't work in SVG inline styles)
+      return relationship.is_explicit ? "#3b82f6" : "#9ca3af";
   }
 }
 
