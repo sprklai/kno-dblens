@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use super::metadata::DatabaseType;
 use super::methods::{ConnectionMethod, DatabaseTarget};
+use super::mongodb_config::MongoDBConfig;
 use super::ssh::SshConfig;
 
 /// Configuration for database connections.
@@ -15,9 +16,11 @@ pub enum ConnectionConfig {
     SQLite(SQLiteConfig),
     /// PostgreSQL connection configuration
     PostgreSQL(PostgreSQLConfig),
-    /// MySQL connection configuration (future)
+    /// MySQL connection configuration
     #[allow(dead_code)]
     MySQL(MySQLConfig),
+    /// MongoDB connection configuration
+    MongoDB(MongoDBConfig),
 }
 
 impl ConnectionConfig {
@@ -27,6 +30,7 @@ impl ConnectionConfig {
             ConnectionConfig::SQLite(_) => DatabaseType::SQLite,
             ConnectionConfig::PostgreSQL(_) => DatabaseType::PostgreSQL,
             ConnectionConfig::MySQL(_) => DatabaseType::MySQL,
+            ConnectionConfig::MongoDB(_) => DatabaseType::MongoDB,
         }
     }
 
@@ -104,6 +108,24 @@ impl ConnectionConfig {
 
                 (target, method)
             }
+            ConnectionConfig::MongoDB(cfg) => {
+                let target = cfg.to_database_target();
+
+                let method = if let Some(ssh) = &cfg.ssh_tunnel {
+                    ConnectionMethod::SshTunnel {
+                        bastion: ssh.clone(),
+                        target_host: cfg.host.clone(),
+                        target_port: cfg.port,
+                    }
+                } else {
+                    ConnectionMethod::DirectTcp {
+                        host: cfg.host.clone(),
+                        port: cfg.port,
+                    }
+                };
+
+                (target, method)
+            }
         }
     }
 
@@ -127,6 +149,13 @@ impl ConnectionConfig {
                     "DirectTcp"
                 }
             }
+            ConnectionConfig::MongoDB(cfg) => {
+                if cfg.ssh_tunnel.is_some() {
+                    "SshTunnel"
+                } else {
+                    "DirectTcp"
+                }
+            }
         }
     }
 
@@ -136,6 +165,7 @@ impl ConnectionConfig {
             ConnectionConfig::SQLite(_) => false,
             ConnectionConfig::PostgreSQL(cfg) => cfg.ssh_tunnel.is_some(),
             ConnectionConfig::MySQL(cfg) => cfg.ssh_tunnel.is_some(),
+            ConnectionConfig::MongoDB(cfg) => cfg.ssh_tunnel.is_some(),
         }
     }
 
@@ -145,6 +175,7 @@ impl ConnectionConfig {
             ConnectionConfig::SQLite(_) => false,
             ConnectionConfig::PostgreSQL(cfg) => cfg.use_ssl,
             ConnectionConfig::MySQL(cfg) => cfg.use_ssl,
+            ConnectionConfig::MongoDB(cfg) => cfg.use_tls,
         }
     }
 }

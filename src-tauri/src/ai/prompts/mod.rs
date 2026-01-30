@@ -1,4 +1,5 @@
 pub mod chat;
+pub mod collection;
 pub mod onboarding;
 pub mod query;
 pub mod relationship;

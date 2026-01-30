@@ -5,6 +5,7 @@ pub mod file_browser;
 pub mod keychain;
 pub mod knowledge;
 pub mod llm;
+pub mod mongodb;
 pub mod notifications;
 pub mod ollama;
 pub mod onboarding;

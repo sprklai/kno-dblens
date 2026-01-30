@@ -145,6 +145,13 @@ pub fn run() {
             commands::store::get_cached_schema_command,
             commands::store::invalidate_schema_command,
             commands::store::is_schema_stale_command,
+            // MongoDB-specific commands
+            commands::mongodb::parse_mongodb_connection_string_command,
+            commands::mongodb::get_collection_details_command,
+            commands::mongodb::test_mongodb_connection_command,
+            commands::mongodb::get_mongodb_schema_command,
+            commands::mongodb::get_mongodb_fields_command,
+            commands::mongodb::get_mongodb_relationships_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

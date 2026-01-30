@@ -2,7 +2,7 @@
 
 This file provides a comprehensive index of all markdown documentation in the Kno project.
 
-**Last Updated**: 2025-01-26
+**Last Updated**: 2026-01-30
 
 ---
 
@@ -138,6 +138,7 @@ Phase-by-phase implementation documentation covering the complete development ro
 | `TESTING_DATABASE_CONNECTIONS.md` | Testing procedures for all database types        | Testing         |
 | `GIANT_DATABASE_HANDLING.md`      | Strategies for large-scale databases             | Performance     |
 | `MONGODB_DOCUMENT_DATABASES.md`   | MongoDB and document database integration design | Architecture    |
+| `MONGODB_CONNECTION_GUIDE.md`     | MongoDB connection guide (user documentation)    | User Guide      |
 
 ---
 
@@ -196,6 +197,7 @@ Phase-by-phase implementation documentation covering the complete development ro
 
 | File                                                        | Description                                                   | Date       |
 | ----------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
+| `TASKS_MONGODB.md`                                          | MongoDB integration tasks (~95% complete, 66 tasks)           | 2026-01-30 |
 | `TASKS_SUPABASE.md`                                         | Supabase database integration tasks (48 tasks)                | 2025-01-24 |
 | `2025-01-24-database-overview-confidence.md`                | Database overview confidence design                           | 2025-01-24 |
 | `2025-01-24-database-overview-confidence-implementation.md` | Database overview confidence implementation                   | 2025-01-24 |
@@ -210,6 +212,12 @@ Phase-by-phase implementation documentation covering the complete development ro
 | File                | Description                        | Type    |
 | ------------------- | ---------------------------------- | ------- |
 | `TEST_CHECKLIST.md` | API key persistence test checklist | Testing |
+
+## `/docs/` Root Level - Testing Documentation
+
+| File                         | Description                       | Type    |
+| ---------------------------- | --------------------------------- | ------- |
+| `MANUAL_TESTING_MONGODB.md`  | MongoDB integration test checklist | Testing |
 
 ---
 
@@ -229,14 +237,14 @@ Phase-by-phase implementation documentation covering the complete development ro
 | ----------------------------- | --------- |
 | Phase Documentation (1.x-5.x) | 32 files  |
 | Feature Documentation         | 12 files  |
-| Database Documentation        | 7 files   |
+| Database Documentation        | 8 files   |
 | Network Documentation         | 1 file    |
 | Implementation Details        | 2 files   |
 | Debugging Guides              | 2 files   |
 | UI Fixes                      | 2 files   |
-| Plans                         | 6 files   |
-| Testing                       | 1 file    |
-| **Total docs/**               | ~65 files |
+| Plans                         | 7 files   |
+| Testing                       | 2 files   |
+| **Total docs/**               | ~68 files |
 
 ---
 
@@ -269,6 +277,9 @@ Phase-by-phase implementation documentation covering the complete development ro
 4. `GIANT_DATABASE_HANDLING.md` - Large database strategies
 5. `PostgreSQL-Support.md` - PostgreSQL implementation
 6. `SSH_TUNNEL.md` - SSH tunneling
+7. `MONGODB_CONNECTION_GUIDE.md` - MongoDB connection guide
+8. `MONGODB_DOCUMENT_DATABASES.md` - MongoDB architecture design
+9. `MANUAL_TESTING_MONGODB.md` - MongoDB test checklist
 
 ---
 

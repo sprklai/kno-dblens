@@ -2,6 +2,22 @@
 //!
 //! This module defines the core `DatabaseProvider` trait that abstracts
 //! database-specific operations for different database types.
+//!
+//! # Supported Database Paradigms
+//!
+//! The trait supports both relational and document databases:
+//!
+//! - **Relational** (SQLite, PostgreSQL, MySQL): Tables, columns, constraints, SQL
+//! - **Document** (MongoDB): Collections, fields, schema inference, MQL
+//!
+//! # Backward Compatibility
+//!
+//! The trait evolution maintains full backward compatibility:
+//!
+//! - Existing methods (`get_tables()`, `get_columns()`) remain unchanged
+//! - New methods (`get_containers()`, `get_container_structure()`) have defaults
+//! - Defaults wrap existing methods for relational databases
+//! - Document databases override the new methods directly
 
 use async_trait::async_trait;
 
@@ -16,8 +32,9 @@ pub type DbResult<T> = Result<T, DbError>;
 /// Trait for database providers.
 ///
 /// This trait defines a unified interface for connecting to and introspecting
-/// different relational databases. Implementations handle database-specific
-/// details while presenting a consistent API.
+/// different databases, supporting both relational and document paradigms.
+/// Implementations handle database-specific details while presenting a
+/// consistent API.
 ///
 /// # Connection Methods
 ///
@@ -146,6 +163,22 @@ pub trait DatabaseProvider: Send + Sync {
                 };
                 (target, method)
             }
+            ConnectionConfig::MongoDB(cfg) => {
+                let target = cfg.to_database_target();
+                let method = if let Some(ssh) = cfg.ssh_tunnel {
+                    crate::database::methods::ConnectionMethod::SshTunnel {
+                        bastion: ssh,
+                        target_host: cfg.host,
+                        target_port: cfg.port,
+                    }
+                } else {
+                    crate::database::methods::ConnectionMethod::DirectTcp {
+                        host: cfg.host,
+                        port: cfg.port,
+                    }
+                };
+                (target, method)
+            }
         };
 
         // Create resolver and resolve connection
@@ -201,8 +234,66 @@ pub trait DatabaseProvider: Send + Sync {
     /// Get the type of database provider.
     fn provider_type(&self) -> DatabaseType;
 
+    /// Get the database paradigm (relational, document, etc.).
+    ///
+    /// # Default Implementation
+    ///
+    /// Returns `DatabaseParadigm::Relational` by default. Document database
+    /// providers should override this to return `DatabaseParadigm::Document`.
+    fn provider_paradigm(&self) -> DatabaseParadigm {
+        self.provider_type().paradigm()
+    }
+
     /// Get the database version.
     async fn version(&self) -> DbResult<String>;
+
+    // ========================================================================
+    // Unified Container API (Tables + Collections)
+    // ========================================================================
+
+    /// Get all containers (tables or collections) in the database.
+    ///
+    /// This is the unified API that works for both relational and document
+    /// databases. For relational databases, containers are tables. For
+    /// document databases, containers are collections.
+    ///
+    /// # Default Implementation
+    ///
+    /// Wraps `get_tables()` for relational databases. Document database
+    /// providers should override this method.
+    async fn get_containers(&self) -> DbResult<Vec<ContainerMetadata>> {
+        let tables = self.get_tables().await?;
+        Ok(tables.into_iter().map(ContainerMetadata::Table).collect())
+    }
+
+    /// Get the structure of a container (columns or fields).
+    ///
+    /// This is the unified API that works for both relational and document
+    /// databases. For relational databases, this returns columns and constraints.
+    /// For document databases, this returns fields and schema inference.
+    ///
+    /// # Default Implementation
+    ///
+    /// Wraps `get_columns()` and `get_constraints()` for relational databases.
+    /// Document database providers should override this method.
+    async fn get_container_structure(&self, container: &str) -> DbResult<ContainerStructure> {
+        let columns = self.get_columns(container).await?;
+        let constraints = self.get_constraints(container).await.unwrap_or_default();
+        Ok(ContainerStructure::Relational { columns, constraints })
+    }
+
+    /// Get relationships for document databases.
+    ///
+    /// This method returns document-specific relationship metadata including
+    /// manual references, DBRefs, and embedded documents.
+    ///
+    /// # Default Implementation
+    ///
+    /// Returns an empty vector by default. Document database providers
+    /// should override this method.
+    async fn get_document_relationships(&self) -> DbResult<Vec<DocumentRelationshipMetadata>> {
+        Ok(Vec::new())
+    }
 
     // ========================================================================
     // Data Query
@@ -215,6 +306,25 @@ pub trait DatabaseProvider: Send + Sync {
         limit: usize,
         offset: usize,
     ) -> DbResult<TableData>;
+
+    /// Query data from a container (table or collection) with pagination.
+    ///
+    /// This is the unified API that works for both relational and document
+    /// databases.
+    ///
+    /// # Default Implementation
+    ///
+    /// Wraps `query_table()` for relational databases. Document database
+    /// providers should override this method.
+    async fn query_container(
+        &self,
+        container: &str,
+        limit: usize,
+        offset: usize,
+    ) -> DbResult<ContainerData> {
+        let table_data = self.query_table(container, limit, offset).await?;
+        Ok(ContainerData::Table(table_data))
+    }
 }
 
 /// Table data response with rows and column information.
@@ -226,4 +336,26 @@ pub struct TableData {
     pub rows: Vec<Vec<serde_json::Value>>,
     /// Total row count (for pagination)
     pub total_count: usize,
+}
+
+/// Unified container data for tables (relational) and collections (document).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum ContainerData {
+    /// Relational table data
+    Table(TableData),
+    /// Document collection data
+    Collection(CollectionData),
+}
+
+/// Collection data response for document databases.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionData {
+    /// Documents as JSON objects
+    pub documents: Vec<serde_json::Value>,
+    /// Total document count (for pagination)
+    pub total_count: usize,
+    /// Field names observed in the returned documents
+    pub field_names: Vec<String>,
 }

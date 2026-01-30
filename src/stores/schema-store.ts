@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
 import type {
+  CollectionDetails,
   SchemaFilter,
   SchemaSnapshot,
   TableDetails,
@@ -39,13 +40,17 @@ interface SchemaState {
   selectedTableName: string | null;
   selectedTableDetails: TableDetails | null;
 
+  // Document database (MongoDB) state
+  selectedCollectionName: string | null;
+  selectedCollectionDetails: CollectionDetails | null;
+
   // Workspace tracking
   _currentWorkspaceId: string | null;
 
   // UI state
   searchQuery: string;
   filter: SchemaFilter;
-  expandedTables: Set<string>;
+  expandedTables: Set<string>; // Works for both tables and collections
   isLoading: boolean;
   error: string | null;
 
@@ -56,7 +61,7 @@ interface SchemaState {
   offlineNotice: string | null;
   staleFlag: boolean;
 
-  // Actions
+  // Actions - Relational databases
   loadSchema: (workspaceId: string) => Promise<void>;
   selectTable: (tableName: string, workspaceId: string) => Promise<void>;
   clearSelection: () => void;
@@ -72,6 +77,13 @@ interface SchemaState {
   getCacheStaleness: (
     workspaceId: string
   ) => Promise<"fresh" | "stale" | "very-stale" | null>;
+
+  // Actions - Document databases (MongoDB)
+  selectCollection: (
+    collectionName: string,
+    workspaceId: string
+  ) => Promise<void>;
+  clearCollectionSelection: () => void;
 }
 
 // Get the default schema filter for a loaded schema
@@ -146,6 +158,11 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   schema: null,
   selectedTableName: null,
   selectedTableDetails: null,
+
+  // Document database state
+  selectedCollectionName: null,
+  selectedCollectionDetails: null,
+
   _currentWorkspaceId: null,
   searchQuery: "",
   filter: {
@@ -176,6 +193,8 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         schema: null,
         selectedTableName: null,
         selectedTableDetails: null,
+        selectedCollectionName: null,
+        selectedCollectionDetails: null,
         _currentWorkspaceId: workspaceId,
         expandedTables: new Set<string>(),
         // Reset filter to avoid old filter excluding tables from new workspace
@@ -267,7 +286,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     }
   },
 
-  // Select a table and load its details
+  // Select a table and load its details (relational databases)
   selectTable: async (tableName: string, workspaceId: string) => {
     const { schema } = get();
     if (!schema) return;
@@ -285,6 +304,9 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       set({
         selectedTableName: tableName,
         selectedTableDetails: tableDetails,
+        // Clear any document selection
+        selectedCollectionName: null,
+        selectedCollectionDetails: null,
         isLoading: false,
       });
     } catch (error) {
@@ -296,12 +318,52 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     }
   },
 
-  // Clear table selection
+  // Clear table selection (relational)
   clearSelection: () => {
     set({
       selectedTableName: null,
       selectedTableDetails: null,
     });
+  },
+
+  // Clear collection selection (document)
+  clearCollectionSelection: () => {
+    set({
+      selectedCollectionName: null,
+      selectedCollectionDetails: null,
+    });
+  },
+
+  // Select a collection and load its details (document databases like MongoDB)
+  selectCollection: async (collectionName: string, workspaceId: string) => {
+    const { schema } = get();
+    if (!schema) return;
+
+    set({ isLoading: true, error: null });
+    try {
+      const collectionDetails = await invoke<CollectionDetails>(
+        "get_collection_details_command",
+        {
+          workspaceId,
+          collectionName,
+        }
+      );
+
+      set({
+        selectedCollectionName: collectionName,
+        selectedCollectionDetails: collectionDetails,
+        // Clear any relational selection
+        selectedTableName: null,
+        selectedTableDetails: null,
+        isLoading: false,
+      });
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : String(error),
+        isLoading: false,
+      });
+      throw error;
+    }
   },
 
   // Set search query
@@ -338,13 +400,20 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     });
   },
 
-  // Expand all tables
+  // Expand all tables/collections
   expandAll: () => {
     const { schema } = get();
     if (!schema) return;
 
-    const allTableNames = new Set(schema.tables.map((t) => t.name));
-    set({ expandedTables: allTableNames });
+    // For document databases, expand collections
+    if (schema.paradigm === "document" && schema.collections) {
+      const allCollectionNames = new Set(schema.collections.map((c) => c.name));
+      set({ expandedTables: allCollectionNames });
+    } else {
+      // For relational databases, expand tables
+      const allTableNames = new Set(schema.tables.map((t) => t.name));
+      set({ expandedTables: allTableNames });
+    }
   },
 
   // Collapse all tables
@@ -362,6 +431,8 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       schema: null,
       selectedTableName: null,
       selectedTableDetails: null,
+      selectedCollectionName: null,
+      selectedCollectionDetails: null,
       _currentWorkspaceId: workspaceId,
     });
 
@@ -468,6 +539,8 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       schema: null,
       selectedTableName: null,
       selectedTableDetails: null,
+      selectedCollectionName: null,
+      selectedCollectionDetails: null,
       _currentWorkspaceId: null,
       searchQuery: "",
       isLoading: false,

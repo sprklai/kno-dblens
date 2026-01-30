@@ -87,18 +87,25 @@ const applyDagreLayout = (
     return { nodes, edges };
   }
 
-  // Configure dagre for better ERD layout (Left to Right)
+  // When no edges exist, use grid layout for better visualization
+  if (edges.length === 0 && nodes.length > 0) {
+    return applyGridLayout(nodes, schema);
+  }
+
+  // Configure dagre for better ERD layout
+  // Use TB (Top to Bottom) for more compact layout when many tables
+  const useTopBottom = nodes.length > 15;
   dagreGraph.setGraph({
-    rankdir: "LR", // Left to Right (better for ERD diagrams)
-    nodesep: 180, // Horizontal spacing between nodes
-    ranksep: 250, // Vertical spacing between ranks
-    edgesep: 80, // Spacing between parallel edges
-    marginx: 150, // Margin around the diagram
-    marginy: 150,
+    rankdir: useTopBottom ? "TB" : "LR",
+    nodesep: useTopBottom ? 100 : 180,
+    ranksep: useTopBottom ? 150 : 250,
+    edgesep: 80,
+    marginx: 100,
+    marginy: 100,
   });
 
   // Add nodes to dagre graph
-  nodes.forEach((node) => {
+  for (const node of nodes) {
     const columns = schema.columns.filter((c: any) => c.table_name === node.id);
     const dimensions = getNodeDimensions(columns.length);
 
@@ -106,12 +113,12 @@ const applyDagreLayout = (
       width: dimensions.width,
       height: dimensions.height,
     });
-  });
+  }
 
   // Add edges to dagre graph
-  edges.forEach((edge) => {
+  for (const edge of edges) {
     dagreGraph.setEdge(edge.source, edge.target);
-  });
+  }
 
   // Calculate layout
   dagre.layout(dagreGraph);
@@ -125,11 +132,41 @@ const applyDagreLayout = (
         x: nodeWithPosition.x - nodeWithPosition.width / 2,
         y: nodeWithPosition.y - nodeWithPosition.height / 2,
       },
-      draggable: true, // Ensure nodes are draggable
+      draggable: true,
     };
   });
 
   return { nodes: layoutedNodes, edges };
+};
+
+// Grid layout for when no relationships exist (fallback)
+const applyGridLayout = (
+  nodes: Node[],
+  schema: any
+): { nodes: Node[]; edges: Edge[] } => {
+  const cols = Math.ceil(Math.sqrt(nodes.length));
+  const nodeWidth = 280;
+  const nodeHeight = 200;
+  const gapX = 100;
+  const gapY = 80;
+
+  const layoutedNodes = nodes.map((node, index) => {
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const columns = schema.columns.filter((c: any) => c.table_name === node.id);
+    const actualHeight = getNodeDimensions(columns.length).height;
+
+    return {
+      ...node,
+      position: {
+        x: col * (nodeWidth + gapX) + 50,
+        y: row * (Math.max(nodeHeight, actualHeight) + gapY) + 50,
+      },
+      draggable: true,
+    };
+  });
+
+  return { nodes: layoutedNodes, edges: [] };
 };
 
 export function ERDPanel() {
@@ -170,10 +207,15 @@ export function ERDPanel() {
     let filteredTables = schema.tables;
 
     // Filter by database schema (from global filter)
+    // Table names may be schema-qualified (e.g., "public.users") or plain
     if (filter.selectedSchema) {
-      filteredTables = filteredTables.filter(
-        (t) => t.schema === filter.selectedSchema
-      );
+      filteredTables = filteredTables.filter((t) => {
+        // Check both the explicit schema field and schema prefix in name
+        if (t.schema === filter.selectedSchema) return true;
+        // Handle schema-qualified names (e.g., "public.users")
+        if (t.name.startsWith(`${filter.selectedSchema}.`)) return true;
+        return false;
+      });
     }
 
     if (showTablesOnly) {
@@ -189,13 +231,44 @@ export function ERDPanel() {
 
     if (showOnlyWithRelationships) {
       const tablesWithRelationships = new Set<string>();
-      schema.relationships.forEach((rel: RelationshipMetadata) => {
+      for (const rel of schema.relationships) {
         tablesWithRelationships.add(rel.from_table);
         tablesWithRelationships.add(rel.to_table);
-      });
+      }
       filteredTables = filteredTables.filter((t) =>
         tablesWithRelationships.has(t.name)
       );
+    }
+
+    // Include cross-schema referenced tables when filtering by schema
+    // This ensures edges to other schemas (e.g., auth.users) are visible
+    if (filter.selectedSchema && schema.relationships.length > 0) {
+      const visibleNames = new Set(filteredTables.map((t) => t.name));
+      const crossSchemaRefs = new Set<string>();
+
+      // Find tables referenced by relationships from visible tables
+      for (const rel of schema.relationships) {
+        if (
+          visibleNames.has(rel.from_table) &&
+          !visibleNames.has(rel.to_table)
+        ) {
+          crossSchemaRefs.add(rel.to_table);
+        }
+        if (
+          visibleNames.has(rel.to_table) &&
+          !visibleNames.has(rel.from_table)
+        ) {
+          crossSchemaRefs.add(rel.from_table);
+        }
+      }
+
+      // Add cross-schema tables to visible set
+      if (crossSchemaRefs.size > 0) {
+        const additionalTables = schema.tables.filter((t: any) =>
+          crossSchemaRefs.has(t.name)
+        );
+        filteredTables = [...filteredTables, ...additionalTables];
+      }
     }
 
     // Create nodes
@@ -223,7 +296,7 @@ export function ERDPanel() {
       };
     });
 
-    // Create edges from relationships (using exact approach from RelationshipGraph)
+    // Create edges from relationships
     const visibleTableNames = new Set(filteredTables.map((t) => t.name));
     const newEdges: Edge[] = schema.relationships
       .filter((rel: RelationshipMetadata) => {

@@ -1,12 +1,16 @@
 import {
+  Braces,
   ChevronDown,
   ChevronRight,
   Copy,
   Database,
   Eye,
+  FileJson,
   Hash,
   Info,
   Key,
+  Link2,
+  List,
   Sparkles,
   Table2,
   Type,
@@ -14,7 +18,9 @@ import {
 import { memo, useCallback, useState } from "react";
 
 import type {
+  CollectionMetadata,
   ColumnMetadata,
+  FieldMetadata,
   IndexMetadata,
   TableMetadata,
 } from "@/types/schema";
@@ -30,9 +36,26 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
+/**
+ * Node types for the schema tree.
+ * - table/column/index: For relational databases
+ * - collection/field: For document databases (MongoDB)
+ */
+type NodeType = "table" | "column" | "index" | "collection" | "field";
+
+/**
+ * Data types that can be displayed in the schema tree.
+ */
+type NodeData =
+  | TableMetadata
+  | ColumnMetadata
+  | IndexMetadata
+  | CollectionMetadata
+  | FieldMetadata;
+
 interface SchemaTreeNodeProps {
-  type: "table" | "column" | "index";
-  data: TableMetadata | ColumnMetadata | IndexMetadata;
+  type: NodeType;
+  data: NodeData;
   isExpanded?: boolean;
   isSelected?: boolean;
   onToggle?: () => void;
@@ -61,7 +84,7 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
 
   const renderIcon = () => {
     switch (type) {
-      case "table":
+      case "table": {
         const tableData = data as TableMetadata;
         if (tableData.table_type === "View") {
           return (
@@ -77,7 +100,8 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
             aria-hidden="true"
           />
         );
-      case "column":
+      }
+      case "column": {
         const columnData = data as ColumnMetadata;
         if (columnData.is_primary_key) {
           return (
@@ -88,6 +112,7 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
           );
         }
         return <Type className="h-4 w-4 text-gray-500" aria-hidden="true" />;
+      }
       case "index":
         return (
           <Hash
@@ -95,6 +120,72 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
             aria-hidden="true"
           />
         );
+      case "collection": {
+        const collectionData = data as CollectionMetadata;
+        if (collectionData.collectionType === "View") {
+          return (
+            <Eye
+              className="h-4 w-4 text-blue-700 dark:text-blue-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        if (collectionData.collectionType === "TimeSeries") {
+          return (
+            <FileJson
+              className="h-4 w-4 text-orange-600 dark:text-orange-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        return (
+          <FileJson
+            className="h-4 w-4 text-green-600 dark:text-green-400"
+            aria-hidden="true"
+          />
+        );
+      }
+      case "field": {
+        const fieldData = data as FieldMetadata;
+        // Reference fields
+        if (fieldData.isReference) {
+          return (
+            <Link2
+              className="h-4 w-4 text-purple-600 dark:text-purple-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        // Embedded document fields
+        if (fieldData.isEmbeddedDocument) {
+          return (
+            <Braces
+              className="h-4 w-4 text-cyan-600 dark:text-cyan-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        // Array fields
+        if (fieldData.isArray) {
+          return (
+            <List
+              className="h-4 w-4 text-pink-600 dark:text-pink-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        // Indexed fields
+        if (fieldData.isIndexed) {
+          return (
+            <Hash
+              className="h-4 w-4 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+            />
+          );
+        }
+        // Default field icon
+        return <Type className="h-4 w-4 text-gray-500" aria-hidden="true" />;
+      }
       default:
         return <Database className="h-4 w-4" aria-hidden="true" />;
     }
@@ -108,6 +199,14 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
         return (data as ColumnMetadata).name;
       case "index":
         return (data as IndexMetadata).name;
+      case "collection":
+        return (data as CollectionMetadata).name;
+      case "field": {
+        const fieldData = data as FieldMetadata;
+        // For nested fields, show only the last segment
+        const parts = fieldData.name.split(".");
+        return parts[parts.length - 1];
+      }
       default:
         return "Unknown";
     }
@@ -117,12 +216,20 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
     switch (type) {
       case "table":
         return (data as TableMetadata).name;
-      case "column":
+      case "column": {
         const colData = data as ColumnMetadata;
         return `${colData.table_name}.${colData.name}`;
-      case "index":
+      }
+      case "index": {
         const indexData = data as IndexMetadata;
         return `${indexData.table_name}.${indexData.name}`;
+      }
+      case "collection":
+        return (data as CollectionMetadata).name;
+      case "field": {
+        const fieldData = data as FieldMetadata;
+        return `${fieldData.collectionName}.${fieldData.name}`;
+      }
       default:
         return "Unknown";
     }
@@ -130,7 +237,7 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
 
   const renderMetadata = () => {
     switch (type) {
-      case "table":
+      case "table": {
         const tableData = data as TableMetadata;
         return (
           <div className="flex items-center gap-1">
@@ -146,7 +253,8 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
             )}
           </div>
         );
-      case "column":
+      }
+      case "column": {
         const columnData = data as ColumnMetadata;
         return (
           <div className="flex items-center gap-1">
@@ -165,7 +273,8 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
             )}
           </div>
         );
-      case "index":
+      }
+      case "index": {
         const indexData = data as IndexMetadata;
         return (
           <div className="flex items-center gap-1">
@@ -181,6 +290,55 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
             )}
           </div>
         );
+      }
+      case "collection": {
+        const collectionData = data as CollectionMetadata;
+        return (
+          <div className="flex items-center gap-1">
+            {collectionData.collectionType !== "Collection" && (
+              <Badge className="text-xs" variant="secondary">
+                {collectionData.collectionType}
+              </Badge>
+            )}
+            {collectionData.isCapped && (
+              <Badge className="text-xs" variant="outline">
+                Capped
+              </Badge>
+            )}
+            {collectionData.estimatedDocumentCount !== undefined && (
+              <span className="text-xs text-muted-foreground">
+                {collectionData.estimatedDocumentCount.toLocaleString()} docs
+              </span>
+            )}
+          </div>
+        );
+      }
+      case "field": {
+        const fieldData = data as FieldMetadata;
+        // Show primary BSON type and presence
+        const primaryType = fieldData.dataTypes[0] || "Unknown";
+        const presencePercent = Math.round(fieldData.presencePercentage);
+        return (
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-muted-foreground">{primaryType}</span>
+            {fieldData.dataTypes.length > 1 && (
+              <span className="text-xs text-muted-foreground">
+                +{fieldData.dataTypes.length - 1}
+              </span>
+            )}
+            {presencePercent < 100 && (
+              <span className="text-xs text-amber-600 dark:text-amber-400">
+                {presencePercent}%
+              </span>
+            )}
+            {fieldData.isIndexed && (
+              <Badge className="text-xs" variant="outline">
+                IDX
+              </Badge>
+            )}
+          </div>
+        );
+      }
       default:
         return null;
     }
@@ -203,12 +361,15 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
     if (type === "column") {
       const colData = data as ColumnMetadata;
       onExplain("column", name, colData.table_name);
+    } else if (type === "field") {
+      const fieldData = data as FieldMetadata;
+      onExplain("field", fieldData.name, fieldData.collectionName);
     } else {
       onExplain(type, name);
     }
   }, [type, data, getName, onExplain]);
 
-  const hasChildren = type === "table" && children;
+  const hasChildren = (type === "table" || type === "collection") && children;
 
   const nodeContent = (
     <div
@@ -273,22 +434,34 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
       <ContextMenuTrigger>{nodeContent}</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuLabel>
-          {type === "table" ? "Table" : type === "column" ? "Column" : "Index"}:{" "}
-          {getName()}
+          {type === "table"
+            ? "Table"
+            : type === "column"
+              ? "Column"
+              : type === "collection"
+                ? "Collection"
+                : type === "field"
+                  ? "Field"
+                  : "Index"}
+          : {getName()}
         </ContextMenuLabel>
         <ContextMenuSeparator />
 
-        {(type === "table" || type === "column") && onExplain && (
-          <ContextMenuItem onClick={handleExplain}>
-            <Sparkles
-              className="h-4 w-4 mr-2 text-primary"
-              aria-hidden="true"
-            />
-            Explain This
-          </ContextMenuItem>
-        )}
+        {(type === "table" ||
+          type === "column" ||
+          type === "collection" ||
+          type === "field") &&
+          onExplain && (
+            <ContextMenuItem onClick={handleExplain}>
+              <Sparkles
+                className="h-4 w-4 mr-2 text-primary"
+                aria-hidden="true"
+              />
+              Explain This
+            </ContextMenuItem>
+          )}
 
-        {type === "table" && onViewDetails && (
+        {(type === "table" || type === "collection") && onViewDetails && (
           <ContextMenuItem onClick={onViewDetails}>
             <Info className="h-4 w-4 mr-2" aria-hidden="true" />
             View Details

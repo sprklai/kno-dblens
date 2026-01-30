@@ -325,23 +325,35 @@ See [network/SSH_TUNNEL.md](docs/network/SSH_TUNNEL.md) for SSH tunnel usage and
 - OS keyring storage for SSH passwords and passphrases
 - Automatic keyring cleanup on workspace deletion
 
-## MongoDB Integration (Planned)
+## MongoDB Integration
 
-**Status**: Planned for post-MVP - See [plans/TASKS_MONGODB.md](docs/plans/TASKS_MONGODB.md) for implementation details
+**Status**: ✅ ~95% Complete - See [plans/TASKS_MONGODB.md](docs/plans/TASKS_MONGODB.md) for implementation details
 
-MongoDB integration adds support for document-based NoSQL databases, requiring significant architectural changes to support schema-less collections, field inference, and reference pattern detection.
+MongoDB integration adds support for document-based NoSQL databases with intelligent schema inference for schema-less collections and automatic relationship detection.
 
-**Planned Features:**
+**Implemented Features:**
 
-- Database category abstraction (Relational vs Document)
-- MongoDB provider with connection string parsing (standard + SRV)
-- Schema inference engine for heterogeneous collections
-- Field metadata with multiple BSON types and presence percentages
-- Relationship detection (manual references, DBRef, embedded documents)
-- Collection types (regular, capped, view, time-series)
-- SSH tunnel support for MongoDB
+- ✅ Database paradigm abstraction (Relational vs Document)
+- ✅ MongoDB provider with connection string parsing (standard + SRV)
+- ✅ Schema inference engine for heterogeneous collections
+- ✅ Field metadata with multiple BSON types and presence percentages
+- ✅ Relationship detection (manual references, DBRef, embedded documents, array references)
+- ✅ Collection types (regular, capped, view, time-series)
+- ✅ SSH tunnel support for MongoDB
+- ✅ Frontend UI (CollectionDetailPanel, FieldMetadataList, SchemaInferencePanel)
+- ✅ AI prompts for collection and field explanation
+- ✅ Integration tests (18 tests)
+- ✅ Manual testing documentation
 
-**Estimated Effort**: 178-239 hours of development (65+ tasks across 14 phases)
+**Documentation:**
+
+- [MongoDB Connection Guide](docs/database/MONGODB_CONNECTION_GUIDE.md)
+- [Manual Testing Plan](docs/MANUAL_TESTING_MONGODB.md)
+- [Docker Test Environment](dockertests/README.md#mode-3-mongodb-testing)
+
+**Remaining:**
+
+- Documentation completion (Phase 7.14)
 
 ## Supabase Database Integration (Planned)
 

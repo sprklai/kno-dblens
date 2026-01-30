@@ -15,11 +15,16 @@ This directory contains Docker Compose configurations for testing Kno with vario
   - [Connection Parameters](#connection-parameters-1)
   - [Database-Specific Guides](#database-specific-guides-1)
   - [SSH Authentication Methods](#ssh-authentication-methods)
-- [Mode 3: Supabase Testing](#mode-3-supabase-testing)
+- [Mode 3: MongoDB Testing](#mode-3-mongodb-testing)
+  - [Quick Start](#quick-start-2)
+  - [Connection Parameters](#connection-parameters-2)
+  - [Using MongoDB Shell](#using-mongodb-shell)
+  - [Sample Queries](#sample-queries)
+- [Mode 4: Supabase Testing](#mode-4-supabase-testing)
   - [Supabase Local (Docker)](#supabase-local-docker)
   - [Supabase Cloud](#supabase-cloud)
   - [Connection Modes Explained](#connection-modes-explained)
-  - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno)
+  - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno-1)
 - [Testing Integration](#testing-integration)
 - [Troubleshooting](#troubleshooting)
   - [Port Conflicts](#port-conflicts)
@@ -41,8 +46,10 @@ There are two distinct testing environments that can run **simultaneously** (the
 | **Command** | `./compose.sh <db> up` | `docker-compose -f docker-compose-ssh.yml up -d` |
 | **PostgreSQL Container** | `kno-postgres-test` | `kno-postgres` |
 | **MySQL Container** | `kno-mysql-test` | `kno-mysql` |
+| **MongoDB Container** | `kno-mongodb-test` | - |
 | **PostgreSQL Port** | 5433 | 5434 |
 | **MySQL Port** | 3307 | 3308 |
+| **MongoDB Port** | 27018 | - |
 | **Database Name** | `testdb` | `testdb` |
 | **SSH Bastion** | None | `kno-ssh-bastion` (port 2222) |
 | **Credentials** | `testuser`/`testpass` | `testuser`/`testpass` |
@@ -64,6 +71,7 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 # Start individual databases
 ./compose.sh postgres up    # Start PostgreSQL on port 5433
 ./compose.sh mysql up       # Start MySQL on port 3307
+./compose.sh mongodb up     # Start MongoDB on port 27018
 ./compose.sh sqlite up      # Start SQLite (generates db file)
 
 # Start all at once
@@ -72,6 +80,7 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 # Stop databases
 ./compose.sh postgres down
 ./compose.sh mysql down
+./compose.sh mongodb down
 ./compose.sh sqlite down
 ./compose.sh all down
 ```
@@ -82,6 +91,7 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 | -------- | ---- | ---- | ------------- | -------- | -------- |
 | PostgreSQL | localhost | 5433 | testdb | testuser | testpass |
 | MySQL | localhost | 3307 | testdb | testuser | testpass |
+| MongoDB | localhost | 27018 | testdb | testuser | testpass |
 | SQLite | - | - | testdb.db | - | - |
 
 #### Quick Connection Test
@@ -94,6 +104,9 @@ psql -h localhost -p 5433 -U testuser -d testdb
 # MySQL
 mysql -h localhost -P 3307 -u testuser -p testdb
 # Password: testpass
+
+# MongoDB
+mongosh "mongodb://testuser:testpass@localhost:27018/testdb?authSource=testdb"
 
 # SQLite (file location)
 sqlite3 sqlite/test-data/testdb.db
@@ -117,6 +130,15 @@ sqlite3 sqlite/test-data/testdb.db
 ./compose.sh mysql down       # Stop
 ./compose.sh mysql logs       # View logs
 ./compose.sh mysql status     # Check status
+```
+
+#### MongoDB (Direct Access)
+
+```bash
+./compose.sh mongodb up       # Start kno-mongodb-test on port 27018
+./compose.sh mongodb down     # Stop
+./compose.sh mongodb logs     # View logs
+./compose.sh mongodb status   # Check status
 ```
 
 #### SQLite (Direct Access)
@@ -355,7 +377,254 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 kno@loca
 
 ---
 
-## Mode 3: Supabase Testing
+## Mode 3: MongoDB Testing
+
+MongoDB NoSQL database testing environment. Uses the same credential pattern as other databases for consistency.
+
+> **Note**: MongoDB is a document database, so the schema is more flexible than relational databases. The test data mirrors the same entities (users, posts, comments, etc.) but uses MongoDB's document model.
+
+### Quick Start
+
+```bash
+# Start MongoDB on port 27018
+./compose.sh mongodb up
+
+# Check status
+./compose.sh mongodb status
+
+# View logs
+./compose.sh mongodb logs
+
+# Stop MongoDB
+./compose.sh mongodb down
+
+# Clean up (removes data)
+./compose.sh mongodb clean
+```
+
+### Connection Parameters
+
+| Parameter | Value |
+|-----------|-------|
+| Host | `localhost` |
+| Port | `27018` |
+| Database | `testdb` |
+| Username | `testuser` |
+| Password | `testpass` |
+| Auth Database | `testdb` |
+
+#### Connection String
+
+```
+mongodb://testuser:testpass@localhost:27018/testdb?authSource=testdb
+```
+
+### Using MongoDB Shell
+
+```bash
+# Connect using mongosh
+mongosh "mongodb://testuser:testpass@localhost:27018/testdb?authSource=testdb"
+
+# Or step by step
+mongosh --host localhost --port 27018 -u testuser -p testpass --authenticationDatabase testdb testdb
+```
+
+### Sample Queries
+
+Once connected, you can run these queries to explore the test data:
+
+```javascript
+// List all collections
+show collections
+
+// Count documents in each collection
+db.users.countDocuments()
+db.posts.countDocuments()
+db.comments.countDocuments()
+
+// Find all users
+db.users.find().pretty()
+
+// Find active users
+db.users.find({ isActive: true })
+
+// Find published posts
+db.posts.find({ status: 'published' })
+
+// Find posts by a specific user
+db.posts.find({ userId: ObjectId('000000000000000000000001') })
+
+// Aggregate: count posts per user
+db.posts.aggregate([
+  { $group: { _id: '$userId', count: { $sum: 1 } } }
+])
+
+// Find approved comments with user lookup
+db.comments.aggregate([
+  { $match: { isApproved: true } },
+  { $lookup: {
+      from: 'users',
+      localField: 'userId',
+      foreignField: '_id',
+      as: 'user'
+  }},
+  { $unwind: '$user' },
+  { $project: { content: 1, 'user.username': 1 } }
+])
+```
+
+### Collections Overview
+
+| Collection | Description | Document Count |
+|------------|-------------|----------------|
+| `users` | User accounts with auth and soft delete | 4 |
+| `roles` | User roles (admin, editor, viewer) | 3 |
+| `user_roles` | Junction: users to roles | 3 |
+| `posts` | Blog posts with status workflow | 4 |
+| `tags` | Content tags | 3 |
+| `post_tags` | Junction: posts to tags | 4 |
+| `comments` | Comments on posts | 4 |
+| `settings` | Key-value configuration | 4 |
+| `feature_flags` | Feature toggles | 3 |
+| `audit_logs` | Audit trail for changes | 4 |
+| `user_activity_log` | User activity tracking | 5 |
+| `products` | Products with embedded reviews (embedded documents) | 3 |
+| `orders` | Orders with references to users/products (manual refs) | 3 |
+| `logs` | Application logs (capped collection, 10MB max) | 5 |
+| `events` | Time-series events (MongoDB 5.0+ time-series) | 5 |
+| `mixed_schema` | Documents with heterogeneous schemas | 4 |
+| `dbref_example` | Documents using DBRef format | 2 |
+
+### MongoDB-Specific Test Features
+
+The MongoDB test data includes advanced features for testing schema inference and relationship detection:
+
+#### Embedded Documents (`products`)
+
+Products contain embedded `reviews` arrays, demonstrating nested document patterns:
+
+```javascript
+{
+  name: "Laptop Pro",
+  reviews: [
+    { userId: ObjectId(...), rating: 5, comment: "Great!", date: ISODate(...) },
+    { userId: ObjectId(...), rating: 4, comment: "Good value", date: ISODate(...) }
+  ]
+}
+```
+
+#### Manual References (`orders`)
+
+Orders reference users and products via ObjectId fields, simulating normalized data:
+
+```javascript
+{
+  userId: ObjectId("000000000000000000000001"),  // Reference to users collection
+  items: [
+    { productId: ObjectId(...), quantity: 1, price: 999.99 }  // Reference to products
+  ],
+  status: "completed"
+}
+```
+
+#### Capped Collection (`logs`)
+
+Fixed-size collection for high-throughput logging scenarios:
+
+```javascript
+db.createCollection("logs", { capped: true, size: 10485760, max: 10000 })
+```
+
+#### Time-Series Collection (`events`)
+
+MongoDB 5.0+ time-series collection for temporal data:
+
+```javascript
+db.createCollection("events", {
+  timeseries: {
+    timeField: "timestamp",
+    metaField: "metadata",
+    granularity: "seconds"
+  }
+})
+```
+
+#### Heterogeneous Schema (`mixed_schema`)
+
+Documents with varying field types and structures for schema inference testing:
+
+```javascript
+// Document 1: value is a string
+{ type: "text", value: "hello" }
+
+// Document 2: value is a number
+{ type: "number", value: 42 }
+
+// Document 3: value is an object with extra_field
+{ type: "object", value: { nested: true }, extra_field: "only here" }
+```
+
+#### DBRef Format (`dbref_example`)
+
+Documents using MongoDB's DBRef convention:
+
+```javascript
+{
+  name: "Reference Example",
+  linkedUser: { $ref: "users", $id: ObjectId("000000000000000000000001") }
+}
+```
+
+### Sample Queries (Advanced)
+
+Additional queries for testing MongoDB-specific features:
+
+```javascript
+// Find products with high ratings (embedded documents)
+db.products.find({ "reviews.rating": { $gte: 4 } })
+
+// Aggregate: average rating per product
+db.products.aggregate([
+  { $unwind: "$reviews" },
+  { $group: { _id: "$_id", avgRating: { $avg: "$reviews.rating" } } }
+])
+
+// Find orders and lookup user details (manual references)
+db.orders.aggregate([
+  { $lookup: {
+      from: "users",
+      localField: "userId",
+      foreignField: "_id",
+      as: "customer"
+  }},
+  { $unwind: "$customer" },
+  { $project: { "customer.username": 1, total: 1, status: 1 } }
+])
+
+// Query capped logs collection
+db.logs.find().sort({ $natural: -1 }).limit(10)
+
+// Query time-series events by time range
+db.events.find({
+  timestamp: {
+    $gte: ISODate("2024-01-01T00:00:00Z"),
+    $lt: ISODate("2024-01-02T00:00:00Z")
+  }
+})
+
+// Analyze mixed schema field types
+db.mixed_schema.aggregate([
+  { $group: { _id: { $type: "$value" }, count: { $sum: 1 } } }
+])
+
+// Resolve DBRef manually
+var ref = db.dbref_example.findOne().linkedUser;
+db[ref.$ref].findOne({ _id: ref.$id })
+```
+
+---
+
+## Mode 4: Supabase Testing
 
 Supabase is an open-source Firebase alternative built on PostgreSQL. Kno supports connecting to both local Supabase instances (Docker) and Supabase Cloud.
 
@@ -723,5 +992,9 @@ docker-compose -f docker-compose-ssh.yml down -v
 # Direct access databases
 ./compose.sh postgres clean
 ./compose.sh mysql clean
+./compose.sh mongodb clean
 ./compose.sh sqlite clean
+
+# Or clean all at once
+./compose.sh all clean
 ```

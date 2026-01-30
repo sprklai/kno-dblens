@@ -339,8 +339,11 @@ impl DatabaseProvider for PostgreSQLProvider {
                 None
             };
 
+            // Use schema-qualified name for cross-schema relationship matching
+            let qualified_name = format!("{}.{}", table_schema, table_name);
+
             tables.push(TableMetadata {
-                name: table_name,
+                name: qualified_name,
                 schema: Some(table_schema),
                 table_type,
                 comment: row.get("comment"),
@@ -358,12 +361,17 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        // Use 'public' schema by default (PostgreSQL default schema)
-        let schema_name = "public";
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
+        } else {
+            ("public", table)
+        };
 
         let query = r#"
             SELECT
                 c.column_name,
+                c.table_schema,
                 c.table_name,
                 c.data_type,
                 c.is_nullable,
@@ -391,7 +399,7 @@ impl DatabaseProvider for PostgreSQLProvider {
         "#;
 
         let rows = client
-            .query(query, &[&table, &schema_name])
+            .query(query, &[&table_name, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query columns: {}", e)))?;
 
@@ -401,10 +409,15 @@ impl DatabaseProvider for PostgreSQLProvider {
             let column_default: Option<String> = row.get("column_default");
             let comment: Option<String> = row.get("comment");
             let is_primary_key: bool = row.get("is_primary_key");
+            let col_schema: String = row.get("table_schema");
+            let col_table: String = row.get("table_name");
+
+            // Use schema-qualified table name for cross-schema relationship matching
+            let qualified_table_name = format!("{}.{}", col_schema, col_table);
 
             columns.push(ColumnMetadata {
                 name: row.get("column_name"),
-                table_name: row.get("table_name"),
+                table_name: qualified_table_name,
                 data_type: row.get("data_type"),
                 is_nullable: is_nullable == "YES",
                 is_primary_key,
@@ -424,15 +437,22 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        // Use 'public' schema by default (PostgreSQL default schema)
-        let schema_name = "public";
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
+        } else {
+            ("public", table)
+        };
 
+        // Query captures cross-schema foreign key references
         let query = r#"
             SELECT
                 tc.constraint_name,
+                tc.table_schema,
                 tc.table_name,
                 tc.constraint_type,
                 array_agg(DISTINCT kcu.column_name ORDER BY kcu.column_name) as columns,
+                ccu.table_schema as referenced_schema,
                 ccu.table_name as referenced_table,
                 array_agg(DISTINCT ccu.column_name ORDER BY ccu.column_name) as referenced_columns
             FROM information_schema.table_constraints tc
@@ -441,16 +461,15 @@ impl DatabaseProvider for PostgreSQLProvider {
                 AND tc.table_schema = kcu.table_schema
             LEFT JOIN information_schema.constraint_column_usage ccu
                 ON tc.constraint_name = ccu.constraint_name
-                AND tc.table_schema = ccu.table_schema
                 AND tc.constraint_type = 'FOREIGN KEY'
             WHERE tc.table_name = $1
               AND tc.table_schema = $2
-            GROUP BY tc.constraint_name, tc.table_name, tc.constraint_type, ccu.table_name
+            GROUP BY tc.constraint_name, tc.table_schema, tc.table_name, tc.constraint_type, ccu.table_schema, ccu.table_name
             ORDER BY tc.constraint_name
         "#;
 
         let rows = client
-            .query(query, &[&table, &schema_name])
+            .query(query, &[&table_name, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query constraints: {}", e)))?;
 
@@ -469,7 +488,19 @@ impl DatabaseProvider for PostgreSQLProvider {
             let columns: Option<Vec<String>> = row.try_get("columns").ok();
             let columns = columns.unwrap_or_default();
 
-            let referenced_table: Option<String> = row.get("referenced_table");
+            let table_schema: String = row.get("table_schema");
+            let table_name_raw: String = row.get("table_name");
+            let qualified_table_name = format!("{}.{}", table_schema, table_name_raw);
+
+            let referenced_table_raw: Option<String> = row.get("referenced_table");
+            let referenced_schema: Option<String> = row.get("referenced_schema");
+
+            // Build schema-qualified referenced table name for cross-schema FK support
+            let referenced_table = match (referenced_schema, referenced_table_raw) {
+                (Some(schema), Some(table)) => Some(format!("{}.{}", schema, table)),
+                _ => None,
+            };
+
             let referenced_columns: Option<Vec<String>> = if referenced_table.is_some() {
                 // Try to get referenced_columns as Option to handle NULL
                 let ref_cols: Option<Vec<String>> = row.try_get("referenced_columns").ok();
@@ -480,7 +511,7 @@ impl DatabaseProvider for PostgreSQLProvider {
 
             constraints.push(ConstraintMetadata {
                 name: row.get("constraint_name"),
-                table_name: row.get("table_name"),
+                table_name: qualified_table_name,
                 constraint_type,
                 columns,
                 referenced_table,
@@ -498,12 +529,17 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        // Use 'public' schema by default (PostgreSQL default schema)
-        let schema_name = "public";
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
+        } else {
+            ("public", table)
+        };
 
         let query = r#"
             SELECT
                 i.indexname as index_name,
+                i.schemaname as schema_name,
                 i.tablename as table_name,
                 idx.indisunique as is_unique,
                 idx.indisprimary as is_primary,
@@ -514,18 +550,20 @@ impl DatabaseProvider for PostgreSQLProvider {
             JOIN pg_attribute a ON a.attrelid = idx.indrelid AND a.attnum = ANY(idx.indkey)
             WHERE i.tablename = $1
               AND i.schemaname = $2
-            GROUP BY i.indexname, i.tablename, idx.indisunique, idx.indisprimary
+            GROUP BY i.indexname, i.schemaname, i.tablename, idx.indisunique, idx.indisprimary
             ORDER BY i.indexname
         "#;
 
         let rows = client
-            .query(query, &[&table, &schema_name])
+            .query(query, &[&table_name, &schema_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to query indexes: {}", e)))?;
 
         let mut indexes = Vec::new();
         for row in rows {
             let index_name: String = row.get("index_name");
+            let idx_schema: String = row.get("schema_name");
+            let idx_table: String = row.get("table_name");
             let is_primary: bool = row.get("is_primary");
             let is_unique: bool = row.get("is_unique");
 
@@ -533,9 +571,12 @@ impl DatabaseProvider for PostgreSQLProvider {
             let columns: Option<Vec<String>> = row.try_get("columns").ok();
             let columns = columns.unwrap_or_default();
 
+            // Use schema-qualified table name
+            let qualified_table_name = format!("{}.{}", idx_schema, idx_table);
+
             indexes.push(IndexMetadata {
                 name: index_name,
-                table_name: row.get("table_name"),
+                table_name: qualified_table_name,
                 is_unique,
                 columns,
                 is_primary,
@@ -552,11 +593,15 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Query captures cross-schema foreign keys (e.g., public -> auth in Supabase)
+        // Uses schema-qualified table names for unambiguous matching
         let query = r#"
             SELECT
                 tc.constraint_name,
+                kcu.table_schema as from_schema,
                 kcu.table_name as from_table,
                 kcu.column_name as from_column,
+                ccu.table_schema as to_schema,
                 ccu.table_name as to_table,
                 ccu.column_name as to_column
             FROM information_schema.table_constraints tc
@@ -565,8 +610,8 @@ impl DatabaseProvider for PostgreSQLProvider {
                 AND tc.table_schema = kcu.table_schema
             JOIN information_schema.constraint_column_usage ccu
                 ON tc.constraint_name = ccu.constraint_name
-                AND tc.table_schema = ccu.table_schema
             WHERE tc.constraint_type = 'FOREIGN KEY'
+              AND tc.table_schema NOT IN ('pg_catalog', 'information_schema')
             ORDER BY tc.constraint_name
         "#;
 
@@ -577,10 +622,16 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         let mut relationships = Vec::new();
         for row in rows {
-            let from_table: String = row.get("from_table");
+            let from_schema: String = row.get("from_schema");
+            let from_table_name: String = row.get("from_table");
             let from_column: String = row.get("from_column");
-            let to_table: String = row.get("to_table");
+            let to_schema: String = row.get("to_schema");
+            let to_table_name: String = row.get("to_table");
             let to_column: String = row.get("to_column");
+
+            // Use schema-qualified names for cross-schema relationship support
+            let from_table = format!("{}.{}", from_schema, from_table_name);
+            let to_table = format!("{}.{}", to_schema, to_table_name);
 
             let id = format!("{}_{}_{}_{}", from_table, from_column, to_table, to_column);
 
@@ -606,20 +657,31 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        // Get row count
-        let count_query = format!("SELECT COUNT(*) as count FROM \"{}\"", table);
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
+        } else {
+            ("public", table)
+        };
+
+        // Get row count using schema-qualified table name
+        let count_query = format!(
+            r#"SELECT COUNT(*) as count FROM "{}"."{}"#,
+            schema_name, table_name
+        );
         let count_row = client
             .query_one(&count_query, &[])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to get row count: {}", e)))?;
         let row_count: i64 = count_row.get("count");
 
-        // Get table size
+        // Get table size using schema-qualified table name
+        let qualified_name = format!("{}.{}", schema_name, table_name);
         let size_query = r#"
-            SELECT pg_total_relation_size($1) as size_bytes
+            SELECT pg_total_relation_size($1::regclass) as size_bytes
         "#;
         let size_row = client
-            .query_one(size_query, &[&table])
+            .query_one(size_query, &[&qualified_name])
             .await
             .map_err(|e| DbError::Introspection(format!("Failed to get table size: {}", e)))?;
         let size_bytes: i64 = size_row.get("size_bytes");
@@ -639,6 +701,13 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
+        } else {
+            ("public", table)
+        };
+
         let query = format!(
             r#"
             SELECT
@@ -646,9 +715,9 @@ impl DatabaseProvider for PostgreSQLProvider {
                 COUNT(DISTINCT "{}") as distinct_count,
                 MIN("{}")::text as min_value,
                 MAX("{}")::text as max_value
-            FROM "{}"
+            FROM "{}"."{}"
             "#,
-            column, column, column, column, table
+            column, column, column, column, schema_name, table_name
         );
 
         let row = client
@@ -697,15 +766,24 @@ impl DatabaseProvider for PostgreSQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        // Sanitize table name to prevent SQL injection
-        let table_name = if table.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '"') {
-            table.replace('"', "\"\"")
+        // Parse schema-qualified name (e.g., "public.users" -> schema="public", table="users")
+        let (schema_name, table_name) = if let Some(dot_pos) = table.find('.') {
+            (&table[..dot_pos], &table[dot_pos + 1..])
         } else {
-            return Err(DbError::Provider(format!("Invalid table name: {}", table)));
+            ("public", table)
         };
 
+        // Validate identifiers (allow alphanumeric, underscore)
+        let valid_identifier = |s: &str| s.chars().all(|c| c.is_alphanumeric() || c == '_');
+        if !valid_identifier(schema_name) || !valid_identifier(table_name) {
+            return Err(DbError::Provider(format!("Invalid table name: {}", table)));
+        }
+
         // Get total row count
-        let count_query = format!("SELECT COUNT(*) as count FROM \"{}\"", table_name);
+        let count_query = format!(
+            r#"SELECT COUNT(*) as count FROM "{}"."{}"#,
+            schema_name, table_name
+        );
         let count_row = client
             .query_one(&count_query, &[])
             .await
@@ -718,7 +796,8 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         // Query data with pagination using row_to_json
         let data_query = format!(
-            "SELECT row_to_json(t) as row_data FROM (SELECT * FROM \"{}\" LIMIT {} OFFSET {}) t",
+            r#"SELECT row_to_json(t) as row_data FROM (SELECT * FROM "{}"."{}" LIMIT {} OFFSET {}) t"#,
+            schema_name,
             table_name,
             limit,
             offset

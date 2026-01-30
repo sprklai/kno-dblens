@@ -20,6 +20,18 @@ type CreateWorkspaceParams =
       password?: string;
       useSsl?: boolean;
       sshTunnel?: SshConfig;
+    }
+  | {
+      name: string;
+      databaseType: "MongoDB";
+      host: string;
+      port: number;
+      database: string;
+      username?: string;
+      password?: string;
+      authDatabase?: string;
+      useTls?: boolean;
+      sshTunnel?: SshConfig;
     };
 
 type TestConnectionParams =
@@ -32,6 +44,18 @@ type TestConnectionParams =
       username: string;
       password?: string;
       useSsl?: boolean;
+      sshTunnel?: SshConfig;
+      workspaceId?: string;
+    }
+  | {
+      databaseType: "MongoDB";
+      host: string;
+      port: number;
+      database: string;
+      username?: string;
+      password?: string;
+      authDatabase?: string;
+      useTls?: boolean;
       sshTunnel?: SshConfig;
       workspaceId?: string;
     }
@@ -93,6 +117,37 @@ function transformConnectionConfig(
     // Handle SSH tunnel if present
     if (config.ssh_tunnel) {
       result.MySQL!.ssh_tunnel = transformSshConfig(
+        config.ssh_tunnel as Record<string, unknown>
+      );
+    }
+
+    return result;
+  }
+
+  if (type === "MongoDB") {
+    const result: Workspace["connection_config"] = {
+      MongoDB: {
+        uri: (config.uri as string) || "",
+        database: config.database as string,
+        authDatabase: config.auth_database as string | undefined,
+        username: config.username as string | undefined,
+        authMechanism: config.auth_mechanism as
+          | "SCRAM_SHA_1"
+          | "SCRAM_SHA_256"
+          | "MONGODB_X509"
+          | "GSSAPI"
+          | "PLAIN"
+          | undefined,
+        useTls: config.use_tls as boolean | undefined,
+        tlsAllowInvalidCertificates:
+          config.tls_allow_invalid_certificates as boolean | undefined,
+        connectTimeoutMs: config.connect_timeout_ms as number | undefined,
+      },
+    };
+
+    // Handle SSH tunnel if present
+    if (config.ssh_tunnel) {
+      result.MongoDB!.sshTunnel = transformSshConfig(
         config.ssh_tunnel as Record<string, unknown>
       );
     }
@@ -234,6 +289,22 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
           {
             name: params.name,
             dbPath: params.dbPath,
+          }
+        );
+      } else if (params.databaseType === "MongoDB") {
+        workspace = await invoke<WorkspaceResponse>(
+          "create_workspace_command",
+          {
+            name: params.name,
+            databaseType: "MongoDB",
+            host: params.host,
+            port: params.port,
+            database: params.database,
+            username: params.username ?? null,
+            password: params.password ?? null,
+            authDatabase: params.authDatabase ?? "admin",
+            useTls: params.useTls ?? false,
+            sshTunnel: params.sshTunnel ?? null,
           }
         );
       } else {
@@ -478,6 +549,19 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       } else if (params.databaseType === "SQLite") {
         result = await invoke<ConnectionTestResult>("test_connection_command", {
           dbPath: params.dbPath,
+          workspaceId: params.workspaceId,
+        });
+      } else if (params.databaseType === "MongoDB") {
+        result = await invoke<ConnectionTestResult>("test_connection_command", {
+          databaseType: "MongoDB",
+          host: params.host,
+          port: params.port,
+          database: params.database,
+          username: params.username ?? null,
+          password: params.password ?? null,
+          authDatabase: params.authDatabase ?? "admin",
+          useTls: params.useTls ?? false,
+          sshTunnel: params.sshTunnel ?? null,
           workspaceId: params.workspaceId,
         });
       } else {

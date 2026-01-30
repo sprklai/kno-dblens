@@ -3,8 +3,7 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
-import type { SshConfig } from "@/types/workspace";
-import type { Workspace } from "@/types/workspace";
+import type { ParsedConnectionString, SshConfig, Workspace } from "@/types/workspace";
 
 import {
   ConnectionMethodSelector,
@@ -107,9 +106,10 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
-        // Reset Supabase refs
+        // Reset Supabase and MongoDB refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
+        lastParsedMongoConnectionString.current = "";
         return;
       }
 
@@ -123,9 +123,10 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
-        // Reset Supabase refs
+        // Reset Supabase and MongoDB refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
+        lastParsedMongoConnectionString.current = "";
         return;
       }
 
@@ -251,6 +252,9 @@ export function ConnectionDialogV2({
   // Track the last parsed connection string to avoid redundant parsing
   const lastParsedConnectionString = useRef<string>("");
 
+  // Track MongoDB connection string parsing
+  const lastParsedMongoConnectionString = useRef<string>("");
+
   // Parse Supabase connection string and return updated config
   // This is called synchronously when the connection string changes
   const parseAndUpdateSupabaseConfig = (
@@ -323,6 +327,54 @@ export function ConnectionDialogV2({
     }));
   };
 
+  // Handle MongoDB connection string changes - parses and auto-fills fields
+  const handleMongoDBConfigChange = async (newConfig: Record<string, unknown>) => {
+    const newConnectionString = newConfig.connection_string as string;
+    const currentConnectionString = databaseConfig.connection_string as string;
+
+    // If connection string changed, parse it
+    if (
+      newConnectionString !== undefined &&
+      newConnectionString !== currentConnectionString &&
+      newConnectionString !== lastParsedMongoConnectionString.current &&
+      newConnectionString.trim() !== ""
+    ) {
+      // Update config immediately with the new connection string
+      setDatabaseConfig({ ...newConfig, connection_string: newConnectionString });
+
+      // Parse asynchronously
+      try {
+        const parsed = await invoke<ParsedConnectionString>(
+          "parse_mongodb_connection_string_command",
+          { connectionString: newConnectionString }
+        );
+
+        lastParsedMongoConnectionString.current = newConnectionString;
+
+        // Only update if we got valid data back
+        if (parsed.hosts && parsed.hosts.length > 0) {
+          const firstHost = parsed.hosts[0];
+          setDatabaseConfig((prev) => ({
+            ...prev,
+            connection_string: newConnectionString,
+            host: firstHost.host || prev.host,
+            port: firstHost.port || prev.port,
+            database: parsed.database || prev.database,
+            username: parsed.username || prev.username,
+            auth_database: parsed.authSource || prev.auth_database,
+            use_tls: parsed.tls,
+            auth_mechanism: parsed.authMechanism || prev.auth_mechanism,
+          }));
+        }
+      } catch (error) {
+        console.warn("Failed to parse MongoDB connection string:", error);
+        // Still keep the connection string they entered
+      }
+    } else {
+      setDatabaseConfig(newConfig);
+    }
+  };
+
   const handleDatabaseTypeChange = (newType: DatabaseType) => {
     setSelectedDatabaseType(newType);
 
@@ -341,9 +393,10 @@ export function ConnectionDialogV2({
     setTestResult(null);
     setErrors({});
 
-    // Reset Supabase refs
+    // Reset Supabase and MongoDB refs
     prevSupabaseMode.current = "";
     lastParsedConnectionString.current = "";
+    lastParsedMongoConnectionString.current = "";
 
     // Set default connection method
     const methods = newMetadata.supportedConnectionMethods;
@@ -404,6 +457,20 @@ export function ConnectionDialogV2({
             username: databaseConfig.username as string,
             password: databaseConfig.password as string | undefined,
             useSsl: databaseConfig.use_ssl as boolean | undefined,
+            sshTunnel: useSshTunnel ? sshConfig : undefined,
+          };
+          break;
+        }
+        case DatabaseType.MongoDB: {
+          connectionParams = {
+            databaseType: "MongoDB" as const,
+            host: databaseConfig.host as string,
+            port: databaseConfig.port as number,
+            database: databaseConfig.database as string,
+            username: databaseConfig.username as string | undefined,
+            password: databaseConfig.password as string | undefined,
+            authDatabase: databaseConfig.auth_database as string | undefined,
+            useTls: databaseConfig.use_tls as boolean | undefined,
             sshTunnel: useSshTunnel ? sshConfig : undefined,
           };
           break;
@@ -534,6 +601,12 @@ export function ConnectionDialogV2({
             updateParams.sshTunnel = useSshTunnel ? sshConfig : undefined;
             break;
           }
+          case DatabaseType.MongoDB: {
+            // MongoDB requires separate handling - not yet supported in edit mode
+            throw new Error(
+              "MongoDB connection editing is not yet supported. Please create a new workspace."
+            );
+          }
           default:
             throw new Error(
               `Unsupported database type: ${selectedDatabaseType}`
@@ -602,6 +675,39 @@ export function ConnectionDialogV2({
               await invoke("save_connection_details_command", {
                 workspaceId,
                 databaseType: effectiveType,
+                host: databaseConfig.host ?? null,
+                port: databaseConfig.port ?? null,
+                database: databaseConfig.database ?? null,
+                username: databaseConfig.username ?? null,
+                sshEnabled: useSshTunnel || null,
+                sshHost: sshConfig?.host ?? null,
+                sshPort: sshConfig?.port ?? null,
+                sshUsername: sshConfig?.username ?? null,
+              });
+            } catch (error) {
+              console.error("Failed to save connection details:", error);
+            }
+            break;
+          }
+          case DatabaseType.MongoDB: {
+            workspaceId = await createWorkspace({
+              name: workspaceName,
+              databaseType: "MongoDB",
+              host: databaseConfig.host as string,
+              port: databaseConfig.port as number,
+              database: databaseConfig.database as string,
+              username: databaseConfig.username as string | undefined,
+              password: databaseConfig.password as string | undefined,
+              authDatabase: databaseConfig.auth_database as string | undefined,
+              useTls: databaseConfig.use_tls as boolean | undefined,
+              sshTunnel: useSshTunnel ? sshConfig : undefined,
+            });
+
+            // Save connection details to Tauri store
+            try {
+              await invoke("save_connection_details_command", {
+                workspaceId,
+                databaseType: "MongoDB",
                 host: databaseConfig.host ?? null,
                 port: databaseConfig.port ?? null,
                 database: databaseConfig.database ?? null,
@@ -729,7 +835,9 @@ export function ConnectionDialogV2({
               onChange={
                 selectedDatabaseType === DatabaseType.Supabase
                   ? handleSupabaseConfigChange
-                  : setDatabaseConfig
+                  : selectedDatabaseType === DatabaseType.MongoDB
+                    ? handleMongoDBConfigChange
+                    : setDatabaseConfig
               }
               errors={errors}
               customFieldRenderers={{

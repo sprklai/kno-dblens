@@ -18,6 +18,7 @@ export enum DatabaseCategory {
   Local = "Local",
   PostgreSQL = "PostgreSQL",
   MySQL = "MySQL",
+  Document = "Document",
 }
 
 /**
@@ -28,6 +29,7 @@ export enum DatabaseType {
   SQLite = "SQLite",
   PostgreSQL = "PostgreSQL",
   MySQL = "MySQL",
+  MongoDB = "MongoDB",
 
   // Coming Soon - Local
   DuckDB = "DuckDB",
@@ -181,6 +183,13 @@ export const DATABASE_CATEGORY_REGISTRY: Record<
     description: "MySQL compatible",
     icon: "database",
     sortOrder: 3,
+  },
+  [DatabaseCategory.Document]: {
+    id: DatabaseCategory.Document,
+    displayName: "Document",
+    description: "Document-oriented databases",
+    icon: "file-json",
+    sortOrder: 4,
   },
 };
 
@@ -597,6 +606,102 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
     status: "coming-soon",
     baseType: DatabaseType.MySQL,
     sortOrder: 4,
+  },
+
+  // ============================================
+  // DOCUMENT DATABASES
+  // ============================================
+  [DatabaseType.MongoDB]: {
+    id: DatabaseType.MongoDB,
+    displayName: "MongoDB",
+    description: "Document-oriented NoSQL database",
+    icon: "file-json",
+    defaultPort: 27017,
+    connectionMode: "network",
+    supportedConnectionMethods: [
+      ConnectionMethodType.DirectTcp,
+      ConnectionMethodType.SshTunnel,
+    ],
+    fields: [
+      {
+        name: "connection_string",
+        label: "Connection String",
+        type: "textarea",
+        required: false,
+        placeholder: "mongodb://username:password@localhost:27017/database",
+        helperText:
+          "Paste your MongoDB connection string to auto-fill fields below",
+      },
+      {
+        name: "host",
+        label: "Host",
+        type: "text",
+        required: true,
+        placeholder: "localhost",
+        helperText: "MongoDB server hostname or IP address",
+      },
+      {
+        name: "port",
+        label: "Port",
+        type: "number",
+        default: 27017,
+        helperText: "MongoDB server port",
+      },
+      {
+        name: "database",
+        label: "Database",
+        type: "text",
+        required: true,
+        helperText: "Name of the database to connect to",
+      },
+      {
+        name: "auth_database",
+        label: "Auth Database",
+        type: "text",
+        required: false,
+        default: "admin",
+        placeholder: "admin",
+        helperText: "Database used for authentication (usually 'admin')",
+      },
+      {
+        name: "username",
+        label: "Username",
+        type: "text",
+        required: false,
+        helperText: "Database user name (optional for local development)",
+      },
+      {
+        name: "password",
+        label: "Password",
+        type: "password",
+        required: false,
+        helperText: "Database password (stored in keyring)",
+      },
+      {
+        name: "auth_mechanism",
+        label: "Auth Mechanism",
+        type: "select",
+        required: false,
+        default: "SCRAM-SHA-256",
+        options: ["SCRAM-SHA-256", "SCRAM-SHA-1", "MONGODB-X509", "PLAIN"],
+        helperText: "Authentication mechanism to use",
+      },
+      {
+        name: "use_tls",
+        label: "Use TLS",
+        type: "boolean",
+        default: false,
+        helperText: "Enable encrypted TLS connection",
+      },
+    ],
+    capabilities: {
+      supportsSsh: true,
+      supportsSsl: true,
+      supportsMultipleConnections: true,
+    },
+    category: DatabaseCategory.Document,
+    status: "implemented",
+    sortOrder: 1,
   },
 };
 

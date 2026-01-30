@@ -50,6 +50,7 @@ export function SchemaTree() {
   const {
     schema,
     selectedTableName,
+    selectedCollectionName,
     expandedTables,
     searchQuery,
     filter,
@@ -59,6 +60,7 @@ export function SchemaTree() {
     cachedAt,
     staleFlag,
     selectTable,
+    selectCollection,
     toggleTableExpanded,
     refreshSchema,
     expandAll,
@@ -140,9 +142,16 @@ export function SchemaTree() {
     return tables;
   }, [schema, filter]);
 
-  const handleTableClick = (tableName: string) => {
-    if (activeWorkspaceId) {
-      selectTable(tableName, activeWorkspaceId);
+  // Handle click on table (relational) or collection (document)
+  const handleTableClick = (name: string) => {
+    if (!activeWorkspaceId) return;
+
+    // For document databases, use selectCollection
+    if (schema?.paradigm === "document") {
+      selectCollection(name, activeWorkspaceId);
+    } else {
+      // For relational databases, use selectTable
+      selectTable(name, activeWorkspaceId);
     }
   };
 
@@ -308,13 +317,60 @@ export function SchemaTree() {
 
       {/* Tree */}
       <div className="flex-1 overflow-y-auto p-2">
-        {filteredTables.length === 0 ? (
+        {/* Document Database (Collections) View */}
+        {schema.paradigm === "document" && schema.collections ? (
+          schema.collections.length === 0 ? (
+            <div className="flex h-full items-center justify-center p-4 text-center">
+              <p className="text-sm text-muted-foreground">
+                {searchQuery
+                  ? "No collections match your search"
+                  : "No collections found"}
+              </p>
+            </div>
+          ) : (
+            <div
+              className="space-y-1"
+              role="tree"
+              aria-label="Database schema tree"
+            >
+              {schema.collections.map((collection) => {
+                const isExpanded = expandedTables.has(collection.name);
+                const isSelected = selectedCollectionName === collection.name;
+                const collectionFields = (schema.fields || []).filter(
+                  (field) => field.collectionName === collection.name
+                );
+
+                return (
+                  <SchemaTreeNode
+                    key={collection.name}
+                    data={collection}
+                    isExpanded={isExpanded}
+                    isSelected={isSelected}
+                    type="collection"
+                    onClick={() => handleTableClick(collection.name)}
+                    onToggle={() => handleTableToggle(collection.name)}
+                  >
+                    {collectionFields.map((field) => (
+                      <SchemaTreeNode
+                        key={`${collection.name}.${field.name}`}
+                        data={field}
+                        type="field"
+                      />
+                    ))}
+                  </SchemaTreeNode>
+                );
+              })}
+            </div>
+          )
+        ) : filteredTables.length === 0 ? (
+          /* Relational Database (Tables) View - Empty State */
           <div className="flex h-full items-center justify-center p-4 text-center">
             <p className="text-sm text-muted-foreground">
               {searchQuery ? "No tables match your search" : "No tables found"}
             </p>
           </div>
         ) : (
+          /* Relational Database (Tables) View */
           <div
             className="space-y-1"
             role="tree"
@@ -354,7 +410,9 @@ export function SchemaTree() {
       {/* Footer */}
       <div className="border-t border-border p-2">
         <p className="text-xs text-muted-foreground">
-          {filteredTables.length} of {schema.tables.length} tables
+          {schema.paradigm === "document" && schema.collections
+            ? `${schema.collections.length} collections`
+            : `${filteredTables.length} of ${schema.tables.length} tables`}
         </p>
       </div>
     </div>

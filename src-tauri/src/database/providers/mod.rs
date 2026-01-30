@@ -1,5 +1,6 @@
 //! Database provider implementations.
 
+pub mod mongodb;
 pub mod mysql;
 pub mod postgresql;
 pub mod sqlite;
@@ -28,6 +29,11 @@ impl ProviderFactory {
             }
             ConnectionConfig::MySQL(ref _mysql_config) => {
                 let mut provider = mysql::MySQLProvider::new();
+                provider.connect(config.clone()).await?;
+                Ok(Arc::new(provider))
+            }
+            ConnectionConfig::MongoDB(ref _mongo_config) => {
+                let mut provider = mongodb::MongoDBProvider::new();
                 provider.connect(config.clone()).await?;
                 Ok(Arc::new(provider))
             }

@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 # Available databases
-AVAILABLE_DBS=("sqlite" "postgres" "mysql" "all")
+AVAILABLE_DBS=("sqlite" "postgres" "mysql" "mongodb" "all")
 
 # Function to print colored output
 print_info() {
@@ -45,6 +45,7 @@ DATABASES:
     sqlite       SQLite test database
     postgres     PostgreSQL test database
     mysql        MySQL test database
+    mongodb      MongoDB test database
     all          All test databases
 
 COMMANDS:
@@ -88,6 +89,9 @@ get_compose_file() {
         mysql)
             echo "mysql/docker-compose.yml"
             ;;
+        mongodb)
+            echo "mongodb/docker-compose.yml"
+            ;;
     esac
 }
 
@@ -99,7 +103,7 @@ execute_db_command() {
 
     if [ "$db" = "all" ]; then
         print_info "Executing '$command' on all databases..."
-        for db_type in sqlite postgres mysql; do
+        for db_type in sqlite postgres mysql mongodb; do
             execute_db_command "$db_type" "$command"
         done
         return 0

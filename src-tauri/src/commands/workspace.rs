@@ -7,6 +7,7 @@ use serde_json;
 use crate::database::DbPool;
 use crate::database::config::{ConnectionConfig, PostgreSQLConfig, SQLiteConfig};
 use crate::database::connection_manager::ConnectionManager;
+use crate::database::mongodb_config::MongoDBConfig;
 use crate::database::metadata::DatabaseType;
 use crate::database::ssh::{SshAuth, SshConfig, SshTunnelService};
 use crate::services::credential_store::{CredentialStore, CredentialError};
@@ -29,6 +30,7 @@ impl From<Workspace> for WorkspaceResponse {
             DatabaseType::SQLite => "SQLite".to_string(),
             DatabaseType::PostgreSQL => "PostgreSQL".to_string(),
             DatabaseType::MySQL => "MySQL".to_string(),
+            DatabaseType::MongoDB => "MongoDB".to_string(),
         };
 
         let connection_config_json =
@@ -125,6 +127,29 @@ pub fn create_workspace_command(
                 use_ssl: use_ssl.unwrap_or(false),
                 ssh_tunnel,
             })
+        }
+        "MongoDB" => {
+            let host = host.ok_or("MongoDB requires host parameter")?;
+            let port = port.unwrap_or(27017);
+            let database = database.ok_or("MongoDB requires database parameter")?;
+
+            let mut config = MongoDBConfig::new(&host, &database).with_port(port);
+
+            if let Some(user) = username {
+                if let Some(pass) = password.clone() {
+                    config = config.with_credentials(user, pass);
+                }
+            }
+
+            if let Some(ssl) = use_ssl {
+                config = config.with_tls(ssl);
+            }
+
+            if let Some(ssh) = ssh_tunnel {
+                config = config.with_ssh_tunnel(ssh);
+            }
+
+            ConnectionConfig::MongoDB(config)
         }
         _ => return Err(format!("Unsupported database type: {}", db_type)),
     };
@@ -310,6 +335,24 @@ pub async fn update_workspace_connection_command(
                     ssh_tunnel: ssh_tunnel.or_else(|| mysql.ssh_tunnel.clone()),
                 })
             }
+            ConnectionConfig::MongoDB(mongo) => {
+                ConnectionConfig::MongoDB(crate::database::mongodb_config::MongoDBConfig {
+                    host: host.unwrap_or_else(|| mongo.host.clone()),
+                    port: port.unwrap_or(mongo.port),
+                    database: database.unwrap_or_else(|| mongo.database.clone()),
+                    auth_database: mongo.auth_database.clone(),
+                    username: username.or_else(|| mongo.username.clone()),
+                    password: password.or_else(|| mongo.password.clone()),
+                    auth_mechanism: mongo.auth_mechanism,
+                    use_tls: mongo.use_tls,
+                    tls_allow_invalid_certificates: mongo.tls_allow_invalid_certificates,
+                    ssh_tunnel: ssh_tunnel.or_else(|| mongo.ssh_tunnel.clone()),
+                    connect_timeout_ms: mongo.connect_timeout_ms,
+                    replica_set: mongo.replica_set.clone(),
+                    app_name: mongo.app_name.clone(),
+                    direct_connection: mongo.direct_connection,
+                })
+            }
         }
     };
 
@@ -355,6 +398,9 @@ pub async fn test_connection_command(
     username: Option<String>,
     password: Option<String>,
     use_ssl: Option<bool>,
+    // MongoDB-specific parameters
+    auth_database: Option<String>,
+    use_tls: Option<bool>,
     ssh_tunnel: Option<SshConfig>,
     pool: State<'_, DbPool>,
 ) -> Result<ConnectionTestResult, String> {
@@ -421,6 +467,35 @@ pub async fn test_connection_command(
                     use_ssl: use_ssl.unwrap_or(false),
                     ssh_tunnel,
                 })
+            }
+            "MongoDB" => {
+                let host = host.ok_or("MongoDB requires host parameter")?;
+                let port = port.unwrap_or(27017);
+                let database = database.ok_or("MongoDB requires database parameter")?;
+
+                let mut config = MongoDBConfig::new(&host, &database).with_port(port);
+
+                if let Some(user) = username {
+                    if let Some(pass) = password.clone() {
+                        config = config.with_credentials(user, pass);
+                    }
+                }
+
+                // Set auth database (defaults to "admin" if not specified)
+                if let Some(auth_db) = auth_database {
+                    config = config.with_auth_database(auth_db);
+                }
+
+                // Use use_tls for MongoDB, fallback to use_ssl for backwards compatibility
+                if let Some(tls) = use_tls.or(use_ssl) {
+                    config = config.with_tls(tls);
+                }
+
+                if let Some(ssh) = ssh_tunnel {
+                    config = config.with_ssh_tunnel(ssh);
+                }
+
+                ConnectionConfig::MongoDB(config)
             }
             _ => {
                 return Ok(ConnectionTestResult {
@@ -754,9 +829,9 @@ pub fn get_workspaces_needing_password_migration(
     let mut needs_migration = Vec::new();
 
     for workspace in workspaces {
-        // Only check PostgreSQL and MySQL workspaces
+        // Only check PostgreSQL, MySQL, and MongoDB workspaces (network databases with passwords)
         match workspace.database_type {
-            DatabaseType::PostgreSQL | DatabaseType::MySQL => {
+            DatabaseType::PostgreSQL | DatabaseType::MySQL | DatabaseType::MongoDB => {
                 if !store.database_password_exists(&workspace.id) {
                     needs_migration.push(workspace.id);
                 }

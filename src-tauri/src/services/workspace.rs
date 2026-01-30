@@ -54,6 +54,7 @@ impl WorkspaceManager {
             ConnectionConfig::SQLite { .. } => DatabaseType::SQLite,
             ConnectionConfig::PostgreSQL { .. } => DatabaseType::PostgreSQL,
             ConnectionConfig::MySQL { .. } => DatabaseType::MySQL,
+            ConnectionConfig::MongoDB { .. } => DatabaseType::MongoDB,
         };
 
         let config_json = serde_json::to_string(&config)
@@ -307,6 +308,17 @@ impl WorkspaceManager {
                     self.save_ssh_credentials_for_update(workspace_id, ssh_config)?;
                 }
             }
+            ConnectionConfig::MongoDB(mongo_config) => {
+                if let Some(ref password) = mongo_config.password {
+                    if !password.is_empty() {
+                        store.save_database_password(workspace_id, password)
+                            .map_err(|e| DbError::Config(format!("Failed to save database password: {}", e)))?;
+                    }
+                }
+                if let Some(ref ssh_config) = mongo_config.ssh_tunnel {
+                    self.save_ssh_credentials_for_update(workspace_id, ssh_config)?;
+                }
+            }
             ConnectionConfig::SQLite(_) => {}
         }
 
@@ -455,6 +467,17 @@ impl WorkspaceManager {
 
                 // Try to load SSH password/passphrase from keyring
                 if let Some(ssh_config) = &mut mysql_config.ssh_tunnel {
+                    self.load_ssh_credentials(workspace_id, ssh_config)?;
+                }
+            }
+            ConnectionConfig::MongoDB(mongo_config) => {
+                // Try to load database password from keyring
+                if let Ok(password) = store.get_database_password(workspace_id) {
+                    mongo_config.password = Some(password);
+                }
+
+                // Try to load SSH password/passphrase from keyring
+                if let Some(ssh_config) = &mut mongo_config.ssh_tunnel {
                     self.load_ssh_credentials(workspace_id, ssh_config)?;
                 }
             }
