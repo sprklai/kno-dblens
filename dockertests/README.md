@@ -379,9 +379,9 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 kno@loca
 
 ## Mode 3: MongoDB Testing
 
-MongoDB NoSQL database testing environment. Uses the same credential pattern as other databases for consistency.
+MongoDB NoSQL database testing environment using a **Toronto Car Sales** dataset. This provides realistic automotive dealership data for testing schema inference, relationships, and MongoDB-specific features.
 
-> **Note**: MongoDB is a document database, so the schema is more flexible than relational databases. The test data mirrors the same entities (users, posts, comments, etc.) but uses MongoDB's document model.
+> **Note**: The test data simulates a multi-dealership car sales operation in Toronto with dealerships, salespeople, customers, vehicles, sales transactions, test drives, service records, and reviews.
 
 ### Quick Start
 
@@ -431,45 +431,57 @@ mongosh --host localhost --port 27018 -u testuser -p testpass --authenticationDa
 
 ### Sample Queries
 
-Once connected, you can run these queries to explore the test data:
+Once connected, you can run these queries to explore the Toronto car sales data:
 
 ```javascript
 // List all collections
 show collections
 
 // Count documents in each collection
-db.users.countDocuments()
-db.posts.countDocuments()
-db.comments.countDocuments()
+db.dealerships.countDocuments()   // 4 dealerships
+db.vehicles.countDocuments()      // 7 vehicles
+db.customers.countDocuments()     // 5 customers
+db.sales.countDocuments()         // 3 sales
 
-// Find all users
-db.users.find().pretty()
+// Find all dealerships
+db.dealerships.find().pretty()
 
-// Find active users
-db.users.find({ isActive: true })
+// Find dealerships by neighborhood
+db.dealerships.find({ "address.neighborhood": "North York" })
 
-// Find published posts
-db.posts.find({ status: 'published' })
+// Find available vehicles
+db.vehicles.find({ status: "available" }).pretty()
 
-// Find posts by a specific user
-db.posts.find({ userId: ObjectId('000000000000000000000001') })
+// Find vehicles by make
+db.vehicles.find({ make: "Honda" })
 
-// Aggregate: count posts per user
-db.posts.aggregate([
-  { $group: { _id: '$userId', count: { $sum: 1 } } }
+// Find electric/hybrid vehicles
+db.vehicles.find({ "specs.fuelType": { $in: ["Electric", "Hybrid", "Plug-in Hybrid"] } })
+
+// Find vehicles under $50,000
+db.vehicles.find({ "price.listPrice": { $lt: 50000 } })
+
+// Aggregate: count vehicles per dealership
+db.vehicles.aggregate([
+  { $group: { _id: "$dealershipId", count: { $sum: 1 } } },
+  { $lookup: { from: "dealerships", localField: "_id", foreignField: "_id", as: "dealership" } },
+  { $unwind: "$dealership" },
+  { $project: { dealershipName: "$dealership.name", count: 1 } }
 ])
 
-// Find approved comments with user lookup
-db.comments.aggregate([
-  { $match: { isApproved: true } },
-  { $lookup: {
-      from: 'users',
-      localField: 'userId',
-      foreignField: '_id',
-      as: 'user'
-  }},
-  { $unwind: '$user' },
-  { $project: { content: 1, 'user.username': 1 } }
+// Find sales with customer details
+db.sales.aggregate([
+  { $lookup: { from: "customers", localField: "customerId", foreignField: "_id", as: "customer" } },
+  { $lookup: { from: "salespeople", localField: "salespersonId", foreignField: "_id", as: "salesperson" } },
+  { $unwind: "$customer" },
+  { $unwind: "$salesperson" },
+  { $project: {
+      status: 1,
+      saleDate: 1,
+      "pricing.totalPrice": 1,
+      customerName: { $concat: ["$customer.firstName", " ", "$customer.lastName"] },
+      salespersonName: { $concat: ["$salesperson.firstName", " ", "$salesperson.lastName"] }
+  }}
 ])
 ```
 
@@ -477,101 +489,156 @@ db.comments.aggregate([
 
 | Collection | Description | Document Count |
 |------------|-------------|----------------|
-| `users` | User accounts with auth and soft delete | 4 |
-| `roles` | User roles (admin, editor, viewer) | 3 |
-| `user_roles` | Junction: users to roles | 3 |
-| `posts` | Blog posts with status workflow | 4 |
-| `tags` | Content tags | 3 |
-| `post_tags` | Junction: posts to tags | 4 |
-| `comments` | Comments on posts | 4 |
-| `settings` | Key-value configuration | 4 |
-| `feature_flags` | Feature toggles | 3 |
-| `audit_logs` | Audit trail for changes | 4 |
-| `user_activity_log` | User activity tracking | 5 |
-| `products` | Products with embedded reviews (embedded documents) | 3 |
-| `orders` | Orders with references to users/products (manual refs) | 3 |
-| `logs` | Application logs (capped collection, 10MB max) | 5 |
-| `events` | Time-series events (MongoDB 5.0+ time-series) | 5 |
-| `mixed_schema` | Documents with heterogeneous schemas | 4 |
-| `dbref_example` | Documents using DBRef format | 2 |
+| `dealerships` | Toronto car dealerships (North York, Scarborough, Etobicoke, Downtown) | 4 |
+| `salespeople` | Sales staff with commission rates and specializations | 6 |
+| `customers` | Customers in the GTA area with addresses | 5 |
+| `vehicles` | Vehicle inventory with embedded specs, features, and pricing | 7 |
+| `sales` | Sales transactions with pricing, financing, and trade-in details | 3 |
+| `test_drives` | Test drive appointments with feedback | 4 |
+| `service_records` | Vehicle service/maintenance history | 2 |
+| `customer_reviews` | Dealership and salesperson reviews | 3 |
+| `settings` | Key-value configuration (HST rate, admin fees, etc.) | 4 |
+| `audit_log` | Audit trail for changes | 4 |
+| `inventory_history` | Price and status changes (capped collection, 10MB max) | 5 |
+| `market_prices` | GTA market price tracking (time-series collection) | 6 |
+| `mixed_data` | Heterogeneous documents (leads, appraisals, campaigns) | 6 |
+| `dbref_vehicles` | Featured vehicles using DBRef format | 2 |
 
 ### MongoDB-Specific Test Features
 
 The MongoDB test data includes advanced features for testing schema inference and relationship detection:
 
-#### Embedded Documents (`products`)
+#### Embedded Documents (`vehicles`)
 
-Products contain embedded `reviews` arrays, demonstrating nested document patterns:
+Vehicles contain deeply embedded specs, features, and pricing:
 
 ```javascript
 {
-  name: "Laptop Pro",
-  reviews: [
-    { userId: ObjectId(...), rating: 5, comment: "Great!", date: ISODate(...) },
-    { userId: ObjectId(...), rating: 4, comment: "Good value", date: ISODate(...) }
+  vin: "5UXCR6C55N9K12345",
+  make: "BMW",
+  model: "X5 xDrive40i",
+  price: {
+    msrp: 82500.00,
+    listPrice: 84995.00,
+    invoice: 78000.00,
+    freight: 2395.00
+  },
+  specs: {
+    engine: "3.0L TwinPower Turbo I6",
+    horsepower: 335,
+    fuelEconomy: { city: 12.4, highway: 9.2, combined: 10.9, unit: "L/100km" }
+  },
+  features: ["Panoramic Sunroof", "Harman Kardon Sound", "Heads-Up Display"],
+  photos: [
+    { url: "/images/bmw-x5-white-front.jpg", isPrimary: true }
   ]
 }
 ```
 
-#### Manual References (`orders`)
+#### Manual References (`sales`)
 
-Orders reference users and products via ObjectId fields, simulating normalized data:
+Sales reference customers, salespeople, vehicles, and dealerships:
 
 ```javascript
 {
-  userId: ObjectId("000000000000000000000001"),  // Reference to users collection
-  items: [
-    { productId: ObjectId(...), quantity: 1, price: 999.99 }  // Reference to products
-  ],
-  status: "completed"
+  vehicleId: ObjectId("000000000000000000000306"),
+  customerId: ObjectId("000000000000000000000202"),
+  salespersonId: ObjectId("000000000000000000000103"),
+  dealershipId: ObjectId("000000000000000000000002"),
+  pricing: {
+    vehiclePrice: 28995.00,
+    tradeIn: { vehicleDescription: "2019 Honda Fit EX", value: 3500.00 },
+    addOns: [{ name: "Extended Warranty", price: 1899.00 }],
+    hst: 3496.22,
+    totalPrice: 30390.22
+  },
+  financing: {
+    type: "loan",
+    lender: "Honda Financial Services",
+    term: 60,
+    apr: 4.99,
+    monthlyPayment: 478.53
+  }
 }
 ```
 
-#### Capped Collection (`logs`)
+#### Capped Collection (`inventory_history`)
 
-Fixed-size collection for high-throughput logging scenarios:
+Fixed-size collection for tracking price changes and status updates:
 
 ```javascript
-db.createCollection("logs", { capped: true, size: 10485760, max: 10000 })
+db.createCollection("inventory_history", { capped: true, size: 10485760, max: 50000 })
+
+// Sample document
+{
+  vin: "5UXCR6C55N9K12345",
+  event: "price_change",
+  previousPrice: 86995.00,
+  newPrice: 84995.00,
+  reason: "Seasonal promotion",
+  timestamp: ISODate("2024-09-01T09:00:00Z")
+}
 ```
 
-#### Time-Series Collection (`events`)
+#### Time-Series Collection (`market_prices`)
 
-MongoDB 5.0+ time-series collection for temporal data:
+MongoDB 5.0+ time-series collection for GTA market price tracking:
 
 ```javascript
-db.createCollection("events", {
+db.createCollection("market_prices", {
   timeseries: {
     timeField: "timestamp",
-    metaField: "metadata",
-    granularity: "seconds"
+    metaField: "vehicle",
+    granularity: "hours"
   }
 })
+
+// Sample document
+{
+  timestamp: ISODate("2024-10-01T00:00:00Z"),
+  vehicle: { make: "Toyota", model: "RAV4", year: 2024, trim: "XLE" },
+  averagePrice: 42500.00,
+  lowestPrice: 39995.00,
+  highestPrice: 45990.00,
+  listingsCount: 156,
+  region: "GTA"
+}
 ```
 
-#### Heterogeneous Schema (`mixed_schema`)
+#### Heterogeneous Schema (`mixed_data`)
 
-Documents with varying field types and structures for schema inference testing:
+Documents with varying structures for schema inference testing:
 
 ```javascript
-// Document 1: value is a string
-{ type: "text", value: "hello" }
+// Lead document
+{ docType: "lead", source: "website", customerName: "John Smith",
+  interestedIn: { make: "BMW", model: "X5" } }
 
-// Document 2: value is a number
-{ type: "number", value: 42 }
+// Appraisal document
+{ docType: "appraisal", vin: "1HGBH41JXMN109186", make: "Honda",
+  appraisedValue: 24500.00, deductions: [...] }
 
-// Document 3: value is an object with extra_field
-{ type: "object", value: { nested: true }, extra_field: "only here" }
+// Campaign document
+{ docType: "campaign", name: "Fall Clearance Event 2024",
+  discountPercentage: 5, channels: ["email", "social_media"] }
+
+// Configuration document (no docType)
+{ key: "business_hours", value: { monday: { open: "09:00", close: "21:00" } } }
 ```
 
-#### DBRef Format (`dbref_example`)
+#### DBRef Format (`dbref_vehicles`)
 
-Documents using MongoDB's DBRef convention:
+Documents using MongoDB's DBRef convention for featured vehicles:
 
 ```javascript
 {
-  name: "Reference Example",
-  linkedUser: { $ref: "users", $id: ObjectId("000000000000000000000001") }
+  name: "Featured Vehicle of the Week",
+  vehicle: {
+    $ref: "vehicles",
+    $id: ObjectId("000000000000000000000305"),
+    $db: "testdb"
+  },
+  spotlightText: "Experience the future of driving with the Tesla Model Y Long Range!"
 }
 ```
 
@@ -580,46 +647,64 @@ Documents using MongoDB's DBRef convention:
 Additional queries for testing MongoDB-specific features:
 
 ```javascript
-// Find products with high ratings (embedded documents)
-db.products.find({ "reviews.rating": { $gte: 4 } })
+// Find vehicles with high fuel efficiency (embedded documents)
+db.vehicles.find({ "specs.fuelEconomy.combined": { $lt: 8 } })
 
-// Aggregate: average rating per product
-db.products.aggregate([
-  { $unwind: "$reviews" },
-  { $group: { _id: "$_id", avgRating: { $avg: "$reviews.rating" } } }
+// Aggregate: total sales by dealership
+db.sales.aggregate([
+  { $group: { _id: "$dealershipId", totalSales: { $sum: "$pricing.totalPrice" }, count: { $sum: 1 } } },
+  { $lookup: { from: "dealerships", localField: "_id", foreignField: "_id", as: "dealership" } },
+  { $unwind: "$dealership" },
+  { $project: { dealershipName: "$dealership.name", totalSales: 1, count: 1 } },
+  { $sort: { totalSales: -1 } }
 ])
 
-// Find orders and lookup user details (manual references)
-db.orders.aggregate([
-  { $lookup: {
-      from: "users",
-      localField: "userId",
-      foreignField: "_id",
-      as: "customer"
-  }},
+// Find test drives with customer and vehicle info
+db.test_drives.aggregate([
+  { $match: { status: "completed" } },
+  { $lookup: { from: "customers", localField: "customerId", foreignField: "_id", as: "customer" } },
+  { $lookup: { from: "vehicles", localField: "vehicleId", foreignField: "_id", as: "vehicle" } },
   { $unwind: "$customer" },
-  { $project: { "customer.username": 1, total: 1, status: 1 } }
+  { $unwind: "$vehicle" },
+  { $project: {
+      customerName: { $concat: ["$customer.firstName", " ", "$customer.lastName"] },
+      vehicle: { $concat: ["$vehicle.make", " ", "$vehicle.model"] },
+      "feedback.overallRating": 1,
+      "feedback.comments": 1
+  }}
 ])
 
-// Query capped logs collection
-db.logs.find().sort({ $natural: -1 }).limit(10)
+// Query capped inventory history
+db.inventory_history.find().sort({ $natural: -1 }).limit(10)
 
-// Query time-series events by time range
-db.events.find({
-  timestamp: {
-    $gte: ISODate("2024-01-01T00:00:00Z"),
-    $lt: ISODate("2024-01-02T00:00:00Z")
-  }
+// Query time-series market prices
+db.market_prices.find({
+  "vehicle.make": "Toyota",
+  timestamp: { $gte: ISODate("2024-10-01T00:00:00Z") }
 })
 
-// Analyze mixed schema field types
-db.mixed_schema.aggregate([
-  { $group: { _id: { $type: "$value" }, count: { $sum: 1 } } }
+// Analyze mixed_data document types
+db.mixed_data.aggregate([
+  { $group: { _id: "$docType", count: { $sum: 1 } } }
 ])
 
 // Resolve DBRef manually
-var ref = db.dbref_example.findOne().linkedUser;
+var ref = db.dbref_vehicles.findOne().vehicle;
 db[ref.$ref].findOne({ _id: ref.$id })
+
+// Find salespeople with their dealership info
+db.salespeople.aggregate([
+  { $match: { isActive: true } },
+  { $lookup: { from: "dealerships", localField: "dealershipId", foreignField: "_id", as: "dealership" } },
+  { $unwind: "$dealership" },
+  { $project: {
+      name: { $concat: ["$firstName", " ", "$lastName"] },
+      email: 1,
+      specializations: 1,
+      dealershipName: "$dealership.name",
+      "dealership.address.neighborhood": 1
+  }}
+])
 ```
 
 ---

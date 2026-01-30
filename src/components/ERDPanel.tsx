@@ -1,5 +1,5 @@
 import dagre from "dagre";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactFlow, {
   Background,
   Controls,
@@ -76,6 +76,68 @@ function formatCacheTimestamp(timestamp: number | null): string {
   return date.toLocaleDateString();
 }
 
+// Calculate optimal spacing based on graph density
+const calculateOptimalSpacing = (
+  nodes: Node[],
+  edges: Edge[],
+  schema: any
+): { nodesep: number; ranksep: number; edgesep: number } => {
+  const nodeCount = nodes.length;
+  const edgeCount = edges.length;
+
+  // Calculate average columns per table for height estimation
+  let totalColumns = 0;
+  for (const node of nodes) {
+    const cols =
+      schema.columns?.filter((c: any) => c.table_name === node.id) || [];
+    totalColumns += cols.length;
+  }
+  const avgColumns = nodeCount > 0 ? totalColumns / nodeCount : 5;
+
+  // Graph density: ratio of edges to possible edges
+  const maxEdges = (nodeCount * (nodeCount - 1)) / 2;
+  const density = maxEdges > 0 ? edgeCount / maxEdges : 0;
+
+  // Base spacing - smaller for denser graphs
+  let nodesep: number;
+  let ranksep: number;
+  let edgesep: number;
+
+  if (nodeCount <= 5) {
+    // Very small graph - generous spacing
+    nodesep = 60;
+    ranksep = 80;
+    edgesep = 30;
+  } else if (nodeCount <= 15) {
+    // Medium graph - moderate spacing
+    nodesep = 50;
+    ranksep = 70;
+    edgesep = 25;
+  } else if (nodeCount <= 30) {
+    // Large graph - compact spacing
+    nodesep = 40;
+    ranksep = 60;
+    edgesep = 20;
+  } else {
+    // Very large graph - minimal spacing
+    nodesep = 30;
+    ranksep = 50;
+    edgesep = 15;
+  }
+
+  // Adjust for density - denser graphs need slightly more space for edges
+  if (density > 0.3) {
+    edgesep = Math.min(edgesep * 1.5, 40);
+  }
+
+  // Adjust for average columns - more columns mean taller nodes
+  if (avgColumns > 10) {
+    nodesep = Math.max(nodesep * 0.8, 25);
+  }
+
+  return { nodesep, ranksep, edgesep };
+};
+
 // Apply dagre layout to nodes and edges
 const applyDagreLayout = (
   nodes: Node[],
@@ -92,16 +154,23 @@ const applyDagreLayout = (
     return applyGridLayout(nodes, schema);
   }
 
+  // Calculate optimal spacing based on graph characteristics
+  const { nodesep, ranksep, edgesep } = calculateOptimalSpacing(
+    nodes,
+    edges,
+    schema
+  );
+
   // Configure dagre for better ERD layout
   // Use TB (Top to Bottom) for more compact layout when many tables
   const useTopBottom = nodes.length > 15;
   dagreGraph.setGraph({
     rankdir: useTopBottom ? "TB" : "LR",
-    nodesep: useTopBottom ? 100 : 180,
-    ranksep: useTopBottom ? 150 : 250,
-    edgesep: 80,
-    marginx: 100,
-    marginy: 100,
+    nodesep,
+    ranksep,
+    edgesep,
+    marginx: 40,
+    marginy: 40,
   });
 
   // Add nodes to dagre graph
@@ -144,24 +213,52 @@ const applyGridLayout = (
   nodes: Node[],
   schema: any
 ): { nodes: Node[]; edges: Edge[] } => {
-  const cols = Math.ceil(Math.sqrt(nodes.length));
-  const nodeWidth = 280;
-  const nodeHeight = 200;
-  const gapX = 100;
-  const gapY = 80;
+  // Calculate optimal grid columns based on node count
+  const nodeCount = nodes.length;
+  const cols = Math.ceil(Math.sqrt(nodeCount));
+
+  // Calculate actual node dimensions for proper spacing
+  const nodeDimensions = nodes.map((node) => {
+    const columns =
+      schema.columns?.filter((c: any) => c.table_name === node.id) || [];
+    return getNodeDimensions(columns.length);
+  });
+
+  // Find max dimensions in each column for alignment
+  const maxWidthPerCol: number[] = [];
+  const maxHeightPerRow: number[] = [];
+
+  for (let i = 0; i < nodes.length; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const dims = nodeDimensions[i];
+
+    maxWidthPerCol[col] = Math.max(maxWidthPerCol[col] || 0, dims.width);
+    maxHeightPerRow[row] = Math.max(maxHeightPerRow[row] || 0, dims.height);
+  }
+
+  // Dynamic gap based on node count
+  const gapX = nodeCount > 20 ? 30 : nodeCount > 10 ? 40 : 50;
+  const gapY = nodeCount > 20 ? 25 : nodeCount > 10 ? 35 : 45;
 
   const layoutedNodes = nodes.map((node, index) => {
     const col = index % cols;
     const row = Math.floor(index / cols);
-    const columns = schema.columns.filter((c: any) => c.table_name === node.id);
-    const actualHeight = getNodeDimensions(columns.length).height;
+
+    // Calculate position based on preceding column/row widths
+    let x = 30; // Initial margin
+    for (let c = 0; c < col; c++) {
+      x += (maxWidthPerCol[c] || 200) + gapX;
+    }
+
+    let y = 30; // Initial margin
+    for (let r = 0; r < row; r++) {
+      y += (maxHeightPerRow[r] || 100) + gapY;
+    }
 
     return {
       ...node,
-      position: {
-        x: col * (nodeWidth + gapX) + 50,
-        y: row * (Math.max(nodeHeight, actualHeight) + gapY) + 50,
-      },
+      position: { x, y },
       draggable: true,
     };
   });
@@ -191,42 +288,36 @@ export function ERDPanel() {
     useState(false);
   const [highlightedTable, setHighlightedTable] = useState<string | null>(null);
 
-  // Convert schema to nodes and edges with filtering
-  const { filteredNodes, filteredEdges } = useMemo(() => {
+  // Track if initial fit view has been done
+  const hasInitialFitRef = useRef(false);
+  // Track the layout key to detect actual layout changes (not just selection/highlight)
+  const layoutKeyRef = useRef("");
+
+  // Compute filtered tables - this determines WHICH nodes exist (affects layout)
+  const { filteredTables, filteredRelationships } = useMemo(() => {
     if (!schema || !schema.tables || !schema.columns || !schema.relationships) {
-      return { filteredNodes: [], filteredEdges: [] };
+      return { filteredTables: [], filteredRelationships: [] };
     }
 
-    console.log(
-      "ERD: Schema has",
-      schema.relationships.length,
-      "relationships"
-    );
-
     // Filter tables
-    let filteredTables = schema.tables;
+    let tables = schema.tables;
 
     // Filter by database schema (from global filter)
-    // Table names may be schema-qualified (e.g., "public.users") or plain
     if (filter.selectedSchema) {
-      filteredTables = filteredTables.filter((t) => {
-        // Check both the explicit schema field and schema prefix in name
+      tables = tables.filter((t) => {
         if (t.schema === filter.selectedSchema) return true;
-        // Handle schema-qualified names (e.g., "public.users")
         if (t.name.startsWith(`${filter.selectedSchema}.`)) return true;
         return false;
       });
     }
 
     if (showTablesOnly) {
-      filteredTables = filteredTables.filter((t) => t.table_type === "Table");
+      tables = tables.filter((t) => t.table_type === "Table");
     }
 
     if (filterQuery) {
       const query = filterQuery.toLowerCase();
-      filteredTables = filteredTables.filter((t) =>
-        t.name.toLowerCase().includes(query)
-      );
+      tables = tables.filter((t) => t.name.toLowerCase().includes(query));
     }
 
     if (showOnlyWithRelationships) {
@@ -235,18 +326,14 @@ export function ERDPanel() {
         tablesWithRelationships.add(rel.from_table);
         tablesWithRelationships.add(rel.to_table);
       }
-      filteredTables = filteredTables.filter((t) =>
-        tablesWithRelationships.has(t.name)
-      );
+      tables = tables.filter((t) => tablesWithRelationships.has(t.name));
     }
 
     // Include cross-schema referenced tables when filtering by schema
-    // This ensures edges to other schemas (e.g., auth.users) are visible
     if (filter.selectedSchema && schema.relationships.length > 0) {
-      const visibleNames = new Set(filteredTables.map((t) => t.name));
+      const visibleNames = new Set(tables.map((t) => t.name));
       const crossSchemaRefs = new Set<string>();
 
-      // Find tables referenced by relationships from visible tables
       for (const rel of schema.relationships) {
         if (
           visibleNames.has(rel.from_table) &&
@@ -262,20 +349,56 @@ export function ERDPanel() {
         }
       }
 
-      // Add cross-schema tables to visible set
       if (crossSchemaRefs.size > 0) {
         const additionalTables = schema.tables.filter((t: any) =>
           crossSchemaRefs.has(t.name)
         );
-        filteredTables = [...filteredTables, ...additionalTables];
+        tables = [...tables, ...additionalTables];
       }
+    }
+
+    // Filter relationships to only visible tables
+    const visibleTableNames = new Set(tables.map((t) => t.name));
+    const relationships = schema.relationships.filter(
+      (rel: RelationshipMetadata) =>
+        visibleTableNames.has(rel.from_table) &&
+        visibleTableNames.has(rel.to_table)
+    );
+
+    return { filteredTables: tables, filteredRelationships: relationships };
+  }, [
+    schema,
+    filterQuery,
+    showTablesOnly,
+    showOnlyWithRelationships,
+    filter.selectedSchema,
+  ]);
+
+  // Generate a layout key based on which tables/relationships are visible
+  // This changes only when the actual graph structure changes
+  const layoutKey = useMemo(() => {
+    const tableNames = filteredTables
+      .map((t) => t.name)
+      .sort()
+      .join(",");
+    const relIds = filteredRelationships
+      .map((r: RelationshipMetadata) => r.id)
+      .sort()
+      .join(",");
+    return `${tableNames}|${relIds}`;
+  }, [filteredTables, filteredRelationships]);
+
+  // Convert schema to nodes and edges - includes selection/highlight state
+  // but these don't affect layout
+  const { filteredNodes, filteredEdges } = useMemo(() => {
+    if (filteredTables.length === 0) {
+      return { filteredNodes: [], filteredEdges: [] };
     }
 
     // Create nodes
     const newNodes: Node[] = filteredTables.map((table) => {
-      const tableColumns = schema.columns.filter(
-        (c: any) => c.table_name === table.name
-      );
+      const tableColumns =
+        schema?.columns?.filter((c: any) => c.table_name === table.name) || [];
       const dimensions = getNodeDimensions(tableColumns.length);
 
       return {
@@ -297,18 +420,8 @@ export function ERDPanel() {
     });
 
     // Create edges from relationships
-    const visibleTableNames = new Set(filteredTables.map((t) => t.name));
-    const newEdges: Edge[] = schema.relationships
-      .filter((rel: RelationshipMetadata) => {
-        const hasSource = visibleTableNames.has(rel.from_table);
-        const hasTarget = visibleTableNames.has(rel.to_table);
-        console.log(
-          `Edge ${rel.id}: ${rel.from_table} -> ${rel.to_table}`,
-          hasSource && hasTarget ? "KEEP" : "FILTER OUT"
-        );
-        return hasSource && hasTarget;
-      })
-      .map((rel: RelationshipMetadata) => {
+    const newEdges: Edge[] = filteredRelationships.map(
+      (rel: RelationshipMetadata) => {
         const getEdgeColor = (relationship: RelationshipMetadata) => {
           if (relationship.is_explicit) {
             return "hsl(var(--primary))";
@@ -342,7 +455,7 @@ export function ERDPanel() {
         }
 
         // Use high contrast colors for labels
-        const labelColor = rel.is_explicit ? "#2563eb" : "#dc2626"; // Blue for FK, Red for inferred
+        const labelColor = rel.is_explicit ? "#2563eb" : "#dc2626";
         const bgColor = "#ffffff";
 
         return {
@@ -368,63 +481,72 @@ export function ERDPanel() {
           },
           animated: !rel.is_explicit,
         };
-      });
-
-    console.log(
-      "ERD: Created",
-      newEdges.length,
-      "edges from",
-      schema.relationships.length,
-      "relationships"
+      }
     );
-    console.log("ERD: Sample relationship:", schema.relationships[0]);
 
     return { filteredNodes: newNodes, filteredEdges: newEdges };
   }, [
-    schema,
-    filterQuery,
-    showTablesOnly,
-    showOnlyWithRelationships,
+    filteredTables,
+    filteredRelationships,
+    schema?.columns,
     selectedTableName,
     highlightedTable,
-    filter.selectedSchema,
   ]);
 
-  // Apply dagre layout whenever filtered nodes/edges change
+  // Apply dagre layout when graph structure changes
   useEffect(() => {
-    console.log(
-      "ERD: useEffect triggered, filteredNodes:",
-      filteredNodes.length,
-      "filteredEdges:",
-      filteredEdges.length
-    );
+    if (filteredNodes.length === 0) {
+      setNodes([]);
+      setEdges([]);
+      return;
+    }
 
-    if (filteredNodes.length > 0) {
+    // Check if layout actually needs to change (structure changed, not just selection)
+    const needsNewLayout = layoutKey !== layoutKeyRef.current;
+
+    if (needsNewLayout) {
+      // Structure changed - apply new layout and fit view
       const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
         filteredNodes,
         filteredEdges,
         schema
       );
-      console.log(
-        "ERD: After layout -",
-        layoutedNodes.length,
-        "nodes and",
-        layoutedEdges.length,
-        "edges"
-      );
-      console.log("ERD: First edge:", layoutedEdges[0]);
+      layoutKeyRef.current = layoutKey;
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
 
-      // Fit view after layout
-      setTimeout(() => {
-        fitView({ padding: 0.2, duration: 300 });
-      }, 100);
+      // Only fit view on structure changes or initial load
+      if (!hasInitialFitRef.current || needsNewLayout) {
+        hasInitialFitRef.current = true;
+        setTimeout(() => {
+          fitView({ padding: 0.15, duration: 200 });
+        }, 50);
+      }
     } else {
-      setNodes([]);
-      setEdges([]);
+      // Only selection/highlight changed - update node data without changing positions
+      setNodes((currentNodes) =>
+        currentNodes.map((node) => {
+          const matchingNew = filteredNodes.find((n) => n.id === node.id);
+          if (matchingNew) {
+            return {
+              ...node,
+              data: matchingNew.data,
+            };
+          }
+          return node;
+        })
+      );
+      setEdges(filteredEdges);
     }
-  }, [filteredNodes, filteredEdges, schema, setNodes, setEdges, fitView]);
+  }, [
+    filteredNodes,
+    filteredEdges,
+    schema,
+    setNodes,
+    setEdges,
+    fitView,
+    layoutKey,
+  ]);
 
   // Handle node click
   const onNodeClick = useCallback(
@@ -463,11 +585,21 @@ export function ERDPanel() {
       );
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+      // Force layout key update to prevent immediate re-layout
+      layoutKeyRef.current = layoutKey;
       setTimeout(() => {
-        fitView({ padding: 0.2, duration: 300 });
-      }, 100);
+        fitView({ padding: 0.15, duration: 200 });
+      }, 50);
     }
-  }, [filteredNodes, filteredEdges, schema, setNodes, setEdges, fitView]);
+  }, [
+    filteredNodes,
+    filteredEdges,
+    schema,
+    setNodes,
+    setEdges,
+    fitView,
+    layoutKey,
+  ]);
 
   // Loading and empty states
   if (!schema || !schema.tables || !schema.columns) {
@@ -540,9 +672,8 @@ export function ERDPanel() {
           onNodeMouseEnter={onNodeMouseEnter}
           onNodeMouseLeave={onNodeMouseLeave}
           nodeTypes={nodeTypes}
-          fitView
-          minZoom={0.1}
-          maxZoom={2}
+          minZoom={0.05}
+          maxZoom={3}
           defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         >
           <Background />

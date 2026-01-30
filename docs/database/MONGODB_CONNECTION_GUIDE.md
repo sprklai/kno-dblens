@@ -35,10 +35,10 @@ Kno provides intelligent schema inference to understand your MongoDB data and de
 
 Kno supports two connection methods for MongoDB:
 
-| Method | Use Case | Ports |
-|--------|----------|-------|
-| **Direct TCP** | Local or network-accessible MongoDB | 27017 (default) |
-| **SSH Tunnel** | Remote MongoDB behind a bastion host | Any (tunneled) |
+| Method         | Use Case                             | Ports           |
+| -------------- | ------------------------------------ | --------------- |
+| **Direct TCP** | Local or network-accessible MongoDB  | 27017 (default) |
+| **SSH Tunnel** | Remote MongoDB behind a bastion host | Any (tunneled)  |
 
 ---
 
@@ -52,16 +52,16 @@ Kno supports two connection methods for MongoDB:
 
 ### Step 2: Enter Connection Details
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| **Host** | MongoDB server hostname or IP | `localhost`, `mongo.example.com` |
-| **Port** | MongoDB server port | `27017` |
-| **Database** | Name of the database to connect to | `myapp_production` |
-| **Username** | MongoDB username (optional for local dev) | `appuser` |
-| **Password** | MongoDB password (stored in keyring) | `••••••••` |
-| **Auth Mechanism** | Authentication method | `SCRAM-SHA-256` |
-| **Auth Database** | Database for authentication (usually `admin`) | `admin` |
-| **Use TLS** | Enable encrypted connection | ☑ |
+| Field              | Description                                   | Example                          |
+| ------------------ | --------------------------------------------- | -------------------------------- |
+| **Host**           | MongoDB server hostname or IP                 | `localhost`, `mongo.example.com` |
+| **Port**           | MongoDB server port                           | `27017`                          |
+| **Database**       | Name of the database to connect to            | `myapp_production`               |
+| **Username**       | MongoDB username (optional for local dev)     | `appuser`                        |
+| **Password**       | MongoDB password (stored in keyring)          | `••••••••`                       |
+| **Auth Mechanism** | Authentication method                         | `SCRAM-SHA-256`                  |
+| **Auth Database**  | Database for authentication (usually `admin`) | `admin`                          |
+| **Use TLS**        | Enable encrypted connection                   | ☑                                |
 
 ### Step 3: Test and Connect
 
@@ -115,15 +115,15 @@ mongodb+srv://myuser:mypassword@cluster0.abc123.mongodb.net/myapp?retryWrites=tr
 
 ### Common Connection Options
 
-| Option | Description | Example |
-|--------|-------------|---------|
-| `authSource` | Database for authentication | `authSource=admin` |
-| `replicaSet` | Replica set name | `replicaSet=rs0` |
-| `tls` | Enable TLS | `tls=true` |
+| Option                        | Description                 | Example                            |
+| ----------------------------- | --------------------------- | ---------------------------------- |
+| `authSource`                  | Database for authentication | `authSource=admin`                 |
+| `replicaSet`                  | Replica set name            | `replicaSet=rs0`                   |
+| `tls`                         | Enable TLS                  | `tls=true`                         |
 | `tlsAllowInvalidCertificates` | Skip certificate validation | `tlsAllowInvalidCertificates=true` |
-| `connectTimeoutMS` | Connection timeout | `connectTimeoutMS=10000` |
-| `serverSelectionTimeoutMS` | Server selection timeout | `serverSelectionTimeoutMS=30000` |
-| `authMechanism` | Authentication mechanism | `authMechanism=SCRAM-SHA-256` |
+| `connectTimeoutMS`            | Connection timeout          | `connectTimeoutMS=10000`           |
+| `serverSelectionTimeoutMS`    | Server selection timeout    | `serverSelectionTimeoutMS=30000`   |
+| `authMechanism`               | Authentication mechanism    | `authMechanism=SCRAM-SHA-256`      |
 
 ---
 
@@ -133,14 +133,14 @@ For MongoDB servers behind a firewall or bastion host, use SSH tunneling.
 
 ### Configuration
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| **SSH Host** | Bastion/jump server hostname | `bastion.example.com` |
-| **SSH Port** | SSH port | `22` |
-| **SSH Username** | SSH login username | `devops` |
-| **SSH Auth Method** | Password or Private Key | `Private Key` |
-| **SSH Private Key** | Path to private key file | `~/.ssh/id_rsa` |
-| **SSH Passphrase** | Private key passphrase (if encrypted) | `••••••••` |
+| Field               | Description                           | Example               |
+| ------------------- | ------------------------------------- | --------------------- |
+| **SSH Host**        | Bastion/jump server hostname          | `bastion.example.com` |
+| **SSH Port**        | SSH port                              | `22`                  |
+| **SSH Username**    | SSH login username                    | `devops`              |
+| **SSH Auth Method** | Password or Private Key               | `Private Key`         |
+| **SSH Private Key** | Path to private key file              | `~/.ssh/id_rsa`       |
+| **SSH Passphrase**  | Private key passphrase (if encrypted) | `••••••••`            |
 
 ### How It Works
 
@@ -161,17 +161,17 @@ Your Machine                 Bastion Host                 MongoDB
 
 **Scenario**: MongoDB running on `mongo-internal:27017`, accessible only from bastion at `bastion.example.com`.
 
-| Setting | Value |
-|---------|-------|
-| SSH Host | `bastion.example.com` |
-| SSH Port | `22` |
-| SSH Username | `devops` |
-| SSH Auth | Private Key (`~/.ssh/id_rsa`) |
-| Database Host | `mongo-internal` |
-| Database Port | `27017` |
-| Database | `production` |
-| Username | `appuser` |
-| Password | `(stored in keyring)` |
+| Setting       | Value                         |
+| ------------- | ----------------------------- |
+| SSH Host      | `bastion.example.com`         |
+| SSH Port      | `22`                          |
+| SSH Username  | `devops`                      |
+| SSH Auth      | Private Key (`~/.ssh/id_rsa`) |
+| Database Host | `mongo-internal`              |
+| Database Port | `27017`                       |
+| Database      | `production`                  |
+| Username      | `appuser`                     |
+| Password      | `(stored in keyring)`         |
 
 ---
 
@@ -186,13 +186,13 @@ For production MongoDB deployments, TLS is strongly recommended.
 
 ### Certificate Options
 
-| Option | Description |
-|--------|-------------|
-| `tls=true` | Enable TLS encryption |
-| `tlsCAFile` | Path to CA certificate file |
-| `tlsCertificateKeyFile` | Client certificate and key file |
+| Option                        | Description                                |
+| ----------------------------- | ------------------------------------------ |
+| `tls=true`                    | Enable TLS encryption                      |
+| `tlsCAFile`                   | Path to CA certificate file                |
+| `tlsCertificateKeyFile`       | Client certificate and key file            |
 | `tlsAllowInvalidCertificates` | Accept invalid certificates (testing only) |
-| `tlsAllowInvalidHostnames` | Accept mismatched hostnames (testing only) |
+| `tlsAllowInvalidHostnames`    | Accept mismatched hostnames (testing only) |
 
 ### MongoDB Atlas TLS
 
@@ -204,13 +204,13 @@ MongoDB Atlas automatically uses TLS. No additional configuration needed beyond 
 
 Kno supports multiple MongoDB authentication mechanisms:
 
-| Mechanism | Description | Use Case |
-|-----------|-------------|----------|
-| **SCRAM-SHA-256** | Default, secure password auth | Modern MongoDB (4.0+) |
-| **SCRAM-SHA-1** | Legacy password auth | Older MongoDB versions |
-| **MONGODB-X509** | Client certificate auth | High-security environments |
-| **GSSAPI** | Kerberos authentication | Enterprise/AD environments |
-| **PLAIN** | LDAP authentication | Enterprise with LDAP |
+| Mechanism         | Description                   | Use Case                   |
+| ----------------- | ----------------------------- | -------------------------- |
+| **SCRAM-SHA-256** | Default, secure password auth | Modern MongoDB (4.0+)      |
+| **SCRAM-SHA-1**   | Legacy password auth          | Older MongoDB versions     |
+| **MONGODB-X509**  | Client certificate auth       | High-security environments |
+| **GSSAPI**        | Kerberos authentication       | Enterprise/AD environments |
+| **PLAIN**         | LDAP authentication           | Enterprise with LDAP       |
 
 ### SCRAM Authentication (Default)
 
@@ -245,12 +245,12 @@ Since MongoDB is schema-less, Kno uses intelligent schema inference to understan
 
 ### Schema Inference Results
 
-| Metric | Description |
-|--------|-------------|
-| **Confidence Score** | How representative the sample is (0-100%) |
-| **Is Consistent** | Whether all documents share the same schema |
-| **Documents Sampled** | Number of documents analyzed |
-| **Document Types** | Distinct schema patterns detected |
+| Metric                | Description                                 |
+| --------------------- | ------------------------------------------- |
+| **Confidence Score**  | How representative the sample is (0-100%)   |
+| **Is Consistent**     | Whether all documents share the same schema |
+| **Documents Sampled** | Number of documents analyzed                |
+| **Document Types**    | Distinct schema patterns detected           |
 
 ### Field Metadata
 
@@ -265,18 +265,18 @@ For each field, Kno provides:
 
 ### Supported BSON Types
 
-| Type | Icon | Description |
-|------|------|-------------|
-| String | `"A"` | Text data |
-| Int32/Int64 | `#` | Integer numbers |
-| Double/Decimal128 | `#.#` | Decimal numbers |
-| Boolean | `✓/✗` | True/false values |
-| ObjectId | `🔗` | MongoDB document IDs |
-| Date | `📅` | Date/time values |
-| Array | `[ ]` | Lists of values |
-| Object | `{ }` | Embedded documents |
-| Null | `∅` | Null values |
-| BinData | `📦` | Binary data |
+| Type              | Icon  | Description          |
+| ----------------- | ----- | -------------------- |
+| String            | `"A"` | Text data            |
+| Int32/Int64       | `#`   | Integer numbers      |
+| Double/Decimal128 | `#.#` | Decimal numbers      |
+| Boolean           | `✓/✗` | True/false values    |
+| ObjectId          | `🔗`  | MongoDB document IDs |
+| Date              | `📅`  | Date/time values     |
+| Array             | `[ ]` | Lists of values      |
+| Object            | `{ }` | Embedded documents   |
+| Null              | `∅`   | Null values          |
+| BinData           | `📦`  | Binary data          |
 
 ---
 
@@ -286,12 +286,12 @@ Kno automatically detects relationships between collections.
 
 ### Relationship Types
 
-| Type | Description | Example |
-|------|-------------|---------|
-| **Manual Reference** | ObjectId field referencing another collection | `userId` → `users._id` |
-| **DBRef** | Explicit `$ref`/`$id` reference format | `{ $ref: "users", $id: ObjectId(...) }` |
-| **Embedded** | Sub-documents within a document | `order.items[]` |
-| **Array Reference** | Array of ObjectIds | `tagIds: [ObjectId(...), ...]` |
+| Type                 | Description                                   | Example                                 |
+| -------------------- | --------------------------------------------- | --------------------------------------- |
+| **Manual Reference** | ObjectId field referencing another collection | `userId` → `users._id`                  |
+| **DBRef**            | Explicit `$ref`/`$id` reference format        | `{ $ref: "users", $id: ObjectId(...) }` |
+| **Embedded**         | Sub-documents within a document               | `order.items[]`                         |
+| **Array Reference**  | Array of ObjectIds                            | `tagIds: [ObjectId(...), ...]`          |
 
 ### Detection Patterns
 
@@ -316,30 +316,30 @@ Relationship confidence is based on:
 
 ### Connection Errors
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `Authentication failed` | Wrong credentials | Verify username, password, and auth database |
-| `Connection refused` | MongoDB not running or wrong port | Check MongoDB is running and port is correct |
-| `No servers available` | Network issue or replica set misconfiguration | Check network connectivity and replica set config |
-| `SSL handshake failed` | TLS configuration mismatch | Verify TLS settings and certificates |
-| `Command failed: not authorized` | Insufficient permissions | User needs appropriate database roles |
+| Error                            | Cause                                         | Solution                                          |
+| -------------------------------- | --------------------------------------------- | ------------------------------------------------- |
+| `Authentication failed`          | Wrong credentials                             | Verify username, password, and auth database      |
+| `Connection refused`             | MongoDB not running or wrong port             | Check MongoDB is running and port is correct      |
+| `No servers available`           | Network issue or replica set misconfiguration | Check network connectivity and replica set config |
+| `SSL handshake failed`           | TLS configuration mismatch                    | Verify TLS settings and certificates              |
+| `Command failed: not authorized` | Insufficient permissions                      | User needs appropriate database roles             |
 
 ### SSH Tunnel Errors
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `SSH connection refused` | SSH service not running | Verify SSH service on bastion host |
-| `Permission denied (publickey)` | Wrong SSH key or permissions | Check key path and file permissions (600) |
-| `Host key verification failed` | Changed host key | Update known_hosts or clear old entry |
-| `Tunnel connection failed` | MongoDB not accessible from bastion | Verify MongoDB is reachable from SSH host |
+| Error                           | Cause                               | Solution                                  |
+| ------------------------------- | ----------------------------------- | ----------------------------------------- |
+| `SSH connection refused`        | SSH service not running             | Verify SSH service on bastion host        |
+| `Permission denied (publickey)` | Wrong SSH key or permissions        | Check key path and file permissions (600) |
+| `Host key verification failed`  | Changed host key                    | Update known_hosts or clear old entry     |
+| `Tunnel connection failed`      | MongoDB not accessible from bastion | Verify MongoDB is reachable from SSH host |
 
 ### Schema Inference Issues
 
-| Issue | Cause | Solution |
-|-------|-------|----------|
-| Low confidence score | Too few documents | Add more sample data |
-| Missing fields | Fields only in un-sampled documents | Increase sample size |
-| Wrong type detection | Mixed types in field | Review field usage patterns |
+| Issue                | Cause                               | Solution                    |
+| -------------------- | ----------------------------------- | --------------------------- |
+| Low confidence score | Too few documents                   | Add more sample data        |
+| Missing fields       | Fields only in un-sampled documents | Increase sample size        |
+| Wrong type detection | Mixed types in field                | Review field usage patterns |
 
 ### Performance Tips
 
@@ -404,10 +404,10 @@ mongodb://user:pass@host:27017/myapp?tls=true&authSource=admin
 
 ### Default Ports
 
-| Service | Port |
-|---------|------|
+| Service | Port  |
+| ------- | ----- |
 | MongoDB | 27017 |
-| SSH | 22 |
+| SSH     | 22    |
 
 ### Test Environment (Docker)
 

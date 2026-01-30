@@ -624,12 +624,12 @@ The UI shows "Supabase" branding, but the backend treats it as PostgreSQL.
 
 **Overall Progress**: 90% (Implementation complete, needs user testing)
 
-| Phase                 | Progress | Status         |
-| --------------------- | -------- | -------------- |
-| 6.1 (MVP)             | 100%     | ✅ Complete    |
-| 6.2 (Parser + Pooler) | 100%     | ✅ Complete    |
-| 6.3 (Testing)         | 0%       | ⏳ Needs User  |
-| 6.4 (Docs)            | 100%     | ✅ Complete    |
+| Phase                 | Progress | Status        |
+| --------------------- | -------- | ------------- |
+| 6.1 (MVP)             | 100%     | ✅ Complete   |
+| 6.2 (Parser + Pooler) | 100%     | ✅ Complete   |
+| 6.3 (Testing)         | 0%       | ⏳ Needs User |
+| 6.4 (Docs)            | 100%     | ✅ Complete   |
 
 **Total Tasks**: 10
 **Completed**: 9

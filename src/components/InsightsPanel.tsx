@@ -158,7 +158,13 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [activeWorkspaceId, schema, connectionStatus, staleFlag, filter.selectedSchema]);
+  }, [
+    activeWorkspaceId,
+    schema,
+    connectionStatus,
+    staleFlag,
+    filter.selectedSchema,
+  ]);
 
   useEffect(() => {
     loadInsights();

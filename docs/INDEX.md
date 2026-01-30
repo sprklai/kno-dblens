@@ -215,9 +215,9 @@ Phase-by-phase implementation documentation covering the complete development ro
 
 ## `/docs/` Root Level - Testing Documentation
 
-| File                         | Description                       | Type    |
-| ---------------------------- | --------------------------------- | ------- |
-| `MANUAL_TESTING_MONGODB.md`  | MongoDB integration test checklist | Testing |
+| File                        | Description                        | Type    |
+| --------------------------- | ---------------------------------- | ------- |
+| `MANUAL_TESTING_MONGODB.md` | MongoDB integration test checklist | Testing |
 
 ---
 

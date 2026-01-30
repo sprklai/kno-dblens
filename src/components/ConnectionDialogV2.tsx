@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
-import type { ParsedConnectionString, SshConfig, Workspace } from "@/types/workspace";
+import type { SshConfig, Workspace } from "@/types/workspace";
 
 import {
   ConnectionMethodSelector,
@@ -24,9 +24,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  getSupabasePort,
-  parseSupabaseConnectionString,
-} from "@/lib/supabase-utils";
+  parseConnectionString,
+  supportsConnectionString,
+} from "@/lib/connection-string-utils";
+import { getSupabasePort } from "@/lib/supabase-utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {
   ConnectionMethodType as CMT,
@@ -106,10 +107,9 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
-        // Reset Supabase and MongoDB refs
+        // Reset connection string tracking refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
-        lastParsedMongoConnectionString.current = "";
         return;
       }
 
@@ -123,10 +123,9 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
-        // Reset Supabase and MongoDB refs
+        // Reset connection string tracking refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
-        lastParsedMongoConnectionString.current = "";
         return;
       }
 
@@ -249,67 +248,71 @@ export function ConnectionDialogV2({
   // Track previous mode for Supabase auto-fill logic
   const prevSupabaseMode = useRef<string>("");
 
-  // Track the last parsed connection string to avoid redundant parsing
+  // Track the last parsed connection string to avoid redundant parsing (for all database types)
   const lastParsedConnectionString = useRef<string>("");
 
-  // Track MongoDB connection string parsing
-  const lastParsedMongoConnectionString = useRef<string>("");
+  /**
+   * Generic connection string change handler - works for all database types.
+   * Parses the connection string and auto-fills form fields.
+   */
+  const handleConfigChange = (newConfig: Record<string, unknown>) => {
+    const newConnectionString = newConfig.connection_string as string | undefined;
 
-  // Parse Supabase connection string and return updated config
-  // This is called synchronously when the connection string changes
-  const parseAndUpdateSupabaseConfig = (
-    connectionString: string,
-    currentConfig: Record<string, unknown>
-  ): Record<string, unknown> => {
-    // Don't parse if empty or same as last parsed
-    if (
-      !connectionString?.trim() ||
-      connectionString === lastParsedConnectionString.current
-    ) {
-      return currentConfig;
-    }
+    // Always update config immediately
+    setDatabaseConfig(newConfig);
 
-    const parsed = parseSupabaseConnectionString(connectionString);
-    if (parsed) {
-      lastParsedConnectionString.current = connectionString;
-      prevSupabaseMode.current = parsed.mode;
-      return {
-        ...currentConfig,
-        connection_string: connectionString,
-        host: parsed.host,
-        port: parsed.port,
-        database: parsed.database,
-        username: parsed.username,
-        password: parsed.password || currentConfig.password,
-        supabase_mode: parsed.mode,
-        use_ssl: parsed.useSsl,
-      };
-    }
-
-    // If parsing failed, just update the connection_string
-    return { ...currentConfig, connection_string: connectionString };
-  };
-
-  // Custom onChange handler for Supabase that parses connection string synchronously
-  const handleSupabaseConfigChange = (newConfig: Record<string, unknown>) => {
-    // Check if this is a connection_string change
-    const newConnectionString = newConfig.connection_string as string;
-    const currentConnectionString = databaseConfig.connection_string as string;
-
-    if (
-      selectedDatabaseType === DatabaseType.Supabase &&
+    // Check if we should parse the connection string
+    const shouldParse =
+      supportsConnectionString(selectedDatabaseType) &&
       newConnectionString !== undefined &&
-      newConnectionString !== currentConnectionString
-    ) {
-      // Parse the connection string synchronously and merge with the new config
-      const parsedConfig = parseAndUpdateSupabaseConfig(
-        newConnectionString,
-        newConfig
-      );
-      setDatabaseConfig(parsedConfig);
-    } else {
-      setDatabaseConfig(newConfig);
+      newConnectionString.trim() !== "" &&
+      newConnectionString !== lastParsedConnectionString.current;
+
+    if (!shouldParse) {
+      return;
     }
+
+    // Parse asynchronously using the generic parser
+    parseConnectionString(selectedDatabaseType, newConnectionString)
+      .then((parsed) => {
+        if (parsed.valid && Object.keys(parsed.fields).length > 0) {
+          lastParsedConnectionString.current = newConnectionString;
+
+          // Track Supabase mode for the port auto-update feature
+          if (parsed.fields.supabase_mode) {
+            prevSupabaseMode.current = parsed.fields.supabase_mode as string;
+          }
+
+          // Merge parsed fields into config
+          setDatabaseConfig((prev) => {
+            // Only merge if connection_string hasn't changed since we started parsing
+            if (prev.connection_string !== newConnectionString) {
+              return prev;
+            }
+
+            const merged: Record<string, unknown> = { ...prev };
+
+            // Only update fields that were actually parsed (not undefined)
+            for (const [key, value] of Object.entries(parsed.fields)) {
+              if (value !== undefined) {
+                // Special case: don't overwrite password with empty string
+                if (key === "password" && !value) {
+                  continue;
+                }
+                merged[key] = value;
+              }
+            }
+
+            return merged;
+          });
+        }
+      })
+      .catch((error) => {
+        console.warn(
+          `Failed to parse ${selectedDatabaseType} connection string:`,
+          error
+        );
+      });
   };
 
   // Handle Supabase mode change - auto-updates port
@@ -325,54 +328,6 @@ export function ConnectionDialogV2({
       supabase_mode: mode,
       port,
     }));
-  };
-
-  // Handle MongoDB connection string changes - parses and auto-fills fields
-  const handleMongoDBConfigChange = async (newConfig: Record<string, unknown>) => {
-    const newConnectionString = newConfig.connection_string as string;
-    const currentConnectionString = databaseConfig.connection_string as string;
-
-    // If connection string changed, parse it
-    if (
-      newConnectionString !== undefined &&
-      newConnectionString !== currentConnectionString &&
-      newConnectionString !== lastParsedMongoConnectionString.current &&
-      newConnectionString.trim() !== ""
-    ) {
-      // Update config immediately with the new connection string
-      setDatabaseConfig({ ...newConfig, connection_string: newConnectionString });
-
-      // Parse asynchronously
-      try {
-        const parsed = await invoke<ParsedConnectionString>(
-          "parse_mongodb_connection_string_command",
-          { connectionString: newConnectionString }
-        );
-
-        lastParsedMongoConnectionString.current = newConnectionString;
-
-        // Only update if we got valid data back
-        if (parsed.hosts && parsed.hosts.length > 0) {
-          const firstHost = parsed.hosts[0];
-          setDatabaseConfig((prev) => ({
-            ...prev,
-            connection_string: newConnectionString,
-            host: firstHost.host || prev.host,
-            port: firstHost.port || prev.port,
-            database: parsed.database || prev.database,
-            username: parsed.username || prev.username,
-            auth_database: parsed.authSource || prev.auth_database,
-            use_tls: parsed.tls,
-            auth_mechanism: parsed.authMechanism || prev.auth_mechanism,
-          }));
-        }
-      } catch (error) {
-        console.warn("Failed to parse MongoDB connection string:", error);
-        // Still keep the connection string they entered
-      }
-    } else {
-      setDatabaseConfig(newConfig);
-    }
   };
 
   const handleDatabaseTypeChange = (newType: DatabaseType) => {
@@ -393,10 +348,9 @@ export function ConnectionDialogV2({
     setTestResult(null);
     setErrors({});
 
-    // Reset Supabase and MongoDB refs
+    // Reset connection string tracking refs
     prevSupabaseMode.current = "";
     lastParsedConnectionString.current = "";
-    lastParsedMongoConnectionString.current = "";
 
     // Set default connection method
     const methods = newMetadata.supportedConnectionMethods;
@@ -833,11 +787,9 @@ export function ConnectionDialogV2({
               databaseType={selectedDatabaseType}
               config={databaseConfig}
               onChange={
-                selectedDatabaseType === DatabaseType.Supabase
-                  ? handleSupabaseConfigChange
-                  : selectedDatabaseType === DatabaseType.MongoDB
-                    ? handleMongoDBConfigChange
-                    : setDatabaseConfig
+                supportsConnectionString(selectedDatabaseType)
+                  ? handleConfigChange
+                  : setDatabaseConfig
               }
               errors={errors}
               customFieldRenderers={{

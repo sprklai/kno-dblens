@@ -88,13 +88,10 @@ function FieldRow({ field, index }: FieldRowProps) {
   };
 
   const getPresenceColor = (percentage: number): string => {
-    if (percentage >= 90)
-      return "bg-emerald-500 dark:bg-emerald-600";
+    if (percentage >= 90) return "bg-emerald-500 dark:bg-emerald-600";
     if (percentage >= 70) return "bg-green-500 dark:bg-green-600";
-    if (percentage >= 50)
-      return "bg-yellow-500 dark:bg-yellow-600";
-    if (percentage >= 25)
-      return "bg-orange-500 dark:bg-orange-600";
+    if (percentage >= 50) return "bg-yellow-500 dark:bg-yellow-600";
+    if (percentage >= 25) return "bg-orange-500 dark:bg-orange-600";
     return "bg-red-500 dark:bg-red-600";
   };
 
@@ -116,16 +113,25 @@ function FieldRow({ field, index }: FieldRowProps) {
             </span>
           )}
           {field.isEmbeddedDocument && (
-            <Braces className="h-4 w-4 text-cyan-600" aria-label="Embedded document" />
+            <Braces
+              className="h-4 w-4 text-cyan-600"
+              aria-label="Embedded document"
+            />
           )}
           {field.isArray && !field.isEmbeddedDocument && (
             <List className="h-4 w-4 text-pink-600" aria-label="Array field" />
           )}
           {field.isReference && (
-            <Link2 className="h-4 w-4 text-purple-600" aria-label="Reference field" />
+            <Link2
+              className="h-4 w-4 text-purple-600"
+              aria-label="Reference field"
+            />
           )}
           {field.isIndexed && (
-            <Hash className="h-4 w-4 text-amber-600" aria-label="Indexed field" />
+            <Hash
+              className="h-4 w-4 text-amber-600"
+              aria-label="Indexed field"
+            />
           )}
           <span className="font-mono font-semibold">{fieldName}</span>
         </div>

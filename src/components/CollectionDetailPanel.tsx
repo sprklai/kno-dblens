@@ -16,6 +16,11 @@ import {
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import type {
+  CollectionDetails,
+  DocumentRelationshipMetadata,
+} from "@/types/schema";
+
 import { FieldMetadataList } from "@/components/FieldMetadataList";
 import { IndexList } from "@/components/IndexList";
 import { SchemaInferencePanel } from "@/components/SchemaInferencePanel";
@@ -33,11 +38,6 @@ import { ErrorState } from "@/components/ui/error-state";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-import type {
-  CollectionDetails,
-  DocumentRelationshipMetadata,
-} from "@/types/schema";
 
 // Custom markdown components for styled rendering
 const markdownComponents: Components = {

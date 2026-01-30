@@ -351,6 +351,14 @@ export function DynamicDatabaseForm({
 
   // For network databases, group host/port together
   if (metadata.connectionMode === "network") {
+    // Render connection_string FIRST if it exists (for paste-to-autofill UX)
+    const connectionStringField = fields.find(
+      (f) => f.name === "connection_string"
+    );
+    if (connectionStringField) {
+      fieldGroups.push(renderField(connectionStringField));
+    }
+
     const hostField = fields.find((f) => f.name === "host");
     const portField = fields.find((f) => f.name === "port");
 
@@ -363,9 +371,13 @@ export function DynamicDatabaseForm({
       );
     }
 
-    // Render remaining fields (except host/port and ssh_tunnel which is handled separately)
+    // Render remaining fields (except host/port, connection_string, and ssh_tunnel)
     const remainingFields = fields.filter(
-      (f) => f.name !== "host" && f.name !== "port" && f.name !== "ssh_tunnel"
+      (f) =>
+        f.name !== "host" &&
+        f.name !== "port" &&
+        f.name !== "ssh_tunnel" &&
+        f.name !== "connection_string"
     );
 
     // Group username/password together if both exist

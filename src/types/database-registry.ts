@@ -293,6 +293,15 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
     ],
     fields: [
       {
+        name: "connection_string",
+        label: "Connection String",
+        type: "textarea",
+        required: false,
+        placeholder: "postgresql://username:password@localhost:5432/database",
+        helperText:
+          "Paste your connection string to auto-fill fields below (optional)",
+      },
+      {
         name: "host",
         label: "Host",
         type: "text",
@@ -491,6 +500,15 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
       ConnectionMethodType.SshTunnel,
     ],
     fields: [
+      {
+        name: "connection_string",
+        label: "Connection String",
+        type: "textarea",
+        required: false,
+        placeholder: "mysql://username:password@localhost:3306/database",
+        helperText:
+          "Paste your connection string to auto-fill fields below (optional)",
+      },
       {
         name: "host",
         label: "Host",

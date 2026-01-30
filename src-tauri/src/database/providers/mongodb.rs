@@ -177,11 +177,14 @@ impl MongoDBProvider {
         let db = self.database.as_ref().ok_or(DbError::NotConnected)?;
         let collection = db.collection::<bson::Document>(collection_name);
 
-        // Get all collection names for reference detection
+        // Get all collection names for reference detection (excluding system collections)
         let collection_names: Vec<String> = db
             .list_collection_names()
             .await
-            .map_err(|e| DbError::Provider(format!("Failed to list collections: {}", e)))?;
+            .map_err(|e| DbError::Provider(format!("Failed to list collections: {}", e)))?
+            .into_iter()
+            .filter(|name| !name.starts_with("system."))
+            .collect();
 
         let mut detector = RelationshipDetector::new();
         detector.set_known_collections(collection_names);
@@ -515,6 +518,12 @@ impl DatabaseProvider for MongoDBProvider {
             if let Ok(spec) = spec_result {
                 let name = spec.name.clone();
 
+                // Skip system collections (e.g., system.views, system.buckets)
+                // These require elevated privileges and are not user data
+                if name.starts_with("system.") {
+                    continue;
+                }
+
                 // Determine collection type
                 let is_view = matches!(
                     spec.collection_type,
@@ -605,6 +614,11 @@ impl DatabaseProvider for MongoDBProvider {
         let mut all_relationships = Vec::new();
 
         for col_name in collection_names {
+            // Skip system collections (e.g., system.views, system.buckets)
+            if col_name.starts_with("system.") {
+                continue;
+            }
+
             let relationships = self
                 .detect_collection_relationships(&col_name, 50)
                 .await?;

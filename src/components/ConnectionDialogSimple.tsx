@@ -238,7 +238,9 @@ export function ConnectionDialogSimple({
         }
       } catch (error) {
         setConnectionStringError(
-          error instanceof Error ? error.message : "Failed to parse connection string"
+          error instanceof Error
+            ? error.message
+            : "Failed to parse connection string"
         );
       } finally {
         setIsParsingConnectionString(false);

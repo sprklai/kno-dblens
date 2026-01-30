@@ -139,8 +139,9 @@ function transformConnectionConfig(
           | "PLAIN"
           | undefined,
         useTls: config.use_tls as boolean | undefined,
-        tlsAllowInvalidCertificates:
-          config.tls_allow_invalid_certificates as boolean | undefined,
+        tlsAllowInvalidCertificates: config.tls_allow_invalid_certificates as
+          | boolean
+          | undefined,
         connectTimeoutMs: config.connect_timeout_ms as number | undefined,
       },
     };

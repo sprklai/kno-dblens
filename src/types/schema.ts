@@ -187,7 +187,9 @@ export interface SchemaSnapshot {
   /** Document relationships (reference/embedded based) */
   documentRelationships?: DocumentRelationshipMetadata[];
   /** Schema inference results per collection */
-  schemaInferences?: Map<string, SchemaInference> | Record<string, SchemaInference>;
+  schemaInferences?:
+    | Map<string, SchemaInference>
+    | Record<string, SchemaInference>;
   /** Database paradigm (relational, document, etc.) */
   paradigm?: DatabaseParadigm;
 }
