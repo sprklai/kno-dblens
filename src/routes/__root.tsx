@@ -82,30 +82,6 @@ function RootLayout() {
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
 
-  const getDatabaseName = () => {
-    if (!activeWorkspace) return "No Database";
-
-    const config = activeWorkspace.connection_config;
-
-    if (activeWorkspace.database_type === "SQLite" && config.SQLite?.path) {
-      // Extract filename from path for SQLite
-      const path = config.SQLite.path;
-      return path.split(/[/\\]/).pop() || path;
-    } else if (
-      activeWorkspace.database_type === "PostgreSQL" &&
-      config.PostgreSQL?.database
-    ) {
-      return config.PostgreSQL.database;
-    } else if (
-      activeWorkspace.database_type === "MySQL" &&
-      config.MySQL?.database
-    ) {
-      return config.MySQL.database;
-    }
-
-    return activeWorkspace.name || "Unknown Database";
-  };
-
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
@@ -114,7 +90,9 @@ function RootLayout() {
           data-tauri-drag-region
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
-          <div className="text-xl font-bold">{getDatabaseName()}</div>
+          <div className="text-xl font-bold">
+            {activeWorkspace?.name || "No Database"}
+          </div>
           <div className="flex items-center gap-2">
             <WorkspaceHeader />
           </div>

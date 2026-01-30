@@ -1,10 +1,12 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Arc;
 use tauri::{AppHandle, State};
 use serde_json;
 
 use crate::database::DbPool;
 use crate::database::config::{ConnectionConfig, PostgreSQLConfig, SQLiteConfig};
+use crate::database::connection_manager::ConnectionManager;
 use crate::database::metadata::DatabaseType;
 use crate::database::ssh::{SshAuth, SshConfig, SshTunnelService};
 use crate::services::credential_store::{CredentialStore, CredentialError};
@@ -204,9 +206,10 @@ pub fn rename_workspace_command(
 
 /// Update workspace connection configuration
 #[tauri::command]
-pub fn update_workspace_connection_command(
+pub async fn update_workspace_connection_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
     // Workspace name (optional)
     new_name: Option<String>,
     // SQLite parameters
@@ -221,6 +224,8 @@ pub fn update_workspace_connection_command(
     use_ssl: Option<bool>,
     ssh_tunnel: Option<SshConfig>,
 ) -> Result<WorkspaceResponse, String> {
+    // Invalidate cached provider before updating config
+    connection_manager.remove_provider(&workspace_id).await;
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     // Determine database type from parameters or get from existing workspace
@@ -316,10 +321,14 @@ pub fn update_workspace_connection_command(
 
 /// Delete a workspace
 #[tauri::command]
-pub fn delete_workspace_command(
+pub async fn delete_workspace_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<(), String> {
+    // Invalidate cached provider before deleting workspace
+    connection_manager.remove_provider(&workspace_id).await;
+
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
     workspace_manager

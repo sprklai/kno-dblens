@@ -74,6 +74,13 @@ interface SchemaState {
   ) => Promise<"fresh" | "stale" | "very-stale" | null>;
 }
 
+// Get the default schema filter for a loaded schema
+// Returns 'public' if it exists (standard for PostgreSQL), otherwise null (show all)
+function getDefaultSchemaFilter(schema: SchemaSnapshot): string | null {
+  const hasPublicSchema = schema.tables.some((t) => t.schema === "public");
+  return hasPublicSchema ? "public" : null;
+}
+
 // Helper function to fetch schema from backend (blocking)
 async function fetchSchemaFromBackend(
   workspaceId: string,
@@ -113,6 +120,9 @@ async function fetchSchemaFromBackend(
     console.error("Failed to cache schema:", cacheError);
   }
 
+  // Set default schema filter (defaults to 'public' if it exists)
+  const defaultSchema = getDefaultSchemaFilter(schema);
+
   setCallback({
     schema,
     isLoading: false,
@@ -122,6 +132,12 @@ async function fetchSchemaFromBackend(
     lastSchemaSource: "backend",
     cachedAt: Date.now(),
     staleFlag: false,
+    filter: {
+      query: "",
+      entityTypes: ["table", "view", "index"],
+      onlyWithRelationships: false,
+      selectedSchema: defaultSchema,
+    },
   });
 }
 
@@ -136,6 +152,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     query: "",
     entityTypes: ["table", "view", "index"],
     onlyWithRelationships: false,
+    selectedSchema: null, // null = show all schemas by default
   },
   expandedTables: new Set<string>(),
   isLoading: false,
@@ -150,7 +167,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
   loadSchema: async (workspaceId: string) => {
     const currentWorkspaceId = get()._currentWorkspaceId;
 
-    // If switching to a different workspace, clear all state first
+    // If switching to a different workspace, clear all state first including filter
     if (currentWorkspaceId !== workspaceId) {
       set({
         isLoading: true,
@@ -161,6 +178,13 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         selectedTableDetails: null,
         _currentWorkspaceId: workspaceId,
         expandedTables: new Set<string>(),
+        // Reset filter to avoid old filter excluding tables from new workspace
+        filter: {
+          query: "",
+          entityTypes: ["table", "view", "index"],
+          onlyWithRelationships: false,
+          selectedSchema: null, // Will be set properly when schema loads
+        },
       });
     } else {
       // Same workspace - just clear schema-specific state
@@ -181,7 +205,10 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       const shouldRevalidate = isStale || cacheAge > STALE_AFTER;
 
       if (cached) {
-        // Return cached data immediately - PASSIVE, no background refresh
+        // Set default schema filter (defaults to 'public' if it exists)
+        const defaultSchema = getDefaultSchemaFilter(cached.schema);
+
+        // Return cached data immediately
         set({
           schema: cached.schema,
           isLoading: false,
@@ -191,15 +218,24 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
           lastSchemaSource: "cache",
           cachedAt: cached.cachedAt,
           staleFlag: shouldRevalidate,
+          filter: {
+            query: "",
+            entityTypes: ["table", "view", "index"],
+            onlyWithRelationships: false,
+            selectedSchema: defaultSchema,
+          },
         });
 
-        // If offline, set offline flag
-        if (!isOnline) {
-          set({ isOffline: true });
+        // If online and data is stale, auto-refresh in background
+        // This implements "cache-then-refresh" pattern
+        if (isOnline && shouldRevalidate) {
+          // Background refresh - don't await, don't set isLoading
+          fetchSchemaFromBackend(workspaceId, set).catch((err) => {
+            // Silent fail for background refresh - cached data is already shown
+            console.error("Background schema refresh failed:", err);
+          });
         }
 
-        // PASSIVE: Don't auto-refresh - let user explicitly call refreshSchema()
-        // The staleFlag indicates data is stale, but user chooses when to refresh
         return;
       }
 
@@ -364,6 +400,9 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         console.error("Failed to cache refreshed schema:", cacheError);
       }
 
+      // Set default schema filter (defaults to 'public' if it exists)
+      const defaultSchema = getDefaultSchemaFilter(refreshedSchema);
+
       set({
         schema: refreshedSchema,
         isLoading: false,
@@ -372,6 +411,12 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
         cachedAt: Date.now(),
         offlineNotice: null,
         staleFlag: false,
+        filter: {
+          query: "",
+          entityTypes: ["table", "view", "index"],
+          onlyWithRelationships: false,
+          selectedSchema: defaultSchema,
+        },
       });
     } catch (error) {
       set({

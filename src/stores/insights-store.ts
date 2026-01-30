@@ -103,6 +103,9 @@ interface InsightsState {
   selectedTypes: InsightType[];
   selectedSeverities: string[];
 
+  // Workspace tracking (internal)
+  _currentWorkspaceId: string | null;
+
   // Actions
   loadInsights: (workspaceId: string) => Promise<void>;
   generateInsights: (workspaceId: string) => Promise<void>;
@@ -110,6 +113,7 @@ interface InsightsState {
   dismissInsight: (insightId: string) => void;
   setSelectedTypes: (types: InsightType[]) => void;
   setSelectedSeverities: (severities: string[]) => void;
+  clearState: () => void;
   clearError: () => void;
 }
 
@@ -124,6 +128,7 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   lastGeneratedAt: null,
   selectedTypes: [],
   selectedSeverities: [],
+  _currentWorkspaceId: null,
 
   // Load insights (passive cache - only reads, doesn't auto-refresh)
   loadInsights: async (workspaceId: string) => {
@@ -282,6 +287,22 @@ export const useInsightsStore = create<InsightsState>((set, get) => ({
   // Set selected severities filter
   setSelectedSeverities: (severities: string[]) => {
     set({ selectedSeverities: severities });
+  },
+
+  // Clear all state (used when switching workspaces)
+  clearState: () => {
+    set({
+      insights: [],
+      summary: null,
+      isLoading: false,
+      isGenerating: false,
+      isOffline: false,
+      error: null,
+      lastGeneratedAt: null,
+      selectedTypes: [],
+      selectedSeverities: [],
+      _currentWorkspaceId: null,
+    });
   },
 
   // Clear error

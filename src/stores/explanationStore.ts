@@ -101,6 +101,9 @@ interface ExplanationState {
   isOffline: boolean;
   error: string | null;
 
+  // Workspace tracking (internal)
+  _currentWorkspaceId: string | null;
+
   // Actions
   explainTable: (workspaceId: string, tableName: string) => Promise<void>;
   explainColumn: (
@@ -123,6 +126,7 @@ interface ExplanationState {
 
   clearCurrentExplanation: () => void;
   clearCache: (workspaceId: string) => Promise<void>;
+  clearState: () => void;
   clearError: () => void;
 }
 
@@ -138,6 +142,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   isLoading: false,
   isOffline: false,
   error: null,
+  _currentWorkspaceId: null,
 
   // Explain a table
   explainTable: async (workspaceId: string, tableName: string) => {
@@ -507,6 +512,23 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
       });
       throw error;
     }
+  },
+
+  // Clear all state (used when switching workspaces)
+  clearState: () => {
+    set({
+      tableExplanations: new Map(),
+      columnExplanations: new Map(),
+      relationshipExplanations: new Map(),
+      queryExplanations: new Map(),
+      currentExplanation: null,
+      currentExplanationType: null,
+      annotations: new Map(),
+      isLoading: false,
+      isOffline: false,
+      error: null,
+      _currentWorkspaceId: null,
+    });
   },
 
   // Clear error

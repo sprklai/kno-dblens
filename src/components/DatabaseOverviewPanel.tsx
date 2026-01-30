@@ -103,8 +103,19 @@ export function DatabaseOverviewPanel() {
   const [confidence, setConfidence] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastWorkspaceId, setLastWorkspaceId] = useState<string | null>(null);
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+
+  // Clear state when switching workspaces to prevent stale data
+  useEffect(() => {
+    if (activeWorkspaceId && activeWorkspaceId !== lastWorkspaceId) {
+      setOverview(null);
+      setConfidence(null);
+      setError(null);
+      setLastWorkspaceId(activeWorkspaceId);
+    }
+  }, [activeWorkspaceId, lastWorkspaceId]);
 
   const loadOverview = useCallback(async () => {
     if (!activeWorkspaceId) return;

@@ -66,10 +66,14 @@ interface OverviewState {
   isOffline: boolean;
   lastFetchTime: number | null;
 
+  // Workspace tracking (internal)
+  _currentWorkspaceId: string | null;
+
   // Actions
   loadOverview: (workspaceId: string) => Promise<void>;
   refreshOverview: (workspaceId: string) => Promise<void>;
   clearOverview: () => void;
+  clearState: () => void;
   clearError: () => void;
 }
 
@@ -81,10 +85,25 @@ export const useOverviewStore = create<OverviewState>((set, get) => ({
   error: null,
   isOffline: false,
   lastFetchTime: null,
+  _currentWorkspaceId: null,
 
-  // Load overview (passive cache - only reads, doesn't auto-refresh)
+  // Load overview with cache-then-refresh pattern
   loadOverview: async (workspaceId: string) => {
-    set({ isLoading: true, error: null });
+    const currentWorkspaceId = get()._currentWorkspaceId;
+
+    // If switching to a different workspace, clear state first
+    if (currentWorkspaceId !== workspaceId) {
+      set({
+        overview: null,
+        isLoading: true,
+        error: null,
+        isOffline: false,
+        lastFetchTime: null,
+        _currentWorkspaceId: workspaceId,
+      });
+    } else {
+      set({ isLoading: true, error: null });
+    }
 
     try {
       const { isOnline } = getOnlineStatus();
@@ -98,7 +117,12 @@ export const useOverviewStore = create<OverviewState>((set, get) => ({
       const cached = await cacheService.get<DatabaseOverview>(cacheKey);
 
       if (cached) {
-        // Return cached data immediately - PASSIVE, no background refresh
+        // Check staleness
+        const STALE_AFTER = 60 * 60 * 1000; // 1 hour
+        const age = Date.now() - cached.metadata.createdAt;
+        const isStale = age > STALE_AFTER;
+
+        // Return cached data immediately
         set({
           overview: cached.data,
           isOffline: !isOnline,
@@ -106,16 +130,29 @@ export const useOverviewStore = create<OverviewState>((set, get) => ({
           isLoading: false,
         });
 
-        // If offline, set offline flag
-        if (!isOnline) {
-          set({ isOffline: true });
+        // If online and stale, auto-refresh in background (cache-then-refresh pattern)
+        if (isOnline && isStale) {
+          get()
+            .refreshOverview(workspaceId)
+            .catch((err) => {
+              // Silent fail for background refresh - cached data is already shown
+              console.error("Background overview refresh failed:", err);
+            });
         }
 
-        // PASSIVE: Don't auto-refresh - let user explicitly call refreshOverview()
         return;
       }
 
-      // No cache - fetch from backend
+      // No cache - fetch from backend if online
+      if (!isOnline) {
+        set({
+          error: "No cached overview available and offline",
+          isLoading: false,
+          isOffline: true,
+        });
+        return;
+      }
+
       await get().refreshOverview(workspaceId);
     } catch (error) {
       set({
@@ -200,6 +237,19 @@ export const useOverviewStore = create<OverviewState>((set, get) => ({
       overview: null,
       isOffline: false,
       lastFetchTime: null,
+    });
+  },
+
+  // Clear all state (used when switching workspaces)
+  clearState: () => {
+    set({
+      overview: null,
+      isLoading: false,
+      isRefreshing: false,
+      error: null,
+      isOffline: false,
+      lastFetchTime: null,
+      _currentWorkspaceId: null,
     });
   },
 

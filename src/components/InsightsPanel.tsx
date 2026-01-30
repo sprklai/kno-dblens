@@ -50,6 +50,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   );
   const getExplanationConfig = useExplanationConfig(activeWorkspaceId ?? "");
   const schema = useSchemaStore((state) => state.schema);
+  const filter = useSchemaStore((state) => state.filter);
   const selectTable = useSchemaStore((state) => state.selectTable);
   const staleFlag = useSchemaStore((state) => state.staleFlag);
   const lastSchemaSource = useSchemaStore((state) => state.lastSchemaSource);
@@ -59,9 +60,21 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [currentTable, setCurrentTable] = useState<string | null>(null);
+  const [lastWorkspaceId, setLastWorkspaceId] = useState<string | null>(null);
   const cancelRef = useRef(false);
   const toastIdRef = useRef<string | number | null>(null);
   const issuesSectionRef = useRef<HTMLDivElement>(null);
+
+  // Clear insights and show loading when switching workspaces
+  useEffect(() => {
+    if (activeWorkspaceId && activeWorkspaceId !== lastWorkspaceId) {
+      setInsights([]);
+      setIsLoading(true); // Show loading to prevent 0% coverage flash
+      setProgress({ completed: 0, total: 0 });
+      setCurrentTable(null);
+      setLastWorkspaceId(activeWorkspaceId);
+    }
+  }, [activeWorkspaceId, lastWorkspaceId]);
 
   const scrollToIssues = () => {
     issuesSectionRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -81,7 +94,13 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
           ? "get_cached_table_explanation_offline_command"
           : "get_table_explanation_command";
 
-      for (const table of schema.tables) {
+      // Filter tables by selected schema (e.g., only "public" schema for Supabase)
+      // This is configurable via the schema filter dropdown
+      const filteredTables = filter.selectedSchema
+        ? schema.tables.filter((t) => t.schema === filter.selectedSchema)
+        : schema.tables;
+
+      for (const table of filteredTables) {
         const hasRelationships = schema.relationships.some(
           (r) => r.from_table === table.name || r.to_table === table.name
         );
@@ -134,12 +153,12 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
         (i) => i.explanation
       ).length;
       console.debug(
-        `Loaded ${explanationCount} of ${tableInsights.length} table explanations from backend`
+        `Loaded ${explanationCount} of ${tableInsights.length} table explanations from backend (schema: ${filter.selectedSchema || "all"})`
       );
     } finally {
       setIsLoading(false);
     }
-  }, [activeWorkspaceId, schema, connectionStatus, staleFlag]);
+  }, [activeWorkspaceId, schema, connectionStatus, staleFlag, filter.selectedSchema]);
 
   useEffect(() => {
     loadInsights();
@@ -257,8 +276,16 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const tablesWithoutPrimaryKey = insights.filter((i) => !i.hasPrimaryKey);
   const isolatedTables = insights.filter((i) => !i.hasRelationships);
 
-  const totalTables = schema?.tables.length ?? 0;
-  const totalRelationships = schema?.relationships?.length ?? 0;
+  // Use filtered tables count to match the insights (respects schema filter)
+  const totalTables = insights.length;
+  // Count relationships that involve tables in the current schema filter
+  const filteredTableNames = new Set(insights.map((i) => i.tableName));
+  const totalRelationships =
+    schema?.relationships?.filter(
+      (r) =>
+        filteredTableNames.has(r.from_table) ||
+        filteredTableNames.has(r.to_table)
+    ).length ?? 0;
 
   return (
     <div className="flex h-full flex-col">
@@ -273,11 +300,20 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               />
             </div>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">
-                Database Insights
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-semibold tracking-tight">
+                  Database Insights
+                </h1>
+                {filter.selectedSchema && (
+                  <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                    {filter.selectedSchema}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                AI-generated analysis of your database structure
+                {filter.selectedSchema
+                  ? `Analyzing tables in "${filter.selectedSchema}" schema`
+                  : "AI-generated analysis of your database structure"}
               </p>
             </div>
           </div>

@@ -185,4 +185,6 @@ export interface SchemaFilter {
   entityTypes: ("table" | "view" | "index")[];
   /** Show only tables with relationships */
   onlyWithRelationships: boolean;
+  /** Filter by database schema (e.g., 'public', null for all) */
+  selectedSchema: string | null;
 }

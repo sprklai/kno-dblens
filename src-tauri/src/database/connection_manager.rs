@@ -5,6 +5,7 @@
 //! for the same database.
 
 use std::collections::HashMap;
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -13,6 +14,14 @@ use tokio::sync::RwLock;
 use crate::database::config::ConnectionConfig;
 use crate::database::provider::{DatabaseProvider, DbResult};
 use crate::database::providers::ProviderFactory;
+
+/// Compute a hash of the connection config for cache invalidation
+fn hash_config(config: &ConnectionConfig) -> u64 {
+    let serialized = serde_json::to_string(config).unwrap_or_default();
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    serialized.hash(&mut hasher);
+    hasher.finish()
+}
 
 /// Default maximum age for a cached connection before it's eligible for eviction
 const MAX_CONNECTION_AGE: Duration = Duration::from_secs(300); // 5 minutes
@@ -24,6 +33,8 @@ const CLEANUP_INTERVAL: Duration = Duration::from_secs(60); // 1 minute
 struct CachedProvider {
     /// The actual provider instance
     provider: Arc<dyn DatabaseProvider>,
+    /// Hash of the connection config used to create this provider
+    config_hash: u64,
     /// When this provider was created
     created_at: Instant,
     /// When this provider was last accessed
@@ -31,10 +42,11 @@ struct CachedProvider {
 }
 
 impl CachedProvider {
-    fn new(provider: Arc<dyn DatabaseProvider>) -> Self {
+    fn new(provider: Arc<dyn DatabaseProvider>, config_hash: u64) -> Self {
         let now = Instant::now();
         Self {
             provider,
+            config_hash,
             created_at: now,
             last_accessed: now,
         }
@@ -69,7 +81,8 @@ impl ConnectionManager {
 
     /// Get or create a provider for the given workspace ID and connection config
     ///
-    /// This method will return a cached provider if one exists and is still valid.
+    /// This method will return a cached provider if one exists and is still valid
+    /// (i.e., the connection config hasn't changed).
     /// Otherwise, it will create a new provider and cache it.
     pub async fn get_provider(
         &self,
@@ -77,29 +90,42 @@ impl ConnectionManager {
         config: ConnectionConfig,
     ) -> DbResult<Arc<dyn DatabaseProvider>> {
         let mut providers = self.providers.write().await;
+        let config_hash = hash_config(&config);
 
         // Check if we have a cached provider for this workspace
         if let Some(cached) = providers.get_mut(workspace_id) {
-            // Update last access time
-            cached.update_access();
+            // Check if the config has changed
+            if cached.config_hash == config_hash {
+                // Config unchanged - reuse cached provider
+                cached.update_access();
 
-            log::debug!(
-                "Reusing cached provider for workspace: {} (age: {:?}, idle: {:?})",
-                workspace_id,
-                cached.age(),
-                cached.idle_time()
-            );
+                log::debug!(
+                    "Reusing cached provider for workspace: {} (age: {:?}, idle: {:?})",
+                    workspace_id,
+                    cached.age(),
+                    cached.idle_time()
+                );
 
-            // Return the cached provider
-            return Ok(cached.provider.clone());
+                return Ok(cached.provider.clone());
+            } else {
+                // Config changed - remove stale provider
+                log::info!(
+                    "Config changed for workspace: {}, creating new provider",
+                    workspace_id
+                );
+                providers.remove(workspace_id);
+            }
         }
 
         // Create a new provider
         log::info!("Creating new provider for workspace: {}", workspace_id);
         let provider = ProviderFactory::create(config).await?;
 
-        // Cache the provider
-        providers.insert(workspace_id.to_string(), CachedProvider::new(provider.clone()));
+        // Cache the provider with config hash
+        providers.insert(
+            workspace_id.to_string(),
+            CachedProvider::new(provider.clone(), config_hash),
+        );
 
         Ok(provider)
     }

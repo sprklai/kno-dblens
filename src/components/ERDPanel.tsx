@@ -140,6 +140,7 @@ export function ERDPanel() {
     lastSchemaSource,
     cachedAt,
     staleFlag,
+    filter,
   } = useSchemaStore();
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
   const { fitView } = useReactFlow();
@@ -167,6 +168,13 @@ export function ERDPanel() {
 
     // Filter tables
     let filteredTables = schema.tables;
+
+    // Filter by database schema (from global filter)
+    if (filter.selectedSchema) {
+      filteredTables = filteredTables.filter(
+        (t) => t.schema === filter.selectedSchema
+      );
+    }
 
     if (showTablesOnly) {
       filteredTables = filteredTables.filter((t) => t.table_type === "Table");
@@ -306,6 +314,7 @@ export function ERDPanel() {
     showOnlyWithRelationships,
     selectedTableName,
     highlightedTable,
+    filter.selectedSchema,
   ]);
 
   // Apply dagre layout whenever filtered nodes/edges change

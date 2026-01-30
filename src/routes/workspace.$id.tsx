@@ -25,7 +25,10 @@ import { SchemaTree } from "@/components/SchemaTree";
 import { TableDetailPanel } from "@/components/TableDetailPanel";
 import { cn } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat-store";
+import { useExplanationStore } from "@/stores/explanationStore";
+import { useInsightsStore } from "@/stores/insights-store";
 import { useLLMStore } from "@/stores/llm";
+import { useOverviewStore } from "@/stores/overview-store";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -78,9 +81,13 @@ function WorkspacePage() {
   const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
   const selectedTableName = useSchemaStore((state) => state.selectedTableName);
   const loadSchema = useSchemaStore((state) => state.loadSchema);
-  const clearSchemaState = useSchemaStore((state) => state.clearState);
   const loadChatSessions = useChatStore((state) => state.loadSessions);
   const clearChatState = useChatStore((state) => state.clearState);
+  const clearOverviewState = useOverviewStore((state) => state.clearState);
+  const clearExplanationState = useExplanationStore(
+    (state) => state.clearState
+  );
+  const clearInsightsState = useInsightsStore((state) => state.clearState);
   const { loadProvidersAndModels, initialize: initializeLLM } = useLLMStore();
 
   const [activeTab, setActiveTab] = useState<MainTab>("overview");
@@ -109,21 +116,25 @@ function WorkspacePage() {
     const isWorkspaceSwitch =
       lastLoadedWorkspaceId !== null && lastLoadedWorkspaceId !== id;
 
-    // If switching workspaces, clear all state first
+    // If switching workspaces, clear workspace-specific state
+    // Note: Schema store handles workspace switching internally in loadSchema()
+    // so we don't call clearSchemaState() here to avoid flash of empty state
     if (isWorkspaceSwitch) {
-      clearSchemaState();
       clearChatState();
+      clearOverviewState();
+      clearExplanationState();
+      clearInsightsState();
     }
 
     // If we have an activeWorkspace that matches, proceed with loading
-    if (activeWorkspace && connectionStatus === "connected") {
+    // Schema store handles offline/online logic internally - always call loadSchema
+    // It will use cache if available and auto-refresh from backend when connected
+    if (activeWorkspace) {
       loadSchema(id).catch((err) =>
         console.error("Failed to load schema:", err)
       );
-    }
 
-    // Load chat sessions for this workspace
-    if (activeWorkspace) {
+      // Load chat sessions for this workspace
       loadChatSessions(id).catch((err) =>
         console.error("Failed to load chat sessions:", err)
       );
@@ -152,8 +163,10 @@ function WorkspacePage() {
     loadChatSessions,
     loadProvidersAndModels,
     initializeLLM,
-    clearSchemaState,
     clearChatState,
+    clearOverviewState,
+    clearExplanationState,
+    clearInsightsState,
     lastLoadedWorkspaceId,
   ]);
 

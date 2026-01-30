@@ -1,4 +1,11 @@
-import { AlertCircle, Clock, Loader2, RefreshCw, XCircle } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronDown,
+  Clock,
+  Loader2,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 import { useMemo } from "react";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
@@ -58,13 +65,36 @@ export function SchemaTree() {
     collapseAll,
     cancelLoading,
     clearError,
+    setFilter,
   } = useSchemaStore();
+
+  // Get unique schemas from the loaded tables
+  const availableSchemas = useMemo(() => {
+    if (!schema) return [];
+    const schemas = new Set<string>();
+    for (const table of schema.tables) {
+      if (table.schema) {
+        schemas.add(table.schema);
+      }
+    }
+    // Sort with 'public' first, then alphabetically
+    return Array.from(schemas).sort((a, b) => {
+      if (a === "public") return -1;
+      if (b === "public") return 1;
+      return a.localeCompare(b);
+    });
+  }, [schema]);
 
   // Filter and search tables
   const filteredTables = useMemo(() => {
     if (!schema) return [];
 
     let tables = schema.tables;
+
+    // Filter by database schema (e.g., 'public')
+    if (filter.selectedSchema) {
+      tables = tables.filter((table) => table.schema === filter.selectedSchema);
+    }
 
     // Filter by entity type
     if (filter.entityTypes.length > 0) {
@@ -247,6 +277,31 @@ export function SchemaTree() {
           </div>
         )}
       </div>
+
+      {/* Schema Selector */}
+      {availableSchemas.length > 0 && (
+        <div className="border-b border-border px-2 py-2">
+          <div className="relative">
+            <select
+              className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-8 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              value={filter.selectedSchema || ""}
+              onChange={(e) =>
+                setFilter({
+                  selectedSchema: e.target.value || null,
+                })
+              }
+            >
+              <option value="">All schemas</option>
+              {availableSchemas.map((schemaName) => (
+                <option key={schemaName} value={schemaName}>
+                  {schemaName}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
+        </div>
+      )}
 
       {/* Search */}
       <SchemaSearch />
