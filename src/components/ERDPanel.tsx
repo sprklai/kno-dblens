@@ -144,10 +144,11 @@ const applyDagreLayout = (
   edges: Edge[],
   schema: any
 ): { nodes: Node[]; edges: Edge[] } => {
-  // Guard against incomplete schema
-  if (!schema || !schema.columns) {
+  // Guard against missing schema - columns can be empty
+  if (!schema) {
     return { nodes, edges };
   }
+  const schemaColumns = schema.columns || [];
 
   // When no edges exist, use grid layout for better visualization
   if (edges.length === 0 && nodes.length > 0) {
@@ -175,8 +176,8 @@ const applyDagreLayout = (
 
   // Add nodes to dagre graph
   for (const node of nodes) {
-    const columns = schema.columns.filter((c: any) => c.table_name === node.id);
-    const dimensions = getNodeDimensions(columns.length);
+    const nodeColumns = schemaColumns.filter((c: any) => c.table_name === node.id);
+    const dimensions = getNodeDimensions(nodeColumns.length);
 
     dagreGraph.setNode(node.id, {
       width: dimensions.width,
@@ -295,9 +296,13 @@ export function ERDPanel() {
 
   // Compute filtered tables - this determines WHICH nodes exist (affects layout)
   const { filteredTables, filteredRelationships } = useMemo(() => {
-    if (!schema || !schema.tables || !schema.columns || !schema.relationships) {
+    // Handle missing schema or tables - columns/relationships can be empty
+    if (!schema || !schema.tables) {
       return { filteredTables: [], filteredRelationships: [] };
     }
+
+    // Use empty arrays as defaults for optional fields
+    const allRelationships = schema.relationships || [];
 
     // Filter tables
     let tables = schema.tables;
@@ -322,7 +327,7 @@ export function ERDPanel() {
 
     if (showOnlyWithRelationships) {
       const tablesWithRelationships = new Set<string>();
-      for (const rel of schema.relationships) {
+      for (const rel of allRelationships) {
         tablesWithRelationships.add(rel.from_table);
         tablesWithRelationships.add(rel.to_table);
       }
@@ -330,11 +335,11 @@ export function ERDPanel() {
     }
 
     // Include cross-schema referenced tables when filtering by schema
-    if (filter.selectedSchema && schema.relationships.length > 0) {
+    if (filter.selectedSchema && allRelationships.length > 0) {
       const visibleNames = new Set(tables.map((t) => t.name));
       const crossSchemaRefs = new Set<string>();
 
-      for (const rel of schema.relationships) {
+      for (const rel of allRelationships) {
         if (
           visibleNames.has(rel.from_table) &&
           !visibleNames.has(rel.to_table)
@@ -359,7 +364,7 @@ export function ERDPanel() {
 
     // Filter relationships to only visible tables
     const visibleTableNames = new Set(tables.map((t) => t.name));
-    const relationships = schema.relationships.filter(
+    const relationships = allRelationships.filter(
       (rel: RelationshipMetadata) =>
         visibleTableNames.has(rel.from_table) &&
         visibleTableNames.has(rel.to_table)
@@ -498,14 +503,16 @@ export function ERDPanel() {
     if (filteredNodes.length === 0) {
       setNodes([]);
       setEdges([]);
+      layoutKeyRef.current = "";
       return;
     }
 
     // Check if layout actually needs to change (structure changed, not just selection)
     const needsNewLayout = layoutKey !== layoutKeyRef.current;
+    const isInitialLoad = !hasInitialFitRef.current;
 
     if (needsNewLayout) {
-      // Structure changed - apply new layout and fit view
+      // Structure changed - apply new layout
       const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
         filteredNodes,
         filteredEdges,
@@ -515,15 +522,18 @@ export function ERDPanel() {
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
 
-      // Only fit view on structure changes or initial load
-      if (!hasInitialFitRef.current || needsNewLayout) {
-        hasInitialFitRef.current = true;
-        setTimeout(() => {
-          fitView({ padding: 0.15, duration: 200 });
-        }, 50);
-      }
+      // Fit view to center: on initial load OR when filters change structure
+      hasInitialFitRef.current = true;
+      setTimeout(() => {
+        fitView({
+          padding: 0.1,
+          duration: isInitialLoad ? 0 : 250, // Instant on initial, animated on filter
+          includeHiddenNodes: false,
+        });
+      }, isInitialLoad ? 100 : 50);
     } else {
       // Only selection/highlight changed - update node data without changing positions
+      // This preserves user's current zoom and pan
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
           const matchingNew = filteredNodes.find((n) => n.id === node.id);
@@ -570,12 +580,16 @@ export function ERDPanel() {
     setHighlightedTable(null);
   }, []);
 
-  // Handle fit view
+  // Handle fit view - centers and fits all nodes in viewport
   const handleFitView = useCallback(() => {
-    fitView({ padding: 0.2, duration: 300 });
+    fitView({
+      padding: 0.1,
+      duration: 250,
+      includeHiddenNodes: false,
+    });
   }, [fitView]);
 
-  // Handle reset layout
+  // Handle reset layout - re-applies dagre layout and centers
   const handleResetLayout = useCallback(() => {
     if (filteredNodes.length > 0) {
       const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
@@ -588,7 +602,11 @@ export function ERDPanel() {
       // Force layout key update to prevent immediate re-layout
       layoutKeyRef.current = layoutKey;
       setTimeout(() => {
-        fitView({ padding: 0.15, duration: 200 });
+        fitView({
+          padding: 0.1,
+          duration: 250,
+          includeHiddenNodes: false,
+        });
       }, 50);
     }
   }, [
@@ -602,7 +620,7 @@ export function ERDPanel() {
   ]);
 
   // Loading and empty states
-  if (!schema || !schema.tables || !schema.columns) {
+  if (!schema || !schema.tables) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-center">
         <p className="text-sm text-muted-foreground">

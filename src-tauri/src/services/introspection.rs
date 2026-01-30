@@ -342,6 +342,7 @@ impl IntrospectionService {
     }
 
     /// Find a matching table by trying different name variations.
+    /// Handles both simple names ("users") and schema-qualified names ("public.users").
     fn find_matching_table<'a>(
         &self,
         table_map: &'a HashMap<String, &'a EnrichedTableMetadata>,
@@ -363,6 +364,35 @@ impl IntrospectionService {
             let singular = &name[..name.len() - 1];
             if let Some(table) = table_map.get(singular) {
                 return Some(table);
+            }
+        }
+
+        // For schema-qualified names (e.g., "public.users"), try matching by table name only
+        // This handles PostgreSQL/Supabase where tables are stored as "schema.table"
+        for (full_name, table) in table_map {
+            // Extract just the table name from schema-qualified name
+            let table_name_only = if let Some(dot_pos) = full_name.rfind('.') {
+                &full_name[dot_pos + 1..]
+            } else {
+                full_name.as_str()
+            };
+
+            // Try exact match with unqualified name
+            if table_name_only == name {
+                return Some(table);
+            }
+
+            // Try plural form
+            if table_name_only == format!("{}s", name) {
+                return Some(table);
+            }
+
+            // Try singular form (if name ends with 's')
+            if name.ends_with('s') {
+                let singular = &name[..name.len() - 1];
+                if table_name_only == singular {
+                    return Some(table);
+                }
             }
         }
 

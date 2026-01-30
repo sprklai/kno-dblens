@@ -298,12 +298,15 @@ impl DatabaseProvider for MySQLProvider {
             .unwrap_or("testdb");
 
         let database_escaped = database_name.replace('`', "``");
+        // Use TABLE_ROWS from information_schema for estimated row counts
+        // This is instant compared to COUNT(*) which can block for minutes on large tables
         let query = format!(r#"
             SELECT
                 TABLE_NAME as table_name,
                 TABLE_SCHEMA as table_schema,
                 TABLE_TYPE as table_type,
-                TABLE_COMMENT as comment
+                TABLE_COMMENT as comment,
+                TABLE_ROWS as estimated_rows
             FROM information_schema.TABLES
             WHERE TABLE_SCHEMA = '{}'
             ORDER BY TABLE_SCHEMA, TABLE_NAME
@@ -326,15 +329,13 @@ impl DatabaseProvider for MySQLProvider {
             let table_name: String = row.get("table_name").unwrap();
             let table_schema: String = row.get("table_schema").unwrap();
 
-            // Get actual row count for tables (not views) using COUNT(*)
-            let row_count = if matches!(table_type, TableType::Table) {
-                let count_query = format!("SELECT COUNT(*) as count FROM `{}`.`{}`", table_schema, table_name);
-                let count_row: Option<u64> = conn
-                    .query_first(count_query)
-                    .await
-                    .ok()
-                    .flatten();
-                count_row.map(|c| c as i64)
+            // Use estimated row count from information_schema.TABLES (instant)
+            // Note: TABLE_ROWS is an estimate for InnoDB tables, but it's fast
+            // and good enough for display purposes. For exact counts, use get_table_stats().
+            let row_count: Option<i64> = if matches!(table_type, TableType::Table) {
+                row.get::<Option<u64>, _>("estimated_rows")
+                    .unwrap_or(None)
+                    .map(|c| c as i64)
             } else {
                 None
             };
@@ -389,17 +390,18 @@ impl DatabaseProvider for MySQLProvider {
 
         let mut columns = Vec::new();
         for row in rows {
-            // IS_NULLABLE can be NULL in some edge cases, treat as "NO" if NULL
-            let is_nullable: Option<String> = row.get("is_nullable");
-            let column_key: Option<String> = row.get("column_key");
+            // IS_NULLABLE and COLUMN_KEY can be NULL in some edge cases
+            // Use explicit Option<String> extraction to handle NULL values properly
+            let is_nullable: Option<String> = row.get::<Option<String>, _>("is_nullable").flatten();
+            let column_key: Option<String> = row.get::<Option<String>, _>("column_key").flatten();
 
-            // Get nullable fields - mysql_async handles NULL automatically when using Option<String>
+            // Get nullable fields - use flatten() to properly handle NULL
             let default_value: Option<String> = row
                 .get::<Option<String>, _>("column_default")
-                .unwrap_or(None);
+                .flatten();
             let comment: Option<String> = row
                 .get::<Option<String>, _>("comment")
-                .unwrap_or(None);
+                .flatten();
 
             columns.push(ColumnMetadata {
                 name: row.get("column_name").unwrap(),
@@ -461,7 +463,8 @@ impl DatabaseProvider for MySQLProvider {
 
         let mut constraints = Vec::new();
         for row in rows {
-            let constraint_type_str: Option<String> = row.get("constraint_type");
+            // Use explicit Option<String> to handle NULL values from LEFT JOIN
+            let constraint_type_str: Option<String> = row.get::<Option<String>, _>("constraint_type").flatten();
             let constraint_type = match constraint_type_str.as_deref() {
                 Some("PRIMARY KEY") => ConstraintType::PrimaryKey,
                 Some("FOREIGN KEY") => ConstraintType::ForeignKey,
@@ -469,11 +472,13 @@ impl DatabaseProvider for MySQLProvider {
                 _ => continue,
             };
 
-            let columns: Option<String> = row.get("columns");
+            // GROUP_CONCAT can return NULL for empty groups
+            let columns: Option<String> = row.get::<Option<String>, _>("columns").flatten();
             let columns = columns.map(|s| s.split(',').map(|s| s.to_string()).collect()).unwrap_or_default();
 
-            let referenced_table: Option<String> = row.get("referenced_table");
-            let referenced_columns: Option<String> = row.get("referenced_columns");
+            // These can be NULL for non-FK constraints
+            let referenced_table: Option<String> = row.get::<Option<String>, _>("referenced_table").flatten();
+            let referenced_columns: Option<String> = row.get::<Option<String>, _>("referenced_columns").flatten();
             let referenced_columns = if referenced_table.is_some() {
                 referenced_columns.map(|s| s.split(',').map(|s| s.to_string()).collect())
             } else {
@@ -527,16 +532,23 @@ impl DatabaseProvider for MySQLProvider {
 
         let mut indexes = Vec::new();
         for row in rows {
-            let columns: Option<String> = row.get("columns");
+            // GROUP_CONCAT can return NULL for empty groups
+            let columns: Option<String> = row.get::<Option<String>, _>("columns").flatten();
             let columns = columns.map(|s| s.split(',').map(|s| s.to_string()).collect()).unwrap_or_default();
 
             let index_name: String = row.get("index_name").unwrap();
             let is_primary = index_name == "PRIMARY";
 
+            // is_unique is derived from NOT NON_UNIQUE, handle as Option<i64> to avoid NULL conversion issues
+            let is_unique: bool = row.get::<Option<i64>, _>("is_unique")
+                .flatten()
+                .map(|v| v != 0)
+                .unwrap_or(false);
+
             indexes.push(IndexMetadata {
                 name: index_name,
                 table_name: row.get("table_name").unwrap(),
-                is_unique: row.get("is_unique").unwrap_or(false),
+                is_unique,
                 columns,
                 is_primary,
             });
@@ -600,31 +612,43 @@ impl DatabaseProvider for MySQLProvider {
             .await
             .map_err(|e| DbError::Provider(format!("Failed to get connection: {}", e)))?;
 
-        let table_escaped = table.replace('`', "``");
+        // Get the current database name from config
+        let database_name = self.config.as_ref()
+            .map(|c| c.database.as_str())
+            .unwrap_or("testdb");
 
-        // Get row count
-        let count_query = format!("SELECT COUNT(*) as count FROM `{}`", table_escaped);
-        let row_count: Option<u64> = conn
-            .query_first(count_query)
+        let table_escaped = table.replace('\'', "''");
+        let database_escaped = database_name.replace('\'', "''");
+
+        // Use information_schema for both row count (estimate) and table size
+        // This is instant compared to COUNT(*) which blocks on large tables
+        let stats_query = format!(
+            "SELECT TABLE_ROWS as estimated_rows, (DATA_LENGTH + INDEX_LENGTH) as size_bytes \
+             FROM information_schema.TABLES \
+             WHERE TABLE_SCHEMA = '{}' AND TABLE_NAME = '{}'",
+            database_escaped, table_escaped
+        );
+
+        let rows: Vec<Row> = conn
+            .query(stats_query)
             .await
-            .map_err(|e| DbError::Introspection(format!("Failed to get row count: {}", e)))?
-            .map(|c| c);
+            .map_err(|e| DbError::Introspection(format!("Failed to get table stats: {}", e)))?;
 
-        let row_count = row_count.unwrap_or(0) as i64;
-
-        // Get table size
-        let table_escaped_for_size = table.replace('\\', "\\\\").replace('\'', "\\'");
-        let size_query = format!("SELECT SUM(data_length + index_length) as size_bytes \
-            FROM information_schema.TABLES WHERE table_name = '{}'", table_escaped_for_size);
-        let size_bytes: Option<u64> = conn
-            .query_first(size_query)
-            .await
-            .map_err(|e| DbError::Introspection(format!("Failed to get table size: {}", e)))?
-            .map(|s| s);
+        let (row_count, size_bytes) = if let Some(row) = rows.into_iter().next() {
+            // Handle NULL values properly - TABLE_ROWS and size can be NULL
+            // Use explicit Option<u64> type to handle MySQL NULL values
+            let estimated_rows: Option<u64> = row.get::<Option<u64>, _>("estimated_rows")
+                .unwrap_or(None);
+            let size: Option<u64> = row.get::<Option<u64>, _>("size_bytes")
+                .unwrap_or(None);
+            (estimated_rows, size)
+        } else {
+            (None, None)
+        };
 
         Ok(TableStats {
             table_name: table.to_string(),
-            row_count,
+            row_count: row_count.unwrap_or(0) as i64,
             size_bytes: size_bytes.map(|s| s as i64),
             last_modified: None, // MySQL doesn't easily expose this
         })

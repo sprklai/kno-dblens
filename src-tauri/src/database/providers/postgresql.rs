@@ -310,7 +310,7 @@ impl DatabaseProvider for PostgreSQLProvider {
 
         let mut tables = Vec::new();
         for row in rows {
-            let table_type_str: String = row.get("table_name");
+            let table_type_str: String = row.get("table_type");
             let table_type = match table_type_str.as_str() {
                 "BASE TABLE" => TableType::Table,
                 "VIEW" => TableType::View,
