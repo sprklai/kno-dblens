@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
-import { EditConnectionDialog } from "@/components/EditConnectionDialog";
+import type { Workspace } from "@/types/workspace";
+
+import { ConnectionDialogV2 } from "@/components/ConnectionDialogV2";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,9 +36,7 @@ export function WorkspaceSwitcherSimple() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =
     useWorkspaceStore();
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [showEditConnectionDialog, setShowEditConnectionDialog] =
-    useState(false);
-  const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
+  const [editingWorkspace, setEditingWorkspace] = useState<Workspace | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
   );
@@ -62,7 +61,7 @@ export function WorkspaceSwitcherSimple() {
           <Plus className="h-4 w-4" />
           New Connection
         </Button>
-        <ConnectionDialogSimple
+        <ConnectionDialogV2
           open={showConnectionDialog}
           onOpenChange={setShowConnectionDialog}
         />
@@ -108,8 +107,8 @@ export function WorkspaceSwitcherSimple() {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setWorkspaceToEdit(workspace.id);
-                      setShowEditConnectionDialog(true);
+                      setEditingWorkspace(workspace);
+                      setShowConnectionDialog(true);
                     }}
                     title="Edit connection"
                   >
@@ -167,23 +166,16 @@ export function WorkspaceSwitcherSimple() {
           </AlertDialogContent>
         </AlertDialog>
 
-        <ConnectionDialogSimple
+        <ConnectionDialogV2
           open={showConnectionDialog}
-          onOpenChange={setShowConnectionDialog}
+          onOpenChange={(open) => {
+            setShowConnectionDialog(open);
+            if (!open) {
+              setEditingWorkspace(null);
+            }
+          }}
+          workspace={editingWorkspace ?? undefined}
         />
-
-        {workspaceToEdit && activeWorkspace && (
-          <EditConnectionDialog
-            open={showEditConnectionDialog}
-            onOpenChange={(open) => {
-              setShowEditConnectionDialog(open);
-              if (!open) {
-                setWorkspaceToEdit(null);
-              }
-            }}
-            workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
-          />
-        )}
       </>
     );
   }

@@ -47,8 +47,6 @@ export function DatabaseTypeSelector({
     connectionMode: metadata.connectionMode,
   }));
 
-  console.log("DatabaseTypeSelector render:", { databaseTypes, selectedType });
-
   return (
     <div className="space-y-3">
       <label className="text-sm font-medium">Database Type</label>

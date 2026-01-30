@@ -13,8 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Workspace } from "@/types/workspace";
 
-import { ConnectionDialogSimple } from "@/components/ConnectionDialogSimple";
-import { EditConnectionDialog } from "@/components/EditConnectionDialog";
+import { ConnectionDialogV2 } from "@/components/ConnectionDialogV2";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,9 +56,9 @@ export function Sidebar() {
 
   const [expanded, setExpanded] = useState(true);
   const [showConnectionDialog, setShowConnectionDialog] = useState(false);
-  const [showEditConnectionDialog, setShowEditConnectionDialog] =
-    useState(false);
-  const [workspaceToEdit, setWorkspaceToEdit] = useState<string | null>(null);
+  const [editingWorkspace, setEditingWorkspace] = useState<Workspace | null>(
+    null
+  );
   const [workspaceToDelete, setWorkspaceToDelete] = useState<string | null>(
     null
   );
@@ -166,9 +165,8 @@ export function Sidebar() {
                   );
                 }}
                 onEdit={() => {
-                  setWorkspaceToEdit(workspace.id);
-                  // Small delay to ensure state is updated before opening dialog
-                  setTimeout(() => setShowEditConnectionDialog(true), 0);
+                  setEditingWorkspace(workspace);
+                  setShowConnectionDialog(true);
                 }}
               />
             ))}
@@ -183,10 +181,16 @@ export function Sidebar() {
         />
       </aside>
 
-      {/* Add Database Dialog */}
-      <ConnectionDialogSimple
+      {/* Add/Edit Database Dialog */}
+      <ConnectionDialogV2
         open={showConnectionDialog}
-        onOpenChange={setShowConnectionDialog}
+        onOpenChange={(open) => {
+          setShowConnectionDialog(open);
+          if (!open) {
+            setEditingWorkspace(null);
+          }
+        }}
+        workspace={editingWorkspace ?? undefined}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -213,21 +217,6 @@ export function Sidebar() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {/* Edit Connection Dialog */}
-      {workspaceToEdit &&
-        workspaces.find((ws) => ws.id === workspaceToEdit) && (
-          <EditConnectionDialog
-            open={showEditConnectionDialog}
-            onOpenChange={(open) => {
-              setShowEditConnectionDialog(open);
-              if (!open) {
-                setWorkspaceToEdit(null);
-              }
-            }}
-            workspace={workspaces.find((ws) => ws.id === workspaceToEdit)!}
-          />
-        )}
     </>
   );
 }

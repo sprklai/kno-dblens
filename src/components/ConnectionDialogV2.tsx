@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
 import type { SshConfig } from "@/types/workspace";
+import type { Workspace } from "@/types/workspace";
+
+import { FileBrowserDialog } from "@/components/FileBrowserDialog";
 
 import {
   ConnectionMethodSelector,
@@ -33,6 +35,8 @@ import {
 interface ConnectionDialogV2Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Optional workspace to edit - if provided, dialog operates in edit mode */
+  workspace?: Workspace;
 }
 
 /**
@@ -43,13 +47,18 @@ interface ConnectionDialogV2Props {
  * 2. Frontend: Add entry to DATABASE_REGISTRY
  *
  * No UI code changes needed!
+ *
+ * Supports both create and edit modes - pass a `workspace` prop to edit.
  */
 export function ConnectionDialogV2({
   open,
   onOpenChange,
+  workspace,
 }: ConnectionDialogV2Props) {
-  const { createWorkspace, testConnection, testSshConnection } =
+  const { createWorkspace, testConnection, testSshConnection, updateWorkspaceConnection } =
     useWorkspaceStore();
+
+  const isEditMode = !!workspace;
 
   // Form state
   const [workspaceName, setWorkspaceName] = useState("");
@@ -75,7 +84,153 @@ export function ConnectionDialogV2({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update connection method when database type changes
+  // File browser dialog state
+  const [isFileBrowserOpen, setIsFileBrowserOpen] = useState(false);
+
+  // Load existing workspace data when editing
+  useEffect(() => {
+    async function loadWorkspaceData() {
+      // If dialog is closed, reset to defaults
+      if (!open) {
+        setWorkspaceName("");
+        setSelectedDatabaseType(DatabaseType.SQLite);
+        setDatabaseConfig({});
+        setSelectedConnectionMethod(CMT.LocalFile);
+        setUseSshTunnel(false);
+        setSshConfig(undefined);
+        setTestResult(null);
+        setErrors({});
+        return;
+      }
+
+      // If dialog is open but no workspace (create mode), reset to defaults
+      if (!workspace) {
+        setWorkspaceName("");
+        setSelectedDatabaseType(DatabaseType.SQLite);
+        setDatabaseConfig({});
+        setSelectedConnectionMethod(CMT.LocalFile);
+        setUseSshTunnel(false);
+        setSshConfig(undefined);
+        setTestResult(null);
+        setErrors({});
+        return;
+      }
+
+      // Load connection details from Tauri store for SSH config
+      let storeDetails: any = null;
+      try {
+        storeDetails = await invoke("load_connection_details_command", {
+          workspaceId: workspace.id,
+        });
+      } catch (error) {
+        console.warn("Failed to load connection details from store:", error);
+      }
+
+      // Check if SSH credentials exist in keyring
+      let sshCredentialsExist = false;
+      if (
+        storeDetails?.sshEnabled ||
+        workspace.connection_config.PostgreSQL?.ssh_tunnel ||
+        workspace.connection_config.MySQL?.ssh_tunnel
+      ) {
+        try {
+          const creds = await invoke<{
+            hasPassword?: boolean;
+            hasPassphrase?: boolean;
+          }>("get_ssh_credentials_command", {
+            workspaceId: workspace.id,
+          });
+          sshCredentialsExist =
+            creds?.hasPassword || creds?.hasPassphrase || false;
+        } catch (error) {
+          console.warn("Failed to check SSH credentials:", error);
+        }
+      }
+
+      // Set workspace name
+      setWorkspaceName(workspace.name);
+
+      // Map database type from workspace to registry type
+      const dbType = workspace.database_type as DatabaseType;
+      setSelectedDatabaseType(dbType);
+
+      // Set connection method based on SSH tunnel presence
+      const hasSshTunnel =
+        workspace.connection_config.PostgreSQL?.ssh_tunnel ||
+        workspace.connection_config.MySQL?.ssh_tunnel;
+      setSelectedConnectionMethod(hasSshTunnel ? CMT.SshTunnel : CMT.LocalFile);
+
+      // Load database-specific config
+      const newConfig: Record<string, unknown> = {};
+
+      if (workspace.connection_config.SQLite) {
+        const sqlite = workspace.connection_config.SQLite;
+        newConfig.path = sqlite.path;
+        setUseSshTunnel(false);
+        setSshConfig(undefined);
+      } else if (workspace.connection_config.PostgreSQL) {
+        const pg = workspace.connection_config.PostgreSQL;
+        newConfig.host = pg.host;
+        newConfig.port = pg.port;
+        newConfig.database = pg.database;
+        newConfig.username = pg.username;
+        // Password is never pre-populated for security
+
+        // Handle SSH tunnel from connection config or store details
+        if (pg.ssh_tunnel) {
+          setUseSshTunnel(true);
+          setSshConfig(pg.ssh_tunnel);
+        } else if (storeDetails?.sshEnabled && sshCredentialsExist) {
+          setUseSshTunnel(true);
+          setSshConfig({
+            host: storeDetails.sshHost || "",
+            port: storeDetails.sshPort || 22,
+            username: storeDetails.sshUsername || "",
+            auth: {
+              type: "Password",
+              password: "", // Password not stored, user must re-enter
+            },
+          });
+        } else {
+          setUseSshTunnel(false);
+          setSshConfig(undefined);
+        }
+      } else if (workspace.connection_config.MySQL) {
+        const mysql = workspace.connection_config.MySQL;
+        newConfig.host = mysql.host;
+        newConfig.port = mysql.port;
+        newConfig.database = mysql.database;
+        newConfig.username = mysql.username;
+        // Password is never pre-populated for security
+
+        // Handle SSH tunnel from connection config or store details
+        if (mysql.ssh_tunnel) {
+          setUseSshTunnel(true);
+          setSshConfig(mysql.ssh_tunnel);
+        } else if (storeDetails?.sshEnabled && sshCredentialsExist) {
+          setUseSshTunnel(true);
+          setSshConfig({
+            host: storeDetails.sshHost || "",
+            port: storeDetails.sshPort || 22,
+            username: storeDetails.sshUsername || "",
+            auth: {
+              type: "Password",
+              password: "", // Password not stored, user must re-enter
+            },
+          });
+        } else {
+          setUseSshTunnel(false);
+          setSshConfig(undefined);
+        }
+      }
+
+      setDatabaseConfig(newConfig);
+      setTestResult(null);
+      setErrors({});
+    }
+
+    loadWorkspaceData();
+  }, [open, workspace]);
   const handleDatabaseTypeChange = (newType: DatabaseType) => {
     setSelectedDatabaseType(newType);
     setDatabaseConfig({});
@@ -215,34 +370,59 @@ export function ConnectionDialogV2({
     setIsSubmitting(true);
 
     try {
-      let workspaceId: string;
+      if (isEditMode && workspace) {
+        // EDIT MODE: Update existing workspace
+        const updateParams: {
+          workspaceId: string;
+          name?: string;
+          databaseType?: "PostgreSQL" | "MySQL";
+          dbPath?: string;
+          host?: string;
+          port?: number;
+          database?: string;
+          username?: string;
+          password?: string;
+          sshTunnel?: SshConfig;
+        } = {
+          workspaceId: workspace.id,
+        };
 
-      switch (selectedDatabaseType) {
-        case DatabaseType.SQLite: {
-          workspaceId = await createWorkspace({
-            name: workspaceName,
-            databaseType: "SQLite",
-            dbPath: databaseConfig.path as string,
-          });
-          break;
+        // Only include name if changed
+        if (workspaceName !== workspace.name) {
+          updateParams.name = workspaceName;
         }
-        case DatabaseType.PostgreSQL:
-        case DatabaseType.MySQL: {
-          workspaceId = await createWorkspace({
-            name: workspaceName,
-            databaseType: selectedDatabaseType,
-            host: databaseConfig.host as string,
-            port: databaseConfig.port as number,
-            database: databaseConfig.database as string,
-            username: databaseConfig.username as string,
-            password: databaseConfig.password as string | undefined,
-            sshTunnel: useSshTunnel ? sshConfig : undefined,
-          });
 
-          // Save connection details to Tauri store
+        // Build update params based on database type
+        switch (selectedDatabaseType) {
+          case DatabaseType.SQLite: {
+            updateParams.dbPath = databaseConfig.path as string;
+            break;
+          }
+          case DatabaseType.PostgreSQL:
+          case DatabaseType.MySQL: {
+            updateParams.databaseType = selectedDatabaseType;
+            updateParams.host = databaseConfig.host as string;
+            updateParams.port = databaseConfig.port as number;
+            updateParams.database = databaseConfig.database as string;
+            updateParams.username = databaseConfig.username as string;
+            // Only include password if provided (user entered a new one)
+            if (databaseConfig.password && String(databaseConfig.password).trim() !== "") {
+              updateParams.password = String(databaseConfig.password);
+            }
+            updateParams.sshTunnel = useSshTunnel ? sshConfig : undefined;
+            break;
+          }
+          default:
+            throw new Error(`Unsupported database type: ${selectedDatabaseType}`);
+        }
+
+        await updateWorkspaceConnection(updateParams);
+
+        // Save connection details to Tauri store
+        if (selectedDatabaseType === DatabaseType.PostgreSQL || selectedDatabaseType === DatabaseType.MySQL) {
           try {
             await invoke("save_connection_details_command", {
-              workspaceId,
+              workspaceId: workspace.id,
               databaseType: selectedDatabaseType,
               host: databaseConfig.host ?? null,
               port: databaseConfig.port ?? null,
@@ -256,10 +436,55 @@ export function ConnectionDialogV2({
           } catch (error) {
             console.error("Failed to save connection details:", error);
           }
-          break;
         }
-        default:
-          throw new Error(`Unsupported database type: ${selectedDatabaseType}`);
+      } else {
+        // CREATE MODE: Create new workspace
+        let workspaceId: string;
+
+        switch (selectedDatabaseType) {
+          case DatabaseType.SQLite: {
+            workspaceId = await createWorkspace({
+              name: workspaceName,
+              databaseType: "SQLite",
+              dbPath: databaseConfig.path as string,
+            });
+            break;
+          }
+          case DatabaseType.PostgreSQL:
+          case DatabaseType.MySQL: {
+            workspaceId = await createWorkspace({
+              name: workspaceName,
+              databaseType: selectedDatabaseType,
+              host: databaseConfig.host as string,
+              port: databaseConfig.port as number,
+              database: databaseConfig.database as string,
+              username: databaseConfig.username as string,
+              password: databaseConfig.password as string | undefined,
+              sshTunnel: useSshTunnel ? sshConfig : undefined,
+            });
+
+            // Save connection details to Tauri store
+            try {
+              await invoke("save_connection_details_command", {
+                workspaceId,
+                databaseType: selectedDatabaseType,
+                host: databaseConfig.host ?? null,
+                port: databaseConfig.port ?? null,
+                database: databaseConfig.database ?? null,
+                username: databaseConfig.username ?? null,
+                sshEnabled: useSshTunnel || null,
+                sshHost: sshConfig?.host ?? null,
+                sshPort: sshConfig?.port ?? null,
+                sshUsername: sshConfig?.username ?? null,
+              });
+            } catch (error) {
+              console.error("Failed to save connection details:", error);
+            }
+            break;
+          }
+          default:
+            throw new Error(`Unsupported database type: ${selectedDatabaseType}`);
+        }
       }
 
       // Reset form
@@ -271,11 +496,13 @@ export function ConnectionDialogV2({
       setErrors({});
       onOpenChange(false);
     } catch (error) {
-      console.error("Failed to create workspace:", error);
+      console.error(`Failed to ${isEditMode ? "update" : "create"} workspace:`, error);
       setTestResult({
         success: false,
         message:
-          error instanceof Error ? error.message : "Failed to create workspace",
+          error instanceof Error
+            ? error.message
+            : `Failed to ${isEditMode ? "update" : "create"} workspace`,
       });
     } finally {
       setIsSubmitting(false);
@@ -283,6 +510,7 @@ export function ConnectionDialogV2({
   };
 
   const handleClose = () => {
+    // Reset form state when closing
     setWorkspaceName("");
     setDatabaseConfig({});
     setUseSshTunnel(false);
@@ -297,29 +525,29 @@ export function ConnectionDialogV2({
   const hasMultipleConnectionMethods =
     metadata.supportedConnectionMethods.length > 1;
 
-  // Debug logging
-  console.log("ConnectionDialogV2 render:", {
-    selectedDatabaseType,
-    selectedConnectionMethod,
-    hasMultipleConnectionMethods,
-    fieldsCount: metadata.fields.length,
-    databaseConfig,
-  });
-
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[95vw] sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-[95vw] md:max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>New Database Connection</DialogTitle>
+          <DialogTitle>
+            {isEditMode ? "Edit Connection Settings" : "New Database Connection"}
+          </DialogTitle>
           <DialogDescription>
-            Connect to a database to start exploring its schema.
+            {isEditMode
+              ? `Update the connection settings for "${workspace.name}".`
+              : "Connect to a database to start exploring its schema."}
           </DialogDescription>
         </DialogHeader>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {/* DEBUG: Test that form renders */}
-          <div className="p-4 bg-blue-100 dark:bg-blue-900 rounded">
-            DEBUG: Form is rendering. Selected: {selectedDatabaseType}
+          {/* Database Type Selector */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold">Select Database Type</Label>
+            <DatabaseTypeSelector
+              selectedType={selectedDatabaseType}
+              onTypeChange={handleDatabaseTypeChange}
+              disabled={isSubmitting || isEditMode}
+            />
           </div>
 
           {/* Workspace Name */}
@@ -336,13 +564,6 @@ export function ConnectionDialogV2({
             )}
           </div>
 
-          {/* Database Type Selector */}
-          <DatabaseTypeSelector
-            selectedType={selectedDatabaseType}
-            onTypeChange={handleDatabaseTypeChange}
-            disabled={isSubmitting}
-          />
-
           {/* Connection Method Selector (if multiple methods available) */}
           {hasMultipleConnectionMethods && (
             <ConnectionMethodSelector
@@ -358,42 +579,43 @@ export function ConnectionDialogV2({
             <Label className="text-base font-semibold">
               Database Configuration
             </Label>
-            <p className="text-xs text-muted-foreground">
-              Selected: {selectedDatabaseType} ({metadata.fields.length} fields)
-            </p>
             <DynamicDatabaseForm
               databaseType={selectedDatabaseType}
               config={databaseConfig}
               onChange={setDatabaseConfig}
               errors={errors}
-              onFilePick={async ({ accept }) => {
-                try {
-                  const selected = await openDialog({
-                    multiple: false,
-                    directory: false,
-                    title: "Select Database File",
-                    filters: [
-                      {
-                        name: "Database Files",
-                        extensions: accept
-                          ?.split(",")
-                          .map((e) => e.replace(".", "")) || ["*"],
-                      },
-                      {
-                        name: "All Files",
-                        extensions: ["*"],
-                      },
-                    ],
-                  });
-
-                  if (selected && typeof selected === "string") {
-                    return selected;
-                  }
-                  return null;
-                } catch (error) {
-                  console.error("Failed to open file picker:", error);
-                  return null;
-                }
+              customFieldRenderers={{
+                path: ({ value, onChange }) => (
+                  <div className="space-y-2">
+                    <Label htmlFor="path">Database File</Label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Input
+                          id="path"
+                          placeholder="/path/to/database.db"
+                          value={String(value || "")}
+                          onChange={(e) => onChange(e.target.value)}
+                          className={errors.path ? "border-destructive" : ""}
+                        />
+                      </div>
+                      <Button
+                        disabled={isSubmitting}
+                        size="default"
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsFileBrowserOpen(true)}
+                      >
+                        Browse
+                      </Button>
+                    </div>
+                    {errors.path && (
+                      <p className="text-sm text-destructive">{errors.path}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Path to the SQLite database file
+                    </p>
+                  </div>
+                ),
               }}
             />
           </div>
@@ -454,10 +676,28 @@ export function ConnectionDialogV2({
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Create Workspace
+              {isEditMode ? "Save Changes" : "Create Workspace"}
             </Button>
           </DialogFooter>
         </form>
+
+        {/* File Browser Dialog for SQLite */}
+        <FileBrowserDialog
+          description="Browse to select a SQLite database file (.db, .sqlite, .sqlite3)"
+          extensions={["db", "sqlite", "sqlite3"]}
+          open={isFileBrowserOpen}
+          title="Select SQLite Database"
+          onOpenChange={setIsFileBrowserOpen}
+          onSelect={(path) => {
+            setDatabaseConfig({ ...databaseConfig, path });
+            setIsFileBrowserOpen(false);
+            // Clear any path error when a file is selected
+            if (errors.path) {
+              const { path: _, ...rest } = errors;
+              setErrors(rest);
+            }
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

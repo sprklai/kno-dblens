@@ -50,14 +50,6 @@ export function DynamicDatabaseForm({
   const metadata = DATABASE_REGISTRY[databaseType];
   const [showPassword, setShowPassword] = useState(false);
 
-  console.log("DynamicDatabaseForm render:", {
-    databaseType,
-    metadata,
-    fieldsCount: metadata.fields.length,
-    config,
-  });
-
-  // Early return for debugging
   if (metadata.fields.length === 0) {
     return <div className="text-destructive">No fields found for {databaseType}</div>;
   }

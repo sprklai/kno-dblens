@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Database, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import { ConnectionDialog } from "@/components/ConnectionDialog";
+import { ConnectionDialogV2 } from "@/components/ConnectionDialogV2";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,7 +51,7 @@ export function WorkspaceSwitcher() {
           <Plus className="h-4 w-4" />
           New Connection
         </Button>
-        <ConnectionDialog
+        <ConnectionDialogV2
           open={showConnectionDialog}
           onOpenChange={setShowConnectionDialog}
         />
@@ -113,7 +113,7 @@ export function WorkspaceSwitcher() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <ConnectionDialog
+      <ConnectionDialogV2
         open={showConnectionDialog}
         onOpenChange={setShowConnectionDialog}
       />
