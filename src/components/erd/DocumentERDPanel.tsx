@@ -23,6 +23,7 @@ import type { LayoutAlgorithm } from "@/lib/erd/types";
 
 import { DocumentCollectionNode } from "./DocumentCollectionNode";
 import { DocumentERDControls } from "./DocumentERDControls";
+import { DocumentERDEdge } from "./DocumentERDEdge";
 import { ERDLayoutSettings } from "./ERDLayoutSettings";
 import {
   applyDagreLayout,
@@ -35,6 +36,11 @@ const nodeTypes = {
   documentCollection: DocumentCollectionNode,
 };
 
+// Register custom edge types
+const edgeTypes = {
+  documentRelationship: DocumentERDEdge,
+};
+
 export function DocumentERDPanel() {
   const {
     schema,
@@ -45,7 +51,7 @@ export function DocumentERDPanel() {
     staleFlag,
   } = useSchemaStore();
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
-  const { layout, setLayoutAlgorithm } = useERDSettingsStore();
+  const { layout, display, setLayoutAlgorithm } = useERDSettingsStore();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -193,7 +199,12 @@ export function DocumentERDPanel() {
     });
 
     // Create edges for relationships
-    const newEdges: Edge[] = filteredRelationships.map((rel, index) => {
+    // Filter out relationships with empty target collections (broken embedded refs)
+    const validRelationships = filteredRelationships.filter(
+      (rel) => rel.toCollection && rel.toCollection.trim() !== ""
+    );
+
+    const newEdges: Edge[] = validRelationships.map((rel, index) => {
       const getEdgeColor = (type: DocumentRelationshipType) => {
         const colors: Record<DocumentRelationshipType, string> = {
           ManualReference: "rgb(59, 130, 246)", // blue-500
@@ -210,6 +221,7 @@ export function DocumentERDPanel() {
         id: `${rel.fromCollection}-${rel.toCollection}-${rel.fieldPath}-${index}`,
         source: rel.fromCollection,
         target: rel.toCollection,
+        type: "documentRelationship",
         data: { relationship: rel },
         style: {
           stroke: getEdgeColor(rel.relationshipType),
@@ -221,19 +233,25 @@ export function DocumentERDPanel() {
           type: MarkerType.ArrowClosed,
           color: getEdgeColor(rel.relationshipType),
         },
-        label: `${rel.relationshipType === "Embedded" ? "Embed" : rel.relationshipType === "ManualReference" ? "Ref" : rel.relationshipType === "DbRef" ? "DBRef" : "Array"} | ${rel.fieldPath}`,
-        labelStyle: {
-          fontSize: 11,
-          fontWeight: 600,
-          fill: getEdgeColor(rel.relationshipType),
-        },
-        labelBgStyle: {
-          fill: "#ffffff",
-          fillOpacity: 0.95,
-          stroke: getEdgeColor(rel.relationshipType),
-          strokeWidth: 1,
-        },
-        animated: rel.confidence < 0.8,
+        label: display.showEdgeLabels
+          ? `${rel.relationshipType === "Embedded" ? "Embed" : rel.relationshipType === "ManualReference" ? "Ref" : rel.relationshipType === "DbRef" ? "DBRef" : "Array"} | ${rel.fieldPath}`
+          : undefined,
+        labelStyle: display.showEdgeLabels
+          ? {
+              fontSize: 11,
+              fontWeight: 600,
+              fill: getEdgeColor(rel.relationshipType),
+            }
+          : undefined,
+        labelBgStyle: display.showEdgeLabels
+          ? {
+              fill: "#ffffff",
+              fillOpacity: 0.95,
+              stroke: getEdgeColor(rel.relationshipType),
+              strokeWidth: 1,
+            }
+          : undefined,
+        animated: display.animateEdges && rel.confidence < 0.8,
       };
     });
 
@@ -244,6 +262,9 @@ export function DocumentERDPanel() {
     fields,
     selectedCollectionName,
     highlightedCollection,
+    display.edgeType,
+    display.showEdgeLabels,
+    display.animateEdges,
   ]);
 
   // Helper to get field count for a collection
@@ -495,67 +516,72 @@ export function DocumentERDPanel() {
           onNodeMouseEnter={onNodeMouseEnter}
           onNodeMouseLeave={onNodeMouseLeave}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           minZoom={0.05}
           maxZoom={3}
           defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         >
           <Background />
           <Controls />
-          <MiniMap
-            nodeColor={(node) => {
-              if (node.id === selectedCollectionName) {
-                return "rgb(16, 185, 129)"; // emerald-500
-              }
-              if (highlightedCollection && node.id === highlightedCollection) {
-                return "rgb(16, 185, 129, 0.5)";
-              }
-              return "hsl(var(--muted))";
-            }}
-            nodeStrokeWidth={3}
-            zoomable
-            pannable
-          />
+          {display.showMinimap && (
+            <MiniMap
+              nodeColor={(node) => {
+                if (node.id === selectedCollectionName) {
+                  return "rgb(16, 185, 129)"; // emerald-500
+                }
+                if (highlightedCollection && node.id === highlightedCollection) {
+                  return "rgb(16, 185, 129, 0.5)";
+                }
+                return "hsl(var(--muted))";
+              }}
+              nodeStrokeWidth={3}
+              zoomable
+              pannable
+            />
+          )}
 
           {/* Legend Panel */}
-          <Panel position="top-right" className="bg-background/95">
-            <div className="rounded-lg border border-border bg-card p-3 text-xs">
-              <div className="mb-2 font-semibold">Document Relationships</div>
-              <div className="space-y-1.5">
-                {/* Relationship Types */}
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-6 bg-blue-500" />
-                  <span className="text-muted-foreground">
-                    Manual Reference
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-6 bg-violet-500" />
-                  <span className="text-muted-foreground">DBRef</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-6 border-b border-dashed border-cyan-500" />
-                  <span className="text-muted-foreground">Embedded</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-0.5 w-6 bg-pink-500" />
-                  <span className="text-muted-foreground">Array Reference</span>
-                </div>
+          {display.showLegend && (
+            <Panel position="top-right" className="bg-background/95">
+              <div className="rounded-lg border border-border bg-card p-3 text-xs">
+                <div className="mb-2 font-semibold">Document Relationships</div>
+                <div className="space-y-1.5">
+                  {/* Relationship Types */}
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-6 bg-blue-500" />
+                    <span className="text-muted-foreground">
+                      Manual Reference
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-6 bg-violet-500" />
+                    <span className="text-muted-foreground">DBRef</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-6 border-b border-dashed border-cyan-500" />
+                    <span className="text-muted-foreground">Embedded</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-0.5 w-6 bg-pink-500" />
+                    <span className="text-muted-foreground">Array Reference</span>
+                  </div>
 
-                {/* Cardinality */}
-                <div className="mt-2 pt-2 border-t border-border">
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">1:1</span> One-to-One
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">1:N</span> One-to-Many
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="font-medium">N:N</span> Many-to-Many
+                  {/* Cardinality */}
+                  <div className="mt-2 pt-2 border-t border-border">
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">1:1</span> One-to-One
+                    </div>
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">1:N</span> One-to-Many
+                    </div>
+                    <div className="text-muted-foreground">
+                      <span className="font-medium">N:N</span> Many-to-Many
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )}
         </ReactFlow>
       </div>
     </div>

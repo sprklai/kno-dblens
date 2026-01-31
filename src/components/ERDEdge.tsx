@@ -2,6 +2,7 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
+  getSmoothStepPath,
   type EdgeProps,
   MarkerType,
 } from "reactflow";
@@ -9,6 +10,7 @@ import {
 import type { RelationshipMetadata } from "@/types/schema";
 
 import { cn } from "@/lib/utils";
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
 
 interface ERDEdgeData {
   relationship: RelationshipMetadata;
@@ -24,21 +26,26 @@ export function ERDEdge({
   targetPosition,
   data,
 }: EdgeProps<ERDEdgeData>) {
+  const { display } = useERDSettingsStore();
   const relationship = data?.relationship;
-  console.log("ERDEdge rendering:", id, relationship);
   if (!relationship) {
-    console.log("ERDEdge: No relationship data for edge", id);
     return null;
   }
 
-  const [edgePath, labelX, labelY] = getBezierPath({
+  // Use appropriate path based on edge type setting
+  const pathParams = {
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
-  });
+  };
+
+  const [edgePath, labelX, labelY] =
+    display.edgeType === "smoothstep"
+      ? getSmoothStepPath(pathParams)
+      : getBezierPath(pathParams);
 
   // Get relationship type label
   const getTypeLabel = (type: string) => {

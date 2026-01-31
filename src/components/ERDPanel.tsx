@@ -24,11 +24,17 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 
 import { ERDLayoutSettings } from "./erd/ERDLayoutSettings";
 import { ERDControls } from "./ERDControls";
+import { ERDEdge } from "./ERDEdge";
 import { ERDTableNode } from "./ERDTableNode";
 
 // Register custom node types (memoized to avoid React Flow warnings)
 const nodeTypes = {
   erdTable: ERDTableNode,
+};
+
+// Register custom edge types
+const edgeTypes = {
+  relationship: ERDEdge,
 };
 
 // Format cache timestamp for display
@@ -347,6 +353,7 @@ export function ERDPanel() {
           id: rel.id,
           source: rel.from_table,
           target: rel.to_table,
+          type: display.edgeType,
           label,
           labelStyle: display.showEdgeLabels
             ? {
@@ -383,6 +390,7 @@ export function ERDPanel() {
     colors,
     display.showEdgeLabels,
     display.animateEdges,
+    display.edgeType,
   ]);
 
   // Apply layout when graph structure or config changes
@@ -624,6 +632,7 @@ export function ERDPanel() {
           onNodeMouseEnter={onNodeMouseEnter}
           onNodeMouseLeave={onNodeMouseLeave}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           minZoom={0.05}
           maxZoom={3}
           defaultViewport={{ x: 0, y: 0, zoom: 1 }}

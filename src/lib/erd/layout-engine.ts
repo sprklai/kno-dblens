@@ -25,6 +25,10 @@ import { gridLayoutEngine } from "./layouts/grid-layout";
 
 /**
  * Registry of all available layout engines.
+ *
+ * Note: d3-dag and d3-hierarchy engines were removed due to severe performance
+ * issues with cyclic graphs (common in database schemas). The Sugiyama algorithm
+ * in d3-dag has O(n²) complexity and can freeze the browser/app on complex schemas.
  */
 const layoutEngineRegistry: Map<LayoutAlgorithm, LayoutEngine> = new Map([
   ["dagre", dagreLayoutEngine],

@@ -67,6 +67,13 @@ export interface ERDColorSettings {
 }
 
 /**
+ * Edge type for ReactFlow edges.
+ * - default: Bezier curves (ReactFlow default)
+ * - smoothstep: Right-angle connections with rounded corners
+ */
+export type EdgeType = "default" | "smoothstep";
+
+/**
  * Display settings for ERD visualization.
  */
 export interface ERDDisplaySettings {
@@ -74,6 +81,7 @@ export interface ERDDisplaySettings {
   showLegend: boolean;
   animateEdges: boolean;
   showEdgeLabels: boolean;
+  edgeType: EdgeType;
 }
 
 /**
@@ -114,6 +122,7 @@ interface ERDSettingsActions {
   setShowLegend: (show: boolean) => void;
   setAnimateEdges: (animate: boolean) => void;
   setShowEdgeLabels: (show: boolean) => void;
+  setEdgeType: (type: EdgeType) => void;
 
   // Bulk actions
   resetColors: () => void;
@@ -152,6 +161,7 @@ const DEFAULT_DISPLAY: ERDDisplaySettings = {
   showLegend: true,
   animateEdges: true,
   showEdgeLabels: true,
+  edgeType: "smoothstep",
 };
 
 /**
@@ -339,6 +349,15 @@ export const useERDSettingsStore = create<ERDSettingsStore>()(
           display: {
             ...get().display,
             showEdgeLabels,
+          },
+        });
+      },
+
+      setEdgeType: (edgeType) => {
+        set({
+          display: {
+            ...get().display,
+            edgeType,
           },
         });
       },

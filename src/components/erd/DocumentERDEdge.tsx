@@ -2,9 +2,12 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
+  getSmoothStepPath,
   type EdgeProps,
   MarkerType,
 } from "reactflow";
+
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
 
 import type { DocumentRelationshipMetadata } from "@/types/schema";
 
@@ -72,19 +75,26 @@ export function DocumentERDEdge({
   targetPosition,
   data,
 }: EdgeProps<DocumentERDEdgeData>) {
+  const { display } = useERDSettingsStore();
   const relationship = data?.relationship;
   if (!relationship) {
     return null;
   }
 
-  const [edgePath, labelX, labelY] = getBezierPath({
+  // Use appropriate path based on edge type setting
+  const pathParams = {
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
-  });
+  };
+
+  const [edgePath, labelX, labelY] =
+    display.edgeType === "smoothstep"
+      ? getSmoothStepPath(pathParams)
+      : getBezierPath(pathParams);
 
   const colors = RELATIONSHIP_COLORS[relationship.relationshipType] ?? {
     stroke: "rgb(156, 163, 175)", // gray-400

@@ -171,7 +171,7 @@ export function FileBrowserDialog({
 
   return createPortal(
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="z-[60] w-[95vw] max-w-[1200px] max-h-[90vh] p-6 overflow-hidden flex flex-col text-foreground">
+      <DialogContent className="z-60 w-[95vw] max-w-[1200px] max-h-[90vh] p-6 overflow-hidden flex flex-col text-foreground">
         <div className="flex flex-col gap-4 min-h-0">
           <div>
             <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground">
@@ -266,13 +266,13 @@ export function FileBrowserDialog({
                   </div>
                 ) : error ? (
                   <div className="flex-1 flex items-center justify-center p-4">
-                    <p className="text-sm text-destructive text-center break-words">
+                    <p className="text-sm text-destructive text-center wrap-break-word">
                       {error}
                     </p>
                   </div>
                 ) : contents?.entries.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center p-4">
-                    <p className="text-sm text-muted-foreground text-center break-words">
+                    <p className="text-sm text-muted-foreground text-center wrap-break-word">
                       No files or folders found
                     </p>
                   </div>

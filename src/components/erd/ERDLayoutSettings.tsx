@@ -25,6 +25,7 @@ import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
 import {
   useERDSettingsStore,
   type EdgeColorMode,
+  type EdgeType,
   type NodeColorMode,
 } from "@/stores/erd-settings-store";
 
@@ -94,6 +95,7 @@ export function ERDLayoutSettings({
     setShowLegend,
     setAnimateEdges,
     setShowEdgeLabels,
+    setEdgeType,
     resetColors,
     resetDisplay,
     resetAll,
@@ -133,6 +135,12 @@ export function ERDLayoutSettings({
     { value: "by-explicit", label: "FK vs Inferred" },
     { value: "by-relationship", label: "By Relationship Type" },
     { value: "custom", label: "Custom Color" },
+  ];
+
+  // Edge type options
+  const edgeTypeOptions: Array<{ value: EdgeType; label: string }> = [
+    { value: "smoothstep", label: "Smooth Step (Orthogonal)" },
+    { value: "default", label: "Bezier (Curved)" },
   ];
 
   // Check if current algorithm supports direction
@@ -419,6 +427,21 @@ export function ERDLayoutSettings({
                   onCheckedChange={setShowEdgeLabels}
                 />
               </div>
+            </div>
+
+            {/* Edge Type Selection */}
+            <div className="space-y-2 pt-4 border-t border-border">
+              <Label>Edge Style</Label>
+              <Select
+                value={display.edgeType}
+                onValueChange={(value) => setEdgeType(value as EdgeType)}
+                options={edgeTypeOptions}
+              />
+              <p className="text-xs text-muted-foreground">
+                {display.edgeType === "smoothstep"
+                  ? "Orthogonal connections with rounded corners"
+                  : "Smooth curved bezier connections"}
+              </p>
             </div>
 
             {/* Reset All Button */}

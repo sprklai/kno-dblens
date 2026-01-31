@@ -15,6 +15,9 @@ import type { SchemaSnapshot } from "@/types/schema";
  * - elk: Eclipse Layout Kernel - advanced layered algorithm
  * - d3-force: Physics-based force simulation
  * - grid: Simple grid arrangement fallback
+ *
+ * Note: d3-hierarchy and d3-dag were removed due to performance issues
+ * with cyclic graphs common in database schemas.
  */
 export type LayoutAlgorithm = "dagre" | "elk" | "d3-force" | "grid";
 
