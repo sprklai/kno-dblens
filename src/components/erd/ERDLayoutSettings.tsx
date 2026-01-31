@@ -4,8 +4,6 @@
  * A dialog with tabbed settings for ERD layout, colors, and display options.
  */
 
-import { RotateCcw } from "@/lib/icons";
-
 import type { LayoutAlgorithm, LayoutDirection } from "@/lib/erd/types";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useContainerTerm, useReferenceTerm } from "@/hooks/use-terminology";
 import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
+import { RotateCcw } from "@/lib/icons";
 import {
   useERDSettingsStore,
   type EdgeColorMode,

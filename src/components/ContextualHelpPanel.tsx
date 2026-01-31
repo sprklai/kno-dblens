@@ -1,5 +1,6 @@
-import { HelpCircle } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
+
+import { HelpCircle } from "@/lib/icons";
 
 interface ContextualHelpPanelProps {
   title: string;

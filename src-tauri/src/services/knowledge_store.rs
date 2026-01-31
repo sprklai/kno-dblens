@@ -16,6 +16,7 @@ pub enum EntityType {
     Column,
     Relationship,
     Query,
+    Collection,
 }
 
 impl EntityType {
@@ -25,6 +26,7 @@ impl EntityType {
             EntityType::Column => "column",
             EntityType::Relationship => "relationship",
             EntityType::Query => "query",
+            EntityType::Collection => "collection",
         }
     }
 
@@ -34,6 +36,7 @@ impl EntityType {
             "column" => Ok(EntityType::Column),
             "relationship" => Ok(EntityType::Relationship),
             "query" => Ok(EntityType::Query),
+            "collection" => Ok(EntityType::Collection),
             _ => Err(format!("Invalid entity type: {}", s)),
         }
     }

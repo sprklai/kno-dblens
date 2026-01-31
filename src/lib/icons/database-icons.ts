@@ -8,7 +8,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { IconType } from "react-icons";
 
-import { Database, Zap } from "./ui-icons";
 import {
   SiCockroachlabs,
   SiMariadb,
@@ -21,6 +20,8 @@ import {
 } from "react-icons/si";
 
 import { DatabaseType } from "@/types/database-registry";
+
+import { Database, Zap } from "./ui-icons";
 
 // ============================================
 // INDIVIDUAL DATABASE ICON EXPORTS

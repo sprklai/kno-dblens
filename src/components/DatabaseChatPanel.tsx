@@ -1,5 +1,17 @@
 import type { Components } from "react-markdown";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+
+import { TagManagementDialog } from "@/components/TagManagementDialog";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertCircle,
   Bookmark,
@@ -14,18 +26,6 @@ import {
   Tag,
   X,
 } from "@/lib/icons";
-import { useCallback, useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-
-import { TagManagementDialog } from "@/components/TagManagementDialog";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useChatStore, type ChatMessage } from "@/stores/chat-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";

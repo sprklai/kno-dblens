@@ -1,18 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import {
-  Eye,
-  EyeOff,
-  ExternalLink,
-  Plus,
-  Server,
-  Cloud,
-  Cpu,
-  Trash2,
-  Loader2,
-  X,
-  CheckCircle2,
-  XCircle,
-} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +14,20 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Plus,
+  Server,
+  Cloud,
+  Cpu,
+  Trash2,
+  Loader2,
+  X,
+  CheckCircle2,
+  XCircle,
+} from "@/lib/icons";
 import { useLLMStore } from "@/stores/llm";
 
 interface AIProviderDialogProps {

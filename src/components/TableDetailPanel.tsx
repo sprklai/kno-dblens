@@ -1,16 +1,5 @@
 import type { Components } from "react-markdown";
 
-import {
-  BarChart3,
-  Columns,
-  Database,
-  Info,
-  Link2,
-  Loader2,
-  Network,
-  RefreshCw,
-  Sparkles,
-} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -41,6 +30,17 @@ import {
   useReferenceTerm,
   useTerminology,
 } from "@/hooks/use-terminology";
+import {
+  BarChart3,
+  Columns,
+  Database,
+  Info,
+  Link2,
+  Loader2,
+  Network,
+  RefreshCw,
+  Sparkles,
+} from "@/lib/icons";
 import { useExplanationStore } from "@/stores/explanationStore";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";

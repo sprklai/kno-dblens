@@ -1,17 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-  Check,
-  getDatabaseIcon,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Settings,
-  Trash2,
-  X,
-} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
-
-import { DatabaseType } from "@/types/database-registry";
 
 import type { Workspace } from "@/types/workspace";
 
@@ -41,10 +29,21 @@ import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
 import { SidebarSkeleton } from "@/components/ui/sidebar/sidebar-skeleton";
 import { SIDEBAR_BOTTOM_ITEMS } from "@/constants/sidebar";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import {
+  Check,
+  getDatabaseIcon,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Settings,
+  Trash2,
+  X,
+} from "@/lib/icons";
 import { updateSettings } from "@/lib/tauri/settings";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/stores/settings";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { DatabaseType } from "@/types/database-registry";
 
 export function Sidebar() {
   const settings = useSettings((state) => state.settings);

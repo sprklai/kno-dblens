@@ -13,19 +13,19 @@ import ReactFlow, {
   Position,
 } from "reactflow";
 import "reactflow/dist/style.css";
+import type { LayoutAlgorithm } from "@/lib/erd/types";
 import type { CollectionType, DocumentRelationshipType } from "@/types/schema";
 
+import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
+import {
+  applyLayout,
+  createDefaultLayoutConfig,
+} from "@/lib/erd/layout-engine";
+import { Info } from "@/lib/icons";
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { useERDSettingsStore } from "@/stores/erd-settings-store";
-import { applyLayout, createDefaultLayoutConfig } from "@/lib/erd/layout-engine";
-import type { LayoutAlgorithm } from "@/lib/erd/types";
 
-import {
-  HoverCard,
-  HoverCardContent,
-} from "@/components/ui/hover-card";
-import { Info } from "@/lib/icons";
 import { DocumentCollectionNode } from "./DocumentCollectionNode";
 import { DocumentERDControls } from "./DocumentERDControls";
 import { DocumentERDEdge } from "./DocumentERDEdge";
@@ -51,6 +51,7 @@ export function DocumentERDPanel() {
     schema,
     selectedCollectionName,
     selectCollection,
+    clearCollectionSelection,
     lastSchemaSource,
     cachedAt,
     staleFlag,
@@ -76,6 +77,7 @@ export function DocumentERDPanel() {
   const [highlightedCollection, setHighlightedCollection] = useState<
     string | null
   >(null);
+  const [highlightedEdge, setHighlightedEdge] = useState<string | null>(null);
 
   // Layout state
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -272,6 +274,69 @@ export function DocumentERDPanel() {
     display.animateEdges,
   ]);
 
+  // Compute focused nodes and edges based on selection/highlight state
+  const { focusedNodeIds, focusedEdgeIds } = useMemo(() => {
+    // If an edge is highlighted, only show its connected nodes
+    if (highlightedEdge) {
+      // Find the edge to get source/target
+      const hoveredEdge = filteredEdges.find((e) => e.id === highlightedEdge);
+      if (hoveredEdge) {
+        return {
+          focusedNodeIds: new Set([hoveredEdge.source, hoveredEdge.target]),
+          focusedEdgeIds: new Set([highlightedEdge]),
+        };
+      }
+    }
+
+    // If a node is selected, show it and all connected nodes/edges
+    if (selectedCollectionName) {
+      const connectedEdgeIds = new Set<string>();
+      const connectedNodeIds = new Set<string>([selectedCollectionName]);
+
+      for (const edge of filteredEdges) {
+        if (
+          edge.source === selectedCollectionName ||
+          edge.target === selectedCollectionName
+        ) {
+          connectedEdgeIds.add(edge.id);
+          connectedNodeIds.add(edge.source);
+          connectedNodeIds.add(edge.target);
+        }
+      }
+
+      return {
+        focusedNodeIds: connectedNodeIds,
+        focusedEdgeIds: connectedEdgeIds,
+      };
+    }
+
+    // No focus - show everything
+    return { focusedNodeIds: null, focusedEdgeIds: null };
+  }, [highlightedEdge, selectedCollectionName, filteredEdges]);
+
+  // Apply focus/dim state to nodes and edges
+  const nodesWithFocus = useMemo(() => {
+    if (!focusedNodeIds) return filteredNodes;
+    return filteredNodes.map((node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        isDimmed: !focusedNodeIds.has(node.id),
+      },
+    }));
+  }, [filteredNodes, focusedNodeIds]);
+
+  const edgesWithFocus = useMemo(() => {
+    if (!focusedEdgeIds) return filteredEdges;
+    return filteredEdges.map((edge) => ({
+      ...edge,
+      data: {
+        ...edge.data,
+        isDimmed: !focusedEdgeIds.has(edge.id),
+      },
+    }));
+  }, [filteredEdges, focusedEdgeIds]);
+
   // Helper to get field count for a collection
   const getFieldCount = useCallback(
     (collectionName: string) => {
@@ -335,7 +400,7 @@ export function DocumentERDPanel() {
 
   // Apply layout when structure changes
   useEffect(() => {
-    if (filteredNodes.length === 0) {
+    if (nodesWithFocus.length === 0) {
       setNodes([]);
       setEdges([]);
       layoutKeyRef.current = "";
@@ -348,12 +413,12 @@ export function DocumentERDPanel() {
     if (needsNewLayout) {
       layoutKeyRef.current = layoutKey;
       hasInitialFitRef.current = true;
-      applyLayoutAsync(filteredNodes, filteredEdges, !isInitialLoad);
+      applyLayoutAsync(nodesWithFocus, edgesWithFocus, !isInitialLoad);
     } else {
-      // Only selection/highlight changed - update node data without repositioning
+      // Only selection/highlight/focus changed - update node data without repositioning
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
-          const matchingNew = filteredNodes.find((n) => n.id === node.id);
+          const matchingNew = nodesWithFocus.find((n) => n.id === node.id);
           if (matchingNew) {
             return {
               ...node,
@@ -363,11 +428,11 @@ export function DocumentERDPanel() {
           return node;
         })
       );
-      setEdges(filteredEdges);
+      setEdges(edgesWithFocus);
     }
   }, [
-    filteredNodes,
-    filteredEdges,
+    nodesWithFocus,
+    edgesWithFocus,
     setNodes,
     setEdges,
     layoutKey,
@@ -379,11 +444,11 @@ export function DocumentERDPanel() {
     (algorithm: LayoutAlgorithm) => {
       setLayoutAlgorithm(algorithm);
       // Re-apply layout with new algorithm
-      if (filteredNodes.length > 0) {
-        applyLayoutAsync(filteredNodes, filteredEdges, true);
+      if (nodesWithFocus.length > 0) {
+        applyLayoutAsync(nodesWithFocus, edgesWithFocus, true);
       }
     },
-    [setLayoutAlgorithm, filteredNodes, filteredEdges, applyLayoutAsync]
+    [setLayoutAlgorithm, nodesWithFocus, edgesWithFocus, applyLayoutAsync]
   );
 
   // Re-apply layout when settings change (direction or spacing)
@@ -394,11 +459,11 @@ export function DocumentERDPanel() {
       prevLayout.direction !== layout.direction ||
       JSON.stringify(prevLayout.spacing) !== JSON.stringify(layout.spacing);
 
-    if (settingsChanged && filteredNodes.length > 0) {
-      applyLayoutAsync(filteredNodes, filteredEdges, true);
+    if (settingsChanged && nodesWithFocus.length > 0) {
+      applyLayoutAsync(nodesWithFocus, edgesWithFocus, true);
     }
     prevLayoutRef.current = layout;
-  }, [layout, filteredNodes, filteredEdges, applyLayoutAsync]);
+  }, [layout, nodesWithFocus, edgesWithFocus, applyLayoutAsync]);
 
   // Handle node click
   const onNodeClick = useCallback(
@@ -422,6 +487,40 @@ export function DocumentERDPanel() {
     setHighlightedCollection(null);
   }, []);
 
+  // Handle edge hover for highlighting
+  const onEdgeMouseEnter = useCallback(
+    (_event: React.MouseEvent, edge: Edge) => {
+      setHighlightedEdge(edge.id);
+    },
+    []
+  );
+
+  const onEdgeMouseLeave = useCallback(() => {
+    setHighlightedEdge(null);
+  }, []);
+
+  // Handle pane click to deselect
+  const onPaneClick = useCallback(() => {
+    if (selectedCollectionName) {
+      clearCollectionSelection();
+    }
+  }, [selectedCollectionName, clearCollectionSelection]);
+
+  // Handle Escape key to deselect
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (selectedCollectionName) {
+          clearCollectionSelection();
+        }
+        setHighlightedEdge(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [selectedCollectionName, clearCollectionSelection]);
+
   // Handle fit view
   const handleFitView = useCallback(() => {
     fitView({
@@ -433,11 +532,11 @@ export function DocumentERDPanel() {
 
   // Handle reset layout
   const handleResetLayout = useCallback(() => {
-    if (filteredNodes.length > 0) {
+    if (nodesWithFocus.length > 0) {
       layoutKeyRef.current = layoutKey;
-      applyLayoutAsync(filteredNodes, filteredEdges, true);
+      applyLayoutAsync(nodesWithFocus, edgesWithFocus, true);
     }
-  }, [filteredNodes, filteredEdges, layoutKey, applyLayoutAsync]);
+  }, [nodesWithFocus, edgesWithFocus, layoutKey, applyLayoutAsync]);
 
   // Loading and empty states
   if (!schema || schema.paradigm !== "document") {
@@ -520,6 +619,9 @@ export function DocumentERDPanel() {
           onNodeClick={onNodeClick}
           onNodeMouseEnter={onNodeMouseEnter}
           onNodeMouseLeave={onNodeMouseLeave}
+          onEdgeMouseEnter={onEdgeMouseEnter}
+          onEdgeMouseLeave={onEdgeMouseLeave}
+          onPaneClick={onPaneClick}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           minZoom={0.05}
@@ -534,7 +636,10 @@ export function DocumentERDPanel() {
                 if (node.id === selectedCollectionName) {
                   return "rgb(16, 185, 129)"; // emerald-500
                 }
-                if (highlightedCollection && node.id === highlightedCollection) {
+                if (
+                  highlightedCollection &&
+                  node.id === highlightedCollection
+                ) {
                   return "rgb(16, 185, 129, 0.5)";
                 }
                 return "hsl(var(--muted))";
@@ -555,27 +660,40 @@ export function DocumentERDPanel() {
                       <HoverCardContent className="w-64 p-3">
                         <div className="p-2">
                           <div>
-                            <p className="font-medium text-foreground">Manual Reference</p>
+                            <p className="font-medium text-foreground">
+                              Manual Reference
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                              A field storing a unique identifier that references a document in another collection. You maintain this reference manually in your application code.
+                              A field storing a unique identifier that
+                              references a document in another collection. You
+                              maintain this reference manually in your
+                              application code.
                             </p>
                           </div>
                           <div>
                             <p className="font-medium text-foreground">DBRef</p>
                             <p className="text-xs text-muted-foreground">
-                              A standardized database reference format that includes both the collection name and document ID.
+                              A standardized database reference format that
+                              includes both the collection name and document ID.
                             </p>
                           </div>
                           <div>
-                            <p className="font-medium text-foreground">Embedded</p>
+                            <p className="font-medium text-foreground">
+                              Embedded
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                              The related data is nested directly within this document rather than in a separate collection.
+                              The related data is nested directly within this
+                              document rather than in a separate collection.
                             </p>
                           </div>
                           <div>
-                            <p className="font-medium text-foreground">Array Reference</p>
+                            <p className="font-medium text-foreground">
+                              Array Reference
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                              An array of identifiers referencing multiple documents in another collection. Represents one-to-many or many-to-many relationships.
+                              An array of identifiers referencing multiple
+                              documents in another collection. Represents
+                              one-to-many or many-to-many relationships.
                             </p>
                           </div>
                         </div>
@@ -590,7 +708,9 @@ export function DocumentERDPanel() {
                   {/* Relationship Types */}
                   <div className="flex items-center gap-2">
                     <div className="h-0.5 w-6 bg-blue-500" />
-                    <span className="text-muted-foreground">Manual Reference</span>
+                    <span className="text-muted-foreground">
+                      Manual Reference
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-0.5 w-6 bg-violet-500" />
@@ -602,7 +722,9 @@ export function DocumentERDPanel() {
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-0.5 w-6 bg-pink-500" />
-                    <span className="text-muted-foreground">Array Reference</span>
+                    <span className="text-muted-foreground">
+                      Array Reference
+                    </span>
                   </div>
 
                   {/* Cardinality */}

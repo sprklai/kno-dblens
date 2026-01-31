@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Settings } from "@/lib/icons";
 import { useState } from "react";
 
 import { AdvancedSettingsTab } from "@/components/settings/AdvancedSettingsTab";
@@ -7,6 +6,7 @@ import { AISettingsTab } from "@/components/settings/AISettingsTab";
 import { AppSettingsTab } from "@/components/settings/AppSettingsTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useHandleSettings } from "@/hooks/use-handle-settings";
+import { Settings } from "@/lib/icons";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,

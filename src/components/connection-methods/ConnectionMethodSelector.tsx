@@ -1,11 +1,10 @@
-import { Database, Network, Shield } from "@/lib/icons";
-
 import type {
   ConnectionMethodType,
   DatabaseType,
 } from "@/types/database-registry";
 
 import { Button } from "@/components/ui/button";
+import { Database, Network, Shield } from "@/lib/icons";
 import { DATABASE_REGISTRY } from "@/types/database-registry";
 
 interface ConnectionMethodOption {

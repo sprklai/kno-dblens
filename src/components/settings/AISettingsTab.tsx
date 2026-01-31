@@ -1,13 +1,3 @@
-import {
-  Check,
-  ChevronsUpDown,
-  Edit2,
-  Eye,
-  EyeOff,
-  Loader2,
-  Plus,
-  Trash2,
-} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -51,6 +41,16 @@ import {
   updateOllamaModels,
   type ModelDefinition,
 } from "@/lib/ai-models";
+import {
+  Check,
+  ChevronsUpDown,
+  Edit2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Plus,
+  Trash2,
+} from "@/lib/icons";
 import { useLLMStore } from "@/stores/llm";
 
 // Note: Anthropic models are available through OpenRouter and Vercel AI Gateway

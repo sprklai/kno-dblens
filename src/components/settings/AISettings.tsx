@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "@/lib/icons";
 import { useEffect, useState } from "react";
 
 import type { ProviderWithModels } from "@/lib/models";
@@ -9,6 +8,7 @@ import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "@/lib/icons";
 
 interface AISettingsProps {
   providers: ProviderWithModels[];

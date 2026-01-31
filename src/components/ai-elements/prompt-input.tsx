@@ -7,7 +7,6 @@
  * Based on: https://ai-sdk.dev/elements/components/prompt-input
  */
 
-import { Loader2, Send } from "@/lib/icons";
 import {
   type ComponentProps,
   type FormEvent,
@@ -19,6 +18,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Loader2, Send } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface PromptInputMessage {

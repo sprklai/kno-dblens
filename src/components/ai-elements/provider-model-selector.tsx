@@ -1,10 +1,10 @@
-import { Plus as PlusIcon } from "@/lib/icons";
 import { memo, useEffect, useState } from "react";
 
 import type { ProviderWithModels } from "@/lib/models";
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectOption } from "@/components/ui/select";
+import { Plus as PlusIcon } from "@/lib/icons";
 
 export interface ProviderModelSelectorProps {
   providers: ProviderWithModels[];

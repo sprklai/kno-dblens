@@ -1,13 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Copy,
-  Download,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-} from "@/lib/icons";
 import { useCallback, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -18,6 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useExplanationConfig } from "@/hooks/use-explanation-config";
 import { useAttributeTerm, useContainerTerm } from "@/hooks/use-terminology";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Copy,
+  Download,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+} from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 

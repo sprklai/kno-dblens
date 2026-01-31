@@ -1,9 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { CheckCircle2, Clock, AlertTriangle } from "@/lib/icons";
-
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
+import { CheckCircle2, Clock, AlertTriangle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface CacheStatusIndicatorProps {

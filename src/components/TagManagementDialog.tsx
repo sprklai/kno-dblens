@@ -1,4 +1,3 @@
-import { Hash, Plus, Trash2 } from "@/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Hash, Plus, Trash2 } from "@/lib/icons";
 import { useChatStore, type ChatTag } from "@/stores/chat-store";
 
 interface TagManagementDialogProps {

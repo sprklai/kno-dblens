@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { AlertCircle, CheckCircle2, Loader2 } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
@@ -27,6 +26,7 @@ import {
   parseConnectionString,
   supportsConnectionString,
 } from "@/lib/connection-string-utils";
+import { AlertCircle, CheckCircle2, Loader2 } from "@/lib/icons";
 import { getSupabasePort } from "@/lib/supabase-utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {

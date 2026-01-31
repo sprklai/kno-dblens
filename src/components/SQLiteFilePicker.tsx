@@ -1,9 +1,9 @@
-import { FolderOpen, X } from "@/lib/icons";
 import { useState } from "react";
 
 import { FileBrowserDialog } from "@/components/FileBrowserDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FolderOpen, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface SQLiteFilePickerProps {

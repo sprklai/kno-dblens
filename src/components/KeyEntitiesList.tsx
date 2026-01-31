@@ -1,7 +1,6 @@
-import { Database, ExternalLink } from "@/lib/icons";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Database, ExternalLink } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface KeyEntity {

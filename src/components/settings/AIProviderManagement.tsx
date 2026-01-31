@@ -1,12 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import {
-  ChevronRight,
-  Globe,
-  Key,
-  Loader2,
-  Plus as PlusIcon,
-  Trash2,
-} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -34,6 +26,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  ChevronRight,
+  Globe,
+  Key,
+  Loader2,
+  Plus as PlusIcon,
+  Trash2,
+} from "@/lib/icons";
 import { useLLMStore } from "@/stores/llm";
 
 interface DeleteModelDialogProps {

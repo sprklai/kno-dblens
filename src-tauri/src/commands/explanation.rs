@@ -1,14 +1,18 @@
+use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tauri::State;
 
+use crate::ai::agents::collection_agent::CollectionInterpretationAgent;
 use crate::ai::agents::query_agent::QueryExplanationAgent;
-use crate::ai::verbosity::Verbosity;
 use crate::ai::agents::relationship_agent::RelationshipInferenceAgent;
 use crate::ai::agents::schema_agent::SchemaInterpretationAgent;
 use crate::ai::providers::create_provider_from_db;
-use crate::database::DbPool;
+use crate::ai::verbosity::Verbosity;
+use crate::database::connection_manager::ConnectionManager;
+use crate::database::metadata::{ContainerMetadata, ContainerStructure, SchemaInference};
 use crate::database::providers::ProviderFactory;
+use crate::database::DbPool;
 use crate::services::introspection::IntrospectionService;
 use crate::services::knowledge_store::KnowledgeStore;
 use crate::services::schema_fingerprint::FingerprintService;
@@ -30,6 +34,8 @@ pub struct TableExplanation {
     pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
+    pub fingerprint: String,
+    pub created_at: String,
 }
 
 /// Column explanation response
@@ -41,6 +47,8 @@ pub struct ColumnExplanation {
     pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
+    pub fingerprint: String,
+    pub created_at: String,
 }
 
 /// Relationship explanation response
@@ -54,6 +62,20 @@ pub struct RelationshipExplanation {
     pub evidence: Vec<Evidence>,
     pub confidence: f32,
     pub cached: bool,
+    pub fingerprint: String,
+    pub created_at: String,
+}
+
+/// Collection explanation response (for MongoDB/document databases)
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CollectionExplanation {
+    pub collection_name: String,
+    pub explanation: String,
+    pub evidence: Vec<Evidence>,
+    pub confidence: f32,
+    pub cached: bool,
+    pub fingerprint: String,
+    pub created_at: String,
 }
 
 /// Explain a table's purpose and role
@@ -145,6 +167,8 @@ pub async fn explain_table_command(
         evidence,
         confidence: result.confidence,
         cached: result.from_cache,
+        fingerprint: fingerprint.overall_hash.clone(),
+        created_at: Utc::now().to_rfc3339(),
     })
 }
 
@@ -205,6 +229,8 @@ pub async fn get_table_explanation_command(
                     evidence,
                     confidence: data.confidence.unwrap_or(0.8),
                     cached: true,
+                    fingerprint: fingerprint.overall_hash.clone(),
+                    created_at: data.created_at.clone(),
                 }))
             } else {
                 Ok(None)
@@ -249,6 +275,8 @@ pub async fn get_cached_table_explanation_offline_command(
                     evidence,
                     confidence: data.confidence.unwrap_or(0.8),
                     cached: true,
+                    fingerprint: data.fingerprint.clone(),
+                    created_at: data.created_at.clone(),
                 }))
             } else {
                 Ok(None)
@@ -360,6 +388,8 @@ pub async fn explain_column_command(
         evidence,
         confidence: result.confidence,
         cached: result.from_cache,
+        fingerprint: fingerprint.overall_hash.clone(),
+        created_at: Utc::now().to_rfc3339(),
     })
 }
 
@@ -486,6 +516,8 @@ pub async fn explain_relationship_command(
         evidence,
         confidence: result.confidence,
         cached: result.from_cache,
+        fingerprint: fingerprint.overall_hash.clone(),
+        created_at: Utc::now().to_rfc3339(),
     })
 }
 
@@ -693,6 +725,157 @@ pub async fn compare_queries_command(
         differences,
         confidence: result.confidence,
     })
+}
+
+/// Explain a MongoDB collection's purpose and structure
+/// API key is now provided as a parameter (stored in OS keychain on frontend)
+#[tauri::command]
+pub async fn explain_collection_command(
+    workspace_id: String,
+    collection_name: String,
+    provider_id: String,
+    _model_id: String,
+    api_key: String,
+    verbosity: Option<String>,
+    pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
+) -> Result<CollectionExplanation, String> {
+    // Resolve verbosity - use setting if not provided
+    let verbosity_str = match verbosity {
+        Some(v) => v,
+        None => {
+            // Read from settings database
+            let mut conn = pool
+                .get()
+                .map_err(|e| format!("Failed to get database connection: {}", e))?;
+            let settings = crate::services::settings::get_settings(&mut conn)
+                .map_err(|e| format!("Failed to read settings: {}", e))?;
+            settings.explanation_verbosity
+        }
+    };
+
+    let verbosity: Verbosity = verbosity_str
+        .parse()
+        .unwrap_or_else(|_| Verbosity::Balanced);
+
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace to retrieve connection config
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Get provider from connection manager (supports MongoDB with SSH tunnel)
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to get connection: {}", e))?;
+
+    // Get containers (collections) metadata
+    let containers = provider
+        .get_containers()
+        .await
+        .map_err(|e| format!("Failed to get collections: {}", e))?;
+
+    // Find the specific collection
+    let collection = containers
+        .into_iter()
+        .find_map(|c| match c {
+            ContainerMetadata::Collection(col) if col.name == collection_name => Some(col),
+            _ => None,
+        })
+        .ok_or_else(|| format!("Collection '{}' not found", collection_name))?;
+
+    // Get container structure (includes fields and schema inference)
+    let structure = provider
+        .get_container_structure(&collection_name)
+        .await
+        .map_err(|e| format!("Failed to get container structure: {}", e))?;
+
+    // Extract fields and schema from container structure
+    let (fields, schema_inference) = match structure {
+        ContainerStructure::Document {
+            fields,
+            schema_inference,
+            ..
+        } => (fields, schema_inference),
+        _ => (Vec::new(), SchemaInference::default()),
+    };
+
+    // Get relationships for this collection
+    let all_relationships = provider
+        .get_document_relationships()
+        .await
+        .map_err(|e| format!("Failed to get relationships: {}", e))?;
+
+    let relationships: Vec<_> = all_relationships
+        .into_iter()
+        .filter(|r| r.from_collection == collection_name)
+        .collect();
+
+    // Generate fingerprint from collection fields
+    let fingerprint = generate_collection_fingerprint(&collection_name, &fields);
+
+    // Create LLM provider dynamically from database config
+    let llm_provider = create_provider_from_db(&pool, &provider_id, &api_key)
+        .await
+        .map_err(|e| format!("Failed to create LLM provider: {}", e))?;
+
+    // Create knowledge store for caching
+    let knowledge_store = Arc::new(KnowledgeStore::new(pool.inner().clone()));
+
+    // Create collection agent with knowledge store and verbosity
+    let collection_agent =
+        CollectionInterpretationAgent::with_knowledge_store(llm_provider, knowledge_store)
+            .with_verbosity(verbosity);
+
+    // Explain collection
+    let result = collection_agent
+        .explain_collection(
+            collection,
+            fields,
+            schema_inference,
+            relationships,
+            &workspace_id,
+            &fingerprint,
+        )
+        .await
+        .map_err(|e| format!("Failed to explain collection: {}", e))?;
+
+    // Convert evidence strings to Evidence objects
+    let evidence = result.evidence.iter().map(|e| parse_evidence(e)).collect();
+
+    Ok(CollectionExplanation {
+        collection_name,
+        explanation: result.explanation,
+        evidence,
+        confidence: result.confidence,
+        cached: result.from_cache,
+        fingerprint,
+        created_at: Utc::now().to_rfc3339(),
+    })
+}
+
+/// Generate a fingerprint for a collection based on its fields
+fn generate_collection_fingerprint(
+    collection_name: &str,
+    fields: &[crate::database::metadata::FieldMetadata],
+) -> String {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+
+    let mut hasher = DefaultHasher::new();
+    collection_name.hash(&mut hasher);
+
+    // Hash field names and types for schema-based invalidation
+    for field in fields {
+        field.name.hash(&mut hasher);
+        for data_type in &field.data_types {
+            format!("{:?}", data_type).hash(&mut hasher);
+        }
+    }
+
+    format!("{:x}", hasher.finish())
 }
 
 /// Parse evidence string into Evidence object

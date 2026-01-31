@@ -7,7 +7,6 @@
  * Based on: https://ai-sdk.dev/elements/components/conversation
  */
 
-import { ChevronDown } from "@/lib/icons";
 import {
   type ReactNode,
   type RefObject,
@@ -23,6 +22,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface ConversationProps {

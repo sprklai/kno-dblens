@@ -178,5 +178,9 @@ export const HoverCardContent = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn("p-2 text-sm wrap-break-word whitespace-normal", className)}>{children}</div>
+  <div
+    className={cn("p-2 text-sm wrap-break-word whitespace-normal", className)}
+  >
+    {children}
+  </div>
 );

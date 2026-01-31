@@ -15,18 +15,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Copy,
-  Eye,
-  MoreHorizontal,
-  Search,
-  X,
-} from "@/lib/icons";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -49,6 +37,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Copy,
+  Eye,
+  MoreHorizontal,
+  Search,
+  X,
+} from "@/lib/icons";
 
 interface TableData {
   columns: string[];

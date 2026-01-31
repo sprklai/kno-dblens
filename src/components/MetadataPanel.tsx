@@ -1,4 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Calendar,
   Check,
@@ -15,14 +19,9 @@ import {
   Shield,
   X,
 } from "@/lib/icons";
-import { useEffect, useState } from "react";
-
-import { DatabaseType } from "@/types/database-registry";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { DatabaseType } from "@/types/database-registry";
 
 interface ConnectionDetails {
   workspaceId: string;

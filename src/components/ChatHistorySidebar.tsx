@@ -1,16 +1,3 @@
-import {
-  Bookmark,
-  Hash,
-  Loader2,
-  MessageSquare,
-  MoreHorizontal,
-  PenLine,
-  Plus,
-  Search,
-  Tag as TagIcon,
-  Trash2,
-  X,
-} from "@/lib/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { TagManagementDialog } from "@/components/TagManagementDialog";
@@ -31,6 +18,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import {
+  Bookmark,
+  Hash,
+  Loader2,
+  MessageSquare,
+  MoreHorizontal,
+  PenLine,
+  Plus,
+  Search,
+  Tag as TagIcon,
+  Trash2,
+  X,
+} from "@/lib/icons";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import {

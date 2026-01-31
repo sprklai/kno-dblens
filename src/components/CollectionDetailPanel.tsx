@@ -453,9 +453,12 @@ export function CollectionDetailPanel({
                           <div className="flex items-start gap-2">
                             <span className="shrink-0">🔗</span>
                             <div>
-                              <span className="font-medium">Manual Reference</span>
+                              <span className="font-medium">
+                                Manual Reference
+                              </span>
                               <p className="mt-0.5 text-muted-foreground">
-                                A field storing a unique identifier that references another document.
+                                A field storing a unique identifier that
+                                references another document.
                               </p>
                             </div>
                           </div>
@@ -464,7 +467,8 @@ export function CollectionDetailPanel({
                             <div>
                               <span className="font-medium">DBRef</span>
                               <p className="mt-0.5 text-muted-foreground">
-                                A standardized reference format with collection name and document ID.
+                                A standardized reference format with collection
+                                name and document ID.
                               </p>
                             </div>
                           </div>
@@ -473,14 +477,17 @@ export function CollectionDetailPanel({
                             <div>
                               <span className="font-medium">Embedded</span>
                               <p className="mt-0.5 text-muted-foreground">
-                                Related data nested directly within the document.
+                                Related data nested directly within the
+                                document.
                               </p>
                             </div>
                           </div>
                           <div className="flex items-start gap-2">
                             <span className="shrink-0">📚</span>
                             <div>
-                              <span className="font-medium">Array Reference</span>
+                              <span className="font-medium">
+                                Array Reference
+                              </span>
                               <p className="mt-0.5 text-muted-foreground">
                                 An array of IDs referencing multiple documents.
                               </p>

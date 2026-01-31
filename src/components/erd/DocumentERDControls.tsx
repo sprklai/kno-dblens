@@ -1,13 +1,3 @@
-import {
-  Search,
-  Filter,
-  Maximize2,
-  Minimize2,
-  X,
-  Settings,
-  Loader2,
-} from "@/lib/icons";
-
 import type { LayoutAlgorithm } from "@/lib/erd/types";
 import type { CollectionType, DocumentRelationshipType } from "@/types/schema";
 
@@ -23,6 +13,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
+import {
+  Search,
+  Filter,
+  Maximize2,
+  Minimize2,
+  X,
+  Settings,
+  Loader2,
+} from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface DocumentERDControlsProps {

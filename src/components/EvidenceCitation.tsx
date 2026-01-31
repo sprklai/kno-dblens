@@ -1,6 +1,5 @@
-import { Database, Columns, ArrowRight, Key, Hash } from "@/lib/icons";
-
 import { Badge } from "@/components/ui/badge";
+import { Database, Columns, ArrowRight, Key, Hash } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export interface Evidence {

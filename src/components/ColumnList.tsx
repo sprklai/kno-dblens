@@ -1,9 +1,8 @@
-import { Key } from "@/lib/icons";
-
 import type { ColumnMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
 import { useNoAttributesMessage } from "@/hooks/use-terminology";
+import { Key } from "@/lib/icons";
 
 interface ColumnListProps {
   columns: ColumnMetadata[];

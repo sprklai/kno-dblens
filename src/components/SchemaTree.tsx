@@ -1,11 +1,3 @@
-import {
-  AlertCircle,
-  ChevronDown,
-  Clock,
-  Loader2,
-  RefreshCw,
-  XCircle,
-} from "@/lib/icons";
 import { useMemo } from "react";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
@@ -15,6 +7,14 @@ import {
   useContainerTerm,
   useNoContainersMessage,
 } from "@/hooks/use-terminology";
+import {
+  AlertCircle,
+  ChevronDown,
+  Clock,
+  Loader2,
+  RefreshCw,
+  XCircle,
+} from "@/lib/icons";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 

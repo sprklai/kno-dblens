@@ -1,8 +1,8 @@
-import { Loader2, FileText, Code } from "@/lib/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import { Loader2, FileText, Code } from "@/lib/icons";
 
 import { ConfidenceIndicator } from "./ConfidenceIndicator";
 import { EvidenceList } from "./EvidenceCitation";

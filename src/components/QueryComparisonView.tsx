@@ -1,11 +1,11 @@
 import { sql, SQLite } from "@codemirror/lang-sql";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
-import { GitCompare, Loader2, ArrowRight } from "@/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useContainerTerm } from "@/hooks/use-terminology";
+import { GitCompare, Loader2, ArrowRight } from "@/lib/icons";
 
 interface QueryComparison {
   query1: string;

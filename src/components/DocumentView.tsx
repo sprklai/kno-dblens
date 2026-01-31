@@ -6,6 +6,16 @@
  * implements the query_collection_documents_command.
  */
 import { invoke } from "@tauri-apps/api/core";
+import * as React from "react";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import {
+  oneDark,
+  oneLight,
+} from "react-syntax-highlighter/dist/esm/styles/prism";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useItemTerm } from "@/hooks/use-terminology";
 import {
   ChevronDown,
   ChevronLeft,
@@ -19,16 +29,6 @@ import {
   Search,
   X,
 } from "@/lib/icons";
-import * as React from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import {
-  oneDark,
-  oneLight,
-} from "react-syntax-highlighter/dist/esm/styles/prism";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useItemTerm } from "@/hooks/use-terminology";
 
 interface CollectionData {
   documents: Array<Record<string, unknown>>;
@@ -85,7 +85,8 @@ function DocumentCard({
   const isDarkMode = useIsDarkMode();
 
   // Use forceExpanded when defined, otherwise use local state
-  const isExpanded = forceExpanded !== undefined ? forceExpanded : localExpanded;
+  const isExpanded =
+    forceExpanded !== undefined ? forceExpanded : localExpanded;
 
   // Extract document ID for display
   const documentId = React.useMemo(() => {
@@ -158,7 +159,7 @@ function DocumentCard({
 
       {/* JSON Content */}
       {isExpanded && (
-        <div className="overflow-x-auto [&>pre]:!m-0 [&>pre]:!p-4 [&>pre]:!bg-transparent [&>pre]:text-xs [&_code]:!bg-transparent [&_span]:!bg-transparent">
+        <div className="overflow-x-auto [&>pre]:m-0! [&>pre]:p-4! [&>pre]:bg-transparent! [&>pre]:text-xs [&_code]:bg-transparent! [&_span]:bg-transparent!">
           <SyntaxHighlighter
             language="json"
             style={isDarkMode ? oneDark : oneLight}
@@ -349,87 +350,89 @@ export function DocumentView({
       {/* Pagination - Static */}
       <div className="shrink-0 border-t border-border bg-card px-4 py-3">
         <div className="flex items-center justify-between gap-4">
-        <div className="text-xs text-muted-foreground">
-          Showing{" "}
-          <span className="font-medium text-foreground">
-            {data?.documents.length === 0 ? "0" : `${pageIndex * pageSize + 1}`}
-          </span>
-          {" to "}
-          <span className="font-medium text-foreground">
-            {Math.min((pageIndex + 1) * pageSize, data?.totalCount ?? 0)}
-          </span>
-          {" of "}
-          <span className="font-medium text-foreground">
-            {data?.totalCount ?? 0}
-          </span>
-          {` ${itemTerm.toLowerCase()}`}
-        </div>
+          <div className="text-xs text-muted-foreground">
+            Showing{" "}
+            <span className="font-medium text-foreground">
+              {data?.documents.length === 0
+                ? "0"
+                : `${pageIndex * pageSize + 1}`}
+            </span>
+            {" to "}
+            <span className="font-medium text-foreground">
+              {Math.min((pageIndex + 1) * pageSize, data?.totalCount ?? 0)}
+            </span>
+            {" of "}
+            <span className="font-medium text-foreground">
+              {data?.totalCount ?? 0}
+            </span>
+            {` ${itemTerm.toLowerCase()}`}
+          </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() => setPageIndex(0)}
-              disabled={pageIndex === 0 || isLoading}
-            >
-              <ChevronsLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-              disabled={pageIndex === 0 || isLoading}
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-            <div className="flex items-center gap-1 px-2">
-              <span className="text-xs font-medium">
-                Page {pageIndex + 1} of {totalPages || 1}
-              </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageIndex(0)}
+                disabled={pageIndex === 0 || isLoading}
+              >
+                <ChevronsLeft className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                disabled={pageIndex === 0 || isLoading}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </Button>
+              <div className="flex items-center gap-1 px-2">
+                <span className="text-xs font-medium">
+                  Page {pageIndex + 1} of {totalPages || 1}
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() =>
+                  setPageIndex((p) => Math.min(totalPages - 1, p + 1))
+                }
+                disabled={pageIndex >= totalPages - 1 || isLoading}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageIndex(totalPages - 1)}
+                disabled={pageIndex >= totalPages - 1 || isLoading}
+              >
+                <ChevronsRight className="h-3.5 w-3.5" />
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() =>
-                setPageIndex((p) => Math.min(totalPages - 1, p + 1))
-              }
-              disabled={pageIndex >= totalPages - 1 || isLoading}
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() => setPageIndex(totalPages - 1)}
-              disabled={pageIndex >= totalPages - 1 || isLoading}
-            >
-              <ChevronsRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Per page</span>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPageIndex(0);
-              }}
-              className="h-8 rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              {[5, 10, 20, 30, 50].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Per page</span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPageIndex(0);
+                }}
+                className="h-8 rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                {[5, 10, 20, 30, 50].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
         </div>
       </div>
     </div>

@@ -1,9 +1,9 @@
-import { Key, Table2, Eye } from "@/lib/icons";
 import { Handle, Position } from "reactflow";
 
 import type { TableMetadata, ColumnMetadata } from "@/types/schema";
 
 import { useContainerTerm } from "@/hooks/use-terminology";
+import { Key, Table2, Eye } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface ERDTableNodeData {
@@ -11,6 +11,7 @@ interface ERDTableNodeData {
   columns: ColumnMetadata[];
   isSelected: boolean;
   isHighlighted?: boolean;
+  isDimmed?: boolean;
   // Dynamic color props from settings
   backgroundColor?: string;
   borderColor?: string;
@@ -22,6 +23,7 @@ export function ERDTableNode({ data }: { data: ERDTableNodeData }) {
     columns,
     isSelected,
     isHighlighted,
+    isDimmed,
     backgroundColor,
     borderColor,
   } = data;
@@ -42,13 +44,14 @@ export function ERDTableNode({ data }: { data: ERDTableNodeData }) {
   return (
     <div
       className={cn(
-        "min-w-[180px] max-w-[240px] rounded-lg border-2 shadow-sm",
+        "min-w-[180px] max-w-[240px] rounded-lg border-2 shadow-sm transition-opacity duration-200",
         !backgroundColor && "bg-card",
         isSelected
           ? "border-primary shadow-md"
           : isHighlighted
             ? "border-primary/70 shadow-sm"
-            : "border-border hover:border-primary/50"
+            : "border-border hover:border-primary/50",
+        isDimmed && "opacity-20 pointer-events-none"
       )}
       style={nodeStyle}
     >

@@ -7,10 +7,10 @@
  * Based on: https://ai-sdk.dev/elements/components/code-block
  */
 
-import { Check, Copy } from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Check, Copy } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface CodeBlockProps {

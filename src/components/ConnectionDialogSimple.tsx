@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke } from "@tauri-apps/api/core";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "@/lib/icons";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "@/lib/icons";
 
 /** Result from parsing a MongoDB connection string */
 interface ParsedMongoConnectionString {

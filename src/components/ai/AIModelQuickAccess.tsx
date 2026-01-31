@@ -1,4 +1,3 @@
-import { Brain } from "@/lib/icons";
 import { useEffect } from "react";
 
 import {
@@ -14,6 +13,7 @@ import {
   ModelSelectorName,
 } from "@/components/ai-elements/model-selector";
 import { Button } from "@/components/ui/button";
+import { Brain } from "@/lib/icons";
 import { useLLMStore } from "@/stores/llm";
 
 interface AIModelQuickAccessProps {

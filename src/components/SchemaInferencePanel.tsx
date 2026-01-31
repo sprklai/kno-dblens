@@ -1,6 +1,6 @@
-import { AlertCircle, CheckCircle2, FileSearch, Percent } from "@/lib/icons";
-
 import type { SchemaInference } from "@/types/schema";
+
+import { AlertCircle, CheckCircle2, FileSearch, Percent } from "@/lib/icons";
 
 interface SchemaInferencePanelProps {
   schemaInference: SchemaInference;

@@ -1,13 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Cable,
-  Database,
-  FileText,
-  Lightbulb,
-  MessageSquare,
-  Network,
-  AlertTriangle,
-} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "reactflow";
 
@@ -24,6 +15,15 @@ import { InsightsPanel } from "@/components/InsightsPanel";
 import { MetadataPanel } from "@/components/MetadataPanel";
 import { SchemaTree } from "@/components/SchemaTree";
 import { TableDetailPanel } from "@/components/TableDetailPanel";
+import {
+  Cable,
+  Database,
+  FileText,
+  Lightbulb,
+  MessageSquare,
+  Network,
+  AlertTriangle,
+} from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat-store";
 import { useExplanationStore } from "@/stores/explanationStore";

@@ -1,4 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   ChevronRight,
   Database,
@@ -9,12 +15,6 @@ import {
   Home,
   Loader2,
 } from "@/lib/icons";
-import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface FileEntry {

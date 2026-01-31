@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronDown } from "@/lib/icons";
 
+import { Check, ChevronDown } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface SelectOption<T extends string = string> {

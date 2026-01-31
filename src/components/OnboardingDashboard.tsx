@@ -1,13 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import {
-  AlertCircle,
-  BookOpen,
-  Database,
-  Download,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -17,6 +8,15 @@ import { QuickStartGuide } from "@/components/QuickStartGuide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertCircle,
+  BookOpen,
+  Database,
+  Download,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+} from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface KeyEntity {

@@ -134,7 +134,13 @@ export { Clock, History } from "lucide-react";
 // ============================================
 // ANALYSIS & COMPARISON
 // ============================================
-export { BarChart3, BookOpen, FileSearch, GitCompare, TrendingUp } from "lucide-react";
+export {
+  BarChart3,
+  BookOpen,
+  FileSearch,
+  GitCompare,
+  TrendingUp,
+} from "lucide-react";
 
 // ============================================
 // CONNECTION & NETWORK

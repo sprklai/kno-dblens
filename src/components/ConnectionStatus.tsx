@@ -1,10 +1,10 @@
-import { Database, Power, RefreshCw, Shield } from "@/lib/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Database, Power, RefreshCw, Shield } from "@/lib/icons";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function ConnectionStatus() {

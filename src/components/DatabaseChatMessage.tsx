@@ -6,7 +6,6 @@
  * Automatically detects SQL code blocks and renders them with syntax highlighting.
  */
 
-import { Bot, Loader2, User } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 
 import type { ChatMessage } from "@/stores/chat-store";
@@ -15,6 +14,7 @@ import {
   CodeBlock,
   CodeBlockCopyButton,
 } from "@/components/ai-elements/code-block";
+import { Bot, Loader2, User } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface DatabaseChatMessageProps {

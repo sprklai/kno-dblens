@@ -1,11 +1,3 @@
-import {
-  Check,
-  ChevronDown,
-  Database,
-  Pencil,
-  Plus,
-  Trash2,
-} from "@/lib/icons";
 import { useState } from "react";
 
 import type { Workspace } from "@/types/workspace";
@@ -30,6 +22,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Check,
+  ChevronDown,
+  Database,
+  Pencil,
+  Plus,
+  Trash2,
+} from "@/lib/icons";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function WorkspaceSwitcherSimple() {

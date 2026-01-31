@@ -1,5 +1,3 @@
-import { ArrowRight, Link2, TrendingUp } from "@/lib/icons";
-
 import type { RelationshipMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +6,7 @@ import {
   useNoReferencesMessage,
   useReferenceTerm,
 } from "@/hooks/use-terminology";
+import { ArrowRight, Link2, TrendingUp } from "@/lib/icons";
 
 interface RelationshipListProps {
   outgoingRelationships: RelationshipMetadata[];

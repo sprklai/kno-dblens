@@ -1,8 +1,7 @@
-import { Database, Key } from "@/lib/icons";
-
 import type { IndexMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
+import { Database, Key } from "@/lib/icons";
 
 interface IndexListProps {
   indexes: IndexMetadata[];

@@ -1,4 +1,3 @@
-import { Info } from "@/lib/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -11,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { HELP_CONTENT } from "@/lib/help-content";
+import { Info } from "@/lib/icons";
 
 interface OnboardingDialogProps {
   type: "welcome" | "schemaExplorer" | "firstConnection";

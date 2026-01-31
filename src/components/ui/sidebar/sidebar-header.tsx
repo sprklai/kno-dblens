@@ -1,8 +1,7 @@
-import { PanelLeft, PanelLeftClose } from "@/lib/icons";
-
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { APP_TITLE } from "@/constants";
+import { PanelLeft, PanelLeftClose } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface SidebarHeaderProps {

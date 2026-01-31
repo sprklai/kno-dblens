@@ -1,4 +1,3 @@
-import { Menu, X } from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import type { SidebarItem } from "@/components/ui/sidebar/sidebar-nav-item";
@@ -6,6 +5,7 @@ import type { SidebarItem } from "@/components/ui/sidebar/sidebar-nav-item";
 import { Button } from "@/components/ui/button";
 import { SidebarHeader } from "@/components/ui/sidebar/sidebar-header";
 import { SidebarNav } from "@/components/ui/sidebar/sidebar-nav";
+import { Menu, X } from "@/lib/icons";
 
 interface SidebarMobileProps {
   expanded: boolean;

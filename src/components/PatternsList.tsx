@@ -1,6 +1,5 @@
-import { CheckCircle2, Info } from "@/lib/icons";
-
 import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Info } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface Pattern {

@@ -1,13 +1,4 @@
-import {
-  Check,
-  ChevronDown,
-  getDatabaseIcon,
-  Plus,
-  Trash2,
-} from "@/lib/icons";
 import { useState } from "react";
-
-import { DatabaseType } from "@/types/database-registry";
 
 import { ConnectionDialogV2 } from "@/components/ConnectionDialogV2";
 import {
@@ -29,7 +20,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Check, ChevronDown, getDatabaseIcon, Plus, Trash2 } from "@/lib/icons";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { DatabaseType } from "@/types/database-registry";
 
 export function WorkspaceSwitcher() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =

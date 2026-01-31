@@ -14,6 +14,7 @@ import { useERDSettingsStore } from "@/stores/erd-settings-store";
 
 interface ERDEdgeData {
   relationship: RelationshipMetadata;
+  isDimmed?: boolean;
 }
 
 export function ERDEdge({
@@ -28,6 +29,7 @@ export function ERDEdge({
 }: EdgeProps<ERDEdgeData>) {
   const { display } = useERDSettingsStore();
   const relationship = data?.relationship;
+  const isDimmed = data?.isDimmed ?? false;
   if (!relationship) {
     return null;
   }
@@ -65,7 +67,8 @@ export function ERDEdge({
     : "hsl(var(--muted-foreground))";
   const edgeStroke = isExplicit ? 2 : 1;
   const edgeDashArray = isExplicit ? "0" : "5,5";
-  const opacity = isExplicit ? 1 : 0.6;
+  const baseOpacity = isExplicit ? 1 : 0.6;
+  const opacity = isDimmed ? 0.1 : baseOpacity;
 
   const typeLabel = getTypeLabel(relationship.relationship_type);
   const columnLabel = `${relationship.from_column} → ${relationship.to_column}`;
@@ -94,7 +97,9 @@ export function ERDEdge({
           style={{
             position: "absolute",
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-            pointerEvents: "all",
+            pointerEvents: isDimmed ? "none" : "all",
+            opacity: isDimmed ? 0.1 : 1,
+            transition: "opacity 200ms",
           }}
           className="flex items-center gap-1 rounded-md bg-background px-2 py-1 text-xs shadow-sm transition-colors hover:bg-muted"
         >

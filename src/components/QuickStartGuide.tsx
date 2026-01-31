@@ -1,7 +1,7 @@
-import { BookOpen, ChevronRight } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import { BookOpen, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface ExplorationPath {

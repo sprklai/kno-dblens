@@ -7,14 +7,14 @@ import {
   MarkerType,
 } from "reactflow";
 
-import { useERDSettingsStore } from "@/stores/erd-settings-store";
-
 import type { DocumentRelationshipMetadata } from "@/types/schema";
 
 import { cn } from "@/lib/utils";
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
 
 interface DocumentERDEdgeData {
   relationship: DocumentRelationshipMetadata;
+  isDimmed?: boolean;
 }
 
 /**
@@ -77,6 +77,7 @@ export function DocumentERDEdge({
 }: EdgeProps<DocumentERDEdgeData>) {
   const { display } = useERDSettingsStore();
   const relationship = data?.relationship;
+  const isDimmed = data?.isDimmed ?? false;
   if (!relationship) {
     return null;
   }
@@ -105,7 +106,8 @@ export function DocumentERDEdge({
   const isEmbedded = relationship.relationshipType === "Embedded";
   const strokeDasharray = isEmbedded ? "5,5" : "0";
   const strokeWidth = isEmbedded ? 1.5 : 2;
-  const opacity = relationship.confidence < 0.7 ? 0.7 : 1;
+  const baseOpacity = relationship.confidence < 0.7 ? 0.7 : 1;
+  const opacity = isDimmed ? 0.1 : baseOpacity;
 
   // Build label text
   const cardinalityLabel = getCardinalityLabel(relationship.cardinality);
@@ -135,7 +137,9 @@ export function DocumentERDEdge({
           style={{
             position: "absolute",
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-            pointerEvents: "all",
+            pointerEvents: isDimmed ? "none" : "all",
+            opacity: isDimmed ? 0.1 : 1,
+            transition: "opacity 200ms",
           }}
           className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-xs shadow-sm transition-colors hover:bg-muted"
         >

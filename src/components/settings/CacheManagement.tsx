@@ -1,10 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import { Loader2, Trash2, CheckCircle2 } from "@/lib/icons";
 import { useState } from "react";
 
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
+import { Loader2, Trash2, CheckCircle2 } from "@/lib/icons";
 
 interface CacheManagementProps {
   workspaceId: string | null;

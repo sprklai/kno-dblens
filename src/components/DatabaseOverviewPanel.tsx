@@ -1,18 +1,8 @@
 import type { Components } from "react-markdown";
 
 import { invoke } from "@tauri-apps/api/core";
-import {
-  Database,
-  getDatabaseIcon,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-  Table2,
-} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
-
-import { DatabaseType } from "@/types/database-registry";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,10 +14,19 @@ import {
   useParadigm,
   useReferenceTerm,
 } from "@/hooks/use-terminology";
+import {
+  Database,
+  getDatabaseIcon,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  Table2,
+} from "@/lib/icons";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { DatabaseType } from "@/types/database-registry";
 
 interface DatabaseOverview {
   overview: string;

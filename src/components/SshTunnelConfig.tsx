@@ -1,13 +1,4 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import {
-  AlertCircle,
-  CheckCircle2,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  FolderOpen,
-  Loader2,
-} from "@/lib/icons";
 import { useState } from "react";
 
 import type { SshConfig } from "@/types/workspace";
@@ -21,6 +12,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  FolderOpen,
+  Loader2,
+} from "@/lib/icons";
 
 interface SshTunnelConfigProps {
   enabled: boolean;

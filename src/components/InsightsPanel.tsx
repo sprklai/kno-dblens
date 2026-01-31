@@ -1,4 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { useExplanationConfig } from "@/hooks/use-explanation-config";
+import { useContainerTerm, useReferenceTerm } from "@/hooks/use-terminology";
 import {
   AlertTriangle,
   ArrowRight,
@@ -15,13 +22,6 @@ import {
   Wifi,
   Zap,
 } from "@/lib/icons";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
-import { LoadingState } from "@/components/ui/loading-state";
-import { useExplanationConfig } from "@/hooks/use-explanation-config";
-import { useContainerTerm, useReferenceTerm } from "@/hooks/use-terminology";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";

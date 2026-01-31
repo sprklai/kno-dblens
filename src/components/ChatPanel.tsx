@@ -1,13 +1,3 @@
-import {
-  AlertCircle,
-  Bookmark,
-  Bot,
-  Hash,
-  MessageSquare,
-  MoreHorizontal,
-  Plus,
-  Sparkles,
-} from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import {
@@ -28,6 +18,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertCircle,
+  Bookmark,
+  Bot,
+  Hash,
+  MessageSquare,
+  MoreHorizontal,
+  Plus,
+  Sparkles,
+} from "@/lib/icons";
 import { getModelShortName } from "@/lib/models";
 import { useChatStore, type ChatTag } from "@/stores/chat-store";
 import { useLLMStore } from "@/stores/llm";

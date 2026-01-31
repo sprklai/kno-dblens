@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
-import { AlertCircle, WifiOff, X } from "@/lib/icons";
-
 import { Button } from "@/components/ui/button";
+import { AlertCircle, WifiOff, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface OfflineBannerProps {

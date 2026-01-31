@@ -1,3 +1,11 @@
+import { Handle, Position } from "reactflow";
+
+import type {
+  CollectionMetadata,
+  FieldMetadata,
+  BsonType,
+} from "@/types/schema";
+
 import {
   Database,
   Eye,
@@ -7,14 +15,6 @@ import {
   ListTree,
   Hash,
 } from "@/lib/icons";
-import { Handle, Position } from "reactflow";
-
-import type {
-  CollectionMetadata,
-  FieldMetadata,
-  BsonType,
-} from "@/types/schema";
-
 import { cn } from "@/lib/utils";
 
 interface DocumentCollectionNodeData {
@@ -22,6 +22,7 @@ interface DocumentCollectionNodeData {
   fields: FieldMetadata[];
   isSelected: boolean;
   isHighlighted?: boolean;
+  isDimmed?: boolean;
 }
 
 /**
@@ -113,7 +114,7 @@ export function DocumentCollectionNode({
 }: {
   data: DocumentCollectionNodeData;
 }) {
-  const { collection, fields, isSelected, isHighlighted } = data;
+  const { collection, fields, isSelected, isHighlighted, isDimmed } = data;
 
   // Sort fields: _id first, then references, then regular fields
   const sortedFields = [...fields].sort((a, b) => {
@@ -135,12 +136,13 @@ export function DocumentCollectionNode({
   return (
     <div
       className={cn(
-        "min-w-[200px] max-w-[280px] rounded-lg border-2 bg-card shadow-sm",
+        "min-w-[200px] max-w-[280px] rounded-lg border-2 bg-card shadow-sm transition-opacity duration-200",
         isSelected
           ? "border-emerald-500 shadow-md"
           : isHighlighted
             ? "border-emerald-400/70"
-            : "border-border hover:border-emerald-400/50"
+            : "border-border hover:border-emerald-400/50",
+        isDimmed && "opacity-20 pointer-events-none"
       )}
     >
       {/* Collection Header */}

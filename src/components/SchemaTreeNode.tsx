@@ -1,23 +1,5 @@
-import {
-  Braces,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Database,
-  Eye,
-  FileJson,
-  Hash,
-  Info,
-  Key,
-  Link2,
-  List,
-  Sparkles,
-  Table2,
-  Type,
-} from "@/lib/icons";
 import { memo, useCallback, useState } from "react";
 
-import { useAttributeTerm, useContainerTerm } from "@/hooks/use-terminology";
 import type {
   CollectionMetadata,
   ColumnMetadata,
@@ -36,6 +18,24 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { useAttributeTerm, useContainerTerm } from "@/hooks/use-terminology";
+import {
+  Braces,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Database,
+  Eye,
+  FileJson,
+  Hash,
+  Info,
+  Key,
+  Link2,
+  List,
+  Sparkles,
+  Table2,
+  Type,
+} from "@/lib/icons";
 
 /**
  * Node types for the schema tree.

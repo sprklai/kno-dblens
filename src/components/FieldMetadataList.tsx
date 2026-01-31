@@ -1,5 +1,3 @@
-import { Braces, Hash, Link2, List } from "@/lib/icons";
-
 import type { FieldMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +7,7 @@ import {
   useItemTerm,
   useNoAttributesMessage,
 } from "@/hooks/use-terminology";
+import { Braces, Hash, Link2, List } from "@/lib/icons";
 
 // Note: useAttributeTerm and useItemTerm are used in FieldRow component
 

@@ -1,4 +1,3 @@
-import { Eye, EyeOff } from "@/lib/icons";
 import { type ReactNode, useState } from "react";
 
 import type {
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { Eye, EyeOff } from "@/lib/icons";
 import { DATABASE_REGISTRY } from "@/types/database-registry";
 
 interface DynamicDatabaseFormProps {

@@ -1,7 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { Check, HelpCircle, X } from "@/lib/icons";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Check, HelpCircle, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface OfflineCapabilitiesDialogProps {

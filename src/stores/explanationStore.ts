@@ -24,11 +24,18 @@ import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVerbosity } from "@/lib/settings";
 import { getVercelProvider, useLLMStore } from "@/stores/llm";
 
+interface Evidence {
+  entity_type: string;
+  entity_id: string;
+  description: string;
+}
+
 interface TableExplanation {
   table_name: string;
   explanation: string;
-  evidence: string[];
+  evidence: Evidence[];
   confidence: number;
+  cached: boolean;
   fingerprint: string;
   created_at: string;
 }
@@ -37,8 +44,9 @@ interface ColumnExplanation {
   table_name: string;
   column_name: string;
   explanation: string;
-  evidence: string[];
+  evidence: Evidence[];
   confidence: number;
+  cached: boolean;
   fingerprint: string;
   created_at: string;
 }
@@ -46,8 +54,9 @@ interface ColumnExplanation {
 interface CollectionExplanation {
   collection_name: string;
   explanation: string;
-  evidence: string[];
+  evidence: Evidence[];
   confidence: number;
+  cached: boolean;
   fingerprint: string;
   created_at: string;
 }

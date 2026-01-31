@@ -1,7 +1,7 @@
-import { MessageSquare } from "@/lib/icons";
 import { useCallback } from "react";
 
 import { Button } from "@/components/ui/button";
+import { MessageSquare } from "@/lib/icons";
 import { useChatStore } from "@/stores/chat-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 

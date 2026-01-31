@@ -137,6 +137,7 @@ export function ERDPanel() {
     schema,
     selectedTableName,
     selectTable,
+    clearSelection,
     lastSchemaSource,
     cachedAt,
     staleFlag,
@@ -157,6 +158,7 @@ export function ERDPanel() {
   const [showOnlyWithRelationships, setShowOnlyWithRelationships] =
     useState(false);
   const [highlightedTable, setHighlightedTable] = useState<string | null>(null);
+  const [highlightedEdge, setHighlightedEdge] = useState<string | null>(null);
 
   // Settings dialog state
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -393,9 +395,73 @@ export function ERDPanel() {
     display.edgeType,
   ]);
 
+  // Compute focused nodes and edges based on selection/highlight state
+  const { focusedNodeIds, focusedEdgeIds } = useMemo(() => {
+    // If an edge is highlighted, only show its connected nodes
+    if (highlightedEdge) {
+      const edge = filteredRelationships.find(
+        (rel: RelationshipMetadata) => rel.id === highlightedEdge
+      );
+      if (edge) {
+        return {
+          focusedNodeIds: new Set([edge.from_table, edge.to_table]),
+          focusedEdgeIds: new Set([highlightedEdge]),
+        };
+      }
+    }
+
+    // If a node is selected, show it and all connected nodes/edges
+    if (selectedTableName) {
+      const connectedEdges = filteredRelationships.filter(
+        (rel: RelationshipMetadata) =>
+          rel.from_table === selectedTableName ||
+          rel.to_table === selectedTableName
+      );
+      const connectedNodeIds = new Set<string>([selectedTableName]);
+      const connectedEdgeIds = new Set<string>();
+
+      for (const edge of connectedEdges) {
+        connectedEdgeIds.add(edge.id);
+        connectedNodeIds.add(edge.from_table);
+        connectedNodeIds.add(edge.to_table);
+      }
+
+      return {
+        focusedNodeIds: connectedNodeIds,
+        focusedEdgeIds: connectedEdgeIds,
+      };
+    }
+
+    // No focus - show everything
+    return { focusedNodeIds: null, focusedEdgeIds: null };
+  }, [highlightedEdge, selectedTableName, filteredRelationships]);
+
+  // Apply focus/dim state to nodes and edges
+  const nodesWithFocus = useMemo(() => {
+    if (!focusedNodeIds) return filteredNodes;
+    return filteredNodes.map((node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        isDimmed: !focusedNodeIds.has(node.id),
+      },
+    }));
+  }, [filteredNodes, focusedNodeIds]);
+
+  const edgesWithFocus = useMemo(() => {
+    if (!focusedEdgeIds) return filteredEdges;
+    return filteredEdges.map((edge) => ({
+      ...edge,
+      data: {
+        ...edge.data,
+        isDimmed: !focusedEdgeIds.has(edge.id),
+      },
+    }));
+  }, [filteredEdges, focusedEdgeIds]);
+
   // Apply layout when graph structure or config changes
   useEffect(() => {
-    if (filteredNodes.length === 0) {
+    if (nodesWithFocus.length === 0) {
       setNodes([]);
       setEdges([]);
       layoutKeyRef.current = "";
@@ -415,8 +481,8 @@ export function ERDPanel() {
 
       applyLayout(
         layout.algorithm,
-        filteredNodes,
-        filteredEdges,
+        nodesWithFocus,
+        edgesWithFocus,
         schema,
         layout
       )
@@ -446,10 +512,10 @@ export function ERDPanel() {
           setIsLayoutLoading(false);
         });
     } else {
-      // Only selection/highlight/colors changed - update node/edge data without changing positions
+      // Only selection/highlight/colors/focus changed - update node/edge data without changing positions
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
-          const matchingNew = filteredNodes.find((n) => n.id === node.id);
+          const matchingNew = nodesWithFocus.find((n) => n.id === node.id);
           if (matchingNew) {
             return {
               ...node,
@@ -459,11 +525,11 @@ export function ERDPanel() {
           return node;
         })
       );
-      setEdges(filteredEdges);
+      setEdges(edgesWithFocus);
     }
   }, [
-    filteredNodes,
-    filteredEdges,
+    nodesWithFocus,
+    edgesWithFocus,
     schema,
     setNodes,
     setEdges,
@@ -503,6 +569,40 @@ export function ERDPanel() {
     setHighlightedTable(null);
   }, []);
 
+  // Handle edge hover for highlighting
+  const onEdgeMouseEnter = useCallback(
+    (_event: React.MouseEvent, edge: Edge) => {
+      setHighlightedEdge(edge.id);
+    },
+    []
+  );
+
+  const onEdgeMouseLeave = useCallback(() => {
+    setHighlightedEdge(null);
+  }, []);
+
+  // Handle pane click to deselect
+  const onPaneClick = useCallback(() => {
+    if (selectedTableName) {
+      clearSelection();
+    }
+  }, [selectedTableName, clearSelection]);
+
+  // Handle Escape key to deselect
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (selectedTableName) {
+          clearSelection();
+        }
+        setHighlightedEdge(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [selectedTableName, clearSelection]);
+
   // Handle fit view - centers and fits all nodes in viewport
   const handleFitView = useCallback(() => {
     fitView({
@@ -514,13 +614,13 @@ export function ERDPanel() {
 
   // Handle reset layout - re-applies current layout algorithm and centers
   const handleResetLayout = useCallback(() => {
-    if (filteredNodes.length > 0) {
+    if (nodesWithFocus.length > 0) {
       setIsLayoutLoading(true);
 
       applyLayout(
         layout.algorithm,
-        filteredNodes,
-        filteredEdges,
+        nodesWithFocus,
+        edgesWithFocus,
         schema,
         layout
       )
@@ -546,8 +646,8 @@ export function ERDPanel() {
         });
     }
   }, [
-    filteredNodes,
-    filteredEdges,
+    nodesWithFocus,
+    edgesWithFocus,
     schema,
     layout,
     setNodes,
@@ -631,6 +731,9 @@ export function ERDPanel() {
           onNodeClick={onNodeClick}
           onNodeMouseEnter={onNodeMouseEnter}
           onNodeMouseLeave={onNodeMouseLeave}
+          onEdgeMouseEnter={onEdgeMouseEnter}
+          onEdgeMouseLeave={onEdgeMouseLeave}
+          onPaneClick={onPaneClick}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           minZoom={0.05}

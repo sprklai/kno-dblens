@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke } from "@tauri-apps/api/core";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -21,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "@/lib/icons";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL";

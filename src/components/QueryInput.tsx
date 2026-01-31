@@ -1,7 +1,6 @@
 import { sql, SQLite } from "@codemirror/lang-sql";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
-import { Play, History, AlertCircle } from "@/lib/icons";
 import { useState, useCallback, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Play, History, AlertCircle } from "@/lib/icons";
 
 interface QueryInputProps {
   value: string;

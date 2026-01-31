@@ -1,8 +1,8 @@
-import { History, Network, Sparkles } from "@/lib/icons";
 import { useState } from "react";
 
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";
 import { SchemaTree } from "@/components/SchemaTree";
+import { History, Network, Sparkles } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface WorkspaceTabsProps {
