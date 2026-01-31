@@ -21,6 +21,11 @@ import { useERDSettingsStore } from "@/stores/erd-settings-store";
 import { applyLayout, createDefaultLayoutConfig } from "@/lib/erd/layout-engine";
 import type { LayoutAlgorithm } from "@/lib/erd/types";
 
+import {
+  HoverCard,
+  HoverCardContent,
+} from "@/components/ui/hover-card";
+import { Info } from "@/lib/icons";
 import { DocumentCollectionNode } from "./DocumentCollectionNode";
 import { DocumentERDControls } from "./DocumentERDControls";
 import { DocumentERDEdge } from "./DocumentERDEdge";
@@ -544,14 +549,48 @@ export function DocumentERDPanel() {
           {display.showLegend && (
             <Panel position="top-right" className="bg-background/95">
               <div className="rounded-lg border border-border bg-card p-3 text-xs">
-                <div className="mb-2 font-semibold">Document Relationships</div>
+                <div className="mb-2 flex items-center gap-2">
+                  <HoverCard
+                    content={
+                      <HoverCardContent className="w-64 p-3">
+                        <div className="p-2">
+                          <div>
+                            <p className="font-medium text-foreground">Manual Reference</p>
+                            <p className="text-xs text-muted-foreground">
+                              A field storing a unique identifier that references a document in another collection. You maintain this reference manually in your application code.
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-medium text-foreground">DBRef</p>
+                            <p className="text-xs text-muted-foreground">
+                              A standardized database reference format that includes both the collection name and document ID.
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-medium text-foreground">Embedded</p>
+                            <p className="text-xs text-muted-foreground">
+                              The related data is nested directly within this document rather than in a separate collection.
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-medium text-foreground">Array Reference</p>
+                            <p className="text-xs text-muted-foreground">
+                              An array of identifiers referencing multiple documents in another collection. Represents one-to-many or many-to-many relationships.
+                            </p>
+                          </div>
+                        </div>
+                      </HoverCardContent>
+                    }
+                  >
+                    <Info className="h-3.5 w-3.5 cursor-help text-muted-foreground hover:text-foreground" />
+                  </HoverCard>
+                  <span className="font-semibold">Document Relationships</span>
+                </div>
                 <div className="space-y-1.5">
                   {/* Relationship Types */}
                   <div className="flex items-center gap-2">
                     <div className="h-0.5 w-6 bg-blue-500" />
-                    <span className="text-muted-foreground">
-                      Manual Reference
-                    </span>
+                    <span className="text-muted-foreground">Manual Reference</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-0.5 w-6 bg-violet-500" />
@@ -567,7 +606,7 @@ export function DocumentERDPanel() {
                   </div>
 
                   {/* Cardinality */}
-                  <div className="mt-2 pt-2 border-t border-border">
+                  <div className="mt-2 border-t border-border pt-2">
                     <div className="text-muted-foreground">
                       <span className="font-medium">1:1</span> One-to-One
                     </div>

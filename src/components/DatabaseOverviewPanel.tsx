@@ -302,7 +302,9 @@ export function DatabaseOverviewPanel() {
               </div>
               <div>
                 <p className="text-2xl font-bold">
-                  {schema?.relationships?.length ?? 0}
+                  {paradigm === "document"
+                    ? (schema?.documentRelationships?.length ?? 0)
+                    : (schema?.relationships?.length ?? 0)}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {referenceTermPlural}

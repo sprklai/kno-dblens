@@ -39,7 +39,7 @@ export const CACHE_TTL = {
 /**
  * Database type enumeration for cache metadata
  */
-export type DatabaseType = "sqlite" | "postgresql" | "mysql";
+export type DatabaseType = "sqlite" | "postgresql" | "mysql" | "mongodb";
 
 /**
  * Cache entry metadata

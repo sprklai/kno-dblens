@@ -300,11 +300,12 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
         const collectionData = data as CollectionMetadata;
         return (
           <div className="flex items-center gap-1">
-            {collectionData.collectionType !== "Collection" && (
-              <Badge className="text-xs" variant="secondary">
-                {collectionData.collectionType}
-              </Badge>
-            )}
+            {collectionData.collectionType !== "Collection" &&
+              collectionData.collectionType !== "Capped" && (
+                <Badge className="text-xs" variant="secondary">
+                  {collectionData.collectionType}
+                </Badge>
+              )}
             {collectionData.isCapped && (
               <Badge className="text-xs" variant="outline">
                 Capped

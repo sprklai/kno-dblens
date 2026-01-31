@@ -20,6 +20,11 @@ import {
   X,
 } from "@/lib/icons";
 import * as React from "react";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import {
+  oneDark,
+  oneLight,
+} from "react-syntax-highlighter/dist/esm/styles/prism";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,176 +45,25 @@ interface DocumentViewProps {
 const DEFAULT_PAGE_SIZE = 10;
 
 /**
- * Recursively renders JSON with syntax highlighting.
+ * Hook to detect dark mode
  */
-function JsonSyntaxHighlight({
-  data,
-  level = 0,
-}: {
-  data: unknown;
-  level?: number;
-}) {
-  const indent = "  ".repeat(level);
-  const nextIndent = "  ".repeat(level + 1);
+function useIsDarkMode(): boolean {
+  const [isDark, setIsDark] = React.useState(() =>
+    document.documentElement.classList.contains("dark")
+  );
 
-  if (data === null) {
-    return <span className="text-gray-500 dark:text-gray-400">null</span>;
-  }
+  React.useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
-  if (data === undefined) {
-    return <span className="text-gray-500 dark:text-gray-400">undefined</span>;
-  }
-
-  if (typeof data === "boolean") {
-    return (
-      <span className="text-amber-600 dark:text-amber-400">
-        {data ? "true" : "false"}
-      </span>
-    );
-  }
-
-  if (typeof data === "number") {
-    return (
-      <span className="text-blue-600 dark:text-blue-400">{String(data)}</span>
-    );
-  }
-
-  if (typeof data === "string") {
-    // Check if it's a date string
-    if (
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(data) ||
-      data.match(/^\d{4}-\d{2}-\d{2}$/)
-    ) {
-      return <span className="text-cyan-600 dark:text-cyan-400">"{data}"</span>;
-    }
-    // Check if it looks like an ObjectId
-    if (/^[0-9a-fA-F]{24}$/.test(data)) {
-      return (
-        <span className="text-orange-600 dark:text-orange-400">"{data}"</span>
-      );
-    }
-    return (
-      <span className="text-green-600 dark:text-green-400">
-        "{escapeString(data)}"
-      </span>
-    );
-  }
-
-  if (Array.isArray(data)) {
-    if (data.length === 0) {
-      return <span className="text-foreground">[]</span>;
-    }
-
-    // For small primitive arrays, render inline
-    if (
-      data.length <= 3 &&
-      data.every((item) => typeof item !== "object" || item === null)
-    ) {
-      return (
-        <span className="text-foreground">
-          [
-          {data.map((item, idx) => (
-            <React.Fragment key={idx}>
-              {idx > 0 && ", "}
-              <JsonSyntaxHighlight data={item} level={level} />
-            </React.Fragment>
-          ))}
-          ]
-        </span>
-      );
-    }
-
-    return (
-      <span className="text-foreground">
-        {"[\n"}
-        {data.map((item, idx) => (
-          <React.Fragment key={idx}>
-            {nextIndent}
-            <JsonSyntaxHighlight data={item} level={level + 1} />
-            {idx < data.length - 1 ? ",\n" : "\n"}
-          </React.Fragment>
-        ))}
-        {indent}]
-      </span>
-    );
-  }
-
-  if (typeof data === "object") {
-    const entries = Object.entries(data as Record<string, unknown>);
-
-    // Handle special MongoDB extended JSON types
-    if ("$oid" in data && entries.length === 1) {
-      return (
-        <span className="text-orange-600 dark:text-orange-400">
-          ObjectId("{(data as { $oid: string }).$oid}")
-        </span>
-      );
-    }
-
-    if ("$date" in data && entries.length === 1) {
-      const dateValue = (data as { $date: string | { $numberLong: string } })
-        .$date;
-      const dateStr =
-        typeof dateValue === "string" ? dateValue : dateValue.$numberLong;
-      return (
-        <span className="text-cyan-600 dark:text-cyan-400">
-          ISODate("{dateStr}")
-        </span>
-      );
-    }
-
-    if ("$numberLong" in data && entries.length === 1) {
-      return (
-        <span className="text-blue-600 dark:text-blue-400">
-          NumberLong({(data as { $numberLong: string }).$numberLong})
-        </span>
-      );
-    }
-
-    if ("$numberDecimal" in data && entries.length === 1) {
-      return (
-        <span className="text-blue-600 dark:text-blue-400">
-          NumberDecimal({(data as { $numberDecimal: string }).$numberDecimal})
-        </span>
-      );
-    }
-
-    if (entries.length === 0) {
-      return <span className="text-foreground">{"{}"}</span>;
-    }
-
-    return (
-      <span className="text-foreground">
-        {"{\n"}
-        {entries.map(([key, value], idx) => (
-          <React.Fragment key={key}>
-            {nextIndent}
-            <span className="text-purple-600 dark:text-purple-400">
-              "{key}"
-            </span>
-            : <JsonSyntaxHighlight data={value} level={level + 1} />
-            {idx < entries.length - 1 ? ",\n" : "\n"}
-          </React.Fragment>
-        ))}
-        {indent}
-        {"}"}
-      </span>
-    );
-  }
-
-  return <span className="text-foreground">{String(data)}</span>;
-}
-
-/**
- * Escape special characters in a JSON string.
- */
-function escapeString(str: string): string {
-  return str
-    .replace(/\\/g, "\\\\")
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, "\\n")
-    .replace(/\r/g, "\\r")
-    .replace(/\t/g, "\\t");
+  return isDark;
 }
 
 /**
@@ -219,13 +73,19 @@ function DocumentCard({
   document,
   index,
   searchQuery,
+  forceExpanded,
 }: {
   document: Record<string, unknown>;
   index: number;
   searchQuery: string;
+  forceExpanded?: boolean;
 }) {
-  const [isExpanded, setIsExpanded] = React.useState(true);
+  const [localExpanded, setLocalExpanded] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
+  const isDarkMode = useIsDarkMode();
+
+  // Use forceExpanded when defined, otherwise use local state
+  const isExpanded = forceExpanded !== undefined ? forceExpanded : localExpanded;
 
   // Extract document ID for display
   const documentId = React.useMemo(() => {
@@ -285,7 +145,7 @@ function DocumentCard({
             variant="ghost"
             size="sm"
             className="h-7 w-7 p-0"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={() => setLocalExpanded(!isExpanded)}
           >
             {isExpanded ? (
               <ChevronUp className="h-4 w-4" />
@@ -298,10 +158,25 @@ function DocumentCard({
 
       {/* JSON Content */}
       {isExpanded && (
-        <div className="p-4 overflow-x-auto bg-muted/10">
-          <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
-            <JsonSyntaxHighlight data={document} />
-          </pre>
+        <div className="overflow-x-auto [&>pre]:!m-0 [&>pre]:!p-4 [&>pre]:!bg-transparent [&>pre]:text-xs [&_code]:!bg-transparent [&_span]:!bg-transparent">
+          <SyntaxHighlighter
+            language="json"
+            style={isDarkMode ? oneDark : oneLight}
+            customStyle={{
+              margin: 0,
+              padding: "1rem",
+              background: "transparent",
+              fontSize: "12px",
+            }}
+            codeTagProps={{
+              style: {
+                background: "transparent",
+              },
+            }}
+            wrapLongLines
+          >
+            {JSON.stringify(document, null, 2)}
+          </SyntaxHighlighter>
         </div>
       )}
     </div>
@@ -362,7 +237,7 @@ export function DocumentView({
 
   if (isLoading && !data) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-border">
+      <div className="flex h-full items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">
@@ -375,7 +250,7 @@ export function DocumentView({
 
   if (error) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-destructive/50 bg-destructive/10">
+      <div className="flex h-full items-center justify-center">
         <div className="text-center">
           <p className="text-sm font-medium text-destructive">Error: {error}</p>
         </div>
@@ -384,90 +259,96 @@ export function DocumentView({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 flex-1">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder={`Search ${itemTerm.toLowerCase()}...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm hover:bg-muted p-0.5"
-              >
-                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-              </button>
-            )}
-          </div>
-          {searchQuery && (
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {visibleDocuments.length} results
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9"
-            onClick={() => setAllExpanded(!allExpanded)}
-          >
-            {allExpanded ? (
-              <>
-                <ChevronUp className="mr-2 h-4 w-4" />
-                Collapse All
-              </>
-            ) : (
-              <>
-                <ChevronDown className="mr-2 h-4 w-4" />
-                Expand All
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-
-      {/* Document Cards */}
-      <div className="space-y-3">
-        {visibleDocuments.length > 0 ? (
-          visibleDocuments.map((doc, idx) => (
-            <DocumentCard
-              key={doc._id ? String(doc._id) : `doc-${idx}`}
-              document={doc}
-              index={pageIndex * pageSize + idx}
-              searchQuery={searchQuery}
-            />
-          ))
-        ) : (
-          <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-border">
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Search className="h-8 w-8 opacity-50" />
-              <p className="text-sm">No {itemTerm.toLowerCase()} found</p>
+    <div className="flex h-full flex-col">
+      {/* Toolbar - Static */}
+      <div className="shrink-0 border-b border-border bg-card px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 flex-1">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder={`Search ${itemTerm.toLowerCase()}...`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9"
+              />
               {searchQuery && (
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-xs"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm hover:bg-muted p-0.5"
                 >
-                  Clear search
-                </Button>
+                  <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                </button>
               )}
             </div>
+            {searchQuery && (
+              <span className="text-xs text-muted-foreground whitespace-nowrap">
+                {visibleDocuments.length} results
+              </span>
+            )}
           </div>
-        )}
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9"
+              onClick={() => setAllExpanded(!allExpanded)}
+            >
+              {allExpanded ? (
+                <>
+                  <ChevronUp className="mr-2 h-4 w-4" />
+                  Collapse All
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="mr-2 h-4 w-4" />
+                  Expand All
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-between gap-4 px-1">
+      {/* Document Cards - Scrollable */}
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="space-y-3">
+          {visibleDocuments.length > 0 ? (
+            visibleDocuments.map((doc, idx) => (
+              <DocumentCard
+                key={doc._id ? String(doc._id) : `doc-${idx}`}
+                document={doc}
+                index={pageIndex * pageSize + idx}
+                searchQuery={searchQuery}
+                forceExpanded={allExpanded}
+              />
+            ))
+          ) : (
+            <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-border">
+              <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                <Search className="h-8 w-8 opacity-50" />
+                <p className="text-sm">No {itemTerm.toLowerCase()} found</p>
+                {searchQuery && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                    className="text-xs"
+                  >
+                    Clear search
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Pagination - Static */}
+      <div className="shrink-0 border-t border-border bg-card px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
         <div className="text-xs text-muted-foreground">
           Showing{" "}
           <span className="font-medium text-foreground">
@@ -548,6 +429,7 @@ export function DocumentView({
               ))}
             </select>
           </div>
+        </div>
         </div>
       </div>
     </div>

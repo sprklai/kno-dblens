@@ -43,6 +43,15 @@ interface ColumnExplanation {
   created_at: string;
 }
 
+interface CollectionExplanation {
+  collection_name: string;
+  explanation: string;
+  evidence: string[];
+  confidence: number;
+  fingerprint: string;
+  created_at: string;
+}
+
 interface RelationshipExplanation {
   relationship_id: string;
   explanation: string;
@@ -80,6 +89,7 @@ interface Annotation {
 interface ExplanationState {
   // Cached explanations
   tableExplanations: Map<string, TableExplanation>;
+  collectionExplanations: Map<string, CollectionExplanation>;
   columnExplanations: Map<string, ColumnExplanation>;
   relationshipExplanations: Map<string, RelationshipExplanation>;
   queryExplanations: Map<string, QueryExplanation>;
@@ -87,11 +97,18 @@ interface ExplanationState {
   // Current explanation being viewed
   currentExplanation:
     | TableExplanation
+    | CollectionExplanation
     | ColumnExplanation
     | RelationshipExplanation
     | QueryExplanation
     | null;
-  currentExplanationType: "table" | "column" | "relationship" | "query" | null;
+  currentExplanationType:
+    | "table"
+    | "collection"
+    | "column"
+    | "relationship"
+    | "query"
+    | null;
 
   // Annotations
   annotations: Map<string, Annotation[]>;
@@ -106,6 +123,10 @@ interface ExplanationState {
 
   // Actions
   explainTable: (workspaceId: string, tableName: string) => Promise<void>;
+  explainCollection: (
+    workspaceId: string,
+    collectionName: string
+  ) => Promise<void>;
   explainColumn: (
     workspaceId: string,
     tableName: string,
@@ -133,6 +154,7 @@ interface ExplanationState {
 export const useExplanationStore = create<ExplanationState>((set, get) => ({
   // Initial state
   tableExplanations: new Map(),
+  collectionExplanations: new Map(),
   columnExplanations: new Map(),
   relationshipExplanations: new Map(),
   queryExplanations: new Map(),
@@ -229,6 +251,111 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
       await cacheService.set(cacheKey, explanation, {
         workspaceId,
         databaseType: "sqlite", // Will be detected from workspace
+        cacheType: "EXPLANATION",
+        fingerprint: explanation.fingerprint,
+      });
+    } catch (error) {
+      // If fetch failed and we have cached data, keep it
+      if (persistentCached) {
+        set({
+          isOffline: true,
+          isLoading: false,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      } else {
+        set({
+          error: error instanceof Error ? error.message : String(error),
+          isLoading: false,
+          isOffline: false,
+        });
+        throw error;
+      }
+    }
+  },
+
+  // Explain a collection (document databases like MongoDB)
+  explainCollection: async (workspaceId: string, collectionName: string) => {
+    set({ isLoading: true, error: null, isOffline: false });
+
+    // Check in-memory cache first
+    const cached = get().collectionExplanations.get(collectionName);
+    if (cached) {
+      set({
+        currentExplanation: cached,
+        currentExplanationType: "collection",
+        isLoading: false,
+      });
+      return;
+    }
+
+    // Check persistent cache
+    const { isOnline } = getOnlineStatus();
+    const cacheKey = cacheService.generateKey({
+      workspaceId,
+      cacheType: "explanation",
+      entityType: "collection",
+      entityId: collectionName,
+    });
+
+    const persistentCached =
+      await cacheService.get<CollectionExplanation>(cacheKey);
+    if (persistentCached) {
+      // Load from persistent cache - PASSIVE, no background refresh
+      set({
+        collectionExplanations: new Map(get().collectionExplanations).set(
+          collectionName,
+          persistentCached.data
+        ),
+        currentExplanation: persistentCached.data,
+        currentExplanationType: "collection",
+        isLoading: false,
+        isOffline: !isOnline,
+      });
+
+      if (!isOnline) {
+        set({ isOffline: true });
+      }
+
+      return;
+    }
+
+    try {
+      // Get API key from Keychain
+      const providerId = getVercelProvider();
+      const apiKey = await KeychainStorage.getApiKey(providerId);
+      const config = useLLMStore.getState().config;
+      const model = config?.modelId || "openai/gpt-4o";
+      const verbosity = await getVerbosity();
+
+      const explanation = await invoke<CollectionExplanation>(
+        "explain_collection_command",
+        {
+          workspaceId,
+          collectionName,
+          providerId,
+          modelId: model,
+          apiKey,
+          verbosity,
+        }
+      );
+
+      // Update in-memory cache
+      set((state) => {
+        const newCache = new Map(state.collectionExplanations);
+        newCache.set(collectionName, explanation);
+        return {
+          collectionExplanations: newCache,
+          currentExplanation: explanation,
+          currentExplanationType: "collection",
+          isLoading: false,
+          isOffline: false,
+        };
+      });
+
+      // Persist to cache
+      await cacheService.set(cacheKey, explanation, {
+        workspaceId,
+        databaseType: "mongodb",
         cacheType: "EXPLANATION",
         fingerprint: explanation.fingerprint,
       });
@@ -498,6 +625,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
 
       set({
         tableExplanations: new Map(),
+        collectionExplanations: new Map(),
         columnExplanations: new Map(),
         relationshipExplanations: new Map(),
         queryExplanations: new Map(),
@@ -518,6 +646,7 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
   clearState: () => {
     set({
       tableExplanations: new Map(),
+      collectionExplanations: new Map(),
       columnExplanations: new Map(),
       relationshipExplanations: new Map(),
       queryExplanations: new Map(),

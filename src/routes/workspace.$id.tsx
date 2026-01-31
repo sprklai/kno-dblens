@@ -16,6 +16,7 @@ import {
   AIModelQuickAccessTrigger,
 } from "@/components/ai/AIModelQuickAccess";
 import { ChatPanel } from "@/components/ChatPanel";
+import { CollectionDetailPanel } from "@/components/CollectionDetailPanel";
 import { DatabaseOverviewPanel } from "@/components/DatabaseOverviewPanel";
 import { ERDDispatcher } from "@/components/erd";
 import { FloatingChatButton } from "@/components/FloatingChatButton";
@@ -80,6 +81,12 @@ function WorkspacePage() {
   );
   const connectionStatus = useWorkspaceStore((state) => state.connectionStatus);
   const selectedTableName = useSchemaStore((state) => state.selectedTableName);
+  const selectedCollectionDetails = useSchemaStore(
+    (state) => state.selectedCollectionDetails
+  );
+  const schema = useSchemaStore((state) => state.schema);
+  const isSchemaLoading = useSchemaStore((state) => state.isLoading);
+  const selectCollection = useSchemaStore((state) => state.selectCollection);
   const loadSchema = useSchemaStore((state) => state.loadSchema);
   const loadChatSessions = useChatStore((state) => state.loadSessions);
   const clearChatState = useChatStore((state) => state.clearState);
@@ -87,6 +94,18 @@ function WorkspacePage() {
   const clearExplanationState = useExplanationStore(
     (state) => state.clearState
   );
+  // TODO: Re-enable when explain_collection_command is implemented in backend
+  // const explainCollection = useExplanationStore(
+  //   (state) => state.explainCollection
+  // );
+  // const collectionExplanations = useExplanationStore(
+  //   (state) => state.collectionExplanations
+  // );
+  // const isExplanationLoading = useExplanationStore((state) => state.isLoading);
+  // const explanationError = useExplanationStore((state) => state.error);
+  // const selectedCollectionName = useSchemaStore(
+  //   (state) => state.selectedCollectionName
+  // );
   const clearInsightsState = useInsightsStore((state) => state.clearState);
   const { loadProvidersAndModels, initialize: initializeLLM } = useLLMStore();
 
@@ -169,6 +188,19 @@ function WorkspacePage() {
     clearInsightsState,
     lastLoadedWorkspaceId,
   ]);
+
+  // TODO: Enable when explain_collection_command is implemented in backend
+  // Load collection explanation when a collection is selected
+  // useEffect(() => {
+  //   if (selectedCollectionName && activeWorkspaceId) {
+  //     const cachedExplanation = collectionExplanations.get(selectedCollectionName);
+  //     if (!cachedExplanation) {
+  //       explainCollection(activeWorkspaceId, selectedCollectionName).catch(
+  //         (err) => console.error("Failed to load collection explanation:", err)
+  //       );
+  //     }
+  //   }
+  // }, [selectedCollectionName, activeWorkspaceId, collectionExplanations, explainCollection]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -282,9 +314,23 @@ function WorkspacePage() {
               </div>
             </div>
 
-            {/* Table Details Panel */}
+            {/* Details Panel - Table for relational, Collection for document */}
             <div className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
-              {selectedTableName ? (
+              {schema?.paradigm === "document" ? (
+                // Document database - show collection details
+                // TODO: Add explanation props when explain_collection_command is implemented
+                <CollectionDetailPanel
+                  collectionDetails={selectedCollectionDetails}
+                  isLoading={isSchemaLoading}
+                  workspaceId={id}
+                  onNavigateToCollection={(collectionName) => {
+                    if (activeWorkspaceId) {
+                      selectCollection(collectionName, activeWorkspaceId);
+                    }
+                  }}
+                />
+              ) : selectedTableName ? (
+                // Relational database - show table details
                 <TableDetailPanel />
               ) : (
                 <div className="flex h-full items-center justify-center p-12">

@@ -1,18 +1,5 @@
 import type { Components } from "react-markdown";
 
-import {
-  BarChart3,
-  Braces,
-  Database,
-  FileJson,
-  Info,
-  Link2,
-  Loader2,
-  Network,
-  Percent,
-  RefreshCw,
-  Sparkles,
-} from "@/lib/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -21,6 +8,7 @@ import type {
   DocumentRelationshipMetadata,
 } from "@/types/schema";
 
+import { DocumentView } from "@/components/DocumentView";
 import { FieldMetadataList } from "@/components/FieldMetadataList";
 import { IndexList } from "@/components/IndexList";
 import { SchemaInferencePanel } from "@/components/SchemaInferencePanel";
@@ -38,6 +26,19 @@ import { ErrorState } from "@/components/ui/error-state";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  BarChart3,
+  Braces,
+  Database,
+  FileJson,
+  Info,
+  Link2,
+  Loader2,
+  Network,
+  Percent,
+  RefreshCw,
+  Sparkles,
+} from "@/lib/icons";
 
 // Custom markdown components for styled rendering
 const markdownComponents: Components = {
@@ -85,6 +86,7 @@ const markdownComponents: Components = {
 interface CollectionDetailPanelProps {
   collectionDetails: CollectionDetails | null;
   isLoading: boolean;
+  workspaceId?: string;
   explanation?: {
     explanation: string;
     confidence: number;
@@ -98,6 +100,7 @@ interface CollectionDetailPanelProps {
 export function CollectionDetailPanel({
   collectionDetails,
   isLoading,
+  workspaceId,
   explanation,
   isExplaining = false,
   explanationError = null,
@@ -120,11 +123,21 @@ export function CollectionDetailPanel({
     );
   }
 
-  const { collection, fields, indexes, schemaInference, relationships } =
-    collectionDetails;
+  const {
+    collection,
+    fields = [],
+    indexes = [],
+    schemaInference = {
+      documentsSampled: 0,
+      confidenceScore: 0,
+      isConsistent: false,
+      documentTypes: [],
+    },
+    relationships = [],
+  } = collectionDetails;
 
-  const formatBytes = (bytes: number | undefined): string => {
-    if (bytes === undefined) return "N/A";
+  const formatBytes = (bytes: number | undefined | null): string => {
+    if (bytes === undefined || bytes === null) return "N/A";
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -196,6 +209,10 @@ export function CollectionDetailPanel({
               <TabsTrigger value="stats">
                 <BarChart3 className="mr-2 h-4 w-4" />
                 Statistics
+              </TabsTrigger>
+              <TabsTrigger value="documents">
+                <Database className="mr-2 h-4 w-4" />
+                Documents
               </TabsTrigger>
             </TabsList>
           </div>
@@ -419,11 +436,70 @@ export function CollectionDetailPanel({
 
             {/* Relationships Tab */}
             <TabsContent className="p-4" value="relationships">
-              <div>
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Link2 className="h-4 w-4 text-purple-500" />
-                  Relationships ({relationships.length})
-                </h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Link2 className="h-4 w-4 text-purple-500" />
+                    Relationships ({relationships.length})
+                  </h3>
+                  <HoverCard
+                    align="end"
+                    content={
+                      <HoverCardContent className="w-72 p-4">
+                        <p className="mb-3 text-sm font-semibold">
+                          Document Relationship Types
+                        </p>
+                        <div className="space-y-3 text-xs">
+                          <div className="flex items-start gap-2">
+                            <span className="shrink-0">🔗</span>
+                            <div>
+                              <span className="font-medium">Manual Reference</span>
+                              <p className="mt-0.5 text-muted-foreground">
+                                A field storing a unique identifier that references another document.
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <span className="shrink-0">📎</span>
+                            <div>
+                              <span className="font-medium">DBRef</span>
+                              <p className="mt-0.5 text-muted-foreground">
+                                A standardized reference format with collection name and document ID.
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <span className="shrink-0">📦</span>
+                            <div>
+                              <span className="font-medium">Embedded</span>
+                              <p className="mt-0.5 text-muted-foreground">
+                                Related data nested directly within the document.
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <span className="shrink-0">📚</span>
+                            <div>
+                              <span className="font-medium">Array Reference</span>
+                              <p className="mt-0.5 text-muted-foreground">
+                                An array of IDs referencing multiple documents.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </HoverCardContent>
+                    }
+                  >
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 shrink-0 gap-1 whitespace-nowrap text-xs text-muted-foreground"
+                    >
+                      <Info className="h-3.5 w-3.5" />
+                      Relationship Types
+                    </Button>
+                  </HoverCard>
+                </div>
                 <DocumentRelationshipList
                   relationships={relationships}
                   currentCollection={collection.name}
@@ -533,6 +609,22 @@ export function CollectionDetailPanel({
                 </div>
               </div>
             </TabsContent>
+
+            {/* Documents Tab */}
+            <TabsContent className="relative h-full" value="documents">
+              <div className="absolute inset-0 flex flex-col">
+                {workspaceId ? (
+                  <DocumentView
+                    workspaceId={workspaceId}
+                    containerName={collection.name}
+                  />
+                ) : (
+                  <div className="flex h-32 items-center justify-center text-sm text-muted-foreground p-4">
+                    Unable to load documents: workspace not available
+                  </div>
+                )}
+              </div>
+            </TabsContent>
           </div>
         </Tabs>
       </div>
@@ -590,6 +682,21 @@ function DocumentRelationshipList({
     }
   };
 
+  const getRelationshipDescription = (type: string): string => {
+    switch (type) {
+      case "ManualReference":
+        return "A field storing a unique identifier that references a document in another collection. You maintain this reference manually in your application code.";
+      case "DbRef":
+        return "A standardized database reference format that includes both the collection name and document ID. Provides more context than a manual reference.";
+      case "Embedded":
+        return "The related data is nested directly within this document rather than in a separate collection. Good for data that's always accessed together.";
+      case "ArrayReference":
+        return "An array of identifiers referencing multiple documents in another collection. Represents a one-to-many or many-to-many relationship.";
+      default:
+        return "A relationship between documents in different collections.";
+    }
+  };
+
   return (
     <div className="space-y-3">
       {relationships.map((rel, index) => {
@@ -617,9 +724,25 @@ function DocumentRelationshipList({
                   {targetCollection}
                 </button>
               </div>
-              <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
-                {getRelationshipLabel(rel.relationshipType)}
-              </span>
+              <div className="flex items-center gap-1">
+                <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+                  {getRelationshipLabel(rel.relationshipType)}
+                </span>
+                <HoverCard
+                  content={
+                    <HoverCardContent className="w-64">
+                      <p className="mb-1 text-sm font-semibold">
+                        {getRelationshipLabel(rel.relationshipType)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {getRelationshipDescription(rel.relationshipType)}
+                      </p>
+                    </HoverCardContent>
+                  }
+                >
+                  <Info className="h-3.5 w-3.5 cursor-help text-muted-foreground hover:text-foreground" />
+                </HoverCard>
+              </div>
             </div>
             <div className="text-sm text-muted-foreground">
               <span className="font-medium">Field: </span>

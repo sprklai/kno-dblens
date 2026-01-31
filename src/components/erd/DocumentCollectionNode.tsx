@@ -243,12 +243,12 @@ export function DocumentCollectionNode({
                   position={Position.Right}
                   id={`${field.name}-source`}
                   className={cn(
-                    "!right-[-6px] !h-2 !w-2 !border-2 !border-background",
+                    "right-[-6px]! h-2! w-2! border-2! border-background!",
                     field.isReference
-                      ? "!bg-blue-500"
+                      ? "bg-blue-500!"
                       : field.name === "_id"
-                        ? "!bg-amber-500"
-                        : "!bg-muted-foreground"
+                        ? "bg-amber-500!"
+                        : "bg-muted-foreground!"
                   )}
                 />
                 <Handle
@@ -256,12 +256,12 @@ export function DocumentCollectionNode({
                   position={Position.Left}
                   id={`${field.name}-target`}
                   className={cn(
-                    "!left-[-6px] !h-2 !w-2 !border-2 !border-background",
+                    "left-[-6px]! h-2! w-2! border-2! border-background!",
                     field.isReference
-                      ? "!bg-blue-500"
+                      ? "bg-blue-500!"
                       : field.name === "_id"
-                        ? "!bg-amber-500"
-                        : "!bg-muted-foreground"
+                        ? "bg-amber-500!"
+                        : "bg-muted-foreground!"
                   )}
                 />
               </div>
@@ -275,13 +275,13 @@ export function DocumentCollectionNode({
         type="source"
         position={Position.Bottom}
         id="bottom-source"
-        className="!bottom-[-6px] !h-2 !w-2 !border-2 !border-background !bg-emerald-500"
+        className="bottom-[-6px]! h-2! w-2! border-2! border-background! bg-emerald-500!"
       />
       <Handle
         type="target"
         position={Position.Top}
         id="top-target"
-        className="!top-[-6px] !h-2 !w-2 !border-2 !border-background !bg-emerald-500"
+        className="top-[-6px]! h-2! w-2! border-2! border-background! bg-emerald-500!"
       />
     </div>
   );
