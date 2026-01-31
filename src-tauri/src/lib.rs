@@ -103,6 +103,7 @@ pub fn run() {
             commands::explanation::explain_query_command,
             commands::explanation::compare_queries_command,
             commands::explanation::explain_collection_command,
+            commands::explanation::get_collection_explanation_command,
             commands::onboarding::generate_onboarding_summary_command,
             commands::onboarding::generate_database_overview_command,
             commands::onboarding::generate_all_table_explanations_command,

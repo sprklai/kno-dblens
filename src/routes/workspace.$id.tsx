@@ -94,18 +94,24 @@ function WorkspacePage() {
   const clearExplanationState = useExplanationStore(
     (state) => state.clearState
   );
-  // TODO: Re-enable when explain_collection_command is implemented in backend
-  // const explainCollection = useExplanationStore(
-  //   (state) => state.explainCollection
-  // );
-  // const collectionExplanations = useExplanationStore(
-  //   (state) => state.collectionExplanations
-  // );
-  // const isExplanationLoading = useExplanationStore((state) => state.isLoading);
-  // const explanationError = useExplanationStore((state) => state.error);
-  // const selectedCollectionName = useSchemaStore(
-  //   (state) => state.selectedCollectionName
-  // );
+  // Collection explanation hooks for document databases
+  const explainCollection = useExplanationStore(
+    (state) => state.explainCollection
+  );
+  const loadCollectionExplanation = useExplanationStore(
+    (state) => state.loadCollectionExplanation
+  );
+  const collectionExplanations = useExplanationStore(
+    (state) => state.collectionExplanations
+  );
+  const isExplanationLoading = useExplanationStore((state) => state.isLoading);
+  const explanationError = useExplanationStore((state) => state.error);
+  const clearExplanationError = useExplanationStore(
+    (state) => state.clearError
+  );
+  const selectedCollectionName = useSchemaStore(
+    (state) => state.selectedCollectionName
+  );
   const clearInsightsState = useInsightsStore((state) => state.clearState);
   const { loadProvidersAndModels, initialize: initializeLLM } = useLLMStore();
 
@@ -189,18 +195,19 @@ function WorkspacePage() {
     lastLoadedWorkspaceId,
   ]);
 
-  // TODO: Enable when explain_collection_command is implemented in backend
-  // Load collection explanation when a collection is selected
-  // useEffect(() => {
-  //   if (selectedCollectionName && activeWorkspaceId) {
-  //     const cachedExplanation = collectionExplanations.get(selectedCollectionName);
-  //     if (!cachedExplanation) {
-  //       explainCollection(activeWorkspaceId, selectedCollectionName).catch(
-  //         (err) => console.error("Failed to load collection explanation:", err)
-  //       );
-  //     }
-  //   }
-  // }, [selectedCollectionName, activeWorkspaceId, collectionExplanations, explainCollection]);
+  // Load cached collection explanation when a collection is selected
+  // This only loads cached explanations (from Insights tab or previous sessions)
+  // Users can click "Refresh" in the Explanation tab to generate new ones
+  useEffect(() => {
+    if (selectedCollectionName && activeWorkspaceId) {
+      const cachedExplanation = collectionExplanations.get(selectedCollectionName);
+      if (!cachedExplanation) {
+        loadCollectionExplanation(activeWorkspaceId, selectedCollectionName).catch(
+          (err) => console.debug("No cached explanation for collection:", err)
+        );
+      }
+    }
+  }, [selectedCollectionName, activeWorkspaceId, collectionExplanations, loadCollectionExplanation]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -317,12 +324,31 @@ function WorkspacePage() {
             {/* Details Panel - Table for relational, Collection for document */}
             <div className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
               {schema?.paradigm === "document" ? (
-                // Document database - show collection details
-                // TODO: Add explanation props when explain_collection_command is implemented
+                // Document database - show collection details with AI explanations
                 <CollectionDetailPanel
                   collectionDetails={selectedCollectionDetails}
                   isLoading={isSchemaLoading}
                   workspaceId={id}
+                  explanation={
+                    selectedCollectionName
+                      ? (() => {
+                          const cached = collectionExplanations.get(selectedCollectionName);
+                          return cached
+                            ? { explanation: cached.explanation, confidence: cached.confidence }
+                            : null;
+                        })()
+                      : null
+                  }
+                  isExplaining={isExplanationLoading}
+                  explanationError={explanationError}
+                  onRefreshExplanation={() => {
+                    if (selectedCollectionName && activeWorkspaceId) {
+                      clearExplanationError();
+                      explainCollection(activeWorkspaceId, selectedCollectionName).catch(
+                        (err) => console.error("Failed to generate collection explanation:", err)
+                      );
+                    }
+                  }}
                   onNavigateToCollection={(collectionName) => {
                     if (activeWorkspaceId) {
                       selectCollection(collectionName, activeWorkspaceId);

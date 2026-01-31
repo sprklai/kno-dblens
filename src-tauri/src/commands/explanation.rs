@@ -287,6 +287,82 @@ pub async fn get_cached_table_explanation_offline_command(
     }
 }
 
+/// Get a cached collection explanation without generating a new one
+/// This command retrieves an existing explanation from the knowledge store
+/// if one exists and the collection schema hasn't changed.
+#[tauri::command]
+pub async fn get_collection_explanation_command(
+    workspace_id: String,
+    collection_name: String,
+    pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
+) -> Result<Option<CollectionExplanation>, String> {
+    use crate::services::knowledge_store::EntityType;
+
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+
+    // Get workspace to retrieve connection config
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+    // Get provider from connection manager (supports MongoDB with SSH tunnel)
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to get connection: {}", e))?;
+
+    // Get container structure to compute fingerprint
+    let structure = provider
+        .get_container_structure(&collection_name)
+        .await
+        .map_err(|e| format!("Failed to get container structure: {}", e))?;
+
+    // Extract fields from container structure
+    let fields = match structure {
+        ContainerStructure::Document { fields, .. } => fields,
+        _ => Vec::new(),
+    };
+
+    // Generate fingerprint from collection fields
+    let fingerprint = generate_collection_fingerprint(&collection_name, &fields);
+
+    // Create knowledge store
+    let knowledge_store = KnowledgeStore::new(pool.inner().clone());
+
+    // Entity ID for collection explanations is "collection:{collection_name}"
+    let entity_id = format!("collection:{}", collection_name);
+
+    // Try to get cached explanation
+    match knowledge_store.get_explanation(&workspace_id, &entity_id, &fingerprint) {
+        Ok(Some(data)) => {
+            // Only return if it's a collection explanation
+            if data.entity_type == EntityType::Collection {
+                let evidence = data
+                    .evidence
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|e| parse_evidence(e))
+                    .collect();
+
+                Ok(Some(CollectionExplanation {
+                    collection_name,
+                    explanation: data.explanation,
+                    evidence,
+                    confidence: data.confidence.unwrap_or(0.8),
+                    cached: true,
+                    fingerprint,
+                    created_at: data.created_at.clone(),
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        Ok(None) => Ok(None),
+        Err(e) => Err(format!("Failed to get explanation: {}", e)),
+    }
+}
+
 /// Explain a column's meaning and purpose
 /// API key is now provided as a parameter (stored in OS keychain on frontend)
 #[tauri::command]

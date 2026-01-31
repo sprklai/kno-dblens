@@ -34,6 +34,11 @@ interface DatabaseOverview {
   confidence: number;
 }
 
+interface CachedDatabaseOverview {
+  overview: string;
+  confidence: number | null;
+}
+
 const markdownComponents: Components = {
   code: ({ children, className }) => {
     const isInline = !className;
@@ -142,8 +147,8 @@ export function DatabaseOverviewPanel() {
     setError(null);
 
     try {
-      // First try to get cached overview (returns string or null)
-      const cached = await invoke<string | null>(
+      // First try to get cached overview (returns object with overview and confidence)
+      const cached = await invoke<CachedDatabaseOverview | null>(
         "get_database_overview_command",
         {
           workspaceId: activeWorkspaceId,
@@ -151,8 +156,8 @@ export function DatabaseOverviewPanel() {
       );
 
       if (cached) {
-        setOverview(cached);
-        setConfidence(null); // Cached data doesn't include confidence
+        setOverview(cached.overview);
+        setConfidence(cached.confidence); // Now includes confidence from KnowledgeStore
         setIsLoading(false);
         return;
       }

@@ -136,6 +136,10 @@ interface ExplanationState {
     workspaceId: string,
     collectionName: string
   ) => Promise<void>;
+  loadCollectionExplanation: (
+    workspaceId: string,
+    collectionName: string
+  ) => Promise<void>;
   explainColumn: (
     workspaceId: string,
     tableName: string,
@@ -385,6 +389,102 @@ export const useExplanationStore = create<ExplanationState>((set, get) => ({
         throw error;
       }
     }
+  },
+
+  // Load a cached collection explanation (does NOT generate new ones)
+  // This checks in-memory cache, persistent frontend cache, and backend KnowledgeStore
+  loadCollectionExplanation: async (
+    workspaceId: string,
+    collectionName: string
+  ) => {
+    set({ isLoading: true, error: null, isOffline: false });
+
+    // Check in-memory cache first
+    const cached = get().collectionExplanations.get(collectionName);
+    if (cached) {
+      set({
+        currentExplanation: cached,
+        currentExplanationType: "collection",
+        isLoading: false,
+      });
+      return;
+    }
+
+    // Check persistent frontend cache
+    const { isOnline } = getOnlineStatus();
+    const cacheKey = cacheService.generateKey({
+      workspaceId,
+      cacheType: "explanation",
+      entityType: "collection",
+      entityId: collectionName,
+    });
+
+    const persistentCached =
+      await cacheService.get<CollectionExplanation>(cacheKey);
+    if (persistentCached) {
+      set({
+        collectionExplanations: new Map(get().collectionExplanations).set(
+          collectionName,
+          persistentCached.data
+        ),
+        currentExplanation: persistentCached.data,
+        currentExplanationType: "collection",
+        isLoading: false,
+        isOffline: !isOnline,
+      });
+      return;
+    }
+
+    // Check backend KnowledgeStore cache
+    if (isOnline) {
+      try {
+        const backendCached = await invoke<CollectionExplanation | null>(
+          "get_collection_explanation_command",
+          {
+            workspaceId,
+            collectionName,
+          }
+        );
+
+        if (backendCached) {
+          // Cache it locally for future use
+          set((state) => {
+            const newCache = new Map(state.collectionExplanations);
+            newCache.set(collectionName, backendCached);
+            return {
+              collectionExplanations: newCache,
+              currentExplanation: backendCached,
+              currentExplanationType: "collection",
+              isLoading: false,
+              isOffline: false,
+            };
+          });
+
+          // Also persist to frontend cache
+          await cacheService.set(cacheKey, backendCached, {
+            workspaceId,
+            databaseType: "mongodb",
+            cacheType: "EXPLANATION",
+            fingerprint: backendCached.fingerprint,
+          });
+          return;
+        }
+      } catch (error) {
+        console.debug(
+          "No cached explanation in backend for collection:",
+          collectionName,
+          error
+        );
+      }
+    }
+
+    // No cached explanation found anywhere
+    set({
+      currentExplanation: null,
+      currentExplanationType: null,
+      isLoading: false,
+      isOffline: !isOnline,
+    });
   },
 
   // Explain a column

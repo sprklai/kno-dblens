@@ -15,7 +15,7 @@ use crate::database::connection_manager::ConnectionManager;
 use crate::database::config::ConnectionConfig;
 use crate::database::metadata::{
     CollectionMetadata, ContainerMetadata, ContainerStructure,
-    DocumentRelationshipMetadata, FieldMetadata, SchemaInference,
+    DocumentRelationshipMetadata, FieldMetadata, IndexMetadata, SchemaInference,
 };
 use crate::database::mongodb_config::{MongoAuthMechanism, MongoDBConfig};
 use crate::database::provider::{CollectionData, ContainerData, DatabaseProvider};
@@ -204,8 +204,10 @@ pub struct CollectionDetailsResponse {
     pub collection: CollectionMetadata,
     /// Field metadata from schema inference
     pub fields: Vec<FieldMetadata>,
+    /// Indexes on this collection
+    pub indexes: Vec<IndexMetadata>,
     /// Inferred schema information
-    pub schema: SchemaInference,
+    pub schema_inference: SchemaInference,
     /// Detected relationships
     pub relationships: Vec<DocumentRelationshipMetadata>,
 }
@@ -268,12 +270,18 @@ pub async fn get_collection_details_command(
         .map_err(|e| format!("Failed to get container structure: {}", e))?;
 
     // Extract fields and schema from container structure
-    let (fields, schema) = match structure {
+    let (fields, schema_inference) = match structure {
         ContainerStructure::Document { fields, schema_inference, .. } => {
             (fields, schema_inference)
         }
         _ => (Vec::new(), SchemaInference::default()),
     };
+
+    // Get indexes for this collection
+    let indexes = provider
+        .get_indexes(&collection_name)
+        .await
+        .unwrap_or_default();
 
     // Get relationships for this collection
     let all_relationships = provider
@@ -289,7 +297,8 @@ pub async fn get_collection_details_command(
     Ok(CollectionDetailsResponse {
         collection,
         fields,
-        schema,
+        indexes,
+        schema_inference,
         relationships,
     })
 }
@@ -464,7 +473,7 @@ pub async fn get_mongodb_schema_command(
     )
     .await?;
 
-    Ok(details.schema)
+    Ok(details.schema_inference)
 }
 
 /// Get field metadata for a MongoDB collection.

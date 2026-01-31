@@ -247,15 +247,51 @@ pub async fn generate_all_table_explanations_command(
     })
 }
 
+/// Cached database overview response (includes confidence when available)
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CachedDatabaseOverview {
+    pub overview: String,
+    pub confidence: Option<f32>,
+}
+
 /// Get the stored database overview for a workspace
+/// Returns the overview text and confidence (if available from KnowledgeStore)
 #[tauri::command]
 pub fn get_database_overview_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
-) -> Result<Option<String>, String> {
+) -> Result<Option<CachedDatabaseOverview>, String> {
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
 
-    workspace_manager
+    // Get the overview text from workspace
+    let overview = workspace_manager
         .get_database_summary(&workspace_id)
-        .map_err(|e| format!("Failed to get database summary: {}", e))
+        .map_err(|e| format!("Failed to get database summary: {}", e))?;
+
+    match overview {
+        Some(text) => {
+            // Try to get confidence from KnowledgeStore
+            let knowledge_store = KnowledgeStore::new(pool.inner().clone());
+
+            // Get workspace name for entity_id lookup
+            let workspace = workspace_manager
+                .get_workspace(&workspace_id)
+                .map_err(|e| format!("Failed to get workspace: {}", e))?;
+
+            let entity_id = format!("onboarding:database_overview:{}", workspace.name);
+
+            // Try to get the latest explanation which contains confidence
+            let confidence = knowledge_store
+                .get_latest_explanation(&workspace_id, &entity_id)
+                .ok()
+                .flatten()
+                .and_then(|data| data.confidence);
+
+            Ok(Some(CachedDatabaseOverview {
+                overview: text,
+                confidence,
+            }))
+        }
+        None => Ok(None),
+    }
 }
