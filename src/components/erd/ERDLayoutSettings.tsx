@@ -4,7 +4,7 @@
  * A dialog with tabbed settings for ERD layout, colors, and display options.
  */
 
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/lib/icons";
 
 import type { LayoutAlgorithm, LayoutDirection } from "@/lib/erd/types";
 
@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useContainerTerm, useReferenceTerm } from "@/hooks/use-terminology";
 import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
 import {
   useERDSettingsStore,
@@ -98,6 +99,10 @@ export function ERDLayoutSettings({
     resetAll,
   } = useERDSettingsStore();
 
+  // Terminology hooks
+  const containerTermSingular = useContainerTerm(false);
+  const referenceTerm = useReferenceTerm();
+
   const layoutEngines = getAvailableLayoutEngines();
 
   // Layout algorithm options
@@ -117,7 +122,7 @@ export function ERDLayoutSettings({
   // Node color mode options
   const nodeColorModeOptions: Array<{ value: NodeColorMode; label: string }> = [
     { value: "default", label: "Default (Theme)" },
-    { value: "by-table-type", label: "By Table Type" },
+    { value: "by-table-type", label: `By ${containerTermSingular} Type` },
     { value: "by-schema", label: "By Schema" },
     { value: "custom", label: "Custom Color" },
   ];
@@ -257,7 +262,7 @@ export function ERDLayoutSettings({
               {colors.nodeColorMode === "by-table-type" && (
                 <div className="space-y-3 pl-2 border-l-2 border-muted">
                   <ERDColorPicker
-                    label="Table Color"
+                    label={`${containerTermSingular} Color`}
                     value={colors.nodeTableColor}
                     onChange={setNodeTableColor}
                   />
@@ -298,7 +303,7 @@ export function ERDLayoutSettings({
               {colors.edgeColorMode === "by-explicit" && (
                 <div className="space-y-3 pl-2 border-l-2 border-muted">
                   <ERDColorPicker
-                    label="Foreign Key Color"
+                    label={`${referenceTerm} Color`}
                     value={colors.edgeExplicitColor}
                     onChange={setEdgeExplicitColor}
                   />

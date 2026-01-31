@@ -152,6 +152,7 @@ pub fn run() {
             commands::mongodb::get_mongodb_schema_command,
             commands::mongodb::get_mongodb_fields_command,
             commands::mongodb::get_mongodb_relationships_command,
+            commands::mongodb::query_collection_documents_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

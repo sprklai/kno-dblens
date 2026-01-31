@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { Plus as PlusIcon } from "@/lib/icons";
 import { memo, useEffect, useState } from "react";
 
 import type { ProviderWithModels } from "@/lib/models";

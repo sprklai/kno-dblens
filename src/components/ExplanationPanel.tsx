@@ -7,7 +7,7 @@ import {
   Loader2,
   RefreshCw,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -17,6 +17,7 @@ import { Evidence, EvidenceList } from "@/components/EvidenceCitation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useExplanationConfig } from "@/hooks/use-explanation-config";
+import { useAttributeTerm, useContainerTerm } from "@/hooks/use-terminology";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 
@@ -66,6 +67,8 @@ export function ExplanationPanel({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const getExplanationConfig = useExplanationConfig(workspaceId);
+  const containerTerm = useContainerTerm();
+  const attributeTerm = useAttributeTerm();
 
   const fetchExplanation = useCallback(async () => {
     setIsLoading(true);
@@ -190,7 +193,7 @@ export function ExplanationPanel({
   const getTitle = () => {
     switch (entityType) {
       case "table":
-        return `Table: ${entityName}`;
+        return `${containerTerm}: ${entityName}`;
       case "column":
         return `Column: ${parentEntityName}.${entityName}`;
       case "relationship":
@@ -201,9 +204,9 @@ export function ExplanationPanel({
   const getEntityLabel = () => {
     switch (entityType) {
       case "table":
-        return "Table";
+        return containerTerm;
       case "column":
-        return "Column";
+        return attributeTerm;
       case "relationship":
         return "Relationship";
     }

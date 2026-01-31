@@ -14,13 +14,14 @@ import {
   Table2,
   Wifi,
   Zap,
-} from "lucide-react";
+} from "@/lib/icons";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useExplanationConfig } from "@/hooks/use-explanation-config";
+import { useContainerTerm, useReferenceTerm } from "@/hooks/use-terminology";
 import { getModelShortName } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
@@ -54,6 +55,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   const selectTable = useSchemaStore((state) => state.selectTable);
   const staleFlag = useSchemaStore((state) => state.staleFlag);
   const lastSchemaSource = useSchemaStore((state) => state.lastSchemaSource);
+
+  // Terminology hooks
+  const containerTerm = useContainerTerm();
+  const containerTermPlural = useContainerTerm(true);
+  const referenceTermPlural = useReferenceTerm(true);
 
   const [insights, setInsights] = useState<TableInsight[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -175,7 +181,9 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
 
     const tablesToGenerate = insights.filter((i) => !i.explanation);
     if (tablesToGenerate.length === 0) {
-      toast.info("All tables already have explanations");
+      toast.info(
+        `All ${containerTermPlural.toLowerCase()} already have explanations`
+      );
       return;
     }
 
@@ -197,7 +205,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       if (cancelRef.current) {
         toast.dismiss(toastIdRef.current);
         toast.info(
-          `Generation stopped. ${completed} of ${tablesToGenerate.length} tables completed.`
+          `Generation stopped. ${completed} of ${tablesToGenerate.length} ${containerTermPlural.toLowerCase()} completed.`
         );
         break;
       }
@@ -253,7 +261,9 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
 
     if (!cancelRef.current) {
       toast.dismiss(toastIdRef.current);
-      toast.success(`Generated explanations for ${completed} tables`);
+      toast.success(
+        `Generated explanations for ${completed} ${containerTermPlural.toLowerCase()}`
+      );
     }
 
     setCurrentTable(null);
@@ -318,7 +328,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {filter.selectedSchema
-                  ? `Analyzing tables in "${filter.selectedSchema}" schema`
+                  ? `Analyzing ${containerTermPlural.toLowerCase()} in "${filter.selectedSchema}" schema`
                   : "AI-generated analysis of your database structure"}
               </p>
             </div>
@@ -403,13 +413,13 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
                 icon={Table2}
-                label="Tables"
+                label={containerTermPlural}
                 value={totalTables}
                 color="blue"
               />
               <StatCard
                 icon={Link2}
-                label="Relationships"
+                label={referenceTermPlural}
                 value={totalRelationships}
                 color="purple"
               />
@@ -444,8 +454,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                   <h2 className="font-semibold">Explanation Coverage</h2>
                 </div>
                 <span className="text-sm text-muted-foreground">
-                  {tablesWithExplanations.length} of {totalTables} tables
-                  explained
+                  {tablesWithExplanations.length} of {totalTables}{" "}
+                  {containerTermPlural.toLowerCase()} explained
                 </span>
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-muted">
@@ -491,15 +501,15 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                             aria-hidden="true"
                           />
                           <h3 className="font-medium">
-                            Tables Without Primary Key
+                            {containerTermPlural} Without Primary Key
                           </h3>
                           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
                             {tablesWithoutPrimaryKey.length}
                           </span>
                         </div>
                         <p className="mb-3 text-sm text-muted-foreground">
-                          These tables don't have a primary key defined, which
-                          may affect data integrity.
+                          These {containerTermPlural.toLowerCase()} don't have a
+                          primary key defined, which may affect data integrity.
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {tablesWithoutPrimaryKey.map((insight) => (
@@ -526,13 +536,17 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                             className="h-4 w-4 text-blue-600 dark:text-blue-400"
                             aria-hidden="true"
                           />
-                          <h3 className="font-medium">Isolated Tables</h3>
+                          <h3 className="font-medium">
+                            Isolated {containerTermPlural}
+                          </h3>
                           <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                             {isolatedTables.length}
                           </span>
                         </div>
                         <p className="mb-3 text-sm text-muted-foreground">
-                          These tables have no relationships with other tables.
+                          These {containerTermPlural.toLowerCase()} have no
+                          relationships with other{" "}
+                          {containerTermPlural.toLowerCase()}.
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {isolatedTables.map((insight) => (
@@ -568,10 +582,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                     </div>
                     <div>
                       <h2 className="font-semibold">
-                        Tables with AI Explanations
+                        {containerTermPlural} with AI Explanations
                       </h2>
                       <p className="text-xs text-muted-foreground">
-                        Click a table to view full details
+                        Click a {containerTerm.toLowerCase()} to view full
+                        details
                       </p>
                     </div>
                   </div>
@@ -621,11 +636,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                       </div>
                       <div>
                         <h2 className="font-semibold">
-                          Tables Awaiting Explanation
+                          {containerTermPlural} Awaiting Explanation
                         </h2>
                         <p className="text-xs text-muted-foreground">
-                          {tablesWithoutExplanations.length} tables need AI
-                          analysis
+                          {tablesWithoutExplanations.length}{" "}
+                          {containerTermPlural.toLowerCase()} need AI analysis
                         </p>
                       </div>
                     </div>

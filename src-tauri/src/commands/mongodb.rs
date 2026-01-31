@@ -6,6 +6,8 @@
 //! - Collection details and schema inference
 //! - Document relationship analysis
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
@@ -16,7 +18,7 @@ use crate::database::metadata::{
     DocumentRelationshipMetadata, FieldMetadata, SchemaInference,
 };
 use crate::database::mongodb_config::{MongoAuthMechanism, MongoDBConfig};
-use crate::database::provider::DatabaseProvider;
+use crate::database::provider::{CollectionData, ContainerData, DatabaseProvider};
 use crate::database::DbPool;
 use crate::services::workspace::WorkspaceManager;
 
@@ -230,7 +232,7 @@ pub async fn get_collection_details_command(
     workspace_id: String,
     collection_name: String,
     pool: State<'_, DbPool>,
-    connection_manager: State<'_, ConnectionManager>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<CollectionDetailsResponse, String> {
     // Get workspace to retrieve connection config
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -452,7 +454,7 @@ pub async fn get_mongodb_schema_command(
     workspace_id: String,
     collection_name: String,
     pool: State<'_, DbPool>,
-    connection_manager: State<'_, ConnectionManager>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<SchemaInference, String> {
     let details = get_collection_details_command(
         workspace_id,
@@ -483,7 +485,7 @@ pub async fn get_mongodb_fields_command(
     workspace_id: String,
     collection_name: String,
     pool: State<'_, DbPool>,
-    connection_manager: State<'_, ConnectionManager>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<Vec<FieldMetadata>, String> {
     let details = get_collection_details_command(
         workspace_id,
@@ -516,7 +518,7 @@ pub async fn get_mongodb_fields_command(
 pub async fn get_mongodb_relationships_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
-    connection_manager: State<'_, ConnectionManager>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
 ) -> Result<Vec<DocumentRelationshipMetadata>, String> {
     // Get workspace to retrieve connection config
     let workspace_manager = WorkspaceManager::new(pool.inner().clone());
@@ -533,6 +535,78 @@ pub async fn get_mongodb_relationships_command(
         .get_document_relationships()
         .await
         .map_err(|e| format!("Failed to get relationships: {}", e))
+}
+
+/// Query raw documents from a document database container.
+///
+/// This command returns documents as raw JSON objects without flattening,
+/// preserving the full document structure including nested objects and arrays.
+/// This is useful for displaying documents in a JSON viewer UI.
+///
+/// Supports any document database paradigm (MongoDB, CouchDB, etc.) that
+/// implements the `query_container` provider trait method.
+///
+/// # Arguments
+///
+/// * `workspace_id` - The workspace identifier
+/// * `collection_name` - The container name (collection/bucket/etc.)
+/// * `limit` - Maximum number of documents to return
+/// * `offset` - Number of documents to skip for pagination
+///
+/// # Returns
+///
+/// A `CollectionData` containing raw JSON documents and pagination info.
+#[tauri::command]
+pub async fn query_collection_documents_command(
+    workspace_id: String,
+    collection_name: String,
+    limit: usize,
+    offset: usize,
+    pool: State<'_, DbPool>,
+    connection_manager: State<'_, Arc<ConnectionManager>>,
+) -> Result<CollectionData, String> {
+    // Get workspace to retrieve connection config
+    let workspace_manager = WorkspaceManager::new(pool.inner().clone());
+    let workspace = workspace_manager
+        .get_workspace(&workspace_id)
+        .map_err(|e| format!("Failed to load workspace: {}", e))?;
+
+    // Get provider from connection manager
+    let provider = connection_manager
+        .get_provider(&workspace_id, workspace.connection_config.clone())
+        .await
+        .map_err(|e| format!("Failed to get connection: {}", e))?;
+
+    // Query the container (collection)
+    let container_data = provider
+        .query_container(&collection_name, limit, offset)
+        .await
+        .map_err(|e| format!("Failed to query collection: {}", e))?;
+
+    // Extract CollectionData from ContainerData
+    match container_data {
+        ContainerData::Collection(collection_data) => Ok(collection_data),
+        ContainerData::Table(table_data) => {
+            // Convert table data to collection format (shouldn't happen for MongoDB)
+            Ok(CollectionData {
+                documents: table_data
+                    .rows
+                    .into_iter()
+                    .map(|row| {
+                        let mut obj = serde_json::Map::new();
+                        for (i, col) in table_data.columns.iter().enumerate() {
+                            if let Some(val) = row.get(i) {
+                                obj.insert(col.clone(), val.clone());
+                            }
+                        }
+                        serde_json::Value::Object(obj)
+                    })
+                    .collect(),
+                total_count: table_data.total_count,
+                field_names: table_data.columns,
+            })
+        }
+    }
 }
 
 #[cfg(test)]

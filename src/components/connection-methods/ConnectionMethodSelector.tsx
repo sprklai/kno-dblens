@@ -1,4 +1,4 @@
-import { Database, Network, Shield } from "lucide-react";
+import { Database, Network, Shield } from "@/lib/icons";
 
 import type {
   ConnectionMethodType,

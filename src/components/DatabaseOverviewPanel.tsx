@@ -1,15 +1,29 @@
 import type { Components } from "react-markdown";
 
 import { invoke } from "@tauri-apps/api/core";
-import { Database, Loader2, RefreshCw, Sparkles, Table2 } from "lucide-react";
+import {
+  Database,
+  getDatabaseIcon,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  Table2,
+} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+
+import { DatabaseType } from "@/types/database-registry";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading-state";
+import {
+  useContainerTerm,
+  useParadigm,
+  useReferenceTerm,
+} from "@/hooks/use-terminology";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -98,6 +112,11 @@ export function DatabaseOverviewPanel() {
   );
   const workspaces = useWorkspaceStore((state) => state.workspaces);
   const schema = useSchemaStore((state) => state.schema);
+
+  // Terminology hooks
+  const containerTermPlural = useContainerTerm(true);
+  const referenceTermPlural = useReferenceTerm(true);
+  const paradigm = useParadigm();
 
   const [overview, setOverview] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
@@ -195,6 +214,10 @@ export function DatabaseOverviewPanel() {
   const viewCount =
     schema?.tables.filter((t) => t.table_type === "View").length ?? 0;
 
+  // Get database-type-specific icon
+  const dbType = (activeWorkspace?.database_type ?? "SQLite") as DatabaseType;
+  const DbIcon = getDatabaseIcon(dbType);
+
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
@@ -202,7 +225,7 @@ export function DatabaseOverviewPanel() {
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <Database className="h-6 w-6 text-primary" aria-hidden="true" />
+              <DbIcon className="h-6 w-6 text-primary" aria-hidden="true" />
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">
@@ -246,24 +269,29 @@ export function DatabaseOverviewPanel() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{tableCount}</p>
-                <p className="text-sm text-muted-foreground">Tables</p>
+                <p className="text-sm text-muted-foreground">
+                  {containerTermPlural}
+                </p>
               </div>
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-                <Database
-                  className="h-5 w-5 text-purple-700 dark:text-purple-400"
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{viewCount}</p>
-                <p className="text-sm text-muted-foreground">Views</p>
+          {/* Views are a relational database concept - hide for document databases */}
+          {paradigm !== "document" && (
+            <div className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                  <Database
+                    className="h-5 w-5 text-purple-700 dark:text-purple-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{viewCount}</p>
+                  <p className="text-sm text-muted-foreground">Views</p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
@@ -276,14 +304,16 @@ export function DatabaseOverviewPanel() {
                 <p className="text-2xl font-bold">
                   {schema?.relationships?.length ?? 0}
                 </p>
-                <p className="text-sm text-muted-foreground">Relationships</p>
+                <p className="text-sm text-muted-foreground">
+                  {referenceTermPlural}
+                </p>
               </div>
             </div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                <Database
+                <DbIcon
                   className="h-5 w-5 text-amber-700 dark:text-amber-400"
                   aria-hidden="true"
                 />

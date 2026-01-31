@@ -5,7 +5,8 @@ import {
   Minimize2,
   Settings,
   Loader2,
-} from "lucide-react";
+  X,
+} from "@/lib/icons";
 
 import type { LayoutAlgorithm } from "@/lib/erd/types";
 
@@ -18,7 +19,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { useContainerTerm } from "@/hooks/use-terminology";
 import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
+import { cn } from "@/lib/utils";
 
 interface ERDControlsProps {
   filterQuery: string;
@@ -50,6 +53,7 @@ export function ERDControls({
   onOpenSettings,
   isLayoutLoading = false,
 }: ERDControlsProps) {
+  const containerTermPlural = useContainerTerm(true);
   const layoutEngines = getAvailableLayoutEngines();
   const layoutOptions = layoutEngines.map((engine) => ({
     value: engine.name,
@@ -63,11 +67,20 @@ export function ERDControls({
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="text"
-          placeholder="Filter tables..."
+          placeholder={`Filter ${containerTermPlural.toLowerCase()}...`}
           value={filterQuery}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="pl-9"
+          className={cn("pl-9", filterQuery && "pr-9")}
         />
+        {filterQuery && (
+          <button
+            type="button"
+            onClick={() => onFilterChange("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {/* Layout Algorithm Selector */}
@@ -99,7 +112,7 @@ export function ERDControls({
             checked={showTablesOnly}
             onCheckedChange={onShowTablesOnlyChange}
           >
-            Tables only (hide views)
+            {containerTermPlural} only (hide views)
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
             checked={showOnlyWithRelationships}

@@ -1,9 +1,13 @@
-import { ArrowRight, Link2, TrendingUp } from "lucide-react";
+import { ArrowRight, Link2, TrendingUp } from "@/lib/icons";
 
 import type { RelationshipMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  useNoReferencesMessage,
+  useReferenceTerm,
+} from "@/hooks/use-terminology";
 
 interface RelationshipListProps {
   outgoingRelationships: RelationshipMetadata[];
@@ -16,13 +20,15 @@ export function RelationshipList({
   incomingRelationships,
   onNavigateToTable,
 }: RelationshipListProps) {
+  const noReferencesMessage = useNoReferencesMessage();
+  const referenceTerm = useReferenceTerm();
   const hasRelationships =
     outgoingRelationships.length > 0 || incomingRelationships.length > 0;
 
   if (!hasRelationships) {
     return (
       <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-        No relationships found
+        {noReferencesMessage}
       </div>
     );
   }
@@ -95,7 +101,7 @@ export function RelationshipList({
             {rel.is_explicit ? (
               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50">
                 <Link2 className="mr-1.5 h-3 w-3" aria-hidden="true" />
-                Foreign Key
+                {referenceTerm}
               </Badge>
             ) : (
               <Badge

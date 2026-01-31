@@ -7,7 +7,7 @@ import {
   Loader2,
   Plus,
   Trash2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 

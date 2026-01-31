@@ -7,7 +7,7 @@
  * Based on: https://ai-sdk.dev/elements/components/conversation
  */
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/lib/icons";
 import {
   type ReactNode,
   type RefObject,

@@ -1,4 +1,4 @@
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import type { SidebarItem } from "@/components/ui/sidebar/sidebar-nav-item";

@@ -1,4 +1,4 @@
-import { HelpCircle } from "lucide-react";
+import { HelpCircle } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 
 interface ContextualHelpPanelProps {

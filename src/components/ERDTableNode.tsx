@@ -1,8 +1,9 @@
-import { Key, Table2, Eye } from "lucide-react";
+import { Key, Table2, Eye } from "@/lib/icons";
 import { Handle, Position } from "reactflow";
 
 import type { TableMetadata, ColumnMetadata } from "@/types/schema";
 
+import { useContainerTerm } from "@/hooks/use-terminology";
 import { cn } from "@/lib/utils";
 
 interface ERDTableNodeData {
@@ -25,6 +26,7 @@ export function ERDTableNode({ data }: { data: ERDTableNodeData }) {
     borderColor,
   } = data;
 
+  const containerTerm = useContainerTerm();
   const pkColumns = columns.filter((col) => col.is_primary_key);
   const regularColumns = columns.filter((col) => !col.is_primary_key);
 
@@ -67,7 +69,7 @@ export function ERDTableNode({ data }: { data: ERDTableNodeData }) {
         <div className="flex-1">
           <div className="font-semibold text-sm">{table.name}</div>
           <div className="text-xs text-muted-foreground">
-            {table.table_type === "View" ? "View" : "Table"}
+            {table.table_type === "View" ? "View" : containerTerm}
           </div>
         </div>
       </div>

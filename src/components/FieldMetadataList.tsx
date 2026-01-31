@@ -1,19 +1,28 @@
-import { Braces, Hash, Link2, List } from "lucide-react";
+import { Braces, Hash, Link2, List } from "@/lib/icons";
 
 import type { FieldMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
+import {
+  useAttributeTerm,
+  useItemTerm,
+  useNoAttributesMessage,
+} from "@/hooks/use-terminology";
+
+// Note: useAttributeTerm and useItemTerm are used in FieldRow component
 
 interface FieldMetadataListProps {
   fields: FieldMetadata[];
 }
 
 export function FieldMetadataList({ fields }: FieldMetadataListProps) {
+  const noAttributesMessage = useNoAttributesMessage();
+
   if (fields.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-        No fields found
+        {noAttributesMessage}
       </div>
     );
   }
@@ -57,6 +66,8 @@ interface FieldRowProps {
 }
 
 function FieldRow({ field, index }: FieldRowProps) {
+  const attributeTerm = useAttributeTerm();
+  const itemTermPlural = useItemTerm(true);
   const depth = field.name.split(".").length - 1;
   const fieldName = field.name.split(".").pop() || field.name;
 
@@ -155,15 +166,18 @@ function FieldRow({ field, index }: FieldRowProps) {
         <HoverCard
           content={
             <HoverCardContent>
-              <p className="mb-2 text-sm font-semibold">Field Presence</p>
+              <p className="mb-2 text-sm font-semibold">
+                {attributeTerm} Presence
+              </p>
               <p className="text-xs text-muted-foreground">
-                This field is present in {field.presencePercentage.toFixed(1)}%
-                of documents in this collection.
+                This {attributeTerm.toLowerCase()} is present in{" "}
+                {field.presencePercentage.toFixed(1)}% of{" "}
+                {itemTermPlural.toLowerCase()}.
               </p>
               {field.presencePercentage < 100 && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Fields with less than 100% presence are optional in some
-                  documents.
+                  {attributeTerm}s with less than 100% presence are optional in
+                  some {itemTermPlural.toLowerCase()}.
                 </p>
               )}
             </HoverCardContent>

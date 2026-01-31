@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 
 import type { ConnectionMethodType } from "@/types/database-registry";
@@ -256,7 +256,9 @@ export function ConnectionDialogV2({
    * Parses the connection string and auto-fills form fields.
    */
   const handleConfigChange = (newConfig: Record<string, unknown>) => {
-    const newConnectionString = newConfig.connection_string as string | undefined;
+    const newConnectionString = newConfig.connection_string as
+      | string
+      | undefined;
 
     // Always update config immediately
     setDatabaseConfig(newConfig);

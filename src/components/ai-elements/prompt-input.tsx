@@ -7,7 +7,7 @@
  * Based on: https://ai-sdk.dev/elements/components/prompt-input
  */
 
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send } from "@/lib/icons";
 import {
   type ComponentProps,
   type FormEvent,

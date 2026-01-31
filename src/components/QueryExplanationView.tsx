@@ -1,4 +1,4 @@
-import { Loader2, FileText, Code } from "lucide-react";
+import { Loader2, FileText, Code } from "@/lib/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 

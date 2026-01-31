@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, FileSearch, Percent } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileSearch, Percent } from "@/lib/icons";
 
 import type { SchemaInference } from "@/types/schema";
 

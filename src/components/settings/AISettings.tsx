@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "@/lib/icons";
 import { useEffect, useState } from "react";
 
 import type { ProviderWithModels } from "@/lib/models";

@@ -17,9 +17,13 @@ import type { CollectionType, DocumentRelationshipType } from "@/types/schema";
 
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useERDSettingsStore } from "@/stores/erd-settings-store";
+import { applyLayout, createDefaultLayoutConfig } from "@/lib/erd/layout-engine";
+import type { LayoutAlgorithm } from "@/lib/erd/types";
 
 import { DocumentCollectionNode } from "./DocumentCollectionNode";
 import { DocumentERDControls } from "./DocumentERDControls";
+import { ERDLayoutSettings } from "./ERDLayoutSettings";
 import {
   applyDagreLayout,
   formatCacheTimestamp,
@@ -41,6 +45,7 @@ export function DocumentERDPanel() {
     staleFlag,
   } = useSchemaStore();
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
+  const { layout, setLayoutAlgorithm } = useERDSettingsStore();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -49,7 +54,7 @@ export function DocumentERDPanel() {
   const [filterQuery, setFilterQuery] = useState("");
   const [collectionTypeFilter, setCollectionTypeFilter] = useState<
     CollectionType[]
-  >(["Collection", "View", "TimeSeries"]);
+  >(["Collection", "View", "TimeSeries", "Capped"]);
   const [relationshipTypeFilter, setRelationshipTypeFilter] = useState<
     DocumentRelationshipType[]
   >(["ManualReference", "DbRef", "Embedded", "ArrayReference"]);
@@ -60,6 +65,10 @@ export function DocumentERDPanel() {
   const [highlightedCollection, setHighlightedCollection] = useState<
     string | null
   >(null);
+
+  // Layout state
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isLayoutLoading, setIsLayoutLoading] = useState(false);
 
   // Layout tracking
   const hasInitialFitRef = useRef(false);
@@ -84,8 +93,8 @@ export function DocumentERDPanel() {
 
     let filtered = collections;
 
-    // Filter by collection type
-    if (collectionTypeFilter.length < 3) {
+    // Filter by collection type (4 types: Collection, View, TimeSeries, Capped)
+    if (collectionTypeFilter.length < 4) {
       filtered = filtered.filter((c) =>
         collectionTypeFilter.includes(c.collectionType)
       );
@@ -245,6 +254,59 @@ export function DocumentERDPanel() {
     [fields]
   );
 
+  // Apply layout with the selected algorithm
+  const applyLayoutAsync = useCallback(
+    async (nodesToLayout: Node[], edgesToLayout: Edge[], animate: boolean) => {
+      if (nodesToLayout.length === 0) {
+        setNodes([]);
+        setEdges([]);
+        return;
+      }
+
+      setIsLayoutLoading(true);
+      try {
+        const layoutConfig = createDefaultLayoutConfig(layout.algorithm);
+        layoutConfig.direction = layout.direction;
+        layoutConfig.spacing = layout.spacing;
+
+        const result = await applyLayout(
+          layout.algorithm,
+          nodesToLayout,
+          edgesToLayout,
+          schema,
+          layoutConfig
+        );
+
+        setNodes(result.nodes);
+        setEdges(result.edges);
+
+        setTimeout(
+          () => {
+            fitView({
+              padding: 0.1,
+              duration: animate ? 250 : 0,
+              includeHiddenNodes: false,
+            });
+          },
+          animate ? 50 : 100
+        );
+      } catch (error) {
+        console.error("Layout failed:", error);
+        // Fallback to dagre layout
+        const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
+          nodesToLayout,
+          edgesToLayout,
+          getFieldCount
+        );
+        setNodes(layoutedNodes);
+        setEdges(layoutedEdges);
+      } finally {
+        setIsLayoutLoading(false);
+      }
+    },
+    [layout, schema, setNodes, setEdges, fitView, getFieldCount]
+  );
+
   // Apply layout when structure changes
   useEffect(() => {
     if (filteredNodes.length === 0) {
@@ -258,27 +320,9 @@ export function DocumentERDPanel() {
     const isInitialLoad = !hasInitialFitRef.current;
 
     if (needsNewLayout) {
-      // Structure changed - apply new layout
-      const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
-        filteredNodes,
-        filteredEdges,
-        getFieldCount
-      );
       layoutKeyRef.current = layoutKey;
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
-
       hasInitialFitRef.current = true;
-      setTimeout(
-        () => {
-          fitView({
-            padding: 0.1,
-            duration: isInitialLoad ? 0 : 250,
-            includeHiddenNodes: false,
-          });
-        },
-        isInitialLoad ? 100 : 50
-      );
+      applyLayoutAsync(filteredNodes, filteredEdges, !isInitialLoad);
     } else {
       // Only selection/highlight changed - update node data without repositioning
       setNodes((currentNodes) =>
@@ -300,10 +344,35 @@ export function DocumentERDPanel() {
     filteredEdges,
     setNodes,
     setEdges,
-    fitView,
     layoutKey,
-    getFieldCount,
+    applyLayoutAsync,
   ]);
+
+  // Handle layout algorithm change
+  const handleLayoutChange = useCallback(
+    (algorithm: LayoutAlgorithm) => {
+      setLayoutAlgorithm(algorithm);
+      // Re-apply layout with new algorithm
+      if (filteredNodes.length > 0) {
+        applyLayoutAsync(filteredNodes, filteredEdges, true);
+      }
+    },
+    [setLayoutAlgorithm, filteredNodes, filteredEdges, applyLayoutAsync]
+  );
+
+  // Re-apply layout when settings change (direction or spacing)
+  const prevLayoutRef = useRef(layout);
+  useEffect(() => {
+    const prevLayout = prevLayoutRef.current;
+    const settingsChanged =
+      prevLayout.direction !== layout.direction ||
+      JSON.stringify(prevLayout.spacing) !== JSON.stringify(layout.spacing);
+
+    if (settingsChanged && filteredNodes.length > 0) {
+      applyLayoutAsync(filteredNodes, filteredEdges, true);
+    }
+    prevLayoutRef.current = layout;
+  }, [layout, filteredNodes, filteredEdges, applyLayoutAsync]);
 
   // Handle node click
   const onNodeClick = useCallback(
@@ -339,31 +408,10 @@ export function DocumentERDPanel() {
   // Handle reset layout
   const handleResetLayout = useCallback(() => {
     if (filteredNodes.length > 0) {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = applyDagreLayout(
-        filteredNodes,
-        filteredEdges,
-        getFieldCount
-      );
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
       layoutKeyRef.current = layoutKey;
-      setTimeout(() => {
-        fitView({
-          padding: 0.1,
-          duration: 250,
-          includeHiddenNodes: false,
-        });
-      }, 50);
+      applyLayoutAsync(filteredNodes, filteredEdges, true);
     }
-  }, [
-    filteredNodes,
-    filteredEdges,
-    setNodes,
-    setEdges,
-    fitView,
-    layoutKey,
-    getFieldCount,
-  ]);
+  }, [filteredNodes, filteredEdges, layoutKey, applyLayoutAsync]);
 
   // Loading and empty states
   if (!schema || schema.paradigm !== "document") {
@@ -427,7 +475,14 @@ export function DocumentERDPanel() {
         onShowEmbeddedRelationshipsChange={setShowEmbeddedRelationships}
         onFitView={handleFitView}
         onResetLayout={handleResetLayout}
+        currentLayout={layout.algorithm}
+        onLayoutChange={handleLayoutChange}
+        onOpenSettings={() => setSettingsOpen(true)}
+        isLayoutLoading={isLayoutLoading}
       />
+
+      {/* Layout Settings Dialog */}
+      <ERDLayoutSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
 
       {/* Graph */}
       <div className="flex-1 overflow-hidden">

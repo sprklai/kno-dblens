@@ -5,12 +5,16 @@ import {
   Loader2,
   RefreshCw,
   XCircle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useMemo } from "react";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
 import { SchemaTreeNode } from "@/components/SchemaTreeNode";
 import { Button } from "@/components/ui/button";
+import {
+  useContainerTerm,
+  useNoContainersMessage,
+} from "@/hooks/use-terminology";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -47,6 +51,8 @@ function formatCacheTimestamp(timestamp: number | null): string {
 
 export function SchemaTree() {
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
+  const containerTermPlural = useContainerTerm(true);
+  const noContainersMessage = useNoContainersMessage();
   const {
     schema,
     selectedTableName,
@@ -323,8 +329,8 @@ export function SchemaTree() {
             <div className="flex h-full items-center justify-center p-4 text-center">
               <p className="text-sm text-muted-foreground">
                 {searchQuery
-                  ? "No collections match your search"
-                  : "No collections found"}
+                  ? `No ${containerTermPlural.toLowerCase()} match your search`
+                  : noContainersMessage}
               </p>
             </div>
           ) : (
@@ -366,7 +372,9 @@ export function SchemaTree() {
           /* Relational Database (Tables) View - Empty State */
           <div className="flex h-full items-center justify-center p-4 text-center">
             <p className="text-sm text-muted-foreground">
-              {searchQuery ? "No tables match your search" : "No tables found"}
+              {searchQuery
+                ? `No ${containerTermPlural.toLowerCase()} match your search`
+                : noContainersMessage}
             </p>
           </div>
         ) : (
@@ -411,8 +419,8 @@ export function SchemaTree() {
       <div className="border-t border-border p-2">
         <p className="text-xs text-muted-foreground">
           {schema.paradigm === "document" && schema.collections
-            ? `${schema.collections.length} collections`
-            : `${filteredTables.length} of ${schema.tables.length} tables`}
+            ? `${schema.collections.length} ${containerTermPlural.toLowerCase()}`
+            : `${filteredTables.length} of ${schema.tables.length} ${containerTermPlural.toLowerCase()}`}
         </p>
       </div>
     </div>

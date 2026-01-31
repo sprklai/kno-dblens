@@ -7,7 +7,7 @@
  * Based on: https://ai-sdk.dev/elements/components/artifact
  */
 
-import { type LucideIcon, X } from "lucide-react";
+import { type LucideIcon, X } from "@/lib/icons";
 import { type ComponentProps, forwardRef } from "react";
 
 import { Button } from "@/components/ui/button";

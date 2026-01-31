@@ -5,7 +5,9 @@ use tauri::State;
 use crate::database::connection_manager::ConnectionManager;
 use crate::database::DbPool;
 use crate::database::metadata::{
-    ColumnMetadata, IndexMetadata, RelationshipMetadata, TableMetadata, TableStats,
+    CollectionMetadata, ColumnMetadata, ContainerMetadata, DatabaseParadigm,
+    DocumentRelationshipMetadata, FieldMetadata, IndexMetadata, RelationshipMetadata,
+    TableMetadata, TableStats,
 };
 use crate::database::provider::TableData;
 use crate::services::introspection::IntrospectionService;
@@ -13,12 +15,25 @@ use crate::services::workspace::WorkspaceManager;
 
 /// Complete schema snapshot response
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SchemaSnapshot {
+    // Relational database fields
     pub tables: Vec<TableMetadata>,
     pub columns: Vec<ColumnMetadata>,
     pub indexes: Vec<IndexMetadata>,
     pub relationships: Vec<RelationshipMetadata>,
     pub table_stats: Vec<TableStats>,
+
+    // Document database fields (optional)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collections: Option<Vec<CollectionMetadata>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fields: Option<Vec<FieldMetadata>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub document_relationships: Option<Vec<DocumentRelationshipMetadata>>,
+
+    /// Database paradigm (relational, document, etc.)
+    pub paradigm: DatabaseParadigm,
 }
 
 /// Detailed table information response
@@ -52,7 +67,52 @@ pub async fn get_schema_metadata_command(
         .await
         .map_err(|e| format!("Failed to connect to database: {}", e))?;
 
-    // Create introspection service
+    // Get the database paradigm
+    let paradigm = provider.provider_paradigm();
+
+    // For document databases, fetch document-specific metadata
+    let (collections, fields, document_relationships) =
+        if paradigm == DatabaseParadigm::Document {
+            // Get containers (collections for MongoDB)
+            let containers = provider
+                .get_containers()
+                .await
+                .map_err(|e| format!("Failed to get containers: {}", e))?;
+
+            // Extract collections from containers
+            let collections: Vec<CollectionMetadata> = containers
+                .into_iter()
+                .filter_map(|c| match c {
+                    ContainerMetadata::Collection(col) => Some(col),
+                    ContainerMetadata::Table(_) => None,
+                })
+                .collect();
+
+            // Get document relationships
+            let doc_relationships = provider
+                .get_document_relationships()
+                .await
+                .map_err(|e| format!("Failed to get document relationships: {}", e))?;
+
+            // Get fields for all collections
+            let mut all_fields: Vec<FieldMetadata> = Vec::new();
+            for collection in &collections {
+                if let Ok(structure) = provider.get_container_structure(&collection.name).await {
+                    if let crate::database::metadata::ContainerStructure::Document {
+                        fields, ..
+                    } = structure
+                    {
+                        all_fields.extend(fields);
+                    }
+                }
+            }
+
+            (Some(collections), Some(all_fields), Some(doc_relationships))
+        } else {
+            (None, None, None)
+        };
+
+    // Create introspection service for schema analysis
     let introspection_service = IntrospectionService::new(provider);
 
     // Analyze schema - this returns an enriched SchemaSnapshot
@@ -95,6 +155,10 @@ pub async fn get_schema_metadata_command(
         indexes,
         relationships: schema_snapshot.relationships,
         table_stats,
+        collections,
+        fields,
+        document_relationships,
+        paradigm,
     })
 }
 

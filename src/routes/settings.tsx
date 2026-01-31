@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Settings } from "lucide-react";
+import { Settings } from "@/lib/icons";
 import { useState } from "react";
 
 import { AdvancedSettingsTab } from "@/components/settings/AdvancedSettingsTab";

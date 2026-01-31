@@ -1,5 +1,14 @@
-import { Search, Filter, Maximize2, Minimize2 } from "lucide-react";
+import {
+  Search,
+  Filter,
+  Maximize2,
+  Minimize2,
+  X,
+  Settings,
+  Loader2,
+} from "@/lib/icons";
 
+import type { LayoutAlgorithm } from "@/lib/erd/types";
 import type { CollectionType, DocumentRelationshipType } from "@/types/schema";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +21,9 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { getAvailableLayoutEngines } from "@/lib/erd/layout-engine";
+import { cn } from "@/lib/utils";
 
 interface DocumentERDControlsProps {
   filterQuery: string;
@@ -26,12 +38,18 @@ interface DocumentERDControlsProps {
   onShowEmbeddedRelationshipsChange: (show: boolean) => void;
   onFitView: () => void;
   onResetLayout: () => void;
+  // Layout props
+  currentLayout?: LayoutAlgorithm;
+  onLayoutChange?: (algorithm: LayoutAlgorithm) => void;
+  onOpenSettings?: () => void;
+  isLayoutLoading?: boolean;
 }
 
 const COLLECTION_TYPES: { value: CollectionType; label: string }[] = [
   { value: "Collection", label: "Collections" },
   { value: "View", label: "Views" },
   { value: "TimeSeries", label: "Time Series" },
+  { value: "Capped", label: "Capped" },
 ];
 
 const RELATIONSHIP_TYPES: { value: DocumentRelationshipType; label: string }[] =
@@ -55,7 +73,16 @@ export function DocumentERDControls({
   onShowEmbeddedRelationshipsChange,
   onFitView,
   onResetLayout,
+  currentLayout = "dagre",
+  onLayoutChange,
+  onOpenSettings,
+  isLayoutLoading = false,
 }: DocumentERDControlsProps) {
+  const layoutEngines = getAvailableLayoutEngines();
+  const layoutOptions = layoutEngines.map((engine) => ({
+    value: engine.name,
+    label: engine.displayName,
+  }));
   // Toggle collection type in filter
   const toggleCollectionType = (type: CollectionType) => {
     if (collectionTypeFilter.includes(type)) {
@@ -95,9 +122,35 @@ export function DocumentERDControls({
           placeholder="Filter collections..."
           value={filterQuery}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="pl-9"
+          className={cn("pl-9", filterQuery && "pr-9")}
         />
+        {filterQuery && (
+          <button
+            type="button"
+            onClick={() => onFilterChange("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label="Clear filter"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
+
+      {/* Layout Algorithm Selector */}
+      {onLayoutChange && (
+        <div className="flex items-center gap-2">
+          <Select
+            value={currentLayout}
+            onValueChange={(value) => onLayoutChange(value as LayoutAlgorithm)}
+            options={layoutOptions}
+            className="w-[160px]"
+            disabled={isLayoutLoading}
+          />
+          {isLayoutLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          )}
+        </div>
+      )}
 
       {/* Filter Options */}
       <DropdownMenu>
@@ -173,6 +226,13 @@ export function DocumentERDControls({
         <Minimize2 className="mr-2 h-4 w-4" />
         Reset Layout
       </Button>
+
+      {/* Settings Button */}
+      {onOpenSettings && (
+        <Button variant="outline" size="sm" onClick={onOpenSettings}>
+          <Settings className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   );
 }

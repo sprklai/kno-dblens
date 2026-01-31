@@ -26,7 +26,7 @@ import {
   MoreHorizontal,
   Search,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";

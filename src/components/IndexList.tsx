@@ -1,4 +1,4 @@
-import { Database, Key } from "lucide-react";
+import { Database, Key } from "@/lib/icons";
 
 import type { IndexMetadata } from "@/types/schema";
 

@@ -11,12 +11,12 @@ import {
   Together,
   VertexAI,
   XAI,
-  Ollama as OllamaIcon,
+  OllamaIcon,
   Claude,
   OpenRouter,
   Vercel,
-} from "@lobehub/icons";
-import { Cpu as LucideCpu } from "lucide-react";
+  Cpu as LucideCpu,
+} from "@/lib/icons";
 
 import {
   Command,

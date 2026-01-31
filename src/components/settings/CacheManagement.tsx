@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { Loader2, Trash2, CheckCircle2 } from "lucide-react";
+import { Loader2, Trash2, CheckCircle2 } from "@/lib/icons";
 import { useState } from "react";
 
 import { SettingRow } from "@/components/setting-row";

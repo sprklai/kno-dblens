@@ -247,7 +247,6 @@ impl CollectionMetadata {
 
 /// Type of MongoDB collection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub enum CollectionType {
     /// Regular collection
     Collection,
@@ -625,8 +624,9 @@ pub enum RelationshipType {
 }
 
 /// Cardinality of a relationship.
+///
+/// NOTE: No serde rename_all - keep PascalCase to match frontend TypeScript types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub enum Cardinality {
     /// One-to-one relationship
     OneToOne,
@@ -726,8 +726,9 @@ impl DocumentRelationshipMetadata {
 }
 
 /// Type of relationship in a MongoDB collection.
+///
+/// NOTE: No serde rename_all - keep PascalCase to match frontend TypeScript types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub enum DocumentRelationshipType {
     /// Manual reference (field stores ObjectId)
     ManualReference,
@@ -761,8 +762,9 @@ pub struct EmbeddedRelationship {
 }
 
 /// Structure of embedded documents.
+///
+/// NOTE: No serde rename_all - keep PascalCase to match frontend TypeScript types.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub enum EmbeddedStructure {
     /// Single embedded document
     Single,

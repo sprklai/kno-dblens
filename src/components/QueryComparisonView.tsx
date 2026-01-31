@@ -1,10 +1,11 @@
 import { sql, SQLite } from "@codemirror/lang-sql";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
-import { GitCompare, Loader2, ArrowRight } from "lucide-react";
+import { GitCompare, Loader2, ArrowRight } from "@/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useContainerTerm } from "@/hooks/use-terminology";
 
 interface QueryComparison {
   query1: string;
@@ -55,6 +56,9 @@ export function QueryComparisonView({
   const [activeView, setActiveView] = useState<"structural" | "semantic">(
     "structural"
   );
+
+  // Terminology hook for paradigm-aware labels
+  const containerTermPlural = useContainerTerm(true);
 
   const extensions = [
     sql({
@@ -177,7 +181,9 @@ export function QueryComparisonView({
                 {(comparison.structuralDiff.tablesAdded.length > 0 ||
                   comparison.structuralDiff.tablesRemoved.length > 0) && (
                   <div>
-                    <h4 className="text-sm font-medium mb-2">Tables</h4>
+                    <h4 className="text-sm font-medium mb-2">
+                      {containerTermPlural}
+                    </h4>
                     <div className="space-y-2">
                       {comparison.structuralDiff.tablesRemoved.map(
                         (table, index) => (

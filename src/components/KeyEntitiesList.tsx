@@ -1,4 +1,4 @@
-import { Database, ExternalLink } from "lucide-react";
+import { Database, ExternalLink } from "@/lib/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

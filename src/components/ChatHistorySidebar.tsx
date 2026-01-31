@@ -10,7 +10,7 @@ import {
   Tag as TagIcon,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { TagManagementDialog } from "@/components/TagManagementDialog";

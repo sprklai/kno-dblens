@@ -1,18 +1,21 @@
-import { Key } from "lucide-react";
+import { Key } from "@/lib/icons";
 
 import type { ColumnMetadata } from "@/types/schema";
 
 import { Badge } from "@/components/ui/badge";
+import { useNoAttributesMessage } from "@/hooks/use-terminology";
 
 interface ColumnListProps {
   columns: ColumnMetadata[];
 }
 
 export function ColumnList({ columns }: ColumnListProps) {
+  const noAttributesMessage = useNoAttributesMessage();
+
   if (columns.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-        No columns found
+        {noAttributesMessage}
       </div>
     );
   }

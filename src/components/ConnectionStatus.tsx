@@ -1,4 +1,4 @@
-import { Database, Power, RefreshCw, Shield } from "lucide-react";
+import { Database, Power, RefreshCw, Shield } from "@/lib/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 

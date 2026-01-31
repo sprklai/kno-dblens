@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { AlertCircle, WifiOff, X } from "lucide-react";
+import { AlertCircle, WifiOff, X } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

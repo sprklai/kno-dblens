@@ -1,4 +1,4 @@
-import { History, Network, Sparkles } from "lucide-react";
+import { History, Network, Sparkles } from "@/lib/icons";
 import { useState } from "react";
 
 import { ChatHistorySidebar } from "@/components/ChatHistorySidebar";

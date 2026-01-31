@@ -75,7 +75,7 @@ export function getAvailableLayoutEngines(): LayoutEngineInfo[] {
       description:
         "Physics-based simulation where related tables cluster together. Good for exploration.",
       isAsync: true,
-      supportsDirection: false,
+      supportsDirection: true,
     },
     {
       name: "grid",

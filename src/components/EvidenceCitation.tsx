@@ -1,4 +1,4 @@
-import { Database, Columns, ArrowRight, Key, Hash } from "lucide-react";
+import { Database, Columns, ArrowRight, Key, Hash } from "@/lib/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 

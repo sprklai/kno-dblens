@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { Check, HelpCircle, X } from "lucide-react";
+import { Check, HelpCircle, X } from "@/lib/icons";
 
 import { Button } from "@/components/ui/button";
 import {

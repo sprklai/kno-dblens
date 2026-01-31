@@ -13,7 +13,7 @@ import {
   Sparkles,
   Tag,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 

@@ -16,6 +16,7 @@ import "reactflow/dist/style.css";
 import type { LayoutAlgorithm } from "@/lib/erd/types";
 import type { RelationshipMetadata, TableMetadata } from "@/types/schema";
 
+import { useContainerTerm } from "@/hooks/use-terminology";
 import { applyLayout, getNodeDimensions } from "@/lib/erd";
 import { useERDSettingsStore } from "@/stores/erd-settings-store";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -138,6 +139,9 @@ export function ERDPanel() {
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
   const { layout, colors, display, setLayoutAlgorithm } = useERDSettingsStore();
   const { fitView } = useReactFlow();
+
+  // Terminology hooks
+  const containerTermPlural = useContainerTerm(true);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
@@ -562,7 +566,7 @@ export function ERDPanel() {
     return (
       <div className="flex h-full items-center justify-center p-8 text-center">
         <p className="text-sm text-muted-foreground">
-          No tables found in the schema.
+          No {containerTermPlural.toLowerCase()} found in the schema.
         </p>
       </div>
     );

@@ -12,7 +12,7 @@ import {
   X,
   CheckCircle2,
   XCircle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 

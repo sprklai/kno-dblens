@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 

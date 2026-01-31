@@ -1,4 +1,4 @@
-import { Table, Filter, Link, Group, ArrowUpDown } from "lucide-react";
+import { Table, Filter, Link, Group, ArrowUpDown } from "@/lib/icons";
 
 interface QueryStructureProps {
   structure: {

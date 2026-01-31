@@ -54,6 +54,60 @@ async function getD3Force(): Promise<typeof import("d3-force")> {
 }
 
 /**
+ * Compute node ranks using topological ordering (BFS from sources).
+ * Source nodes (no incoming edges) get rank 0, others get max(parent ranks) + 1.
+ * This determines the position along the primary axis for directional layouts.
+ */
+function computeNodeRanks(
+  nodeIds: string[],
+  edges: Edge[]
+): Map<string, number> {
+  const ranks = new Map<string, number>();
+  const adjacency = new Map<string, string[]>();
+  const inDegree = new Map<string, number>();
+
+  // Initialize all nodes
+  for (const id of nodeIds) {
+    adjacency.set(id, []);
+    inDegree.set(id, 0);
+    ranks.set(id, 0);
+  }
+
+  // Build adjacency list and in-degree counts
+  for (const edge of edges) {
+    const neighbors = adjacency.get(edge.source);
+    if (neighbors) {
+      neighbors.push(edge.target);
+    }
+    inDegree.set(edge.target, (inDegree.get(edge.target) || 0) + 1);
+  }
+
+  // BFS from source nodes (nodes with no incoming edges)
+  const queue = nodeIds.filter((id) => inDegree.get(id) === 0);
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const currentRank = ranks.get(current) || 0;
+
+    for (const neighbor of adjacency.get(current) || []) {
+      const newRank = currentRank + 1;
+      const existingRank = ranks.get(neighbor) || 0;
+      if (newRank > existingRank) {
+        ranks.set(neighbor, newRank);
+      }
+
+      const newInDegree = (inDegree.get(neighbor) || 1) - 1;
+      inDegree.set(neighbor, newInDegree);
+      if (newInDegree === 0) {
+        queue.push(neighbor);
+      }
+    }
+  }
+
+  return ranks;
+}
+
+/**
  * Apply force-directed layout using d3-force simulation.
  */
 async function applyForceLayoutInternal(
@@ -95,6 +149,29 @@ async function applyForceLayoutInternal(
     target: edge.target,
   }));
 
+  // Compute node ranks for directional layout
+  const nodeRanks = computeNodeRanks(
+    nodes.map((n) => n.id),
+    edges
+  );
+  const maxRank = Math.max(...nodeRanks.values(), 1);
+
+  // Determine direction configuration
+  const isHorizontal = config.direction === "LR" || config.direction === "RL";
+  const isReversed = config.direction === "RL" || config.direction === "BT";
+
+  // Calculate target position along primary axis based on rank
+  const getRankPosition = (nodeId: string): number => {
+    const rank = nodeRanks.get(nodeId) || 0;
+    const normalizedRank = rank / maxRank; // 0 to 1
+    const position = isReversed ? 1 - normalizedRank : normalizedRank;
+
+    const spread = config.spacing.rankSpacing * maxRank;
+    const start = config.spacing.marginX;
+
+    return start + position * spread;
+  };
+
   // Configure forces based on spacing config
   const linkDistance = config.spacing.nodeSpacing + config.spacing.rankSpacing;
   const chargeStrength = -config.spacing.nodeSpacing * 15;
@@ -122,11 +199,25 @@ async function applyForceLayoutInternal(
         .forceCollide<SimulationNode>()
         .radius((d) => Math.max(d.width, d.height) / 2 + 10)
         .strength(0.8)
-    )
-    // X force - mild horizontal centering
-    .force("x", d3.forceX(centerX).strength(0.02))
-    // Y force - mild vertical centering
-    .force("y", d3.forceY(centerY).strength(0.02));
+    );
+
+  // Apply directional forces based on rank position
+  // Strong force along primary axis (rank direction), weak centering on secondary axis
+  if (isHorizontal) {
+    simulation
+      .force(
+        "x",
+        d3.forceX<SimulationNode>((d) => getRankPosition(d.id)).strength(0.3)
+      )
+      .force("y", d3.forceY(centerY).strength(0.05));
+  } else {
+    simulation
+      .force("x", d3.forceX(centerX).strength(0.05))
+      .force(
+        "y",
+        d3.forceY<SimulationNode>((d) => getRankPosition(d.id)).strength(0.3)
+      );
+  }
 
   // Run simulation synchronously (300 iterations is usually enough)
   const iterations = 300;

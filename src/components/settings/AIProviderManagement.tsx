@@ -4,9 +4,9 @@ import {
   Globe,
   Key,
   Loader2,
-  PlusIcon,
+  Plus as PlusIcon,
   Trash2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 

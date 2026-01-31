@@ -7,7 +7,7 @@ import {
   MoreHorizontal,
   Plus,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import {

@@ -1,4 +1,4 @@
-import { Brain } from "lucide-react";
+import { Brain } from "@/lib/icons";
 import { useEffect } from "react";
 
 import {

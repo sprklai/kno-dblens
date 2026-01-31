@@ -7,7 +7,7 @@ import {
   Loader2,
   RefreshCw,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 

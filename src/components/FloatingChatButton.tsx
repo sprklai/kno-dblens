@@ -1,4 +1,4 @@
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "@/lib/icons";
 import { useCallback } from "react";
 
 import { Button } from "@/components/ui/button";

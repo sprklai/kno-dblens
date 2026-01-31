@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Send, X } from "lucide-react";
+import { MessageSquarePlus, Send, X } from "@/lib/icons";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";

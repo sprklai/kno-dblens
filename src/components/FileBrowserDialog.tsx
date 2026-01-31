@@ -8,7 +8,7 @@ import {
   HardDrive,
   Home,
   Loader2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 

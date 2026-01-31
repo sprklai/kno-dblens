@@ -6,6 +6,7 @@ import {
   Database,
   File,
   FolderOpen,
+  getDatabaseIcon,
   HardDrive,
   Info,
   Lock,
@@ -13,8 +14,10 @@ import {
   Server,
   Shield,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useEffect, useState } from "react";
+
+import { DatabaseType } from "@/types/database-registry";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -167,6 +170,10 @@ export function MetadataPanel() {
 
   const connectionInfo = getConnectionInfo();
 
+  // Get database-type-specific icon
+  const dbType = (activeWorkspace.database_type ?? "SQLite") as DatabaseType;
+  const DbIcon = getDatabaseIcon(dbType);
+
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
@@ -218,7 +225,7 @@ export function MetadataPanel() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                    <Database className="h-5 w-5 text-primary" />
+                    <DbIcon className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1">
                     {isEditingName ? (

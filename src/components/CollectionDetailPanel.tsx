@@ -12,7 +12,7 @@ import {
   Percent,
   RefreshCw,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 

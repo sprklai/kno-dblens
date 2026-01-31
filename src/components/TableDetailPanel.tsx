@@ -10,11 +10,12 @@ import {
   Network,
   RefreshCw,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { ColumnList } from "@/components/ColumnList";
+import { DocumentView } from "@/components/DocumentView";
 import { IndexList } from "@/components/IndexList";
 import { RelationshipList } from "@/components/RelationshipList";
 import { TableDataView } from "@/components/TableDataView";
@@ -32,6 +33,14 @@ import { ErrorState } from "@/components/ui/error-state";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  useAttributeTerm,
+  useContainerTerm,
+  useItemCountLabel,
+  useParadigm,
+  useReferenceTerm,
+  useTerminology,
+} from "@/hooks/use-terminology";
 import { useExplanationStore } from "@/stores/explanationStore";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -91,6 +100,14 @@ export function TableDetailPanel() {
   } = useExplanationStore();
   const [showHelpDialog, setShowHelpDialog] = useState(false);
 
+  // Terminology hooks
+  const terminology = useTerminology();
+  const containerTerm = useContainerTerm();
+  const attributeTermPlural = useAttributeTerm(true);
+  const referenceTermPlural = useReferenceTerm(true);
+  const itemCountLabel = useItemCountLabel();
+  const paradigm = useParadigm();
+
   // Auto-fetch explanation when table is selected
   useEffect(() => {
     if (!activeWorkspaceId || !selectedTableDetails) return;
@@ -133,8 +150,8 @@ export function TableDetailPanel() {
     return (
       <EmptyState
         icon={Network}
-        title="Select a table from the schema tree"
-        description="Choose a table to view its columns, relationships, and AI explanation"
+        title={`Select a ${containerTerm.toLowerCase()} from the schema tree`}
+        description={`Choose a ${containerTerm.toLowerCase()} to view its ${attributeTermPlural.toLowerCase()}, relationships, and AI explanation`}
       />
     );
   }
@@ -155,7 +172,9 @@ export function TableDetailPanel() {
         <div>
           <h2 className="text-lg font-semibold">{table.name}</h2>
           <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{table.table_type}</span>
+            <span>
+              {table.table_type === "Table" ? containerTerm : table.table_type}
+            </span>
             {stats && (
               <>
                 <span>•</span>
@@ -192,8 +211,8 @@ export function TableDetailPanel() {
                         AI-Generated Explanation
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Understand the table's purpose, structure, and key
-                        observations using AI analysis.
+                        Understand the {containerTerm.toLowerCase()}'s purpose,
+                        structure, and key observations using AI analysis.
                       </p>
                     </HoverCardContent>
                   }
@@ -203,14 +222,17 @@ export function TableDetailPanel() {
               </TabsTrigger>
               <TabsTrigger value="columns">
                 <Columns className="mr-2 h-4 w-4" />
-                Columns ({columns.length})
+                {attributeTermPlural} ({columns.length})
                 <HoverCard
                   content={
                     <HoverCardContent>
-                      <p className="mb-2 text-sm font-semibold">Columns</p>
+                      <p className="mb-2 text-sm font-semibold">
+                        {attributeTermPlural}
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        View column definitions, data types, constraints, and
-                        indexes for this table.
+                        View {attributeTermPlural.toLowerCase()} definitions,
+                        data types, constraints, and indexes for this{" "}
+                        {containerTerm.toLowerCase()}.
                       </p>
                     </HoverCardContent>
                   }
@@ -220,17 +242,17 @@ export function TableDetailPanel() {
               </TabsTrigger>
               <TabsTrigger value="relationships">
                 <Link2 className="mr-2 h-4 w-4" />
-                Relationships (
+                {referenceTermPlural} (
                 {outgoing_relationships.length + incoming_relationships.length})
                 <HoverCard
                   content={
                     <HoverCardContent>
                       <p className="mb-2 text-sm font-semibold">
-                        Relationships
+                        {referenceTermPlural}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Explore foreign key connections between this table and
-                        other tables.
+                        Explore {referenceTermPlural.toLowerCase()} between this{" "}
+                        {containerTerm.toLowerCase()} and others.
                       </p>
                     </HoverCardContent>
                   }
@@ -244,10 +266,13 @@ export function TableDetailPanel() {
                 <HoverCard
                   content={
                     <HoverCardContent>
-                      <p className="mb-2 text-sm font-semibold">Table Data</p>
+                      <p className="mb-2 text-sm font-semibold">
+                        {containerTerm} Data
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        Browse actual table data with pagination (50 rows per
-                        page).
+                        Browse actual {containerTerm.toLowerCase()} data with
+                        pagination (50 {terminology.item.plural.toLowerCase()}{" "}
+                        per page).
                       </p>
                     </HoverCardContent>
                   }
@@ -263,8 +288,9 @@ export function TableDetailPanel() {
                     <HoverCardContent>
                       <p className="mb-2 text-sm font-semibold">Statistics</p>
                       <p className="text-xs text-muted-foreground">
-                        View table metrics including row count, size, indexes,
-                        and relationships.
+                        View {containerTerm.toLowerCase()} metrics including{" "}
+                        {itemCountLabel.toLowerCase()}, size, indexes, and{" "}
+                        {referenceTermPlural.toLowerCase()}.
                       </p>
                     </HoverCardContent>
                   }
@@ -469,16 +495,17 @@ export function TableDetailPanel() {
                 <div>
                   <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
                     <Columns className="h-4 w-4 text-cyan-800" />
-                    Columns ({columns.length})
+                    {attributeTermPlural} ({columns.length})
                     <HoverCard
                       content={
                         <HoverCardContent>
                           <p className="mb-2 text-sm font-semibold">
-                            About Columns
+                            About {attributeTermPlural}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            View column definitions, data types, constraints,
-                            and indexes for this table.
+                            View {attributeTermPlural.toLowerCase()}{" "}
+                            definitions, data types, constraints, and indexes
+                            for this {containerTerm.toLowerCase()}.
                           </p>
                         </HoverCardContent>
                       }
@@ -504,7 +531,7 @@ export function TableDetailPanel() {
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Link2 className="h-4 w-4 text-purple-500" />
-                  Relationships (
+                  {referenceTermPlural} (
                   {outgoing_relationships.length +
                     incoming_relationships.length}
                   )
@@ -512,11 +539,11 @@ export function TableDetailPanel() {
                     content={
                       <HoverCardContent>
                         <p className="mb-2 text-sm font-semibold">
-                          About Relationships
+                          About {referenceTermPlural}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Explore foreign key connections between this table and
-                          other tables.
+                          Explore {referenceTermPlural.toLowerCase()} between
+                          this {containerTerm.toLowerCase()} and others.
                         </p>
                       </HoverCardContent>
                     }
@@ -539,17 +566,18 @@ export function TableDetailPanel() {
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Database className="h-4 w-4 text-blue-500" />
-                  Table Data
+                  {containerTerm} Data
                   <HoverCard
                     content={
                       <HoverCardContent>
                         <p className="mb-2 text-sm font-semibold">
-                          About Table Data
+                          About {containerTerm} Data
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          View and explore the actual data stored in this table.
-                          The data is displayed in a paginated table format,
-                          showing 50 rows per page.
+                          View and explore the actual data stored in this{" "}
+                          {containerTerm.toLowerCase()}. The data is displayed
+                          in a paginated format, showing 50{" "}
+                          {terminology.item.plural.toLowerCase()} per page.
                         </p>
                       </HoverCardContent>
                     }
@@ -557,12 +585,18 @@ export function TableDetailPanel() {
                     <Info className="ml-2 h-3 w-3 text-muted-foreground" />
                   </HoverCard>
                 </h3>
-                {activeWorkspaceId && (
-                  <TableDataView
-                    workspaceId={activeWorkspaceId}
-                    tableName={table.name}
-                  />
-                )}
+                {activeWorkspaceId &&
+                  (paradigm === "document" ? (
+                    <DocumentView
+                      workspaceId={activeWorkspaceId}
+                      containerName={table.name}
+                    />
+                  ) : (
+                    <TableDataView
+                      workspaceId={activeWorkspaceId}
+                      tableName={table.name}
+                    />
+                  ))}
               </div>
             </TabsContent>
 
@@ -571,7 +605,7 @@ export function TableDetailPanel() {
                 <div className="rounded-lg border border-border bg-card p-5">
                   <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
                     <BarChart3 className="h-4 w-4 text-purple-500" />
-                    Table Statistics
+                    {containerTerm} Statistics
                     <HoverCard
                       content={
                         <HoverCardContent>
@@ -579,8 +613,9 @@ export function TableDetailPanel() {
                             About Statistics
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            View table metrics including row count, size,
-                            indexes, and relationships.
+                            View {containerTerm.toLowerCase()} metrics including{" "}
+                            {itemCountLabel.toLowerCase()}, size, indexes, and{" "}
+                            {referenceTermPlural.toLowerCase()}.
                           </p>
                         </HoverCardContent>
                       }
@@ -591,7 +626,7 @@ export function TableDetailPanel() {
                   <dl className="space-y-3 text-sm">
                     <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
                       <dt className="font-medium text-muted-foreground">
-                        Row Count
+                        {itemCountLabel}
                       </dt>
                       <dd className="rounded-md bg-emerald-100 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
                         {stats?.row_count.toLocaleString() || "N/A"}
@@ -626,7 +661,7 @@ export function TableDetailPanel() {
                   <dl className="space-y-3 text-sm">
                     <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
                       <dt className="font-medium text-muted-foreground">
-                        Columns
+                        {attributeTermPlural}
                       </dt>
                       <dd className="rounded-md bg-cyan-100 px-2.5 py-1 font-mono font-semibold text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400">
                         {columns.length}
@@ -642,7 +677,7 @@ export function TableDetailPanel() {
                     </div>
                     <div className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2">
                       <dt className="font-medium text-muted-foreground">
-                        Relationships
+                        {referenceTermPlural}
                       </dt>
                       <dd className="rounded-md bg-purple-100 px-2.5 py-1 font-mono font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
                         {outgoing_relationships.length +

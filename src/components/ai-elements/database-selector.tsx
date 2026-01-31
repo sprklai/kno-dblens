@@ -7,8 +7,6 @@
 
 import type { ComponentProps, ReactNode } from "react";
 
-import { Database, HardDrive } from "lucide-react";
-
 import {
   Command,
   CommandEmpty,
@@ -23,7 +21,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Database,
+  getDatabaseBrandColor,
+  getDatabaseIcon,
+  HardDrive,
+} from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { DatabaseType } from "@/types/database-registry";
 
 export type DatabaseSelectorProps = ComponentProps<typeof Command>;
 
@@ -142,13 +147,40 @@ export const DatabaseSelectorItem = ({
 
 export interface DatabaseSelectorLogoProps {
   connectionMode?: "file" | "network";
+  databaseType?: DatabaseType;
+  showBrandColor?: boolean;
   className?: string;
 }
 
 export const DatabaseSelectorLogo = ({
   connectionMode = "network",
+  databaseType,
+  showBrandColor = true,
   className,
 }: DatabaseSelectorLogoProps) => {
+  // If database type is provided, use the brand icon
+  if (databaseType) {
+    const Icon = getDatabaseIcon(databaseType);
+    const brandColor = showBrandColor
+      ? getDatabaseBrandColor(databaseType)
+      : undefined;
+
+    return (
+      <div
+        className={cn(
+          "flex h-5 w-5 shrink-0 items-center justify-center",
+          className
+        )}
+      >
+        <Icon
+          className="h-full w-full"
+          style={brandColor ? { color: brandColor } : undefined}
+        />
+      </div>
+    );
+  }
+
+  // Fallback to generic icons based on connection mode
   const Icon = connectionMode === "file" ? HardDrive : Database;
   return (
     <div

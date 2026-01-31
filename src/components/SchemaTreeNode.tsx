@@ -14,9 +14,10 @@ import {
   Sparkles,
   Table2,
   Type,
-} from "lucide-react";
+} from "@/lib/icons";
 import { memo, useCallback, useState } from "react";
 
+import { useAttributeTerm, useContainerTerm } from "@/hooks/use-terminology";
 import type {
   CollectionMetadata,
   ColumnMetadata,
@@ -81,6 +82,10 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
   children,
 }: SchemaTreeNodeProps) {
   const [copySuccess, setCopySuccess] = useState(false);
+
+  // Terminology hooks for paradigm-aware labels
+  const containerTerm = useContainerTerm();
+  const attributeTerm = useAttributeTerm();
 
   const renderIcon = () => {
     switch (type) {
@@ -434,15 +439,11 @@ export const SchemaTreeNode = memo(function SchemaTreeNode({
       <ContextMenuTrigger>{nodeContent}</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuLabel>
-          {type === "table"
-            ? "Table"
-            : type === "column"
-              ? "Column"
-              : type === "collection"
-                ? "Collection"
-                : type === "field"
-                  ? "Field"
-                  : "Index"}
+          {type === "table" || type === "collection"
+            ? containerTerm
+            : type === "column" || type === "field"
+              ? attributeTerm
+              : "Index"}
           : {getName()}
         </ContextMenuLabel>
         <ContextMenuSeparator />

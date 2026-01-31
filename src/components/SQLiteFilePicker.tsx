@@ -1,4 +1,4 @@
-import { FolderOpen, X } from "lucide-react";
+import { FolderOpen, X } from "@/lib/icons";
 import { useState } from "react";
 
 import { FileBrowserDialog } from "@/components/FileBrowserDialog";

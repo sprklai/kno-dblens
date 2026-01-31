@@ -1,15 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
-  Database,
+  getDatabaseIcon,
   MoreHorizontal,
   Pencil,
   Plus,
   Settings,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
+
+import { DatabaseType } from "@/types/database-registry";
 
 import type { Workspace } from "@/types/workspace";
 
@@ -243,6 +245,9 @@ function DatabaseItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState("");
 
+  // Get database-type-specific icon
+  const DbIcon = getDatabaseIcon(workspace.database_type as DatabaseType);
+
   const handleStartEdit = () => {
     setEditedName(workspace.name);
     setIsEditing(true);
@@ -322,7 +327,7 @@ function DatabaseItem({
               )}
               onClick={handleClick}
             >
-              <Database
+              <DbIcon
                 className={cn(
                   "h-5 w-5 shrink-0 transition-transform duration-200",
                   isActive && "scale-110"
@@ -348,7 +353,7 @@ function DatabaseItem({
                 )}
                 onClick={handleClick}
               >
-                <Database
+                <DbIcon
                   className={cn(
                     "h-5 w-5 shrink-0 transition-transform duration-200",
                     isActive && "scale-110"

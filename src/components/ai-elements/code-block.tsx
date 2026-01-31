@@ -7,7 +7,7 @@
  * Based on: https://ai-sdk.dev/elements/components/code-block
  */
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/lib/icons";
 import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";

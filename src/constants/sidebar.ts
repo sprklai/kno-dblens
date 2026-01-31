@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { Settings } from "@/lib/icons";
 
 import type { SidebarItem } from "@/components/ui/sidebar/sidebar-nav-item";
 

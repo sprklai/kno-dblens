@@ -6,7 +6,7 @@ import {
   Braces,
   ListTree,
   Hash,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Handle, Position } from "reactflow";
 
 import type {

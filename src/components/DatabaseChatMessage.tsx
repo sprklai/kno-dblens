@@ -6,7 +6,7 @@
  * Automatically detects SQL code blocks and renders them with syntax highlighting.
  */
 
-import { Bot, Loader2, User } from "lucide-react";
+import { Bot, Loader2, User } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 
 import type { ChatMessage } from "@/stores/chat-store";

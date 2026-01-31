@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";

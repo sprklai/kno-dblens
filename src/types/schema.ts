@@ -233,7 +233,7 @@ export interface SchemaFilter {
 /**
  * Collection type for document databases.
  */
-export type CollectionType = "Collection" | "View" | "TimeSeries";
+export type CollectionType = "Collection" | "View" | "TimeSeries" | "Capped";
 
 /**
  * Container abstraction for tables and collections.

@@ -6,7 +6,6 @@
  * for unimplemented databases.
  */
 
-import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -24,6 +23,7 @@ import {
   DatabaseSelectorTrigger,
 } from "@/components/ai-elements/database-selector";
 import { Button } from "@/components/ui/button";
+import { Check, ChevronDown } from "@/lib/icons";
 import {
   DATABASE_CATEGORY_REGISTRY,
   DATABASE_REGISTRY,
@@ -82,6 +82,7 @@ export function DatabaseSelector({
             {selectedMetadata ? (
               <div className="flex items-center gap-3">
                 <DatabaseSelectorLogo
+                  databaseType={selectedType ?? undefined}
                   connectionMode={selectedMetadata.connectionMode}
                 />
                 <div className="flex flex-col items-start">
@@ -132,6 +133,7 @@ export function DatabaseSelector({
                           badge={isComingSoon ? "Coming Soon" : undefined}
                         >
                           <DatabaseSelectorLogo
+                            databaseType={db.id}
                             connectionMode={db.connectionMode}
                           />
                           <div className="flex flex-col min-w-0">
