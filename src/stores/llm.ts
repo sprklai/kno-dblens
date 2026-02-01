@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
+import { extractErrorMessage } from "@/lib/error-utils";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import {
   DEFAULT_MODEL,
@@ -303,7 +304,7 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
       console.error(`[LLMStore] Failed to test provider ${providerId}:`, error);
       return {
         success: false,
-        message: error instanceof Error ? error.message : String(error),
+        message: extractErrorMessage(error),
       };
     }
   },

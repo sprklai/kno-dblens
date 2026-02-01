@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { create } from "zustand";
 
 import { cacheService } from "@/lib/cache-service";
+import { extractErrorMessage } from "@/lib/error-utils";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { DEFAULT_MODEL } from "@/lib/models";
 import { getOnlineStatus } from "@/lib/online-status";
@@ -171,7 +172,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         set({ availableModels: models });
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -236,11 +237,11 @@ export const useChatStore = create<ChatState>((set, get) => {
           set({
             isOffline: true,
             isLoading: false,
-            error: error instanceof Error ? error.message : String(error),
+            error: extractErrorMessage(error),
           });
         } else {
           set({
-            error: error instanceof Error ? error.message : String(error),
+            error: extractErrorMessage(error),
             isLoading: false,
             isOffline: false,
           });
@@ -266,7 +267,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         await get().loadSessions(workspaceId);
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
           isLoading: false,
         });
       }
@@ -330,11 +331,11 @@ export const useChatStore = create<ChatState>((set, get) => {
           set({
             isOffline: true,
             isLoading: false,
-            error: error instanceof Error ? error.message : String(error),
+            error: extractErrorMessage(error),
           });
         } else {
           set({
-            error: error instanceof Error ? error.message : String(error),
+            error: extractErrorMessage(error),
             isLoading: false,
             isOffline: false,
           });
@@ -358,7 +359,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         set({ isLoading: false });
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
           isLoading: false,
         });
       }
@@ -386,7 +387,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -408,7 +409,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -518,7 +519,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         });
       } catch (error) {
         set((state) => ({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
           isStreaming: false,
           // Remove the empty assistant message on error
           activeSession: state.activeSession
@@ -540,7 +541,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         set({ tags });
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -554,7 +555,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         set((state) => ({ tags: [...state.tags, tag] }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -568,7 +569,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -595,7 +596,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
@@ -620,7 +621,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         }));
       } catch (error) {
         set({
-          error: error instanceof Error ? error.message : String(error),
+          error: extractErrorMessage(error),
         });
       }
     },
