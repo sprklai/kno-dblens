@@ -85,7 +85,13 @@ export const useSkillStore = create<SkillStore>((set, get) => ({
   loadSettings: async (workspaceId: string) => {
     set({ isLoading: true, error: null, currentWorkspaceId: workspaceId });
     try {
-      const settings = await getSkillSettings(workspaceId);
+      const rawSettings = await getSkillSettings(workspaceId);
+      // Ensure all fields have defaults for backward compatibility
+      const settings: SkillSettings = {
+        enabledSkills: rawSettings.enabledSkills ?? [],
+        skillConfigs: rawSettings.skillConfigs ?? {},
+        autoSelect: rawSettings.autoSelect ?? true,
+      };
       set({ settings, isLoading: false });
     } catch (error) {
       const message =

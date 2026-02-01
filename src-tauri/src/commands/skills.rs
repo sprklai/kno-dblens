@@ -262,6 +262,7 @@ pub async fn set_skill_auto_select_command(
 
 /// Skill suggestion for a given request.
 #[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillSuggestion {
     pub skill_id: String,
     pub skill_name: String,

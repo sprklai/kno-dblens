@@ -9,6 +9,7 @@ use std::collections::HashMap;
 
 /// Complete definition of a skill loaded from markdown + YAML frontmatter.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillDefinition {
     /// Unique identifier for the skill (e.g., "query-optimizer")
     pub id: String,
@@ -40,6 +41,7 @@ pub struct SkillDefinition {
 
 /// Feature toggle configuration for a skill.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FeatureConfig {
     /// Category for grouping (e.g., "performance", "understanding", "security")
     pub category: String,
@@ -55,6 +57,7 @@ fn default_true() -> bool {
 
 /// Requirements that must be satisfied for a skill to execute.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillRequirements {
     /// Context keys required (e.g., ["query", "schema", "database_type"])
     #[serde(default)]
@@ -67,6 +70,7 @@ pub struct SkillRequirements {
 
 /// Trigger conditions for skill selection.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillTriggers {
     /// Task types that trigger this skill (e.g., ["optimize", "analyze"])
     #[serde(default)]
@@ -79,6 +83,7 @@ pub struct SkillTriggers {
 
 /// Configuration for skill composition and inheritance.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ComposeConfig {
     /// Parent skill ID for inheritance
     #[serde(default)]
@@ -154,6 +159,7 @@ pub enum PromptPosition {
 
 /// Result of skill execution.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillOutput {
     /// ID of the skill that produced this output
     pub skill_id: String,
@@ -176,6 +182,7 @@ pub struct SkillOutput {
 
 /// Record of a tool call made during skill execution.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ToolCallRecord {
     /// Name of the tool called
     pub tool_name: String,
@@ -246,6 +253,7 @@ pub struct SelectionContext {
 
 /// Result of skill selection.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SelectionResult {
     /// IDs of the selected skills
     pub selected_skills: Vec<String>,
@@ -256,6 +264,7 @@ pub struct SelectionResult {
 
 /// Skill info for frontend display (lightweight version).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillInfo {
     /// Unique identifier
     pub id: String,
@@ -292,6 +301,7 @@ pub enum SkillSource {
 
 /// User configuration for a specific skill.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillUserConfig {
     /// Whether the skill is enabled
     pub enabled: bool,
@@ -302,6 +312,7 @@ pub struct SkillUserConfig {
 
 /// Complete skill settings for a workspace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillSettings {
     /// Set of enabled skill IDs
     #[serde(default)]
