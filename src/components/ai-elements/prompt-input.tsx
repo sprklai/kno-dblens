@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Loader2, Send } from "@/lib/icons";
+import { Loader2, Send, Square } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface PromptInputMessage {
@@ -41,6 +41,10 @@ interface PromptInputProps {
   disabled?: boolean;
   /** Whether submission is in progress (shows loading state). */
   isLoading?: boolean;
+  /** Whether streaming is in progress (shows stop button). */
+  isStreaming?: boolean;
+  /** Callback when stop button is clicked. */
+  onStop?: () => void;
   /** Minimum height of the textarea. */
   minHeight?: string;
   /** Maximum height of the textarea. */
@@ -67,6 +71,8 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       placeholder = "Type a message...",
       disabled = false,
       isLoading = false,
+      isStreaming = false,
+      onStop,
       minHeight = "56px",
       maxHeight = "200px",
       submitButton,
@@ -140,19 +146,28 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
     );
 
     const defaultSubmitButton = submitButton ?? (
-      <Button
-        type="submit"
-        size="icon"
-        variant="default"
-        className="h-9 w-9 shrink-0 rounded-lg"
-        disabled={!value.trim() || disabled || isLoading}
-      >
-        {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
+      isStreaming || isLoading ? (
+        <Button
+          type="button"
+          size="icon"
+          variant="destructive"
+          className="h-9 w-9 shrink-0 rounded-lg"
+          onClick={onStop}
+          title="Stop generating"
+        >
+          <Square className="h-4 w-4" />
+        </Button>
+      ) : (
+        <Button
+          type="submit"
+          size="icon"
+          variant="default"
+          className="h-9 w-9 shrink-0 rounded-lg"
+          disabled={!value.trim() || disabled}
+        >
           <Send className="h-4 w-4" />
-        )}
-      </Button>
+        </Button>
+      )
     );
 
     return (

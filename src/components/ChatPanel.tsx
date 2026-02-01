@@ -62,6 +62,7 @@ export function ChatPanel() {
     (state) => state.removeTagFromSession
   );
   const tags = useChatStore((state) => state.tags);
+  const stopStreaming = useChatStore((state) => state.stopStreaming);
 
   // Use global model from LLM store
   const selectedModel = config?.modelId || null;
@@ -335,8 +336,10 @@ export function ChatPanel() {
                   ? "Ask anything about your database..."
                   : "Connect to a database to start chatting"
               }
-              disabled={isLoading || !activeWorkspaceId}
+              disabled={!activeWorkspaceId}
               isLoading={isLoading}
+              isStreaming={isStreaming}
+              onStop={stopStreaming}
               minHeight="52px"
               maxHeight="200px"
             />

@@ -23,6 +23,7 @@ import {
   MessageSquare,
   Send,
   Sparkles,
+  Square,
   Tag,
   X,
 } from "@/lib/icons";
@@ -125,6 +126,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
     (state) => state.loadAvailableModels
   );
   const toggleBookmark = useChatStore((state) => state.toggleBookmark);
+  const stopStreaming = useChatStore((state) => state.stopStreaming);
   const tags = useChatStore((state) => state.tags);
   const addTagToSession = useChatStore((state) => state.addTagToSession);
   const removeTagFromSession = useChatStore(
@@ -457,17 +459,23 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                 onKeyDown={handleKeyDown}
               />
             </div>
-            <Button
-              className="h-10 w-10 shrink-0 rounded-lg"
-              disabled={!input.trim() || isLoading || !activeWorkspaceId}
-              onClick={handleSend}
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
+            {isStreaming || isLoading ? (
+              <Button
+                className="h-10 w-10 shrink-0 rounded-lg bg-destructive hover:bg-destructive/90"
+                title="Stop generating"
+                onClick={stopStreaming}
+              >
+                <Square className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                className="h-10 w-10 shrink-0 rounded-lg"
+                disabled={!input.trim() || !activeWorkspaceId}
+                onClick={handleSend}
+              >
                 <Send className="h-4 w-4" />
-              )}
-            </Button>
+              </Button>
+            )}
           </div>
         </div>
 

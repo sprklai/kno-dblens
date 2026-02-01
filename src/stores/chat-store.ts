@@ -108,6 +108,9 @@ interface ChatState {
     model?: string
   ) => Promise<void>;
 
+  // Actions - Streaming
+  stopStreaming: () => void;
+
   // Actions - Tags
   loadTags: () => Promise<void>;
   createTag: (name: string, color: string) => Promise<void>;
@@ -162,6 +165,18 @@ export const useChatStore = create<ChatState>((set, get) => {
       set({ selectedModel: model });
     },
     clearError: () => set({ error: null }),
+
+    // Stop streaming
+    stopStreaming: () => {
+      const { streamUnlisten, isStreaming } = get();
+      if (isStreaming && streamUnlisten) {
+        streamUnlisten();
+        set({
+          isStreaming: false,
+          streamUnlisten: null,
+        });
+      }
+    },
 
     // Load available models
     loadAvailableModels: async () => {
@@ -425,6 +440,9 @@ export const useChatStore = create<ChatState>((set, get) => {
         return;
       }
 
+      // Set loading state immediately
+      set({ isLoading: true, error: null });
+
       // Clean up previous listener if any
       if (streamUnlisten) {
         streamUnlisten();
@@ -495,6 +513,7 @@ export const useChatStore = create<ChatState>((set, get) => {
                   : null,
                 sessions: updatedSessions,
                 currentStreamingMessage: newContent,
+                isLoading: false,
                 isStreaming: !is_final,
               };
             });
@@ -534,6 +553,7 @@ export const useChatStore = create<ChatState>((set, get) => {
       } catch (error) {
         set((state) => ({
           error: extractErrorMessage(error),
+          isLoading: false,
           isStreaming: false,
           // Remove the empty assistant message on error
           activeSession: state.activeSession
