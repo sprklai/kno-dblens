@@ -58,6 +58,7 @@ pub mod loader;
 pub mod registry;
 pub mod selector;
 pub mod settings;
+pub mod state;
 pub mod types;
 
 pub use composer::SkillComposer;
@@ -67,6 +68,7 @@ pub use loader::SkillLoader;
 pub use registry::SkillRegistry;
 pub use selector::SkillSelector;
 pub use settings::SkillSettingsService;
+pub use state::{get_or_init_registry, get_skill_registry, initialize_skill_registry, reload_registry};
 pub use types::*;
 
 use crate::adapters::ApplicationAdapter;

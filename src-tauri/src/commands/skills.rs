@@ -10,7 +10,7 @@ use crate::ai::providers::create_provider_from_db;
 use crate::database::connection_manager::ConnectionManager;
 use crate::database::DbPool;
 use crate::skills::{
-    SelectionContext, SkillEngine, SkillInfo, SkillLoader, SkillOutput, SkillRegistry,
+    get_or_init_registry, reload_registry, SelectionContext, SkillEngine, SkillInfo, SkillOutput,
     SkillSettings, SkillSettingsService, SkillUserConfig,
 };
 
@@ -19,14 +19,7 @@ use crate::skills::{
 pub async fn list_available_skills_command(
     _pool: State<'_, DbPool>,
 ) -> Result<Vec<SkillInfo>, String> {
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
-
+    let registry = get_or_init_registry().await;
     Ok(registry.get_skill_infos())
 }
 
@@ -36,14 +29,7 @@ pub async fn get_skill_details_command(
     skill_id: String,
     _pool: State<'_, DbPool>,
 ) -> Result<crate::skills::SkillDefinition, String> {
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
-
+    let registry = get_or_init_registry().await;
     registry
         .get(&skill_id)
         .ok_or_else(|| format!("Skill not found: {}", skill_id))
@@ -100,13 +86,7 @@ pub async fn initialize_skill_defaults_command(
     workspace_id: String,
     pool: State<'_, DbPool>,
 ) -> Result<(), String> {
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
+    let registry = get_or_init_registry().await;
 
     // Get skills that are enabled by default
     let default_enabled: Vec<String> = registry
@@ -176,15 +156,8 @@ pub async fn execute_with_skills_command(
             .with_database_type(&database_type),
     );
 
-    // Create skill engine
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
-
+    // Get shared registry
+    let registry = get_or_init_registry().await;
     let engine = SkillEngine::new(adapter, registry);
 
     // Create LLM provider
@@ -230,15 +203,8 @@ pub async fn execute_skill_command(
             .with_database_type(&database_type),
     );
 
-    // Create skill engine
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
-
+    // Get shared registry
+    let registry = get_or_init_registry().await;
     let engine = SkillEngine::new(adapter, registry);
 
     // Create LLM provider
@@ -256,25 +222,16 @@ pub async fn execute_skill_command(
 /// Reload skills from all sources.
 #[tauri::command]
 pub async fn reload_skills_command() -> Result<(), String> {
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .reload()
+    reload_registry()
         .await
         .map_err(|e| format!("Failed to reload skills: {}", e))
 }
 
 /// List skills grouped by category.
 #[tauri::command]
-pub async fn list_skills_by_category_command() -> Result<std::collections::HashMap<String, Vec<SkillInfo>>, String> {
-    let loader = Arc::new(SkillLoader::new(None, None));
-    let registry = Arc::new(SkillRegistry::new(loader));
-
-    registry
-        .initialize()
-        .await
-        .map_err(|e| format!("Failed to initialize skill registry: {}", e))?;
+pub async fn list_skills_by_category_command(
+) -> Result<std::collections::HashMap<String, Vec<SkillInfo>>, String> {
+    let registry = get_or_init_registry().await;
 
     let all_skills = registry.get_skill_infos();
     let mut by_category: std::collections::HashMap<String, Vec<SkillInfo>> =
@@ -283,7 +240,7 @@ pub async fn list_skills_by_category_command() -> Result<std::collections::HashM
     for skill in all_skills {
         by_category
             .entry(skill.category.clone())
-            .or_insert_with(Vec::new)
+            .or_default()
             .push(skill);
     }
 
