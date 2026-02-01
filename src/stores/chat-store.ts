@@ -504,9 +504,23 @@ export const useChatStore = create<ChatState>((set, get) => {
         set({ streamUnlisten: unlisten });
 
         // Get provider ID and API key from LLM store
-        const llmConfig = useLLMStore.getState().config;
+        const llmStore = useLLMStore.getState();
+        const llmConfig = llmStore.config;
         const providerId = llmConfig?.providerId || "vercel-ai-gateway";
-        const apiKey = await KeychainStorage.getApiKey(providerId);
+
+        // Check if provider requires API key before fetching
+        const provider = llmStore.providersWithModels.find(
+          (p) => p.id === providerId
+        );
+        let apiKey = "";
+        if (provider?.requiresApiKey) {
+          try {
+            apiKey = await KeychainStorage.getApiKey(providerId);
+          } catch {
+            // API key not found - will be handled by backend
+            apiKey = "";
+          }
+        }
 
         // Call the backend command
         await invoke("database_chat_command", {
