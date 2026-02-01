@@ -88,6 +88,14 @@ diesel::table! {
 }
 
 diesel::table! {
+    skill_settings (workspace_id) {
+        workspace_id -> Text,
+        settings_json -> Text,
+        updated_at -> Text,
+    }
+}
+
+diesel::table! {
     settings (id) {
         id -> Integer,
         theme -> Text,
@@ -148,6 +156,7 @@ diesel::joinable!(chat_session_tags -> chat_tags (tag_id));
 diesel::joinable!(chat_sessions -> workspaces (workspace_id));
 diesel::joinable!(explanations -> workspaces (workspace_id));
 diesel::joinable!(schema_snapshots -> workspaces (workspace_id));
+diesel::joinable!(skill_settings -> workspaces (workspace_id));
 diesel::joinable!(user_annotations -> workspaces (workspace_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
@@ -160,6 +169,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     explanations,
     schema_snapshots,
     settings,
+    skill_settings,
     user_annotations,
     workspaces,
 );

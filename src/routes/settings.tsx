@@ -4,9 +4,11 @@ import { useState } from "react";
 import { AdvancedSettingsTab } from "@/components/settings/AdvancedSettingsTab";
 import { AISettingsTab } from "@/components/settings/AISettingsTab";
 import { AppSettingsTab } from "@/components/settings/AppSettingsTab";
+import { SkillsSettingsTab } from "@/components/settings/SkillsSettingsTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useHandleSettings } from "@/hooks/use-handle-settings";
 import { Settings } from "@/lib/icons";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
@@ -14,6 +16,9 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const [activeTab, setActiveTab] = useState("ai");
+  const activeWorkspaceId = useWorkspaceStore(
+    (state) => state.activeWorkspaceId
+  );
 
   const {
     theme,
@@ -63,6 +68,9 @@ function SettingsPage() {
           <TabsTrigger value="ai" className="flex-1 font-bold">
             AI Provider
           </TabsTrigger>
+          <TabsTrigger value="skills" className="flex-1 font-bold">
+            Skills
+          </TabsTrigger>
           <TabsTrigger value="app" className="flex-1 font-bold">
             App Settings
           </TabsTrigger>
@@ -73,6 +81,10 @@ function SettingsPage() {
 
         <TabsContent value="ai" className="mt-6">
           <AISettingsTab />
+        </TabsContent>
+
+        <TabsContent value="skills" className="mt-6">
+          <SkillsSettingsTab workspaceId={activeWorkspaceId} />
         </TabsContent>
 
         <TabsContent value="app" className="mt-6">

@@ -12,7 +12,7 @@ use crate::skills::types::{
 };
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::RwLock;
+use std::sync::Mutex;
 
 /// Skill frontmatter parsed from YAML.
 #[derive(Debug, serde::Deserialize)]
@@ -51,8 +51,8 @@ pub struct SkillLoader {
     /// URL for remote skill registry
     remote_registry_url: Option<String>,
 
-    /// Cache of loaded skills
-    cache: RwLock<HashMap<String, (SkillDefinition, SkillSource)>>,
+    /// Cache of loaded skills (only updated after async operations complete)
+    cache: Mutex<HashMap<String, (SkillDefinition, SkillSource)>>,
 }
 
 impl SkillLoader {
@@ -62,7 +62,7 @@ impl SkillLoader {
             embedded_skills: Self::load_embedded_skills(),
             local_path,
             remote_registry_url: remote_url,
-            cache: RwLock::new(HashMap::new()),
+            cache: Mutex::new(HashMap::new()),
         }
     }
 
@@ -91,35 +91,46 @@ impl SkillLoader {
     /// Load all skills from all sources.
     pub async fn load_all(&self) -> SkillResult<Vec<SkillDefinition>> {
         let mut all_skills = Vec::new();
-        let mut cache = self.cache.write().map_err(|e| {
-            SkillError::ExecutionError(format!("Failed to acquire cache lock: {}", e))
-        })?;
 
-        // 1. Load embedded skills
-        for (id, skill) in &self.embedded_skills {
-            cache.insert(id.clone(), (skill.clone(), SkillSource::Embedded));
+        // 1. Load embedded skills (sync, no async needed)
+        for (_id, skill) in &self.embedded_skills {
             all_skills.push(skill.clone());
         }
 
-        // 2. Load local skills
-        if let Some(local_path) = &self.local_path {
+        // 2. Load local skills (async file I/O)
+        let local_skills = if let Some(local_path) = &self.local_path {
             if local_path.exists() {
                 match self.load_from_directory(local_path).await {
-                    Ok(local_skills) => {
-                        for skill in local_skills {
-                            cache.insert(skill.id.clone(), (skill.clone(), SkillSource::Local));
-                            all_skills.push(skill);
-                        }
-                    }
+                    Ok(skills) => skills,
                     Err(e) => {
                         tracing::warn!("Failed to load local skills: {}", e);
+                        vec![]
                     }
                 }
+            } else {
+                vec![]
+            }
+        } else {
+            vec![]
+        };
+
+        all_skills.extend(local_skills);
+
+        // 3. Resolve inheritance for all skills (sync)
+        let resolved = self.resolve_all_inheritance(&all_skills)?;
+
+        // 4. Update cache synchronously (after all async operations)
+        if let Ok(mut cache) = self.cache.lock() {
+            cache.clear();
+            for skill in &resolved {
+                let source = if self.embedded_skills.contains_key(&skill.id) {
+                    SkillSource::Embedded
+                } else {
+                    SkillSource::Local
+                };
+                cache.insert(skill.id.clone(), (skill.clone(), source));
             }
         }
-
-        // 3. Resolve inheritance for all skills
-        let resolved = self.resolve_all_inheritance(&all_skills)?;
 
         Ok(resolved)
     }
@@ -206,12 +217,8 @@ impl SkillLoader {
 
     /// Load a specific skill by ID.
     pub async fn load_skill(&self, id: &str) -> SkillResult<SkillDefinition> {
-        // Check cache first
-        {
-            let cache = self.cache.read().map_err(|e| {
-                SkillError::ExecutionError(format!("Failed to acquire cache lock: {}", e))
-            })?;
-
+        // Check cache first (sync lock, no await while holding)
+        if let Ok(cache) = self.cache.lock() {
             if let Some((skill, _)) = cache.get(id) {
                 return Ok(skill.clone());
             }
@@ -361,9 +368,9 @@ impl SkillLoader {
         Ok(())
     }
 
-    /// Get info about all available skills.
+    /// Get info about all available skills (sync version).
     pub fn get_skill_infos(&self) -> Vec<SkillInfo> {
-        let cache = match self.cache.read() {
+        let cache = match self.cache.lock() {
             Ok(c) => c,
             Err(_) => return vec![],
         };

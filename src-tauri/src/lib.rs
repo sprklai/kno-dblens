@@ -1,8 +1,11 @@
+pub mod adapters;
 pub mod ai;
 mod commands;
 pub mod database;
 mod plugins;
 pub mod services;
+pub mod skills;
+pub mod skills_embedded;
 
 use std::sync::Arc;
 
@@ -159,6 +162,18 @@ pub fn run() {
             commands::mongodb::get_mongodb_fields_command,
             commands::mongodb::get_mongodb_relationships_command,
             commands::mongodb::query_collection_documents_command,
+            // Skill system commands
+            commands::skills::list_available_skills_command,
+            commands::skills::get_skill_details_command,
+            commands::skills::get_skill_settings_command,
+            commands::skills::set_skill_enabled_command,
+            commands::skills::update_skill_config_command,
+            commands::skills::initialize_skill_defaults_command,
+            commands::skills::execute_with_skills_command,
+            commands::skills::execute_skill_command,
+            commands::skills::reload_skills_command,
+            commands::skills::list_skills_by_category_command,
+            commands::skills::set_skill_auto_select_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

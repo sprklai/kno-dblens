@@ -11,6 +11,7 @@ pub mod ollama;
 pub mod onboarding;
 pub mod schema;
 pub mod settings;
+pub mod skills;
 pub mod store;
 pub mod window;
 pub mod workspace;

@@ -301,7 +301,7 @@ pub struct SkillUserConfig {
 }
 
 /// Complete skill settings for a workspace.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SkillSettings {
     /// Set of enabled skill IDs
     #[serde(default)]
@@ -314,6 +314,16 @@ pub struct SkillSettings {
     /// Whether to use LLM for skill selection
     #[serde(default = "default_true")]
     pub auto_select: bool,
+}
+
+impl Default for SkillSettings {
+    fn default() -> Self {
+        Self {
+            enabled_skills: std::collections::HashSet::new(),
+            skill_configs: HashMap::new(),
+            auto_select: true, // Enable LLM-based selection by default
+        }
+    }
 }
 
 impl From<&SkillDefinition> for SkillInfo {
