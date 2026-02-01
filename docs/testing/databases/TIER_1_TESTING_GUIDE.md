@@ -4,17 +4,17 @@ This guide covers testing all Tier 1 databases in Kno, including both Docker-bas
 
 ## Database Support Matrix
 
-| Database | Base Type | Docker | Cloud | Status |
-|----------|-----------|--------|-------|--------|
-| SQLite | - | Yes | N/A | Implemented |
-| PostgreSQL | - | Yes | Yes | Implemented |
-| MySQL | - | Yes | Yes | Implemented |
-| MongoDB | - | Yes | Yes | Implemented |
-| Supabase | PostgreSQL | Yes | Yes | Implemented |
-| **Neon** | PostgreSQL | N/A | Yes | **Implemented** |
-| **CockroachDB** | PostgreSQL | Yes | Yes | **Implemented** |
-| **MariaDB** | MySQL | Yes | N/A | **Implemented** |
-| **PlanetScale** | MySQL | N/A | Yes | **Implemented** |
+| Database        | Base Type  | Docker | Cloud | Status          |
+| --------------- | ---------- | ------ | ----- | --------------- |
+| SQLite          | -          | Yes    | N/A   | Implemented     |
+| PostgreSQL      | -          | Yes    | Yes   | Implemented     |
+| MySQL           | -          | Yes    | Yes   | Implemented     |
+| MongoDB         | -          | Yes    | Yes   | Implemented     |
+| Supabase        | PostgreSQL | Yes    | Yes   | Implemented     |
+| **Neon**        | PostgreSQL | N/A    | Yes   | **Implemented** |
+| **CockroachDB** | PostgreSQL | Yes    | Yes   | **Implemented** |
+| **MariaDB**     | MySQL      | Yes    | N/A   | **Implemented** |
+| **PlanetScale** | MySQL      | N/A    | Yes   | **Implemented** |
 
 ## Quick Start Commands
 
@@ -53,24 +53,24 @@ The following databases require cloud accounts:
 
 ### Docker Databases
 
-| Database | Host | Port | Database | Username | Password |
-|----------|------|------|----------|----------|----------|
-| PostgreSQL | localhost | 5433 | testdb | testuser | testpass |
-| MySQL | localhost | 3307 | testdb | testuser | testpass |
-| MongoDB | localhost | 27018 | testdb | testuser | testpass |
-| MariaDB | localhost | 3308 | testdb | testuser | testpass |
-| CockroachDB | localhost | 26257 | testdb | root | *(empty - insecure mode)* |
+| Database    | Host      | Port  | Database | Username | Password                  |
+| ----------- | --------- | ----- | -------- | -------- | ------------------------- |
+| PostgreSQL  | localhost | 5433  | testdb   | testuser | testpass                  |
+| MySQL       | localhost | 3307  | testdb   | testuser | testpass                  |
+| MongoDB     | localhost | 27018 | testdb   | testuser | testpass                  |
+| MariaDB     | localhost | 3308  | testdb   | testuser | testpass                  |
+| CockroachDB | localhost | 26257 | testdb   | root     | _(empty - insecure mode)_ |
 
 > **Note**: CockroachDB Docker runs in insecure mode for local development convenience. No password is required.
 
 ### Cloud Databases
 
-| Database | Default Port | SSL Required | Notes |
-|----------|--------------|--------------|-------|
-| Neon | 5432 | Yes | Cloud-only, serverless PostgreSQL |
-| CockroachDB Cloud | 26257 | Yes | Can also test locally via Docker |
-| PlanetScale | 3306 | Yes | Cloud-only, serverless MySQL |
-| Supabase Cloud | 5432/6543/5433 | Yes | Multiple connection modes |
+| Database          | Default Port   | SSL Required | Notes                             |
+| ----------------- | -------------- | ------------ | --------------------------------- |
+| Neon              | 5432           | Yes          | Cloud-only, serverless PostgreSQL |
+| CockroachDB Cloud | 26257          | Yes          | Can also test locally via Docker  |
+| PlanetScale       | 3306           | Yes          | Cloud-only, serverless MySQL      |
+| Supabase Cloud    | 5432/6543/5433 | Yes          | Multiple connection modes         |
 
 ## Manual Testing Checklist
 
@@ -116,6 +116,7 @@ PlanetScale →  baseType: MySQL       →  MySQL Provider
 ```
 
 This means:
+
 - **No backend changes needed** for new PostgreSQL/MySQL-compatible databases
 - The frontend handles variant-specific connection fields (ports, SSL defaults)
 - Schema introspection uses the base provider's implementation
@@ -132,13 +133,13 @@ To add a new PostgreSQL or MySQL compatible database:
 
 ### Common Issues
 
-| Issue | Solution |
-|-------|----------|
-| Connection refused | Check if Docker container is running: `docker ps` |
-| Authentication failed | Verify username/password match test credentials |
-| SSL required | Enable SSL for cloud databases (Neon, PlanetScale) |
-| Port in use | Check for conflicts: `lsof -i :PORT` |
-| Schema not loading | Verify database name is correct |
+| Issue                 | Solution                                           |
+| --------------------- | -------------------------------------------------- |
+| Connection refused    | Check if Docker container is running: `docker ps`  |
+| Authentication failed | Verify username/password match test credentials    |
+| SSL required          | Enable SSL for cloud databases (Neon, PlanetScale) |
+| Port in use           | Check for conflicts: `lsof -i :PORT`               |
+| Schema not loading    | Verify database name is correct                    |
 
 ### Checking Docker Container Status
 

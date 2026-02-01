@@ -4,13 +4,13 @@ Neon is a serverless PostgreSQL platform with features like database branching, 
 
 ## Overview
 
-| Property | Value |
-|----------|-------|
-| Base Type | PostgreSQL |
+| Property       | Value            |
+| -------------- | ---------------- |
+| Base Type      | PostgreSQL       |
 | Docker Support | N/A (Cloud-only) |
-| Cloud Support | Yes |
-| Default Port | 5432 |
-| SSL Required | Yes (always) |
+| Cloud Support  | Yes              |
+| Default Port   | 5432             |
+| SSL Required   | Yes (always)     |
 
 ## Account Setup
 
@@ -33,20 +33,21 @@ postgresql://[user]:[password]@[endpoint].neon.tech/[database]?sslmode=require
 ```
 
 Example:
+
 ```
 postgresql://neondb_owner:abc123xyz@ep-cool-forest-123456.us-east-2.aws.neon.tech/neondb?sslmode=require
 ```
 
 ## Connection Parameters
 
-| Parameter | Example Value | Notes |
-|-----------|---------------|-------|
-| Host | `ep-xxx-xxx-123456.us-east-2.aws.neon.tech` | Unique endpoint per project |
-| Port | `5432` | Standard PostgreSQL port |
-| Database | `neondb` | Default database name |
-| Username | `neondb_owner` | Or custom role |
-| Password | `[from console]` | Generated password |
-| SSL | Required | Always enable SSL |
+| Parameter | Example Value                               | Notes                       |
+| --------- | ------------------------------------------- | --------------------------- |
+| Host      | `ep-xxx-xxx-123456.us-east-2.aws.neon.tech` | Unique endpoint per project |
+| Port      | `5432`                                      | Standard PostgreSQL port    |
+| Database  | `neondb`                                    | Default database name       |
+| Username  | `neondb_owner`                              | Or custom role              |
+| Password  | `[from console]`                            | Generated password          |
+| SSL       | Required                                    | Always enable SSL           |
 
 ## Testing in Kno
 
@@ -109,6 +110,7 @@ Neon supports database branches for development workflows.
 ### Connect to Branch in Kno
 
 Each branch has its own endpoint:
+
 - Main: `ep-xxx-main-123456.us-east-2.aws.neon.tech`
 - Dev: `ep-xxx-dev-789012.us-east-2.aws.neon.tech`
 
@@ -159,6 +161,7 @@ WHERE table_schema = 'public';
 ## Free Tier Limits
 
 Neon's free tier includes:
+
 - 1 project
 - 10 branches
 - 3 GB storage

@@ -535,7 +535,8 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
         type: "text",
         required: true,
         placeholder: "localhost or cluster.cockroachlabs.cloud",
-        helperText: "Use localhost for Docker, cloud hostname for CockroachDB Cloud",
+        helperText:
+          "Use localhost for Docker, cloud hostname for CockroachDB Cloud",
       },
       {
         name: "port",
@@ -559,7 +560,8 @@ export const DATABASE_REGISTRY: Record<DatabaseType, DatabaseTypeMetadata> = {
         type: "text",
         required: true,
         placeholder: "root",
-        helperText: "Use 'root' for local Docker, cloud username for CockroachDB Cloud",
+        helperText:
+          "Use 'root' for local Docker, cloud username for CockroachDB Cloud",
       },
       {
         name: "password",

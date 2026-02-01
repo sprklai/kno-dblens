@@ -4,13 +4,13 @@ MariaDB is a community-developed fork of MySQL with additional features like sys
 
 ## Overview
 
-| Property | Value |
-|----------|-------|
-| Base Type | MySQL |
-| Docker Support | Yes |
-| Cloud Support | Various providers |
-| Default Port | 3306 |
-| SSL Required | Optional (depends on setup) |
+| Property       | Value                       |
+| -------------- | --------------------------- |
+| Base Type      | MySQL                       |
+| Docker Support | Yes                         |
+| Cloud Support  | Various providers           |
+| Default Port   | 3306                        |
+| SSL Required   | Optional (depends on setup) |
 
 ## Local Docker Testing
 
@@ -34,14 +34,14 @@ cd dockertests
 
 ### Connection Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| Host | `localhost` |
-| Port | `3308` |
-| Database | `testdb` |
-| Username | `testuser` |
-| Password | `testpass` |
-| SSL | Not required |
+| Parameter | Value        |
+| --------- | ------------ |
+| Host      | `localhost`  |
+| Port      | `3308`       |
+| Database  | `testdb`     |
+| Username  | `testuser`   |
+| Password  | `testpass`   |
+| SSL       | Not required |
 
 ### Connection String
 
@@ -166,14 +166,14 @@ AND generation_expression IS NOT NULL;
 
 ## MariaDB vs MySQL Differences
 
-| Feature | MariaDB | MySQL |
-|---------|---------|-------|
-| System Versioning | ✅ Native | ❌ Not available |
-| Sequences | ✅ Native | ❌ Only AUTO_INCREMENT |
-| Invisible Columns | ✅ Native | ✅ MySQL 8.0+ |
-| Virtual Columns | ✅ Extended syntax | ✅ Basic support |
-| JSON | ✅ JSON + longtext | ✅ Native JSON |
-| Engine Default | InnoDB/Aria | InnoDB |
+| Feature           | MariaDB            | MySQL                  |
+| ----------------- | ------------------ | ---------------------- |
+| System Versioning | ✅ Native          | ❌ Not available       |
+| Sequences         | ✅ Native          | ❌ Only AUTO_INCREMENT |
+| Invisible Columns | ✅ Native          | ✅ MySQL 8.0+          |
+| Virtual Columns   | ✅ Extended syntax | ✅ Basic support       |
+| JSON              | ✅ JSON + longtext | ✅ Native JSON         |
+| Engine Default    | InnoDB/Aria        | InnoDB                 |
 
 ## Sample Test Queries
 
@@ -205,19 +205,19 @@ WHERE table_schema = 'testdb' AND generation_expression IS NOT NULL;
 
 ### Docker Issues
 
-| Issue | Solution |
-|-------|----------|
+| Issue                 | Solution                                |
+| --------------------- | --------------------------------------- |
 | Container won't start | Check logs: `./compose.sh mariadb logs` |
-| Port 3308 in use | Change port in docker-compose.yml |
-| Permission denied | Check Docker daemon is running |
+| Port 3308 in use      | Change port in docker-compose.yml       |
+| Permission denied     | Check Docker daemon is running          |
 
 ### Connection Issues
 
-| Issue | Solution |
-|-------|----------|
-| Access denied | Verify username/password |
+| Issue            | Solution                                          |
+| ---------------- | ------------------------------------------------- |
+| Access denied    | Verify username/password                          |
 | Host not allowed | Docker uses `testuser@'%'` which allows all hosts |
-| Unknown database | Database `testdb` is auto-created |
+| Unknown database | Database `testdb` is auto-created                 |
 
 ### Common Errors
 
@@ -235,10 +235,10 @@ WHERE table_schema = 'testdb' AND generation_expression IS NOT NULL;
 
 If testing both MariaDB and MySQL:
 
-| Database | Port | Container |
-|----------|------|-----------|
-| MySQL | 3307 | kno-mysql-test |
-| MariaDB | 3308 | kno-mariadb-test |
+| Database | Port | Container        |
+| -------- | ---- | ---------------- |
+| MySQL    | 3307 | kno-mysql-test   |
+| MariaDB  | 3308 | kno-mariadb-test |
 
 Both can run simultaneously without conflicts.
 

@@ -4,13 +4,13 @@ CockroachDB is a distributed SQL database that's PostgreSQL wire-compatible. Thi
 
 ## Overview
 
-| Property | Value |
-|----------|-------|
-| Base Type | PostgreSQL |
-| Docker Support | Yes |
-| Cloud Support | Yes (CockroachDB Cloud) |
-| Default Port | 26257 |
-| SSL Required | Cloud: Yes, Docker: No |
+| Property       | Value                   |
+| -------------- | ----------------------- |
+| Base Type      | PostgreSQL              |
+| Docker Support | Yes                     |
+| Cloud Support  | Yes (CockroachDB Cloud) |
+| Default Port   | 26257                   |
+| SSL Required   | Cloud: Yes, Docker: No  |
 
 ## Local Docker Testing
 
@@ -34,14 +34,14 @@ cd dockertests
 
 ### Connection Parameters (Docker)
 
-| Parameter | Value |
-|-----------|-------|
-| Host | `localhost` |
-| Port | `26257` |
-| Database | `testdb` |
-| Username | `root` |
-| Password | *(leave empty)* |
-| SSL | Not required |
+| Parameter | Value           |
+| --------- | --------------- |
+| Host      | `localhost`     |
+| Port      | `26257`         |
+| Database  | `testdb`        |
+| Username  | `root`          |
+| Password  | _(leave empty)_ |
+| SSL       | Not required    |
 
 > **Note:** Local Docker runs in insecure mode with the `root` user and no password.
 
@@ -83,20 +83,21 @@ postgresql://[user]:[password]@[cluster].cockroachlabs.cloud:26257/[database]?ss
 ```
 
 Example:
+
 ```
 postgresql://testuser:abc123xyz@free-tier.gcp-us-central1.cockroachlabs.cloud:26257/defaultdb?sslmode=verify-full
 ```
 
 ### Connection Parameters (Cloud)
 
-| Parameter | Value |
-|-----------|-------|
-| Host | `[cluster].cockroachlabs.cloud` |
-| Port | `26257` |
-| Database | `defaultdb` |
-| Username | `[your username]` |
-| Password | `[your password]` |
-| SSL | Required |
+| Parameter | Value                           |
+| --------- | ------------------------------- |
+| Host      | `[cluster].cockroachlabs.cloud` |
+| Port      | `26257`                         |
+| Database  | `defaultdb`                     |
+| Username  | `[your username]`               |
+| Password  | `[your password]`               |
+| SSL       | Required                        |
 
 ## Testing in Kno
 
@@ -110,7 +111,7 @@ postgresql://testuser:abc123xyz@free-tier.gcp-us-central1.cockroachlabs.cloud:26
    - Port: `26257`
    - Database: `testdb`
    - Username: `root`
-   - Password: *(leave empty)*
+   - Password: _(leave empty)_
 5. Disable SSL
 6. Click **Test Connection**
 7. Click **Create Workspace**
@@ -205,20 +206,20 @@ EXPLAIN SELECT * FROM documents WHERE content @> '{"status": "published"}';
 
 ### Docker Issues
 
-| Issue | Solution |
-|-------|----------|
+| Issue                 | Solution                                    |
+| --------------------- | ------------------------------------------- |
 | Container won't start | Check logs: `./compose.sh cockroachdb logs` |
-| Port 26257 in use | Change port in docker-compose.yml |
-| Init script fails | Wait for healthcheck, then retry |
+| Port 26257 in use     | Change port in docker-compose.yml           |
+| Init script fails     | Wait for healthcheck, then retry            |
 
 ### Cloud Issues
 
-| Issue | Solution |
-|-------|----------|
-| SSL error | Ensure SSL is enabled in connection settings |
-| Auth failed | Verify username/password from Cloud Console |
-| Cluster sleeping | Serverless clusters auto-pause; connection wakes them |
-| Connection timeout | Check firewall, try from different network |
+| Issue              | Solution                                              |
+| ------------------ | ----------------------------------------------------- |
+| SSL error          | Ensure SSL is enabled in connection settings          |
+| Auth failed        | Verify username/password from Cloud Console           |
+| Cluster sleeping   | Serverless clusters auto-pause; connection wakes them |
+| Connection timeout | Check firewall, try from different network            |
 
 ### Common Errors
 
@@ -240,6 +241,7 @@ EXPLAIN SELECT * FROM documents WHERE content @> '{"status": "published"}';
 ## Free Tier Limits (Cloud)
 
 CockroachDB Serverless free tier:
+
 - 5 GB storage
 - 250M Request Units/month
 - Unlimited serverless compute (within limits)

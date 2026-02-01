@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Script to manage docker-compose test databases
+# Script to manage Docker Compose test databases
 
 set -e
 
@@ -39,7 +39,7 @@ show_usage() {
     cat << EOF
 Usage: ./compose.sh [DATABASE] [COMMAND]
 
-Manage docker-compose test databases.
+Manage Docker Compose test databases.
 
 DATABASES:
     sqlite       SQLite test database
@@ -128,29 +128,29 @@ execute_db_command() {
 
     case $command in
         up)
-            docker-compose -f "$compose_file" up -d
+            docker compose -f "$compose_file" up -d
             print_success "$db started"
             ;;
         down)
-            docker-compose -f "$compose_file" down
+            docker compose -f "$compose_file" down
             print_success "$db stopped"
             ;;
         restart)
-            docker-compose -f "$compose_file" restart
+            docker compose -f "$compose_file" restart
             print_success "$db restarted"
             ;;
         status)
-            docker-compose -f "$compose_file" ps
+            docker compose -f "$compose_file" ps
             ;;
         logs)
-            docker-compose -f "$compose_file" logs -f
+            docker compose -f "$compose_file" logs -f
             ;;
         clean)
             print_warning "This will stop $db and remove all volumes!"
             read -p "Are you sure? (y/N): " -n 1 -r
             echo
             if [[ $REPLY =~ ^[Yy]$ ]]; then
-                docker-compose -f "$compose_file" down -v
+                docker compose -f "$compose_file" down -v
                 print_success "$db cleaned"
             else
                 print_info "Clean cancelled"

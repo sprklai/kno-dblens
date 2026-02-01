@@ -4,46 +4,104 @@ This directory contains Docker Compose configurations for testing Kno with vario
 
 **Table of Contents**
 
-- [Overview](#overview)
-- [Mode 1: Direct Access Testing](#mode-1-direct-access-testing)
-  - [Quick Start](#quick-start)
-  - [Connection Parameters](#connection-parameters)
-  - [Database-Specific Guides](#database-specific-guides)
-- [Mode 2: SSH Tunnel Testing](#mode-2-ssh-tunnel-testing)
-  - [Quick Start](#quick-start-1)
-  - [Step-by-Step Setup](#step-by-step-setup)
-  - [Connection Parameters](#connection-parameters-1)
-  - [Database-Specific Guides](#database-specific-guides-1)
-  - [SSH Authentication Methods](#ssh-authentication-methods)
-- [Mode 3: MongoDB Testing](#mode-3-mongodb-testing)
-  - [Quick Start](#quick-start-2)
-  - [Connection Parameters](#connection-parameters-2)
-  - [Using MongoDB Shell](#using-mongodb-shell)
-  - [Sample Queries](#sample-queries)
-- [Mode 4: Supabase Testing](#mode-4-supabase-testing)
-  - [Supabase Local (Docker)](#supabase-local-docker)
-  - [Supabase Cloud](#supabase-cloud)
-  - [Connection Modes Explained](#connection-modes-explained)
-  - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno-1)
-- [Mode 5: MariaDB Testing](#mode-5-mariadb-testing)
-  - [Quick Start](#quick-start-mariadb)
-  - [Connection Parameters](#connection-parameters-mariadb)
-  - [MariaDB-Specific Features](#mariadb-specific-features)
-- [Mode 6: CockroachDB Testing](#mode-6-cockroachdb-testing)
-  - [Quick Start](#quick-start-cockroachdb)
-  - [Connection Parameters](#connection-parameters-cockroachdb)
-  - [CockroachDB-Specific Features](#cockroachdb-specific-features)
-  - [Admin UI](#admin-ui)
-- [Testing Integration](#testing-integration)
-- [Troubleshooting](#troubleshooting)
-  - [Port Conflicts](#port-conflicts)
-  - [SSH Host Key Verification Failed](#ssh-host-key-verification-failed)
-  - [SSH Permission Denied](#ssh-permission-denied)
-  - [SSH Connection Refused](#ssh-connection-refused)
-  - [Database Connection Fails](#database-connection-fails)
-  - [Hostname Not Found](#hostname-not-found-could-not-translate-host-name)
-  - [Health Checks](#health-checks)
-- [Clean Up](#clean-up)
+- [Kno Docker Test Environments](#kno-docker-test-environments)
+  - [Overview](#overview)
+    - [Database Test Data Themes](#database-test-data-themes)
+  - [Mode 1: Direct Access Testing](#mode-1-direct-access-testing)
+    - [Quick Start](#quick-start)
+    - [Connection Parameters](#connection-parameters)
+      - [Quick Connection Test](#quick-connection-test)
+    - [Database-Specific Guides](#database-specific-guides)
+      - [PostgreSQL (Direct Access)](#postgresql-direct-access)
+      - [MySQL (Direct Access)](#mysql-direct-access)
+      - [MongoDB (Direct Access)](#mongodb-direct-access)
+      - [SQLite (Direct Access)](#sqlite-direct-access)
+  - [Mode 2: SSH Tunnel Testing](#mode-2-ssh-tunnel-testing)
+    - [Quick Start](#quick-start-1)
+    - [Step-by-Step Setup](#step-by-step-setup)
+      - [1. Start the SSH Environment](#1-start-the-ssh-environment)
+      - [2. Verify Containers Are Running](#2-verify-containers-are-running)
+      - [3. Test SSH Connection](#3-test-ssh-connection)
+      - [4. Test Database Access Through SSH](#4-test-database-access-through-ssh)
+      - [5. Create SSH Tunnel (Optional)](#5-create-ssh-tunnel-optional)
+      - [6. Stop the SSH Environment](#6-stop-the-ssh-environment)
+    - [Connection Parameters](#connection-parameters-1)
+      - [SSH Bastion Host](#ssh-bastion-host)
+      - [Databases Behind SSH Tunnel](#databases-behind-ssh-tunnel)
+    - [Database-Specific Guides](#database-specific-guides-1)
+      - [PostgreSQL via SSH Tunnel](#postgresql-via-ssh-tunnel)
+      - [MySQL via SSH Tunnel](#mysql-via-ssh-tunnel)
+    - [SSH Authentication Methods](#ssh-authentication-methods)
+      - [Password Authentication (Recommended for Testing)](#password-authentication-recommended-for-testing)
+      - [Private Key Authentication](#private-key-authentication)
+      - [Skip Host Key Checking (For Testing Only)](#skip-host-key-checking-for-testing-only)
+  - [Mode 3: MongoDB Testing](#mode-3-mongodb-testing)
+    - [Quick Start](#quick-start-2)
+    - [Connection Parameters](#connection-parameters-2)
+      - [Connection String](#connection-string)
+    - [Using MongoDB Shell](#using-mongodb-shell)
+    - [Sample Queries](#sample-queries)
+    - [Collections Overview](#collections-overview)
+    - [MongoDB-Specific Test Features](#mongodb-specific-test-features)
+      - [Embedded Documents (`vehicles`)](#embedded-documents-vehicles)
+      - [Manual References (`sales`)](#manual-references-sales)
+      - [Capped Collection (`inventory_history`)](#capped-collection-inventory_history)
+      - [Time-Series Collection (`market_prices`)](#time-series-collection-market_prices)
+      - [Heterogeneous Schema (`mixed_data`)](#heterogeneous-schema-mixed_data)
+      - [DBRef Format (`dbref_vehicles`)](#dbref-format-dbref_vehicles)
+    - [Sample Queries (Advanced)](#sample-queries-advanced)
+  - [Mode 4: Supabase Testing](#mode-4-supabase-testing)
+    - [Supabase Local (Docker)](#supabase-local-docker)
+      - [Quick Start](#quick-start-3)
+      - [Connection Parameters (Local)](#connection-parameters-local)
+      - [Connection String (Local)](#connection-string-local)
+      - [Stop Local Supabase](#stop-local-supabase)
+    - [Supabase Cloud](#supabase-cloud)
+      - [Getting Your Connection String](#getting-your-connection-string)
+      - [Connection Modes](#connection-modes)
+      - [Connection String Formats](#connection-string-formats)
+      - [Connection Parameters (Cloud)](#connection-parameters-cloud)
+    - [Connection Modes Explained](#connection-modes-explained)
+      - [Direct Connection (Port 5432)](#direct-connection-port-5432)
+      - [Pooler Session Mode (Port 6543)](#pooler-session-mode-port-6543)
+      - [Pooler Transaction Mode (Port 5433)](#pooler-transaction-mode-port-5433)
+    - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno)
+      - [Option A: Using Connection String (Fastest)](#option-a-using-connection-string-fastest)
+      - [Option B: Manual Configuration](#option-b-manual-configuration)
+      - [Troubleshooting Supabase Connections](#troubleshooting-supabase-connections)
+  - [Mode 5: MariaDB Testing](#mode-5-mariadb-testing)
+    - [Quick Start {#quick-start-mariadb}](#quick-start-quick-start-mariadb)
+    - [Connection Parameters {#connection-parameters-mariadb}](#connection-parameters-connection-parameters-mariadb)
+      - [Connection String](#connection-string-1)
+      - [Quick Connection Test](#quick-connection-test-1)
+    - [MariaDB-Specific Features {#mariadb-specific-features}](#mariadb-specific-features-mariadb-specific-features)
+      - [1. System-Versioned Tables (Temporal Tables)](#1-system-versioned-tables-temporal-tables)
+      - [2. Sequence Objects](#2-sequence-objects)
+      - [3. Invisible Columns](#3-invisible-columns)
+      - [4. Virtual/Computed Columns](#4-virtualcomputed-columns)
+  - [Mode 6: CockroachDB Testing](#mode-6-cockroachdb-testing)
+    - [Quick Start {#quick-start-cockroachdb}](#quick-start-quick-start-cockroachdb)
+    - [Connection Parameters {#connection-parameters-cockroachdb}](#connection-parameters-connection-parameters-cockroachdb)
+      - [Connection String](#connection-string-2)
+      - [Quick Connection Test](#quick-connection-test-2)
+    - [Admin UI {#admin-ui}](#admin-ui-admin-ui)
+    - [CockroachDB-Specific Features {#cockroachdb-specific-features}](#cockroachdb-specific-features-cockroachdb-specific-features)
+      - [1. Hash-Sharded Indexes](#1-hash-sharded-indexes)
+      - [2. Inverted Indexes for JSONB](#2-inverted-indexes-for-jsonb)
+      - [3. Computed Columns](#3-computed-columns)
+      - [4. Spatial Data Types](#4-spatial-data-types)
+  - [Testing Integration](#testing-integration)
+    - [SSH Tunnel Tests](#ssh-tunnel-tests)
+    - [Direct Access Tests](#direct-access-tests)
+  - [Troubleshooting](#troubleshooting)
+    - [Port Conflicts](#port-conflicts)
+    - [SSH Host Key Verification Failed](#ssh-host-key-verification-failed)
+    - [SSH Permission Denied](#ssh-permission-denied)
+    - [SSH Connection Refused](#ssh-connection-refused)
+    - [Database Connection Fails](#database-connection-fails)
+    - [Hostname Not Found (could not translate host name)](#hostname-not-found-could-not-translate-host-name)
+    - [Health Checks](#health-checks)
+  - [Clean Up](#clean-up)
 
 ## Overview
 
@@ -52,7 +110,7 @@ There are two distinct testing environments that can run **simultaneously** (the
 | Feature | Direct Access Mode | SSH Tunnel Mode |
 | -------- | ------------------ | --------------- |
 | **Use Case** | Quick local testing | SSH connection testing |
-| **Command** | `./compose.sh <db> up` | `docker-compose -f docker-compose-ssh.yml up -d` |
+| **Command** | `./compose.sh <db> up`  or `docker compose -f docker-compose.yml up -d` | `docker compose -f docker-compose-ssh.yml up -d` |
 | **PostgreSQL Container** | `kno-postgres-test` | `kno-postgres` |
 | **MySQL Container** | `kno-mysql-test` | `kno-mysql` |
 | **MongoDB Container** | `kno-mongodb-test` | - |
@@ -198,14 +256,14 @@ Testing databases accessible through an SSH bastion host. Simulates real-world r
 
 ```bash
 # Start SSH environment
-docker-compose -f docker-compose-ssh.yml up -d
+docker compose -f docker-compose-ssh.yml up -d
 
 # Test SSH connection
 ssh -p 2222 kno@localhost
 # Password: password
 
 # Stop SSH environment
-docker-compose -f docker-compose-ssh.yml down
+docker compose -f docker-compose-ssh.yml down
 ```
 
 ### Step-by-Step Setup
@@ -214,7 +272,7 @@ docker-compose -f docker-compose-ssh.yml down
 
 ```bash
 cd dockertests
-docker-compose -f docker-compose-ssh.yml up -d
+docker compose -f docker-compose-ssh.yml up -d
 ```
 
 This starts three containers:
@@ -225,7 +283,7 @@ This starts three containers:
 #### 2. Verify Containers Are Running
 
 ```bash
-docker-compose -f docker-compose-ssh.yml ps
+docker compose -f docker-compose-ssh.yml ps
 ```
 
 Expected output:
@@ -286,10 +344,10 @@ pkill -f "3308:mysql:3306"
 #### 6. Stop the SSH Environment
 
 ```bash
-docker-compose -f docker-compose-ssh.yml down
+docker compose -f docker-compose-ssh.yml down
 
 # Or remove volumes (deletes database data)
-docker-compose -f docker-compose-ssh.yml down -v
+docker compose -f docker-compose-ssh.yml down -v
 ```
 
 ### Connection Parameters
@@ -334,7 +392,7 @@ docker-compose -f docker-compose-ssh.yml down -v
 
 ```bash
 # FROM YOUR HOST: Start SSH environment
-docker-compose -f docker-compose-ssh.yml up -d
+docker compose -f docker-compose-ssh.yml up -d
 
 # FROM YOUR HOST: Connect to SSH
 ssh -p 2222 kno@localhost
@@ -370,7 +428,7 @@ pkill -f "5434:postgres:5432"
 
 ```bash
 # FROM YOUR HOST: Start SSH environment
-docker-compose -f docker-compose-ssh.yml up -d
+docker compose -f docker-compose-ssh.yml up -d
 
 # FROM YOUR HOST: Connect to SSH
 ssh -p 2222 kno@localhost
@@ -1192,13 +1250,13 @@ FROM stores ORDER BY distance LIMIT 5;
 
 ```bash
 # Start SSH test environment
-docker-compose -f docker-compose-ssh.yml up -d
+docker compose -f docker-compose-ssh.yml up -d
 
 # Run SSH integration tests
 cargo test -p kno-integration-tests integration_ssh -- --ignored
 
 # Cleanup
-docker-compose -f docker-compose-ssh.yml down
+docker compose -f docker-compose-ssh.yml down
 ```
 
 ### Direct Access Tests
@@ -1252,7 +1310,7 @@ docker exec kno-ssh-bastion cat /etc/ssh/sshd_config.d/password-auth.conf
 # Should show: PasswordAuthentication yes
 
 # If password auth is missing, rebuild:
-docker-compose -f docker-compose-ssh.yml up -d --build --force-recreate ssh-bastion
+docker compose -f docker-compose-ssh.yml up -d --build --force-recreate ssh-bastion
 ```
 
 ### SSH Connection Refused
@@ -1284,8 +1342,8 @@ This can happen if you have an existing Docker volume with old data. Clean up an
 ```bash
 # For direct access mode
 cd postgres
-docker-compose down -v         # Remove volumes
-docker-compose up -d             # Start fresh with testdb
+docker compose down -v           # Remove volumes
+docker compose up -d             # Start fresh with testdb
 
 # Or use the helper script
 ./compose.sh postgres clean    # Removes volumes
@@ -1333,7 +1391,7 @@ If you get errors like:
 
 ```bash
 # SSH environment
-docker-compose -f docker-compose-ssh.yml ps
+docker compose -f docker-compose-ssh.yml ps
 
 # Direct access
 ./compose.sh postgres status
@@ -1348,7 +1406,7 @@ Remove all containers and volumes:
 
 ```bash
 # SSH environment
-docker-compose -f docker-compose-ssh.yml down -v
+docker compose -f docker-compose-ssh.yml down -v
 
 # Direct access databases
 ./compose.sh postgres clean

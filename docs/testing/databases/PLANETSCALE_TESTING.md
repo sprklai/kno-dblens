@@ -4,13 +4,13 @@ PlanetScale is a serverless MySQL platform built on Vitess with features like da
 
 ## Overview
 
-| Property | Value |
-|----------|-------|
-| Base Type | MySQL |
+| Property       | Value            |
+| -------------- | ---------------- |
+| Base Type      | MySQL            |
 | Docker Support | N/A (Cloud-only) |
-| Cloud Support | Yes |
-| Default Port | 3306 |
-| SSL Required | Yes (always) |
+| Cloud Support  | Yes              |
+| Default Port   | 3306             |
+| SSL Required   | Yes (always)     |
 
 ## Account Setup
 
@@ -37,20 +37,21 @@ mysql://[username]:[password]@[host]/[database]?ssl={"rejectUnauthorized":true}
 ```
 
 Example:
+
 ```
 mysql://abc123xyz:pscale_pw_xxxxx@aws.connect.psdb.cloud/my_database?ssl={"rejectUnauthorized":true}
 ```
 
 ## Connection Parameters
 
-| Parameter | Value | Notes |
-|-----------|-------|-------|
-| Host | `aws.connect.psdb.cloud` | Or region-specific host |
-| Port | `3306` | Standard MySQL port |
-| Database | `[your database name]` | |
-| Username | `[generated username]` | Unique per branch |
-| Password | `[generated password]` | Unique per branch |
-| SSL | Required | Always enable SSL |
+| Parameter | Value                    | Notes                   |
+| --------- | ------------------------ | ----------------------- |
+| Host      | `aws.connect.psdb.cloud` | Or region-specific host |
+| Port      | `3306`                   | Standard MySQL port     |
+| Database  | `[your database name]`   |                         |
+| Username  | `[generated username]`   | Unique per branch       |
+| Password  | `[generated password]`   | Unique per branch       |
+| SSL       | Required                 | Always enable SSL       |
 
 ## Testing in Kno
 
@@ -97,13 +98,13 @@ mysql://abc123xyz:pscale_pw_xxxxx@aws.connect.psdb.cloud/my_database?ssl={"rejec
 
 PlanetScale has some MySQL limitations due to Vitess:
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Foreign Keys | Limited | Not enforced, but can be declared |
-| Stored Procedures | Limited | Some restrictions |
-| Triggers | Limited | Some restrictions |
-| Full-text indexes | ✅ | Supported |
-| JSON columns | ✅ | Supported |
+| Feature           | Status  | Notes                             |
+| ----------------- | ------- | --------------------------------- |
+| Foreign Keys      | Limited | Not enforced, but can be declared |
+| Stored Procedures | Limited | Some restrictions                 |
+| Triggers          | Limited | Some restrictions                 |
+| Full-text indexes | ✅      | Supported                         |
+| JSON columns      | ✅      | Supported                         |
 
 ## Branch Testing
 
@@ -208,6 +209,7 @@ PlanetScale handles schema changes differently:
 ### Connection Pooling
 
 PlanetScale handles connection pooling at the platform level. Each connection string uses:
+
 - Automatic retry logic
 - Connection multiplexing
 - Regional routing
@@ -215,6 +217,7 @@ PlanetScale handles connection pooling at the platform level. Each connection st
 ## Free Tier Limits
 
 PlanetScale's free tier (Hobby):
+
 - 5 GB storage
 - 1 billion row reads/month
 - 10 million row writes/month

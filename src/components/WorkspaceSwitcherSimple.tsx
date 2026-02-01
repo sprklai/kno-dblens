@@ -25,12 +25,13 @@ import {
 import {
   Check,
   ChevronDown,
-  Database,
+  getDatabaseIcon,
   Pencil,
   Plus,
   Trash2,
 } from "@/lib/icons";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { DatabaseType } from "@/types/database-registry";
 
 export function WorkspaceSwitcherSimple() {
   const { workspaces, activeWorkspaceId, switchWorkspace, deleteWorkspace } =
@@ -56,6 +57,11 @@ export function WorkspaceSwitcherSimple() {
     }
   };
 
+  // Get database-type-specific icon for active workspace
+  const ActiveDbIcon = activeWorkspace
+    ? getDatabaseIcon(activeWorkspace.database_type as DatabaseType)
+    : getDatabaseIcon(DatabaseType.SQLite);
+
   if (workspaces.length === 0) {
     return (
       <>
@@ -69,32 +75,39 @@ export function WorkspaceSwitcherSimple() {
         />
       </>
     );
+  }
 
-    return (
-      <>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button className="gap-2" variant="outline">
-              <Database className="h-4 w-4" />
-              <span className="max-w-[200px] truncate">
-                {activeWorkspace?.name || "Select Workspace"}
-              </span>
-              <ChevronDown className="h-4 w-4 opacity-50" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-[250px]">
-            <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-            <DropdownMenuSeparator />
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button className="gap-2" variant="outline">
+            <ActiveDbIcon className="h-4 w-4" />
+            <span className="max-w-[200px] truncate">
+              {activeWorkspace?.name || "Select Workspace"}
+            </span>
+            <ChevronDown className="h-4 w-4 opacity-50" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-[250px]">
+          <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+          <DropdownMenuSeparator />
 
-            {workspaces.map((workspace) => (
+          {workspaces.map((workspace) => {
+            const WorkspaceDbIcon = getDatabaseIcon(
+              workspace.database_type as DatabaseType
+            );
+            return (
               <DropdownMenuItem
                 className="flex items-center justify-between"
                 key={workspace.id}
                 onClick={() => switchWorkspace(workspace.id)}
               >
                 <div className="flex items-center gap-2">
-                  {workspace.id === activeWorkspaceId && (
+                  {workspace.id === activeWorkspaceId ? (
                     <Check className="h-4 w-4" />
+                  ) : (
+                    <WorkspaceDbIcon className="h-4 w-4 text-muted-foreground" />
                   )}
                   <div className="flex flex-col">
                     <span className="font-medium">{workspace.name}</span>
@@ -129,56 +142,56 @@ export function WorkspaceSwitcherSimple() {
                   </button>
                 </div>
               </DropdownMenuItem>
-            ))}
+            );
+          })}
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowConnectionDialog(true);
-              }}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowConnectionDialog(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            New Database Connection
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog
+        open={workspaceToDelete !== null}
+        onOpenChange={(open) => !open && setWorkspaceToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Workspace?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this workspace and all associated
+              data. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleDeleteWorkspace}
             >
-              <Plus className="h-4 w-4" />
-              New Database Connection
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
-        <AlertDialog
-          open={workspaceToDelete !== null}
-          onOpenChange={(open) => !open && setWorkspaceToDelete(null)}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete Workspace?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently delete this workspace and all associated
-                data. This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={handleDeleteWorkspace}
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <ConnectionDialogV2
-          open={showConnectionDialog}
-          onOpenChange={(open) => {
-            setShowConnectionDialog(open);
-            if (!open) {
-              setEditingWorkspace(null);
-            }
-          }}
-          workspace={editingWorkspace ?? undefined}
-        />
-      </>
-    );
-  }
+      <ConnectionDialogV2
+        open={showConnectionDialog}
+        onOpenChange={(open) => {
+          setShowConnectionDialog(open);
+          if (!open) {
+            setEditingWorkspace(null);
+          }
+        }}
+        workspace={editingWorkspace ?? undefined}
+      />
+    </>
+  );
 }
