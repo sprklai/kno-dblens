@@ -62,7 +62,7 @@ function getCategoryConfig(category: string) {
 /** Source badge component */
 function SourceBadge({ source }: { source: SkillInfo["source"] }) {
   const variants: Record<
-    SkillInfo["source"],
+    string,
     { label: string; variant: "default" | "secondary" | "outline" }
   > = {
     Embedded: { label: "Built-in", variant: "secondary" },
@@ -70,7 +70,7 @@ function SourceBadge({ source }: { source: SkillInfo["source"] }) {
     Remote: { label: "Community", variant: "default" },
   };
 
-  const config = variants[source];
+  const config = variants[source] || { label: "Unknown", variant: "outline" };
   return (
     <Badge variant={config.variant} className="ml-2 text-xs">
       {config.label}
