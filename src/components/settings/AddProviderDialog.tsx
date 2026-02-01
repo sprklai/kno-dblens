@@ -1,5 +1,7 @@
-import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import type { InitialModelSpec } from "@/lib/models";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import type { InitialModelSpec } from "@/lib/models";
 
 interface AddProviderDialogProps {
   open: boolean;
@@ -165,9 +166,7 @@ export function AddProviderDialog({
     field: "modelId" | "displayName",
     value: string
   ) => {
-    setModels(
-      models.map((m) => (m.id === id ? { ...m, [field]: value } : m))
-    );
+    setModels(models.map((m) => (m.id === id ? { ...m, [field]: value } : m)));
   };
 
   return (
@@ -214,7 +213,9 @@ export function AddProviderDialog({
                 required
               />
               {errors.providerName && (
-                <p className="text-xs text-destructive">{errors.providerName}</p>
+                <p className="text-xs text-destructive">
+                  {errors.providerName}
+                </p>
               )}
               <p className="text-xs text-muted-foreground">
                 Display name for the provider in the UI.
@@ -308,7 +309,11 @@ export function AddProviderDialog({
                         placeholder="Display name (optional)"
                         value={model.displayName}
                         onChange={(e) =>
-                          updateModelRow(model.id, "displayName", e.target.value)
+                          updateModelRow(
+                            model.id,
+                            "displayName",
+                            e.target.value
+                          )
                         }
                         disabled={isLoading}
                       />

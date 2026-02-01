@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from "react";
 
+import type { ProviderWithModels } from "@/lib/models";
+
 import {
   ModelSelectorDialog,
   ModelSelectorContent,
@@ -14,7 +16,6 @@ import {
 } from "@/components/ai-elements/model-selector";
 import { Button } from "@/components/ui/button";
 import { Brain } from "@/lib/icons";
-import type { ProviderWithModels } from "@/lib/models";
 import { useLLMStore } from "@/stores/llm";
 
 // Provider category definitions
@@ -27,7 +28,10 @@ interface AIModelQuickAccessProps {
   workspaceId?: string;
   mode?: "workspace" | "global-default";
   filterAvailable?: boolean;
-  onSelectGlobalDefault?: (providerId: string, modelId: string) => Promise<void>;
+  onSelectGlobalDefault?: (
+    providerId: string,
+    modelId: string
+  ) => Promise<void>;
 }
 
 interface ProviderCategory {
@@ -60,7 +64,12 @@ export function AIModelQuickAccess({
     if (providersWithKeyStatus.length === 0) {
       loadProvidersWithKeyStatus();
     }
-  }, [providersWithModels.length, providersWithKeyStatus.length, loadProvidersAndModels, loadProvidersWithKeyStatus]);
+  }, [
+    providersWithModels.length,
+    providersWithKeyStatus.length,
+    loadProvidersAndModels,
+    loadProvidersWithKeyStatus,
+  ]);
 
   // Filter and categorize providers for global-default mode
   const categorizedProviders = useMemo((): ProviderCategory[] => {
@@ -73,7 +82,9 @@ export function AIModelQuickAccess({
         if (provider.models.length === 0) return false;
 
         // Get key status
-        const keyStatus = providersWithKeyStatus.find((p) => p.id === provider.id);
+        const keyStatus = providersWithKeyStatus.find(
+          (p) => p.id === provider.id
+        );
 
         // Local providers: only show if models are discovered
         if (LOCAL_PROVIDER_IDS.includes(provider.id)) {
@@ -97,7 +108,9 @@ export function AIModelQuickAccess({
       const localProviders = filteredProviders.filter((p) =>
         LOCAL_PROVIDER_IDS.includes(p.id)
       );
-      const userDefinedProviders = filteredProviders.filter((p) => p.isUserDefined);
+      const userDefinedProviders = filteredProviders.filter(
+        (p) => p.isUserDefined
+      );
       const regularProviders = filteredProviders.filter(
         (p) =>
           !AI_GATEWAY_IDS.includes(p.id) &&
@@ -113,7 +126,10 @@ export function AIModelQuickAccess({
         categories.push({ name: "AI Providers", providers: regularProviders });
       }
       if (userDefinedProviders.length > 0) {
-        categories.push({ name: "User Defined", providers: userDefinedProviders });
+        categories.push({
+          name: "User Defined",
+          providers: userDefinedProviders,
+        });
       }
       if (localProviders.length > 0) {
         categories.push({ name: "Local", providers: localProviders });

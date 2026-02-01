@@ -200,14 +200,24 @@ function WorkspacePage() {
   // Users can click "Refresh" in the Explanation tab to generate new ones
   useEffect(() => {
     if (selectedCollectionName && activeWorkspaceId) {
-      const cachedExplanation = collectionExplanations.get(selectedCollectionName);
+      const cachedExplanation = collectionExplanations.get(
+        selectedCollectionName
+      );
       if (!cachedExplanation) {
-        loadCollectionExplanation(activeWorkspaceId, selectedCollectionName).catch(
-          (err) => console.debug("No cached explanation for collection:", err)
+        loadCollectionExplanation(
+          activeWorkspaceId,
+          selectedCollectionName
+        ).catch((err) =>
+          console.debug("No cached explanation for collection:", err)
         );
       }
     }
-  }, [selectedCollectionName, activeWorkspaceId, collectionExplanations, loadCollectionExplanation]);
+  }, [
+    selectedCollectionName,
+    activeWorkspaceId,
+    collectionExplanations,
+    loadCollectionExplanation,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -332,9 +342,14 @@ function WorkspacePage() {
                   explanation={
                     selectedCollectionName
                       ? (() => {
-                          const cached = collectionExplanations.get(selectedCollectionName);
+                          const cached = collectionExplanations.get(
+                            selectedCollectionName
+                          );
                           return cached
-                            ? { explanation: cached.explanation, confidence: cached.confidence }
+                            ? {
+                                explanation: cached.explanation,
+                                confidence: cached.confidence,
+                              }
                             : null;
                         })()
                       : null
@@ -344,8 +359,14 @@ function WorkspacePage() {
                   onRefreshExplanation={() => {
                     if (selectedCollectionName && activeWorkspaceId) {
                       clearExplanationError();
-                      explainCollection(activeWorkspaceId, selectedCollectionName).catch(
-                        (err) => console.error("Failed to generate collection explanation:", err)
+                      explainCollection(
+                        activeWorkspaceId,
+                        selectedCollectionName
+                      ).catch((err) =>
+                        console.error(
+                          "Failed to generate collection explanation:",
+                          err
+                        )
                       );
                     }
                   }}

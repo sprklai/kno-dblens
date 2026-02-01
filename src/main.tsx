@@ -26,7 +26,18 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <StoreInitializer>
       <ThemeProvider>
         <RouterProvider router={router} />
-        <Toaster position={"bottom-right"} />
+        <Toaster
+          position="bottom-right"
+          richColors
+          closeButton
+          toastOptions={{
+            classNames: {
+              toast: "font-sans",
+              title: "text-sm font-medium",
+              description: "text-xs",
+            },
+          }}
+        />
       </ThemeProvider>
     </StoreInitializer>
   </React.StrictMode>

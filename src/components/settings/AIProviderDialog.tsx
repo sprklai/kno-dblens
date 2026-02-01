@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { AddCustomModelDialog } from "@/components/settings/AddCustomModelDialog";
 import { Button } from "@/components/ui/button";
@@ -28,6 +27,7 @@ import {
   CheckCircle2,
   XCircle,
 } from "@/lib/icons";
+import { showError, showSuccess } from "@/lib/toast";
 import { useLLMStore } from "@/stores/llm";
 
 interface AIProviderDialogProps {
@@ -200,10 +200,10 @@ export function AIProviderDialog({
       await loadProvidersWithKeyStatus();
 
       onOpenChange(false);
-      toast.success("API key saved successfully");
+      showSuccess("API key saved successfully");
     } catch (error) {
       console.error("Failed to save configuration:", error);
-      toast.error("Failed to save configuration");
+      showError("Failed to save configuration");
     }
   };
 

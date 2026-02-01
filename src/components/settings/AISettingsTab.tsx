@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import type {
   GlobalDefaultModel,
@@ -55,6 +54,7 @@ import {
   RefreshCw,
   Trash2,
 } from "@/lib/icons";
+import { showError, showInfo, showSuccess } from "@/lib/toast";
 import { useLLMStore } from "@/stores/llm";
 
 // Note: Anthropic models are available through OpenRouter and Vercel AI Gateway
@@ -122,10 +122,10 @@ function ProviderCard({
       setTestResult(null);
       // Refresh provider status to show the API key is saved
       await loadProvidersWithKeyStatus();
-      toast.success("API key saved successfully");
+      showSuccess("API key saved successfully");
     } catch (error) {
       console.error("Failed to save API key:", error);
-      toast.error("Failed to save API key");
+      showError("Failed to save API key");
     } finally {
       setIsSaving(false);
     }
@@ -140,13 +140,13 @@ function ProviderCard({
       const result = await testProviderConnection(provider.id, apiKey);
       setTestResult(result);
       if (result.success) {
-        toast.success(
+        showSuccess(
           result.latencyMs
             ? `Connection successful (${result.latencyMs}ms)`
             : "Connection successful"
         );
       } else {
-        toast.error(result.error || "Connection test failed");
+        showError(result.error || "Connection test failed");
       }
     } catch (error) {
       const errorMessage =
@@ -155,7 +155,7 @@ function ProviderCard({
         success: false,
         error: errorMessage,
       });
-      toast.error(errorMessage || "Connection test failed");
+      showError(errorMessage || "Connection test failed");
     } finally {
       setIsTesting(false);
     }
@@ -163,7 +163,7 @@ function ProviderCard({
 
   const handleAddCustomModel = async () => {
     if (!newModelId.trim()) {
-      toast.error("Please enter a model ID");
+      showError("Please enter a model ID");
       return;
     }
 
@@ -175,7 +175,7 @@ function ProviderCard({
         displayName: newModelId.trim(),
       });
       await addCustomModel(provider.id, newModelId.trim(), newModelId.trim());
-      toast.success(
+      showSuccess(
         `Successfully added model "${newModelId}" to ${provider.name}`
       );
       setNewModelId("");
@@ -184,7 +184,7 @@ function ProviderCard({
       console.error("[AISettings] Failed to add custom model:", error);
       const errorMsg = error instanceof Error ? error.message : String(error);
       console.error("[AISettings] Error details:", errorMsg);
-      toast.error(errorMsg);
+      showError(errorMsg);
     } finally {
       setIsAddingModel(false);
     }
@@ -193,10 +193,10 @@ function ProviderCard({
   const handleDeleteModel = async (modelId: string) => {
     try {
       await deleteModel(modelId);
-      toast.success("Model deleted successfully");
+      showSuccess("Model deleted successfully");
     } catch (error) {
       console.error("Failed to delete model:", error);
-      toast.error(
+      showError(
         error instanceof Error ? error.message : "Failed to delete model"
       );
     }
@@ -444,7 +444,11 @@ function ProviderCard({
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-1 mt-2">
                 {discoveredModels.map(
-                  (model: { id: string; modelId: string; displayName: string }) => (
+                  (model: {
+                    id: string;
+                    modelId: string;
+                    displayName: string;
+                  }) => (
                     <div
                       key={model.id}
                       className="flex items-center justify-between rounded-md border bg-muted/50 p-2"
@@ -550,7 +554,9 @@ export function AISettingsTab() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingBaseUrl, setEditingBaseUrl] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"gateway" | "providers" | "local" | "user-defined">("gateway");
+  const [activeTab, setActiveTab] = useState<
+    "gateway" | "providers" | "local" | "user-defined"
+  >("gateway");
   const [selectedModel, setSelectedModel] = useState("");
   const [refreshMessage, setRefreshMessage] = useState<{
     type: "success" | "error";
@@ -558,8 +564,10 @@ export function AISettingsTab() {
   } | null>(null);
   const [showAddProviderDialog, setShowAddProviderDialog] = useState(false);
   const [showGlobalModelSelector, setShowGlobalModelSelector] = useState(false);
-  const [globalDefaultModel, setGlobalDefaultModelState] = useState<GlobalDefaultModel | null>(null);
-  const [showDeleteProviderDialog, setShowDeleteProviderDialog] = useState(false);
+  const [globalDefaultModel, setGlobalDefaultModelState] =
+    useState<GlobalDefaultModel | null>(null);
+  const [showDeleteProviderDialog, setShowDeleteProviderDialog] =
+    useState(false);
   const [providerToDelete, setProviderToDelete] = useState<string | null>(null);
 
   // Calculate expected model count from models.json
@@ -601,7 +609,7 @@ export function AISettingsTab() {
         try {
           const insertedCount = await seedStandardModels();
           if (insertedCount > 0) {
-            toast.success(
+            showSuccess(
               `Updated model registry: ${insertedCount} new model(s) added`
             );
             // Reload providers to get the updated models
@@ -627,7 +635,7 @@ export function AISettingsTab() {
             console.log(
               `[AISettings] Auto-discovered ${addedCount} Ollama model(s)`
             );
-            toast.success(
+            showSuccess(
               `Auto-discovered ${addedCount} Ollama model(s) at startup`
             );
             // Get the updated providers after discovery
@@ -692,7 +700,9 @@ export function AISettingsTab() {
   const localProviders = providersWithKeyStatus.filter((p) =>
     LOCAL_PROVIDERS.includes(p.id as any)
   );
-  const userDefinedProviders = providersWithKeyStatus.filter((p) => p.isUserDefined);
+  const userDefinedProviders = providersWithKeyStatus.filter(
+    (p) => p.isUserDefined
+  );
 
   const currentProviders =
     activeTab === "gateway"
@@ -732,12 +742,12 @@ export function AISettingsTab() {
     setIsSaving(true);
     try {
       await updateProvider(selectedProvider.id, editingBaseUrl);
-      toast.success(`Successfully updated ${selectedProvider.name} base URL`);
+      showSuccess(`Successfully updated ${selectedProvider.name} base URL`);
       setShowEditDialog(false);
       setSelectedProvider(null);
     } catch (error) {
       console.error("Failed to update provider:", error);
-      toast.error(
+      showError(
         error instanceof Error ? error.message : "Failed to update provider"
       );
     } finally {
@@ -749,9 +759,7 @@ export function AISettingsTab() {
     setShowResetDialog(false);
     try {
       const seededCount = await resetAndSeedModels();
-      toast.success(
-        `Reset and seeded ${seededCount} model(s) from models.json`
-      );
+      showSuccess(`Reset and seeded ${seededCount} model(s) from models.json`);
       setRefreshMessage({
         type: "success",
         message: `Reset complete: ${seededCount} model(s) from models.json`,
@@ -761,7 +769,7 @@ export function AISettingsTab() {
       console.error("[AISettings] Failed to reset models:", error);
       const errorMsg =
         error instanceof Error ? error.message : "Failed to reset models";
-      toast.error(errorMsg);
+      showError(errorMsg);
     }
   };
 
@@ -791,7 +799,7 @@ export function AISettingsTab() {
       }
 
       if (addedCount > 0) {
-        toast.success(
+        showSuccess(
           `Successfully discovered ${addedCount} new Ollama model(s)`
         );
         setRefreshMessage({
@@ -799,7 +807,7 @@ export function AISettingsTab() {
           message: `Successfully discovered ${addedCount} new model(s)`,
         });
       } else {
-        toast.info("Ollama models are already up to date");
+        showInfo("Ollama models are already up to date");
         setRefreshMessage({
           type: "success",
           message:
@@ -817,7 +825,7 @@ export function AISettingsTab() {
       } else if (typeof error === "string") {
         errorMsg = error;
       }
-      toast.error(errorMsg);
+      showError(errorMsg);
       setRefreshMessage({
         type: "error",
         message: errorMsg,
@@ -836,14 +844,22 @@ export function AISettingsTab() {
     apiKey?: string
   ) => {
     try {
-      await addUserProvider(id, name, baseUrl, requiresApiKey, initialModels, apiKey);
-      toast.success(`Successfully added provider "${name}"`);
+      await addUserProvider(
+        id,
+        name,
+        baseUrl,
+        requiresApiKey,
+        initialModels,
+        apiKey
+      );
+      showSuccess(`Successfully added provider "${name}"`);
       // Switch to user-defined tab to show the new provider
       setActiveTab("user-defined");
     } catch (error) {
       console.error("[AISettings] Failed to add user provider:", error);
-      const errorMsg = error instanceof Error ? error.message : "Failed to add provider";
-      toast.error(errorMsg);
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to add provider";
+      showError(errorMsg);
       throw error;
     }
   };
@@ -858,34 +874,43 @@ export function AISettingsTab() {
 
     try {
       await deleteUserProvider(providerToDelete);
-      toast.success("Provider deleted successfully");
+      showSuccess("Provider deleted successfully");
       setShowDeleteProviderDialog(false);
       setProviderToDelete(null);
     } catch (error) {
       console.error("[AISettings] Failed to delete provider:", error);
-      const errorMsg = error instanceof Error ? error.message : "Failed to delete provider";
-      toast.error(errorMsg);
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to delete provider";
+      showError(errorMsg);
     }
   };
 
-  const handleSetGlobalDefaultModel = async (providerId: string, modelId: string) => {
+  const handleSetGlobalDefaultModel = async (
+    providerId: string,
+    modelId: string
+  ) => {
     try {
       await setGlobalDefaultModel(providerId, modelId);
       setGlobalDefaultModelState({ providerId, modelId });
-      toast.success("Global default model updated");
+      showSuccess("Global default model updated");
     } catch (error) {
       console.error("[AISettings] Failed to set global default model:", error);
-      const errorMsg = error instanceof Error ? error.message : "Failed to set default model";
-      toast.error(errorMsg);
+      const errorMsg =
+        error instanceof Error ? error.message : "Failed to set default model";
+      showError(errorMsg);
     }
   };
 
   // Get display name for global default model
   const getGlobalDefaultModelDisplayName = () => {
     if (!globalDefaultModel) return "Select Model";
-    const provider = providersWithModels.find((p) => p.id === globalDefaultModel.providerId);
+    const provider = providersWithModels.find(
+      (p) => p.id === globalDefaultModel.providerId
+    );
     if (!provider) return globalDefaultModel.modelId;
-    const model = provider.models.find((m) => m.modelId === globalDefaultModel.modelId);
+    const model = provider.models.find(
+      (m) => m.modelId === globalDefaultModel.modelId
+    );
     return model?.displayName || globalDefaultModel.modelId;
   };
 
@@ -957,7 +982,11 @@ export function AISettingsTab() {
           </div>
 
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setShowAddProviderDialog(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAddProviderDialog(true)}
+            >
               <Plus className="h-4 w-4 mr-1" />
               Add Provider
             </Button>
@@ -1057,9 +1086,7 @@ export function AISettingsTab() {
                     : undefined
                 }
                 onDeleteProvider={
-                  provider.isUserDefined
-                    ? handleDeleteUserProvider
-                    : undefined
+                  provider.isUserDefined ? handleDeleteUserProvider : undefined
                 }
               />
             );
@@ -1231,14 +1258,17 @@ export function AISettingsTab() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Provider</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the provider and all its models.
-              Any API key associated with this provider will also be removed.
-              This action cannot be undone.
+              This will permanently delete the provider and all its models. Any
+              API key associated with this provider will also be removed. This
+              action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeleteProvider} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={confirmDeleteProvider}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

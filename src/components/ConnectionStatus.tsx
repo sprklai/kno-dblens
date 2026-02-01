@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Database, Power, RefreshCw, Shield } from "@/lib/icons";
+import { showError, showInfo, showSuccess } from "@/lib/toast";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function ConnectionStatus() {
@@ -34,11 +34,11 @@ export function ConnectionStatus() {
       const isConnected = connectionStatus === "connected";
 
       if (wasConnected && !isConnected) {
-        toast.error("Database connection lost", {
+        showError("Database connection lost", {
           description: "Showing cached data. Check your connection.",
         });
       } else if (!wasConnected && isConnected) {
-        toast.success("Database connected", {
+        showSuccess("Database connected", {
           description: `${activeWorkspace?.name || "Database"} is now accessible.`,
         });
       }
@@ -78,11 +78,11 @@ export function ConnectionStatus() {
   const handleDisconnect = useCallback(async () => {
     try {
       await disconnect();
-      toast.info("Disconnected", {
+      showInfo("Disconnected", {
         description: "Database disconnected. Showing cached data.",
       });
     } catch (error) {
-      toast.error("Disconnect failed", {
+      showError("Disconnect failed", {
         description:
           error instanceof Error ? error.message : "Failed to disconnect",
       });

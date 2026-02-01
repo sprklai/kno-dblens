@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import type { ProviderWithModels } from "@/lib/models";
 
@@ -34,6 +33,7 @@ import {
   Plus as PlusIcon,
   Trash2,
 } from "@/lib/icons";
+import { showError, showSuccess } from "@/lib/toast";
 import { useLLMStore } from "@/stores/llm";
 
 interface DeleteModelDialogProps {
@@ -351,10 +351,10 @@ export function AIProviderManagement() {
                 .getState()
                 .saveApiKeyForProvider(config.providerId, apiKey);
               await useLLMStore.getState().loadProvidersWithKeyStatus();
-              toast.success("API key saved successfully");
+              showSuccess("API key saved successfully");
             } catch (error) {
               console.error("Failed to save API key:", error);
-              toast.error("Failed to save API key");
+              showError("Failed to save API key");
             }
           }}
           onAddCustomModel={() => setShowAddModel(true)}

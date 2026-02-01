@@ -153,10 +153,7 @@ interface LLMStore {
   getGlobalDefaultModel: () => Promise<GlobalDefaultModel | null>;
 
   // Set the global default model configuration
-  setGlobalDefaultModel: (
-    providerId: string,
-    modelId: string
-  ) => Promise<void>;
+  setGlobalDefaultModel: (providerId: string, modelId: string) => Promise<void>;
 
   // Get user-defined providers (computed)
   getUserDefinedProviders: () => ProviderWithModels[];

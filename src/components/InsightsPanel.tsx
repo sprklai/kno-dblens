@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -23,6 +22,13 @@ import {
   Zap,
 } from "@/lib/icons";
 import { getModelShortName } from "@/lib/models";
+import {
+  dismissToast,
+  showInfo,
+  showLoading,
+  showSuccess,
+  updateToast,
+} from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { getVercelProvider } from "@/stores/llm";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -102,16 +108,17 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
       if (schema.paradigm === "document" && schema.collections) {
         for (const collection of schema.collections) {
           // Check for relationships involving this collection
-          const hasRelationships = schema.documentRelationships?.some(
-            (r) =>
-              r.fromCollection === collection.name ||
-              r.toCollection === collection.name
-          ) ?? false;
+          const hasRelationships =
+            schema.documentRelationships?.some(
+              (r) =>
+                r.fromCollection === collection.name ||
+                r.toCollection === collection.name
+            ) ?? false;
 
           // Get field count from schema fields
-          const fieldCount = schema.fields?.filter(
-            (f) => f.collectionName === collection.name
-          ).length ?? 0;
+          const fieldCount =
+            schema.fields?.filter((f) => f.collectionName === collection.name)
+              .length ?? 0;
 
           let explanation: string | null = null;
           try {
@@ -175,7 +182,9 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               explanation === "" ||
               (explanation && explanation.trim().length === 0)
             ) {
-              console.warn(`Empty explanation received for table: ${table.name}`);
+              console.warn(
+                `Empty explanation received for table: ${table.name}`
+              );
               explanation = null;
             }
           } catch (error) {
@@ -224,7 +233,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
 
     const containersToGenerate = insights.filter((i) => !i.explanation);
     if (containersToGenerate.length === 0) {
-      toast.info(
+      showInfo(
         `All ${containerTermPlural.toLowerCase()} already have explanations`
       );
       return;
@@ -237,7 +246,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     // Get explanation config once for all containers
     const { apiKey, model: modelId, verbosity } = await getExplanationConfig();
     const modelName = getModelShortName(modelId);
-    toastIdRef.current = toast.loading(
+    toastIdRef.current = showLoading(
       `Generating with ${modelName}... (0/${containersToGenerate.length})`,
       { duration: Number.POSITIVE_INFINITY }
     );
@@ -252,8 +261,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
 
     for (const container of containersToGenerate) {
       if (cancelRef.current) {
-        toast.dismiss(toastIdRef.current);
-        toast.info(
+        dismissToast(toastIdRef.current ?? undefined);
+        showInfo(
           `Generation stopped. ${completed} of ${containersToGenerate.length} ${containerTermPlural.toLowerCase()} completed.`
         );
         break;
@@ -279,10 +288,11 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
         setProgress({ completed, total: containersToGenerate.length });
 
         if (toastIdRef.current) {
-          toast.loading(
-            `Generating with ${modelName}... (${completed}/${containersToGenerate.length})`,
-            { id: toastIdRef.current, duration: Number.POSITIVE_INFINITY }
-          );
+          updateToast(toastIdRef.current, {
+            type: "loading",
+            message: `Generating with ${modelName}... (${completed}/${containersToGenerate.length})`,
+            duration: Number.POSITIVE_INFINITY,
+          });
         }
 
         // Update with the actual explanation from the backend
@@ -306,8 +316,8 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     }
 
     if (!cancelRef.current) {
-      toast.dismiss(toastIdRef.current);
-      toast.success(
+      dismissToast(toastIdRef.current ?? undefined);
+      showSuccess(
         `Generated explanations for ${completed} ${containerTermPlural.toLowerCase()}`
       );
     }
@@ -321,7 +331,10 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
     cancelRef.current = true;
   };
 
-  const handleContainerClick = (containerName: string, navigateToSchema = false) => {
+  const handleContainerClick = (
+    containerName: string,
+    navigateToSchema = false
+  ) => {
     if (activeWorkspaceId) {
       // Use selectCollection for document databases, selectTable for relational
       if (isDocumentDB) {
@@ -345,16 +358,16 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
   // Count relationships
   const filteredContainerNames = new Set(insights.map((i) => i.name));
   const totalRelationships = isDocumentDB
-    ? schema?.documentRelationships?.filter(
+    ? (schema?.documentRelationships?.filter(
         (r) =>
           filteredContainerNames.has(r.fromCollection) ||
           filteredContainerNames.has(r.toCollection)
-      ).length ?? 0
-    : schema?.relationships?.filter(
+      ).length ?? 0)
+    : (schema?.relationships?.filter(
         (r) =>
           filteredContainerNames.has(r.from_table) ||
           filteredContainerNames.has(r.to_table)
-      ).length ?? 0;
+      ).length ?? 0);
 
   return (
     <div className="flex h-full flex-col">
@@ -486,10 +499,14 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
               <StatCard
                 icon={AlertTriangle}
                 label="Issues Found"
-                value={containersWithoutPrimaryKey.length + isolatedContainers.length}
+                value={
+                  containersWithoutPrimaryKey.length + isolatedContainers.length
+                }
                 color="amber"
                 onClick={
-                  containersWithoutPrimaryKey.length + isolatedContainers.length > 0
+                  containersWithoutPrimaryKey.length +
+                    isolatedContainers.length >
+                  0
                     ? scrollToIssues
                     : undefined
                 }
@@ -666,9 +683,7 @@ export function InsightsPanel({ onNavigateToSchema }: InsightsPanelProps) {
                         type="button"
                         className="mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-muted"
                         title="View in Schema tab"
-                        onClick={() =>
-                          handleContainerClick(insight.name, true)
-                        }
+                        onClick={() => handleContainerClick(insight.name, true)}
                       >
                         <ArrowRight className="h-4 w-4 text-muted-foreground" />
                       </button>

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
+
+import { showError, showSuccess } from "@/lib/toast";
 
 /**
  * Hook that wraps async operations with loading state, error handling, and toast notifications
@@ -22,14 +23,14 @@ export function useAsyncAction() {
       try {
         const result = await action();
         if (options?.successMessage) {
-          toast.success(options.successMessage);
+          showSuccess(options.successMessage);
         }
         options?.onSuccess?.();
         return result;
       } catch (error) {
         const message = options?.errorMessage ?? "Action failed";
         console.error(message, error);
-        toast.error(message);
+        showError(message);
         options?.onError?.();
         return undefined;
       } finally {
