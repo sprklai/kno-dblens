@@ -287,7 +287,6 @@ pub struct SkillInfo {
 
 /// Where a skill comes from.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
 pub enum SkillSource {
     /// Compiled into the binary
     Embedded,
