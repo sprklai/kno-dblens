@@ -174,6 +174,7 @@ pub fn run() {
             commands::skills::reload_skills_command,
             commands::skills::list_skills_by_category_command,
             commands::skills::set_skill_auto_select_command,
+            commands::skills::suggest_skills_command,
         ])
         .on_window_event(|window, event| {
             #[cfg(desktop)]

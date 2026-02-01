@@ -154,6 +154,35 @@ export async function setSkillAutoSelect(
   });
 }
 
+/**
+ * Skill suggestion returned by suggestSkills.
+ */
+export interface SkillSuggestion {
+  skillId: string;
+  skillName: string;
+  description: string;
+  relevanceScore: number;
+  matchedTriggers: string[];
+}
+
+/**
+ * Get skill suggestions for a user request.
+ *
+ * Returns skills that might be relevant based on trigger matching.
+ * Useful for showing skill chips in the chat UI.
+ */
+export async function suggestSkills(
+  workspaceId: string,
+  request: string,
+  databaseType?: string
+): Promise<SkillSuggestion[]> {
+  return invoke<SkillSuggestion[]>("suggest_skills_command", {
+    workspaceId,
+    request,
+    databaseType,
+  });
+}
+
 // Re-export types
 export type {
   SkillDefinition,

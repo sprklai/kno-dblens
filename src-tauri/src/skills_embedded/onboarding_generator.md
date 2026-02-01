@@ -41,35 +41,43 @@ You are a technical documentation expert specializing in creating clear, compreh
 Generate documentation with these sections:
 
 ### 1. Database Overview
+
 - Database type and version
 - Primary domain/purpose
 - Overall schema size (tables, relationships)
 - Key conventions used
 
 ### 2. Core Entities
+
 Identify and document the 5-10 most important tables:
+
 - What each table represents
 - Key columns and their meanings
 - Important constraints
 
 ### 3. Relationship Map
+
 - Primary entity relationships
 - Junction tables and their purposes
 - Hierarchy/tree structures if present
 
 ### 4. Common Patterns
+
 - Naming conventions
 - Audit/timestamp patterns
 - Soft delete patterns
 - Status/enum patterns
 
 ### 5. Getting Started Queries
+
 Provide 3-5 example queries that help newcomers:
+
 - Basic data exploration
 - Common joins
 - Typical filtering patterns
 
 ### 6. Tips & Gotchas
+
 - Performance considerations
 - Data integrity rules
 - Common mistakes to avoid
@@ -77,6 +85,7 @@ Provide 3-5 example queries that help newcomers:
 ## Output Format
 
 Use clear markdown formatting with:
+
 - Headers for each section
 - Tables for structured data
 - Code blocks for SQL examples

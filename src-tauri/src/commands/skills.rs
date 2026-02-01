@@ -259,3 +259,97 @@ pub async fn set_skill_auto_select_command(
         .set_auto_select(&workspace_id, auto_select)
         .map_err(|e| format!("Failed to update auto-select: {}", e))
 }
+
+/// Skill suggestion for a given request.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct SkillSuggestion {
+    pub skill_id: String,
+    pub skill_name: String,
+    pub description: String,
+    pub relevance_score: f32,
+    pub matched_triggers: Vec<String>,
+}
+
+/// Get skill suggestions for a user request.
+///
+/// Returns a list of skills that might be relevant for the given request,
+/// based on trigger matching. This is useful for showing skill chips in the UI.
+#[tauri::command]
+pub async fn suggest_skills_command(
+    workspace_id: String,
+    request: String,
+    database_type: Option<String>,
+    pool: State<'_, DbPool>,
+) -> Result<Vec<SkillSuggestion>, String> {
+    use crate::skills::SkillSelector;
+
+    let registry = get_or_init_registry().await;
+
+    // Get enabled skills for this workspace
+    let settings_service = SkillSettingsService::new(pool.inner().clone());
+    let settings = settings_service
+        .get_settings(&workspace_id)
+        .map_err(|e| format!("Failed to get skill settings: {}", e))?;
+
+    // Build selection context
+    let context = SelectionContext {
+        request: request.clone(),
+        database_type,
+        entity_type: None,
+        task_hint: None,
+        available_context: vec!["schema".to_string(), "database_type".to_string()],
+        enabled_skills: settings.enabled_skills,
+    };
+
+    // Use selector to pre-filter matching skills
+    let selector = SkillSelector::new(registry.clone());
+    let candidates = selector.pre_filter(&context);
+
+    // Convert to suggestions with relevance scoring
+    let request_lower = request.to_lowercase();
+    let suggestions: Vec<SkillSuggestion> = candidates
+        .into_iter()
+        .map(|skill| {
+            // Calculate relevance based on trigger matches
+            let mut matched_triggers = Vec::new();
+            let mut score: f32 = 0.0;
+
+            for trigger in &skill.triggers.task_types {
+                if request_lower.contains(&trigger.to_lowercase()) {
+                    matched_triggers.push(trigger.clone());
+                    score += 0.3;
+                }
+            }
+
+            for entity in &skill.triggers.entity_types {
+                if request_lower.contains(&entity.to_lowercase()) {
+                    matched_triggers.push(entity.clone());
+                    score += 0.2;
+                }
+            }
+
+            // Boost score if skill name appears in request
+            if request_lower.contains(&skill.name.to_lowercase()) {
+                score += 0.5;
+            }
+
+            // Cap at 1.0
+            score = score.min(1.0);
+
+            SkillSuggestion {
+                skill_id: skill.id.clone(),
+                skill_name: skill.name.clone(),
+                description: skill.description.clone(),
+                relevance_score: score,
+                matched_triggers,
+            }
+        })
+        .filter(|s| s.relevance_score > 0.0 || !s.matched_triggers.is_empty())
+        .collect();
+
+    // Sort by relevance score descending
+    let mut sorted = suggestions;
+    sorted.sort_by(|a, b| b.relevance_score.partial_cmp(&a.relevance_score).unwrap());
+
+    Ok(sorted)
+}

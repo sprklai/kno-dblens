@@ -38,5 +38,23 @@ pub fn get_embedded_skills() -> HashMap<String, &'static str> {
         include_str!("onboarding_generator.md"),
     );
 
+    // Query Explainer skill
+    skills.insert(
+        "query-explainer".to_string(),
+        include_str!("query_explainer.md"),
+    );
+
+    // Query Comparer skill
+    skills.insert(
+        "query-comparer".to_string(),
+        include_str!("query_comparer.md"),
+    );
+
+    // Collection Explainer skill (MongoDB)
+    skills.insert(
+        "collection-explainer".to_string(),
+        include_str!("collection_explainer.md"),
+    );
+
     skills
 }

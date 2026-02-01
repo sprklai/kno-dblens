@@ -38,6 +38,9 @@ pub struct KnoAdapter {
 
     /// Optional current table being analyzed
     current_table: Option<String>,
+
+    /// Optional current collection being analyzed (MongoDB)
+    current_collection: Option<String>,
 }
 
 impl KnoAdapter {
@@ -50,6 +53,7 @@ impl KnoAdapter {
             database_type: None,
             current_query: None,
             current_table: None,
+            current_collection: None,
         }
     }
 
@@ -74,6 +78,12 @@ impl KnoAdapter {
     /// Set the current table context.
     pub fn with_table(mut self, table: impl Into<String>) -> Self {
         self.current_table = Some(table.into());
+        self
+    }
+
+    /// Set the current collection context (MongoDB).
+    pub fn with_collection(mut self, collection: impl Into<String>) -> Self {
+        self.current_collection = Some(collection.into());
         self
     }
 
@@ -202,6 +212,110 @@ impl KnoAdapter {
         let schema = self.build_schema_context().await?;
         Ok(ToolResult::success_raw(schema))
     }
+
+    /// Parse a SQL query and return its structure.
+    async fn parse_query(&self, params: &serde_json::Value) -> Result<ToolResult, AdapterError> {
+        use sqlparser::dialect::GenericDialect;
+        use sqlparser::parser::Parser;
+
+        let query = params
+            .get("query")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| AdapterError::ToolExecutionFailed("Missing 'query' parameter".into()))?;
+
+        let dialect = GenericDialect {};
+        match Parser::parse_sql(&dialect, query) {
+            Ok(statements) => {
+                let parsed: Vec<serde_json::Value> = statements
+                    .iter()
+                    .map(|stmt| {
+                        json!({
+                            "statement_type": format!("{:?}", stmt).split('(').next().unwrap_or("Unknown"),
+                            "sql": stmt.to_string(),
+                            "formatted": format!("{:#?}", stmt),
+                        })
+                    })
+                    .collect();
+
+                Ok(ToolResult::success_raw(json!({
+                    "valid": true,
+                    "statement_count": statements.len(),
+                    "statements": parsed,
+                })))
+            }
+            Err(e) => Ok(ToolResult::success_raw(json!({
+                "valid": false,
+                "error": e.to_string(),
+            }))),
+        }
+    }
+
+    /// Build collection context for MongoDB.
+    async fn build_collection_context(
+        &self,
+        collection_name: &str,
+    ) -> Result<serde_json::Value, AdapterError> {
+        let provider = self.get_provider()?;
+
+        // Get columns/fields from the collection
+        let fields = provider
+            .get_columns(collection_name)
+            .await
+            .map_err(|e| AdapterError::DatabaseError(e.to_string()))?;
+
+        // Get sample documents
+        let samples = provider
+            .query_container(collection_name, 5, 0)
+            .await
+            .map_err(|e| AdapterError::DatabaseError(e.to_string()))?;
+
+        Ok(json!({
+            "collection_name": collection_name,
+            "fields": fields,
+            "field_count": fields.len(),
+            "sample_documents": samples,
+        }))
+    }
+
+    /// Get collection info tool (MongoDB).
+    async fn get_collection_info(
+        &self,
+        params: &serde_json::Value,
+    ) -> Result<ToolResult, AdapterError> {
+        let collection = params
+            .get("collection")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                AdapterError::ToolExecutionFailed("Missing 'collection' parameter".into())
+            })?;
+
+        let info = self.build_collection_context(collection).await?;
+        Ok(ToolResult::success_raw(info))
+    }
+
+    /// Get sample documents from a collection (MongoDB).
+    async fn get_sample_documents(
+        &self,
+        params: &serde_json::Value,
+    ) -> Result<ToolResult, AdapterError> {
+        let provider = self.get_provider()?;
+
+        let collection = params
+            .get("collection")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                AdapterError::ToolExecutionFailed("Missing 'collection' parameter".into())
+            })?;
+
+        let limit = params.get("limit").and_then(|v| v.as_u64()).unwrap_or(10) as usize;
+
+        let result = provider
+            .query_container(collection, limit, 0)
+            .await
+            .map_err(|e| AdapterError::ToolExecutionFailed(e.to_string()))?;
+
+        Ok(ToolResult::success_raw(serde_json::to_value(result)?))
+    }
 }
 
 #[async_trait]
@@ -217,6 +331,7 @@ impl ApplicationAdapter for KnoAdapter {
             ContextType::new("query", "SQL query being analyzed", "string"),
             ContextType::new("table", "Current table metadata", "object"),
             ContextType::new("column", "Current column metadata", "object"),
+            ContextType::new("collection", "MongoDB collection metadata", "object"),
             ContextType::new("workspace_id", "Current workspace identifier", "string"),
         ]
     }
@@ -263,6 +378,34 @@ impl ApplicationAdapter for KnoAdapter {
                     },
                     "required": ["table"]
                 })),
+
+            ToolDefinition::new("parse_query", "Parse a SQL query and return its structure")
+                .with_parameters(json!({
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "SQL query to parse"}
+                    },
+                    "required": ["query"]
+                })),
+
+            ToolDefinition::new("get_collection_info", "Get MongoDB collection metadata and field information")
+                .with_parameters(json!({
+                    "type": "object",
+                    "properties": {
+                        "collection": {"type": "string", "description": "Collection name"}
+                    },
+                    "required": ["collection"]
+                })),
+
+            ToolDefinition::new("get_sample_documents", "Fetch sample documents from a MongoDB collection")
+                .with_parameters(json!({
+                    "type": "object",
+                    "properties": {
+                        "collection": {"type": "string", "description": "Collection name"},
+                        "limit": {"type": "integer", "description": "Number of documents", "default": 10}
+                    },
+                    "required": ["collection"]
+                })),
         ]
     }
 
@@ -294,6 +437,12 @@ impl ApplicationAdapter for KnoAdapter {
                 "workspace_id" => {
                     bag.insert("workspace_id", &self.workspace_id)?;
                 }
+                "collection" => {
+                    if let Some(ref collection_name) = self.current_collection {
+                        let collection_ctx = self.build_collection_context(collection_name).await?;
+                        bag.values.insert("collection".into(), collection_ctx);
+                    }
+                }
                 _ => {
                     // Unknown context key - skip silently
                     tracing::debug!("Unknown context key requested: {}", key);
@@ -311,6 +460,9 @@ impl ApplicationAdapter for KnoAdapter {
             "explain_query" => self.explain_query(&call.parameters).await,
             "get_sample_data" => self.get_sample_data(&call.parameters).await,
             "get_table_stats" => self.get_table_stats(&call.parameters).await,
+            "parse_query" => self.parse_query(&call.parameters).await,
+            "get_collection_info" => self.get_collection_info(&call.parameters).await,
+            "get_sample_documents" => self.get_sample_documents(&call.parameters).await,
             _ => Err(AdapterError::ToolNotFound(call.tool_name)),
         }
     }
@@ -342,10 +494,22 @@ mod tests {
         let adapter = KnoAdapter::new(manager, "test-workspace".into())
             .with_database_type("postgresql")
             .with_query("SELECT * FROM users")
-            .with_table("users");
+            .with_table("users")
+            .with_collection("documents");
 
         assert_eq!(adapter.database_type, Some("postgresql".into()));
         assert_eq!(adapter.current_query, Some("SELECT * FROM users".into()));
         assert_eq!(adapter.current_table, Some("users".into()));
+        assert_eq!(adapter.current_collection, Some("documents".into()));
+    }
+
+    #[test]
+    fn test_available_tools_count() {
+        let manager = Arc::new(ConnectionManager::new());
+        let adapter = KnoAdapter::new(manager, "test-workspace".into());
+
+        // Should have 8 tools now
+        let tools = adapter.available_tools();
+        assert_eq!(tools.len(), 8);
     }
 }
