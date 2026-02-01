@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -728,26 +727,17 @@ export function ConnectionDialogV2({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[95vw] md:max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {isEditMode
-              ? "Edit Connection Settings"
-              : "New Database Connection"}
+      <DialogContent className="w-full max-w-md sm:max-w-lg max-h-[85vh] overflow-y-auto p-5">
+        <DialogHeader className="space-y-1">
+          <DialogTitle className="text-base">
+            {isEditMode ? "Edit Connection" : "New Connection"}
           </DialogTitle>
-          <DialogDescription>
-            {isEditMode
-              ? `Update the connection settings for "${workspace.name}".`
-              : "Connect to a database to start exploring its schema."}
-          </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-6" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit}>
           {/* Database Type Selector */}
-          <div className="space-y-3">
-            <Label className="text-base font-semibold">
-              Select Database Type
-            </Label>
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Database Type</Label>
             <DatabaseSelector
               selectedType={selectedDatabaseType}
               onTypeChange={handleDatabaseTypeChange}
@@ -781,10 +771,8 @@ export function ConnectionDialogV2({
           )}
 
           {/* Database Configuration Form */}
-          <div className="space-y-3">
-            <Label className="text-base font-semibold">
-              Database Configuration
-            </Label>
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Configuration</Label>
             <DynamicDatabaseForm
               databaseType={selectedDatabaseType}
               config={databaseConfig}
@@ -868,48 +856,41 @@ export function ConnectionDialogV2({
             </div>
           )}
 
-          {/* Test Result */}
-          {testResult && (
-            <div
-              className={`flex items-center gap-2 rounded-md border p-3 text-sm ${
-                testResult.success
-                  ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950"
-                  : "border-destructive bg-destructive/10"
-              }`}
-            >
-              {testResult.success ? (
-                <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-500" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-destructive" />
-              )}
-              <span
-                className={
-                  testResult.success
-                    ? "text-green-600 dark:text-green-500"
-                    : "text-destructive"
-                }
+          {/* Dialog Footer with inline test result */}
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleTestConnection}
+                disabled={isTestingConnection || isSubmitting}
               >
-                {testResult.message}
-              </span>
-            </div>
-          )}
-
-          {/* Dialog Footer */}
-          <DialogFooter className="gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleTestConnection}
-              disabled={isTestingConnection || isSubmitting}
-            >
-              {isTestingConnection && (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                {isTestingConnection && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                )}
+                Test
+              </Button>
+              {testResult && (
+                <span
+                  className={`text-xs flex items-center gap-1 truncate ${
+                    testResult.success
+                      ? "text-green-600 dark:text-green-500"
+                      : "text-destructive"
+                  }`}
+                >
+                  {testResult.success ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">{testResult.message}</span>
+                </span>
               )}
-              Test Connection
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isEditMode ? "Save Changes" : "Create Workspace"}
+            </div>
+            <Button type="submit" size="sm" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {isEditMode ? "Save" : "Create"}
             </Button>
           </DialogFooter>
         </form>

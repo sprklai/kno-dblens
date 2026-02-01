@@ -93,7 +93,7 @@ export function DynamicDatabaseForm({
     if (customFieldRenderers?.[field.name]) {
       const CustomRenderer = customFieldRenderers[field.name];
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -112,7 +112,7 @@ export function DynamicDatabaseForm({
       // If custom file picker is provided, use a text input with browse button
       if (onFilePick) {
         return (
-          <div key={field.name} className="space-y-2">
+          <div key={field.name} className="space-y-1">
             <Label htmlFor={field.name}>
               {field.label}
               {field.required && <span className="text-destructive">*</span>}
@@ -156,7 +156,7 @@ export function DynamicDatabaseForm({
 
       // Default HTML file input (fallback)
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label htmlFor={field.name}>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -186,7 +186,7 @@ export function DynamicDatabaseForm({
     // Boolean/switch type
     if (field.type === "boolean") {
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <div className="flex items-center gap-2">
             <input
               checked={Boolean(value)}
@@ -209,7 +209,7 @@ export function DynamicDatabaseForm({
     // Select/dropdown type
     if (field.type === "select" && field.options) {
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label htmlFor={field.name}>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -231,7 +231,7 @@ export function DynamicDatabaseForm({
     // Textarea type
     if (field.type === "textarea") {
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label htmlFor={field.name}>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -254,7 +254,7 @@ export function DynamicDatabaseForm({
     // Password input type (with show/hide toggle)
     if (field.type === "password") {
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label htmlFor={field.name}>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -295,7 +295,7 @@ export function DynamicDatabaseForm({
     if (field.type === "number") {
       const numValue = getInputValue("number", value);
       return (
-        <div key={field.name} className="space-y-2">
+        <div key={field.name} className="space-y-1">
           <Label htmlFor={field.name}>
             {field.label}
             {field.required && <span className="text-destructive">*</span>}
@@ -324,7 +324,7 @@ export function DynamicDatabaseForm({
 
     // Default: text input type
     return (
-      <div key={field.name} className="space-y-2">
+      <div key={field.name} className="space-y-1">
         <Label htmlFor={field.name}>
           {field.label}
           {field.required && <span className="text-destructive">*</span>}
@@ -406,5 +406,5 @@ export function DynamicDatabaseForm({
     });
   }
 
-  return <div className="space-y-3">{fieldGroups}</div>;
+  return <div className="space-y-2.5">{fieldGroups}</div>;
 }

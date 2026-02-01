@@ -175,10 +175,10 @@ export function SshTunnelConfig({
         </CollapsibleTrigger>
       </div>
 
-      <CollapsibleContent className="space-y-4">
-        <div className="grid gap-4 rounded-lg border p-4">
+      <CollapsibleContent className="space-y-3">
+        <div className="grid gap-3 rounded-md border p-3">
           {/* SSH Host */}
-          <div className="grid gap-2">
+          <div className="grid gap-1.5">
             <Label htmlFor="ssh-host">SSH Server Host</Label>
             <Input
               id="ssh-host"
@@ -193,8 +193,8 @@ export function SshTunnelConfig({
           </div>
 
           {/* SSH Port and Username */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-1.5">
               <Label htmlFor="ssh-port">Port</Label>
               <Input
                 defaultValue="22"
@@ -208,7 +208,7 @@ export function SshTunnelConfig({
                 }}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
               <Label htmlFor="ssh-username">Username</Label>
               <Input
                 id="ssh-username"
@@ -224,7 +224,7 @@ export function SshTunnelConfig({
           </div>
 
           {/* Authentication Method */}
-          <div className="grid gap-2">
+          <div className="grid gap-1.5">
             <Label htmlFor="auth-method">Authentication Method</Label>
             <Select
               options={[
@@ -242,7 +242,7 @@ export function SshTunnelConfig({
 
           {/* Password Authentication */}
           {authMethod === "password" && (
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
               <Label htmlFor="ssh-password">SSH Password</Label>
               <div className="relative">
                 <Input
@@ -280,7 +280,7 @@ export function SshTunnelConfig({
           {/* Private Key Authentication */}
           {authMethod === "privateKey" && (
             <>
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <Label htmlFor="ssh-key-path">Private Key File</Label>
                 <div className="flex gap-2">
                   <Input
@@ -301,7 +301,7 @@ export function SshTunnelConfig({
                 </div>
               </div>
 
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <Label htmlFor="ssh-passphrase">
                   Passphrase (if key is encrypted)
                 </Label>

@@ -123,6 +123,75 @@ CREATE TABLE IF NOT EXISTS user_activity_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
+-- VIEWS
+-- ============================================================================
+
+-- Active users view: Filters out soft-deleted users
+CREATE VIEW active_users AS
+SELECT id, username, email, is_active, created_at, updated_at
+FROM users
+WHERE deleted_at IS NULL AND is_active = TRUE;
+
+-- Published posts view: Only published, non-deleted posts
+CREATE VIEW published_posts AS
+SELECT id, user_id, title, content, created_at, updated_at
+FROM posts
+WHERE status = 'published' AND deleted_at IS NULL;
+
+-- Post summary view: Posts with author, comment count, and tag count
+CREATE VIEW post_summary AS
+SELECT
+    p.id,
+    p.title,
+    p.status,
+    u.username AS author,
+    p.created_at,
+    (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.is_approved = TRUE) AS comment_count,
+    (SELECT COUNT(*) FROM post_tags pt WHERE pt.post_id = p.id) AS tag_count
+FROM posts p
+JOIN users u ON p.user_id = u.id
+WHERE p.deleted_at IS NULL;
+
+-- User roles view: Users with their assigned roles
+CREATE VIEW user_with_roles AS
+SELECT
+    u.id AS user_id,
+    u.username,
+    u.email,
+    r.name AS role_name,
+    r.description AS role_description
+FROM users u
+LEFT JOIN user_roles ur ON u.id = ur.user_id
+LEFT JOIN roles r ON ur.role_id = r.id
+WHERE u.deleted_at IS NULL;
+
+-- Recent activity view: User activity with user details
+CREATE VIEW recent_activity AS
+SELECT
+    ual.id,
+    u.username,
+    ual.activity_type,
+    ual.ip_address,
+    ual.metadata,
+    ual.created_at
+FROM user_activity_log ual
+JOIN users u ON ual.user_id = u.id
+ORDER BY ual.created_at DESC;
+
+-- Post with tags view: Posts and their associated tags as comma-separated list
+CREATE VIEW post_with_tags AS
+SELECT
+    p.id,
+    p.title,
+    p.status,
+    GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ', ') AS tags
+FROM posts p
+LEFT JOIN post_tags pt ON p.id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.id
+WHERE p.deleted_at IS NULL
+GROUP BY p.id, p.title, p.status;
+
+-- ============================================================================
 -- SAMPLE DATA
 -- ============================================================================
 
