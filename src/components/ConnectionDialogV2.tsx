@@ -9,6 +9,7 @@ import {
   DatabaseSelector,
   DynamicDatabaseForm,
   SshTunnelConfig,
+  type ConnectionInputMode,
 } from "@/components/connection-methods";
 import { FileBrowserDialog } from "@/components/FileBrowserDialog";
 import { Button } from "@/components/ui/button";
@@ -21,12 +22,20 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   parseConnectionString,
   supportsConnectionString,
 } from "@/lib/connection-string-utils";
-import { AlertCircle, CheckCircle2, Loader2 } from "@/lib/icons";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Database,
+  Loader2,
+  Shield,
+} from "@/lib/icons";
 import { getSupabasePort } from "@/lib/supabase-utils";
+import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import {
   ConnectionMethodType as CMT,
@@ -90,6 +99,14 @@ export function ConnectionDialogV2({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Tab state for SSH tunnel view
+  const [activeTab, setActiveTab] = useState<"connection" | "ssh">(
+    "connection"
+  );
+
+  // Input mode state for connection string vs individual fields
+  const [inputMode, setInputMode] = useState<ConnectionInputMode>("fields");
+
   // File browser dialog state
   const [isFileBrowserOpen, setIsFileBrowserOpen] = useState(false);
 
@@ -106,6 +123,8 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
+        setActiveTab("connection");
+        setInputMode("fields");
         // Reset connection string tracking refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
@@ -122,6 +141,8 @@ export function ConnectionDialogV2({
         setSshConfig(undefined);
         setTestResult(null);
         setErrors({});
+        setActiveTab("connection");
+        setInputMode("fields");
         // Reset connection string tracking refs
         prevSupabaseMode.current = "";
         lastParsedConnectionString.current = "";
@@ -348,6 +369,8 @@ export function ConnectionDialogV2({
     setSshConfig(undefined);
     setTestResult(null);
     setErrors({});
+    setActiveTab("connection");
+    setInputMode("fields");
 
     // Reset connection string tracking refs
     prevSupabaseMode.current = "";
@@ -363,8 +386,25 @@ export function ConnectionDialogV2({
     if (method !== CMT.SshTunnel) {
       setUseSshTunnel(false);
       setSshConfig(undefined);
+    } else {
+      // When switching to SSH, start on connection tab
+      setActiveTab("connection");
     }
     setTestResult(null);
+  };
+
+  /**
+   * Handle input mode change - when switching from connection-string to fields,
+   * trigger a parse of the connection string to populate fields
+   */
+  const handleInputModeChange = (newMode: ConnectionInputMode) => {
+    setInputMode(newMode);
+
+    // When switching from connection-string mode to fields mode,
+    // trigger a re-parse of the connection string
+    if (newMode === "fields" && databaseConfig.connection_string) {
+      handleConfigChange(databaseConfig);
+    }
   };
 
   const handleTestConnection = async () => {
@@ -717,6 +757,8 @@ export function ConnectionDialogV2({
     setSshConfig(undefined);
     setTestResult(null);
     setErrors({});
+    setActiveTab("connection");
+    setInputMode("fields");
     onOpenChange(false);
   };
 
@@ -725,9 +767,22 @@ export function ConnectionDialogV2({
   const hasMultipleConnectionMethods =
     metadata.supportedConnectionMethods.length > 1;
 
+  // Dynamic dialog width based on content complexity
+  const getDialogWidth = () => {
+    const hasSsh = supportsSsh && selectedConnectionMethod === CMT.SshTunnel;
+    if (hasSsh) return "max-w-[580px]";
+    if (metadata.connectionMode === "network") return "max-w-[520px]";
+    return "max-w-[440px]"; // SQLite/local
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-full max-w-md sm:max-w-lg max-h-[85vh] overflow-y-auto p-5">
+      <DialogContent
+        className={cn(
+          "w-[95vw] max-h-[85vh] overflow-y-auto p-5",
+          getDialogWidth()
+        )}
+      >
         <DialogHeader className="space-y-1">
           <DialogTitle className="text-base">
             {isEditMode ? "Edit Connection" : "New Connection"}
@@ -735,7 +790,7 @@ export function ConnectionDialogV2({
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
-          {/* Database Type Selector */}
+          {/* Section 1: Database Type Selector */}
           <div className="space-y-2">
             <Label className="text-sm font-medium">Database Type</Label>
             <DatabaseSelector
@@ -746,7 +801,7 @@ export function ConnectionDialogV2({
             />
           </div>
 
-          {/* Workspace Name */}
+          {/* Section 2: Workspace Name */}
           <div className="space-y-2">
             <Label htmlFor="workspace-name">Workspace Name</Label>
             <Input
@@ -754,13 +809,19 @@ export function ConnectionDialogV2({
               placeholder="My Database"
               value={workspaceName}
               onChange={(e) => setWorkspaceName(e.target.value)}
+              aria-invalid={!!errors.name}
+              aria-describedby={
+                errors.name ? "workspace-name-error" : undefined
+              }
             />
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name}</p>
+              <p id="workspace-name-error" className="text-sm text-destructive">
+                {errors.name}
+              </p>
             )}
           </div>
 
-          {/* Connection Method Selector (if multiple methods available) */}
+          {/* Section 3: Connection Method Selector (if multiple methods available) */}
           {hasMultipleConnectionMethods && (
             <ConnectionMethodSelector
               databaseType={selectedDatabaseType}
@@ -770,95 +831,213 @@ export function ConnectionDialogV2({
             />
           )}
 
-          {/* Database Configuration Form */}
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">Configuration</Label>
-            <DynamicDatabaseForm
-              databaseType={selectedDatabaseType}
-              config={databaseConfig}
-              onChange={
-                supportsConnectionString(selectedDatabaseType)
-                  ? handleConfigChange
-                  : setDatabaseConfig
+          {/* Section 4: Connection Details - Tabbed or Direct */}
+          {supportsSsh && selectedConnectionMethod === CMT.SshTunnel ? (
+            /* Tabbed layout for SSH tunnel connections */
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) =>
+                setActiveTab(value as "connection" | "ssh")
               }
-              errors={errors}
-              customFieldRenderers={{
-                path: ({ value, onChange }) => (
-                  <div className="space-y-2">
-                    {/* <Label htmlFor="path">Database File</Label> */}
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Input
-                          id="path"
-                          placeholder="/path/to/database.db"
-                          value={String(value || "")}
-                          onChange={(e) => onChange(e.target.value)}
-                          className={errors.path ? "border-destructive" : ""}
-                        />
-                      </div>
-                      <Button
-                        disabled={isSubmitting}
-                        size="default"
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsFileBrowserOpen(true)}
-                      >
-                        Browse
-                      </Button>
-                    </div>
-                    {errors.path && (
-                      <p className="text-sm text-destructive">{errors.path}</p>
-                    )}
-                    {/* <p className="text-xs text-muted-foreground">
-                      Path to the SQLite database file
-                    </p> */}
-                  </div>
-                ),
-                // Supabase mode with auto-port update
-                supabase_mode: ({ value }) => (
-                  <div className="space-y-2">
-                    <select
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      id="supabase_mode"
-                      value={String(value || "direct")}
-                      onChange={(e) => handleSupabaseModeChange(e.target.value)}
-                    >
-                      <option value="direct">Direct (Port 5432)</option>
-                      <option value="pooler-session">
-                        Pooler Session (Port 6543)
-                      </option>
-                      <option value="pooler-transaction">
-                        Pooler Transaction (Port 5433)
-                      </option>
-                    </select>
-                    <p className="text-xs text-muted-foreground">
-                      Direct for migrations, Pooler Session for apps,
-                      Transaction for serverless
-                    </p>
-                  </div>
-                ),
-              }}
-            />
-          </div>
+            >
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="connection">
+                  <Database className="mr-2 h-4 w-4" />
+                  Connection
+                </TabsTrigger>
+                <TabsTrigger value="ssh">
+                  <Shield className="mr-2 h-4 w-4" />
+                  SSH Tunnel
+                  {sshConfig?.host && (
+                    <span className="ml-2 h-2 w-2 rounded-full bg-green-500" />
+                  )}
+                </TabsTrigger>
+              </TabsList>
 
-          {/* SSH Tunnel (if selected method supports it) */}
-          {supportsSsh && selectedConnectionMethod === CMT.SshTunnel && (
-            <div className="space-y-2">
-              <SshTunnelConfig
-                enabled={useSshTunnel}
-                config={sshConfig}
-                onChange={(config) => {
-                  setUseSshTunnel(!!config);
-                  setSshConfig(config);
+              <TabsContent value="connection" className="mt-4">
+                <div className="rounded-lg border border-border bg-card p-4">
+                  <DynamicDatabaseForm
+                    databaseType={selectedDatabaseType}
+                    config={databaseConfig}
+                    onChange={
+                      supportsConnectionString(selectedDatabaseType)
+                        ? handleConfigChange
+                        : setDatabaseConfig
+                    }
+                    errors={errors}
+                    defaultInputMode={inputMode}
+                    onInputModeChange={handleInputModeChange}
+                    customFieldRenderers={{
+                      path: ({ value, onChange }) => (
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <div className="relative flex-1">
+                              <Input
+                                id="path"
+                                placeholder="/path/to/database.db"
+                                value={String(value || "")}
+                                onChange={(e) => onChange(e.target.value)}
+                                aria-invalid={!!errors.path}
+                                aria-describedby={
+                                  errors.path ? "path-error" : undefined
+                                }
+                                className={
+                                  errors.path ? "border-destructive" : ""
+                                }
+                              />
+                            </div>
+                            <Button
+                              disabled={isSubmitting}
+                              size="default"
+                              type="button"
+                              variant="outline"
+                              onClick={() => setIsFileBrowserOpen(true)}
+                            >
+                              Browse
+                            </Button>
+                          </div>
+                          {errors.path && (
+                            <p
+                              id="path-error"
+                              className="text-sm text-destructive"
+                            >
+                              {errors.path}
+                            </p>
+                          )}
+                        </div>
+                      ),
+                      supabase_mode: ({ value }) => (
+                        <div className="space-y-2">
+                          <select
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            id="supabase_mode"
+                            value={String(value || "direct")}
+                            onChange={(e) =>
+                              handleSupabaseModeChange(e.target.value)
+                            }
+                          >
+                            <option value="direct">Direct (Port 5432)</option>
+                            <option value="pooler-session">
+                              Pooler Session (Port 6543)
+                            </option>
+                            <option value="pooler-transaction">
+                              Pooler Transaction (Port 5433)
+                            </option>
+                          </select>
+                          <p className="text-xs text-muted-foreground">
+                            Direct for migrations, Pooler Session for apps,
+                            Transaction for serverless
+                          </p>
+                        </div>
+                      ),
+                    }}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="ssh" className="mt-4">
+                <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-blue-500" />
+                    <span className="text-sm font-semibold">
+                      SSH Tunnel Configuration
+                    </span>
+                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                      Required
+                    </span>
+                  </div>
+                  <SshTunnelConfig
+                    enabled={true}
+                    config={sshConfig}
+                    onChange={(config) => {
+                      setUseSshTunnel(!!config);
+                      setSshConfig(config);
+                    }}
+                    onTestConnection={handleTestSshConnection}
+                  />
+                </div>
+              </TabsContent>
+            </Tabs>
+          ) : (
+            /* Direct layout for non-SSH connections */
+            <div className="rounded-lg border border-border bg-card p-4">
+              <DynamicDatabaseForm
+                databaseType={selectedDatabaseType}
+                config={databaseConfig}
+                onChange={
+                  supportsConnectionString(selectedDatabaseType)
+                    ? handleConfigChange
+                    : setDatabaseConfig
+                }
+                errors={errors}
+                defaultInputMode={inputMode}
+                onInputModeChange={handleInputModeChange}
+                customFieldRenderers={{
+                  path: ({ value, onChange }) => (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Input
+                            id="path"
+                            placeholder="/path/to/database.db"
+                            value={String(value || "")}
+                            onChange={(e) => onChange(e.target.value)}
+                            aria-invalid={!!errors.path}
+                            aria-describedby={
+                              errors.path ? "path-error" : undefined
+                            }
+                            className={errors.path ? "border-destructive" : ""}
+                          />
+                        </div>
+                        <Button
+                          disabled={isSubmitting}
+                          size="default"
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsFileBrowserOpen(true)}
+                        >
+                          Browse
+                        </Button>
+                      </div>
+                      {errors.path && (
+                        <p id="path-error" className="text-sm text-destructive">
+                          {errors.path}
+                        </p>
+                      )}
+                    </div>
+                  ),
+                  supabase_mode: ({ value }) => (
+                    <div className="space-y-2">
+                      <select
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        id="supabase_mode"
+                        value={String(value || "direct")}
+                        onChange={(e) =>
+                          handleSupabaseModeChange(e.target.value)
+                        }
+                      >
+                        <option value="direct">Direct (Port 5432)</option>
+                        <option value="pooler-session">
+                          Pooler Session (Port 6543)
+                        </option>
+                        <option value="pooler-transaction">
+                          Pooler Transaction (Port 5433)
+                        </option>
+                      </select>
+                      <p className="text-xs text-muted-foreground">
+                        Direct for migrations, Pooler Session for apps,
+                        Transaction for serverless
+                      </p>
+                    </div>
+                  ),
                 }}
-                onTestConnection={handleTestSshConnection}
               />
             </div>
           )}
 
-          {/* Dialog Footer with inline test result */}
-          <DialogFooter className="flex-col sm:flex-row gap-2">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
+          {/* Section 6: Test Connection (distinct action zone) */}
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 p-3">
+            <div className="flex items-center gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -869,28 +1048,43 @@ export function ConnectionDialogV2({
                 {isTestingConnection && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
-                Test
+                Test Connection
               </Button>
+              {isTestingConnection && (
+                <span className="sr-only" aria-live="assertive">
+                  Testing connection, please wait...
+                </span>
+              )}
               {testResult && (
-                <span
-                  className={`text-xs flex items-center gap-1 truncate ${
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={cn(
+                    "flex items-center gap-2 text-sm",
                     testResult.success
                       ? "text-green-600 dark:text-green-500"
                       : "text-destructive"
-                  }`}
+                  )}
                 >
                   {testResult.success ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
                   ) : (
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <AlertCircle className="h-4 w-4 shrink-0" />
                   )}
-                  <span className="truncate">{testResult.message}</span>
-                </span>
+                  <span className="line-clamp-2">{testResult.message}</span>
+                </div>
               )}
             </div>
-            <Button type="submit" size="sm" disabled={isSubmitting}>
+          </div>
+
+          {/* Footer: Submit/Cancel only */}
+          <DialogFooter className="pt-2">
+            <Button type="button" variant="outline" onClick={handleClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {isEditMode ? "Save" : "Create"}
+              {isEditMode ? "Save" : "Connect"}
             </Button>
           </DialogFooter>
         </form>

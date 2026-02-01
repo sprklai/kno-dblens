@@ -20,7 +20,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "@/lib/icons";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Database,
+  Eye,
+  EyeOff,
+  Loader2,
+  Shield,
+} from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 type DatabaseType = "SQLite" | "PostgreSQL" | "MySQL";
@@ -96,6 +105,9 @@ export function EditConnectionDialog({
   const [useSshTunnel, setUseSshTunnel] = useState(false);
   const [sshConfig, setSshConfig] = useState<SshConfig | undefined>();
   const [showPassword, setShowPassword] = useState(false);
+  const [activeConfigTab, setActiveConfigTab] = useState<"connection" | "ssh">(
+    "connection"
+  );
 
   const {
     register,
@@ -253,6 +265,7 @@ export function EditConnectionDialog({
     setUseSshTunnel(false);
     setSshConfig(undefined);
     setTestResult(null);
+    setActiveConfigTab("connection");
   };
 
   const handleTestConnection = async () => {
@@ -445,25 +458,49 @@ export function EditConnectionDialog({
     setTestResult(null);
     setUseSshTunnel(false);
     setSshConfig(undefined);
+    setActiveConfigTab("connection");
     onOpenChange(false);
+  };
+
+  // Dynamic dialog width based on content complexity
+  const getDialogWidth = () => {
+    if (useSshTunnel) return "max-w-[580px]";
+    if (watchedDatabaseType !== "SQLite") return "max-w-[520px]";
+    return "max-w-[440px]";
   };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Edit Connection Settings</DialogTitle>
-          <DialogDescription>
+      <DialogContent
+        className={cn(
+          "w-[95vw] max-h-[85vh] overflow-y-auto p-5",
+          getDialogWidth()
+        )}
+      >
+        <DialogHeader className="space-y-1">
+          <DialogTitle className="text-base">
+            Edit Connection Settings
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
             Update the connection settings for "{workspace.name}".
           </DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+          {/* Workspace Name */}
           <div className="space-y-2">
             <Label htmlFor="name">Workspace Name</Label>
-            <Input id="name" placeholder="My Database" {...register("name")} />
+            <Input
+              id="name"
+              placeholder="My Database"
+              {...register("name")}
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "name-error" : undefined}
+            />
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name.message}</p>
+              <p id="name-error" className="text-sm text-destructive">
+                {errors.name.message}
+              </p>
             )}
           </div>
 
@@ -485,312 +522,708 @@ export function EditConnectionDialog({
 
             {/* SQLite tab */}
             <TabsContent value="SQLite" className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="dbPath">Database File</Label>
-                <SQLiteFilePicker
-                  error={errors.dbPath?.message}
-                  value={watchedDbPath ?? ""}
-                  onChange={(value) => setValue("dbPath", value)}
-                />
+              <div className="rounded-lg border border-border bg-card p-4">
+                <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                  <Database className="h-4 w-4 text-muted-foreground" />
+                  Connection Details
+                </h4>
+                <div className="space-y-2">
+                  <Label htmlFor="dbPath">Database File</Label>
+                  <SQLiteFilePicker
+                    error={errors.dbPath?.message}
+                    value={watchedDbPath ?? ""}
+                    onChange={(value) => setValue("dbPath", value)}
+                  />
+                </div>
               </div>
             </TabsContent>
 
             {/* PostgreSQL tab */}
             <TabsContent value="PostgreSQL" className="space-y-4">
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="host">Host</Label>
-                    <Input
-                      id="host"
-                      placeholder="localhost"
-                      {...register("host")}
-                    />
-                    {errors.host && (
-                      <p className="text-sm text-destructive">
-                        {errors.host.message}
-                      </p>
-                    )}
-                  </div>
+              {/* SSH Toggle */}
+              <div className="flex items-center gap-2">
+                <input
+                  checked={useSshTunnel}
+                  className="h-4 w-4"
+                  id="use-ssh-pg"
+                  type="checkbox"
+                  onChange={(e) => {
+                    setUseSshTunnel(e.target.checked);
+                    if (e.target.checked) {
+                      setActiveConfigTab("connection");
+                    }
+                  }}
+                />
+                <Label className="cursor-pointer" htmlFor="use-ssh-pg">
+                  Connect via SSH tunnel
+                </Label>
+              </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="port">Port</Label>
-                    <Input
-                      id="port"
-                      placeholder={getDefaultPort("PostgreSQL").toString()}
-                      type="number"
-                      {...register("port", { valueAsNumber: true })}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("PostgreSQL")} (use 5433 for
-                      Docker test)
-                    </p>
-                    {errors.port && (
-                      <p className="text-sm text-destructive">
-                        {errors.port.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
+              {useSshTunnel ? (
+                /* Tabbed layout for SSH tunnel connections */
+                <Tabs
+                  value={activeConfigTab}
+                  onValueChange={(value) =>
+                    setActiveConfigTab(value as "connection" | "ssh")
+                  }
+                >
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="connection">
+                      <Database className="mr-2 h-4 w-4" />
+                      Connection
+                    </TabsTrigger>
+                    <TabsTrigger value="ssh">
+                      <Shield className="mr-2 h-4 w-4" />
+                      SSH Tunnel
+                      {sshConfig?.host && (
+                        <span className="ml-2 h-2 w-2 rounded-full bg-green-500" />
+                      )}
+                    </TabsTrigger>
+                  </TabsList>
 
-                <div className="space-y-2">
-                  <Label htmlFor="database">Database Name</Label>
-                  <Input
-                    id="database"
-                    placeholder="testdb"
-                    {...register("database")}
-                  />
-                  {errors.database && (
-                    <p className="text-sm text-destructive">
-                      {errors.database.message}
-                    </p>
-                  )}
-                </div>
+                  <TabsContent value="connection" className="mt-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="host">Host</Label>
+                            <Input
+                              id="host"
+                              placeholder="localhost"
+                              {...register("host")}
+                              aria-invalid={!!errors.host}
+                              aria-describedby={
+                                errors.host ? "host-error" : undefined
+                              }
+                            />
+                            {errors.host && (
+                              <p
+                                id="host-error"
+                                className="text-sm text-destructive"
+                              >
+                                {errors.host.message}
+                              </p>
+                            )}
+                          </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
-                    <Input
-                      id="username"
-                      placeholder="db_user"
-                      {...register("username")}
-                    />
-                    {errors.username && (
-                      <p className="text-sm text-destructive">
-                        {errors.username.message}
-                      </p>
-                    )}
-                  </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="port">Port</Label>
+                            <Input
+                              id="port"
+                              placeholder={getDefaultPort(
+                                "PostgreSQL"
+                              ).toString()}
+                              type="number"
+                              {...register("port", { valueAsNumber: true })}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              Default: {getDefaultPort("PostgreSQL")}
+                            </p>
+                            {errors.port && (
+                              <p className="text-sm text-destructive">
+                                {errors.port.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="password">New Password (optional)</Label>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        placeholder="Leave empty to keep current"
-                        type={showPassword ? "text" : "password"}
-                        {...register("password")}
-                        className="pr-10"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                        tabIndex={-1}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
+                        <div className="space-y-2">
+                          <Label htmlFor="database">Database Name</Label>
+                          <Input
+                            id="database"
+                            placeholder="testdb"
+                            {...register("database")}
+                            aria-invalid={!!errors.database}
+                            aria-describedby={
+                              errors.database ? "database-error" : undefined
+                            }
+                          />
+                          {errors.database && (
+                            <p
+                              id="database-error"
+                              className="text-sm text-destructive"
+                            >
+                              {errors.database.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="username">Username</Label>
+                            <Input
+                              id="username"
+                              placeholder="db_user"
+                              {...register("username")}
+                              aria-invalid={!!errors.username}
+                              aria-describedby={
+                                errors.username ? "username-error" : undefined
+                              }
+                            />
+                            {errors.username && (
+                              <p
+                                id="username-error"
+                                className="text-sm text-destructive"
+                              >
+                                {errors.username.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="password">
+                              New Password (optional)
+                            </Label>
+                            <div className="relative">
+                              <Input
+                                id="password"
+                                placeholder="Leave empty to keep current"
+                                type={showPassword ? "text" : "password"}
+                                {...register("password")}
+                                className="pr-10"
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                                tabIndex={-1}
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4 text-muted-foreground" />
+                                ) : (
+                                  <Eye className="h-4 w-4 text-muted-foreground" />
+                                )}
+                              </Button>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Leave empty to keep current password
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Leave empty to keep current password
-                    </p>
+                  </TabsContent>
+
+                  <TabsContent value="ssh" className="mt-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
+                      <div className="mb-3 flex items-center gap-2">
+                        <Shield className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm font-semibold">
+                          SSH Tunnel Configuration
+                        </span>
+                      </div>
+                      <SshTunnelConfig
+                        config={sshConfig}
+                        enabled={useSshTunnel}
+                        onChange={setSshConfig}
+                        onTestConnection={handleTestSshConnection}
+                      />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              ) : (
+                /* Direct connection layout */
+                <div className="rounded-lg border border-border bg-card p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                    <Database className="h-4 w-4 text-muted-foreground" />
+                    Connection Details
+                  </h4>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="host">Host</Label>
+                        <Input
+                          id="host"
+                          placeholder="localhost"
+                          {...register("host")}
+                          aria-invalid={!!errors.host}
+                          aria-describedby={
+                            errors.host ? "host-error" : undefined
+                          }
+                        />
+                        {errors.host && (
+                          <p
+                            id="host-error"
+                            className="text-sm text-destructive"
+                          >
+                            {errors.host.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="port">Port</Label>
+                        <Input
+                          id="port"
+                          placeholder={getDefaultPort("PostgreSQL").toString()}
+                          type="number"
+                          {...register("port", { valueAsNumber: true })}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Default: {getDefaultPort("PostgreSQL")}
+                        </p>
+                        {errors.port && (
+                          <p className="text-sm text-destructive">
+                            {errors.port.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="database">Database Name</Label>
+                      <Input
+                        id="database"
+                        placeholder="testdb"
+                        {...register("database")}
+                        aria-invalid={!!errors.database}
+                        aria-describedby={
+                          errors.database ? "database-error" : undefined
+                        }
+                      />
+                      {errors.database && (
+                        <p
+                          id="database-error"
+                          className="text-sm text-destructive"
+                        >
+                          {errors.database.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="username">Username</Label>
+                        <Input
+                          id="username"
+                          placeholder="db_user"
+                          {...register("username")}
+                          aria-invalid={!!errors.username}
+                          aria-describedby={
+                            errors.username ? "username-error" : undefined
+                          }
+                        />
+                        {errors.username && (
+                          <p
+                            id="username-error"
+                            className="text-sm text-destructive"
+                          >
+                            {errors.username.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="password">
+                          New Password (optional)
+                        </Label>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            placeholder="Leave empty to keep current"
+                            type={showPassword ? "text" : "password"}
+                            {...register("password")}
+                            className="pr-10"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowPassword(!showPassword)}
+                            tabIndex={-1}
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Leave empty to keep current password
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* SSH Tunnel Configuration */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    checked={useSshTunnel}
-                    className="h-4 w-4"
-                    id="use-ssh-pg"
-                    type="checkbox"
-                    onChange={(e) => setUseSshTunnel(e.target.checked)}
-                  />
-                  <Label className="cursor-pointer" htmlFor="use-ssh-pg">
-                    Connect via SSH tunnel
-                  </Label>
-                </div>
-
-                {useSshTunnel && (
-                  <SshTunnelConfig
-                    config={sshConfig}
-                    enabled={useSshTunnel}
-                    onChange={setSshConfig}
-                    onTestConnection={handleTestSshConnection}
-                  />
-                )}
-              </div>
+              )}
             </TabsContent>
 
             {/* MySQL tab */}
             <TabsContent value="MySQL" className="space-y-4">
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="host">Host</Label>
-                    <Input
-                      id="host"
-                      placeholder="localhost"
-                      {...register("host")}
-                    />
-                    {errors.host && (
-                      <p className="text-sm text-destructive">
-                        {errors.host.message}
-                      </p>
-                    )}
-                  </div>
+              {/* SSH Toggle */}
+              <div className="flex items-center gap-2">
+                <input
+                  checked={useSshTunnel}
+                  className="h-4 w-4"
+                  id="use-ssh-mysql"
+                  type="checkbox"
+                  onChange={(e) => {
+                    setUseSshTunnel(e.target.checked);
+                    if (e.target.checked) {
+                      setActiveConfigTab("connection");
+                    }
+                  }}
+                />
+                <Label className="cursor-pointer" htmlFor="use-ssh-mysql">
+                  Connect via SSH tunnel
+                </Label>
+              </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="port">Port</Label>
-                    <Input
-                      id="port"
-                      placeholder={getDefaultPort("MySQL").toString()}
-                      type="number"
-                      {...register("port", { valueAsNumber: true })}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Default: {getDefaultPort("MySQL")} (use 3307 for Docker
-                      test)
-                    </p>
-                    {errors.port && (
-                      <p className="text-sm text-destructive">
-                        {errors.port.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
+              {useSshTunnel ? (
+                /* Tabbed layout for SSH tunnel connections */
+                <Tabs
+                  value={activeConfigTab}
+                  onValueChange={(value) =>
+                    setActiveConfigTab(value as "connection" | "ssh")
+                  }
+                >
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="connection">
+                      <Database className="mr-2 h-4 w-4" />
+                      Connection
+                    </TabsTrigger>
+                    <TabsTrigger value="ssh">
+                      <Shield className="mr-2 h-4 w-4" />
+                      SSH Tunnel
+                      {sshConfig?.host && (
+                        <span className="ml-2 h-2 w-2 rounded-full bg-green-500" />
+                      )}
+                    </TabsTrigger>
+                  </TabsList>
 
-                <div className="space-y-2">
-                  <Label htmlFor="database">Database Name</Label>
-                  <Input
-                    id="database"
-                    placeholder="testdb"
-                    {...register("database")}
-                  />
-                  {errors.database && (
-                    <p className="text-sm text-destructive">
-                      {errors.database.message}
-                    </p>
-                  )}
-                </div>
+                  <TabsContent value="connection" className="mt-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="host">Host</Label>
+                            <Input
+                              id="host"
+                              placeholder="localhost"
+                              {...register("host")}
+                              aria-invalid={!!errors.host}
+                              aria-describedby={
+                                errors.host ? "host-error-mysql" : undefined
+                              }
+                            />
+                            {errors.host && (
+                              <p
+                                id="host-error-mysql"
+                                className="text-sm text-destructive"
+                              >
+                                {errors.host.message}
+                              </p>
+                            )}
+                          </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
-                    <Input
-                      id="username"
-                      placeholder="db_user"
-                      {...register("username")}
-                    />
-                    {errors.username && (
-                      <p className="text-sm text-destructive">
-                        {errors.username.message}
-                      </p>
-                    )}
-                  </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="port">Port</Label>
+                            <Input
+                              id="port"
+                              placeholder={getDefaultPort("MySQL").toString()}
+                              type="number"
+                              {...register("port", { valueAsNumber: true })}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              Default: {getDefaultPort("MySQL")}
+                            </p>
+                            {errors.port && (
+                              <p className="text-sm text-destructive">
+                                {errors.port.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="password">New Password (optional)</Label>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        placeholder="Leave empty to keep current"
-                        type={showPassword ? "text" : "password"}
-                        {...register("password")}
-                        className="pr-10"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                        tabIndex={-1}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
+                        <div className="space-y-2">
+                          <Label htmlFor="database">Database Name</Label>
+                          <Input
+                            id="database"
+                            placeholder="testdb"
+                            {...register("database")}
+                            aria-invalid={!!errors.database}
+                            aria-describedby={
+                              errors.database
+                                ? "database-error-mysql"
+                                : undefined
+                            }
+                          />
+                          {errors.database && (
+                            <p
+                              id="database-error-mysql"
+                              className="text-sm text-destructive"
+                            >
+                              {errors.database.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="username">Username</Label>
+                            <Input
+                              id="username"
+                              placeholder="db_user"
+                              {...register("username")}
+                              aria-invalid={!!errors.username}
+                              aria-describedby={
+                                errors.username
+                                  ? "username-error-mysql"
+                                  : undefined
+                              }
+                            />
+                            {errors.username && (
+                              <p
+                                id="username-error-mysql"
+                                className="text-sm text-destructive"
+                              >
+                                {errors.username.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="password">
+                              New Password (optional)
+                            </Label>
+                            <div className="relative">
+                              <Input
+                                id="password"
+                                placeholder="Leave empty to keep current"
+                                type={showPassword ? "text" : "password"}
+                                {...register("password")}
+                                className="pr-10"
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                                tabIndex={-1}
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4 text-muted-foreground" />
+                                ) : (
+                                  <Eye className="h-4 w-4 text-muted-foreground" />
+                                )}
+                              </Button>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Leave empty to keep current password
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Leave empty to keep current password
-                    </p>
+                  </TabsContent>
+
+                  <TabsContent value="ssh" className="mt-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
+                      <div className="mb-3 flex items-center gap-2">
+                        <Shield className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm font-semibold">
+                          SSH Tunnel Configuration
+                        </span>
+                      </div>
+                      <SshTunnelConfig
+                        config={sshConfig}
+                        enabled={useSshTunnel}
+                        onChange={setSshConfig}
+                        onTestConnection={handleTestSshConnection}
+                      />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              ) : (
+                /* Direct connection layout */
+                <div className="rounded-lg border border-border bg-card p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                    <Database className="h-4 w-4 text-muted-foreground" />
+                    Connection Details
+                  </h4>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="host">Host</Label>
+                        <Input
+                          id="host"
+                          placeholder="localhost"
+                          {...register("host")}
+                          aria-invalid={!!errors.host}
+                          aria-describedby={
+                            errors.host ? "host-error-mysql" : undefined
+                          }
+                        />
+                        {errors.host && (
+                          <p
+                            id="host-error-mysql"
+                            className="text-sm text-destructive"
+                          >
+                            {errors.host.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="port">Port</Label>
+                        <Input
+                          id="port"
+                          placeholder={getDefaultPort("MySQL").toString()}
+                          type="number"
+                          {...register("port", { valueAsNumber: true })}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Default: {getDefaultPort("MySQL")}
+                        </p>
+                        {errors.port && (
+                          <p className="text-sm text-destructive">
+                            {errors.port.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="database">Database Name</Label>
+                      <Input
+                        id="database"
+                        placeholder="testdb"
+                        {...register("database")}
+                        aria-invalid={!!errors.database}
+                        aria-describedby={
+                          errors.database ? "database-error-mysql" : undefined
+                        }
+                      />
+                      {errors.database && (
+                        <p
+                          id="database-error-mysql"
+                          className="text-sm text-destructive"
+                        >
+                          {errors.database.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="username">Username</Label>
+                        <Input
+                          id="username"
+                          placeholder="db_user"
+                          {...register("username")}
+                          aria-invalid={!!errors.username}
+                          aria-describedby={
+                            errors.username ? "username-error-mysql" : undefined
+                          }
+                        />
+                        {errors.username && (
+                          <p
+                            id="username-error-mysql"
+                            className="text-sm text-destructive"
+                          >
+                            {errors.username.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="password">
+                          New Password (optional)
+                        </Label>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            placeholder="Leave empty to keep current"
+                            type={showPassword ? "text" : "password"}
+                            {...register("password")}
+                            className="pr-10"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowPassword(!showPassword)}
+                            tabIndex={-1}
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Leave empty to keep current password
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* SSH Tunnel Configuration */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    checked={useSshTunnel}
-                    className="h-4 w-4"
-                    id="use-ssh-mysql"
-                    type="checkbox"
-                    onChange={(e) => setUseSshTunnel(e.target.checked)}
-                  />
-                  <Label className="cursor-pointer" htmlFor="use-ssh-mysql">
-                    Connect via SSH tunnel
-                  </Label>
-                </div>
-
-                {useSshTunnel && (
-                  <SshTunnelConfig
-                    config={sshConfig}
-                    enabled={useSshTunnel}
-                    onChange={setSshConfig}
-                    onTestConnection={handleTestSshConnection}
-                  />
-                )}
-              </div>
+              )}
             </TabsContent>
           </Tabs>
 
-          {/* Test Connection Button */}
-          <div className="flex items-center gap-2">
-            <Button
-              disabled={
-                isTestingConnection ||
-                (watchedDatabaseType === "SQLite" && !watchedDbPath) ||
-                ((watchedDatabaseType === "PostgreSQL" ||
-                  watchedDatabaseType === "MySQL") &&
-                  (!watchedHost || !watchedDatabase || !watchedUsername))
-              }
-              type="button"
-              variant="outline"
-              onClick={handleTestConnection}
-            >
-              {isTestingConnection && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Test Connection
-            </Button>
-
-            {testResult && (
-              <div className="flex items-center gap-2 text-sm">
-                {testResult.success ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600">{testResult.message}</span>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle className="h-4 w-4 text-destructive" />
-                    <span className="text-destructive">
-                      {testResult.message}
-                    </span>
-                  </>
+          {/* Test Connection (distinct action zone) */}
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 p-3">
+            <div className="flex items-center gap-3">
+              <Button
+                disabled={
+                  isTestingConnection ||
+                  (watchedDatabaseType === "SQLite" && !watchedDbPath) ||
+                  ((watchedDatabaseType === "PostgreSQL" ||
+                    watchedDatabaseType === "MySQL") &&
+                    (!watchedHost || !watchedDatabase || !watchedUsername))
+                }
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleTestConnection}
+              >
+                {isTestingConnection && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
-              </div>
-            )}
+                Test Connection
+              </Button>
+              {isTestingConnection && (
+                <span className="sr-only" aria-live="assertive">
+                  Testing connection, please wait...
+                </span>
+              )}
+              {testResult && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={cn(
+                    "flex items-center gap-2 text-sm",
+                    testResult.success
+                      ? "text-green-600 dark:text-green-500"
+                      : "text-destructive"
+                  )}
+                >
+                  {testResult.success ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                  )}
+                  <span className="line-clamp-2">{testResult.message}</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          <DialogFooter>
+          {/* Footer */}
+          <DialogFooter className="pt-2">
             <Button type="button" variant="outline" onClick={handleClose}>
               Cancel
             </Button>
             <Button disabled={isSubmitting} type="submit">
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save Changes
             </Button>
           </DialogFooter>

@@ -17,11 +17,19 @@ export function SidebarHeader({ expanded, onToggle }: SidebarHeaderProps) {
         expanded ? "justify-between" : "justify-center"
       )}
     >
-      {expanded && (
-        <span className="truncate font-semibold text-sidebar-foreground">
-          {APP_TITLE}
-        </span>
-      )}
+      <div className="flex items-center gap-2">
+        <img
+          src="/kno-icon.png"
+          alt=""
+          className="size-7 shrink-0"
+          draggable={false}
+        />
+        {expanded && (
+          <span className="truncate font-semibold text-sidebar-foreground">
+            {APP_TITLE}
+          </span>
+        )}
+      </div>
       <Tooltip content={expanded ? "Collapse sidebar" : "Expand sidebar"}>
         <Button
           variant="ghost"

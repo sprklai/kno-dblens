@@ -9,8 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { supportsConnectionString } from "@/lib/connection-string-utils";
 import { Eye, EyeOff } from "@/lib/icons";
 import { DATABASE_REGISTRY } from "@/types/database-registry";
+
+/** Input mode for connection forms */
+export type ConnectionInputMode = "connection-string" | "fields";
 
 interface DynamicDatabaseFormProps {
   databaseType: DatabaseType;
@@ -31,6 +35,10 @@ interface DynamicDatabaseFormProps {
     name: string;
     accept?: string;
   }) => Promise<string | null>;
+  /** Initial input mode (defaults to "fields") */
+  defaultInputMode?: ConnectionInputMode;
+  /** Callback when input mode changes */
+  onInputModeChange?: (mode: ConnectionInputMode) => void;
 }
 
 /**
@@ -46,9 +54,22 @@ export function DynamicDatabaseForm({
   errors = {},
   customFieldRenderers,
   onFilePick,
+  defaultInputMode = "fields",
+  onInputModeChange,
 }: DynamicDatabaseFormProps) {
   const metadata = DATABASE_REGISTRY[databaseType];
   const [showPassword, setShowPassword] = useState(false);
+  const [inputMode, setInputMode] =
+    useState<ConnectionInputMode>(defaultInputMode);
+
+  // Check if this database type supports connection strings
+  const hasConnectionStringSupport = supportsConnectionString(databaseType);
+
+  // Handle input mode change
+  const handleInputModeChange = (mode: ConnectionInputMode) => {
+    setInputMode(mode);
+    onInputModeChange?.(mode);
+  };
 
   if (metadata.fields.length === 0) {
     return (
@@ -347,58 +368,67 @@ export function DynamicDatabaseForm({
 
   // Group fields into grid layouts for better UX
   const fieldGroups: ReactNode[] = [];
-  const fields = metadata.fields;
+  const allFields = metadata.fields;
+
+  // Filter fields based on input mode
+  const fields =
+    hasConnectionStringSupport && inputMode === "connection-string"
+      ? allFields.filter((f) => f.name === "connection_string")
+      : allFields.filter((f) => f.name !== "connection_string");
 
   // For network databases, group host/port together
   if (metadata.connectionMode === "network") {
-    // Render connection_string FIRST if it exists (for paste-to-autofill UX)
-    const connectionStringField = fields.find(
-      (f) => f.name === "connection_string"
-    );
-    if (connectionStringField) {
-      fieldGroups.push(renderField(connectionStringField));
-    }
-
-    const hostField = fields.find((f) => f.name === "host");
-    const portField = fields.find((f) => f.name === "port");
-
-    if (hostField && portField) {
-      fieldGroups.push(
-        <div key="host-port" className="grid grid-cols-2 gap-4">
-          {renderField(hostField)}
-          {renderField(portField)}
-        </div>
+    // In connection-string mode, just render the connection string field
+    if (inputMode === "connection-string" && hasConnectionStringSupport) {
+      const connectionStringField = fields.find(
+        (f) => f.name === "connection_string"
       );
-    }
+      if (connectionStringField) {
+        fieldGroups.push(renderField(connectionStringField));
+      }
+    } else {
+      // Fields mode: render individual fields
+      const hostField = fields.find((f) => f.name === "host");
+      const portField = fields.find((f) => f.name === "port");
 
-    // Render remaining fields (except host/port, connection_string, and ssh_tunnel)
-    const remainingFields = fields.filter(
-      (f) =>
-        f.name !== "host" &&
-        f.name !== "port" &&
-        f.name !== "ssh_tunnel" &&
-        f.name !== "connection_string"
-    );
+      if (hostField && portField) {
+        fieldGroups.push(
+          <div key="host-port" className="grid grid-cols-2 gap-4">
+            {renderField(hostField)}
+            {renderField(portField)}
+          </div>
+        );
+      }
 
-    // Group username/password together if both exist
-    const usernameField = remainingFields.find((f) => f.name === "username");
-    const passwordField = remainingFields.find((f) => f.name === "password");
-
-    if (usernameField && passwordField) {
-      fieldGroups.push(
-        <div key="username-password" className="grid grid-cols-2 gap-4">
-          {renderField(usernameField)}
-          {renderField(passwordField)}
-        </div>
+      // Render remaining fields (except host/port and ssh_tunnel)
+      const remainingFields = fields.filter(
+        (f) =>
+          f.name !== "host" &&
+          f.name !== "port" &&
+          f.name !== "ssh_tunnel" &&
+          f.name !== "connection_string"
       );
-    }
 
-    // Render other fields individually
-    remainingFields
-      .filter((f) => f.name !== "username" && f.name !== "password")
-      .forEach((field) => {
-        fieldGroups.push(renderField(field));
-      });
+      // Group username/password together if both exist
+      const usernameField = remainingFields.find((f) => f.name === "username");
+      const passwordField = remainingFields.find((f) => f.name === "password");
+
+      if (usernameField && passwordField) {
+        fieldGroups.push(
+          <div key="username-password" className="grid grid-cols-2 gap-4">
+            {renderField(usernameField)}
+            {renderField(passwordField)}
+          </div>
+        );
+      }
+
+      // Render other fields individually
+      remainingFields
+        .filter((f) => f.name !== "username" && f.name !== "password")
+        .forEach((field) => {
+          fieldGroups.push(renderField(field));
+        });
+    }
   } else {
     // For file-based databases, render all fields individually
     fields.forEach((field) => {
@@ -406,5 +436,27 @@ export function DynamicDatabaseForm({
     });
   }
 
-  return <div className="space-y-2.5">{fieldGroups}</div>;
+  // Render the mode toggle for databases that support connection strings
+  const modeToggle = hasConnectionStringSupport && (
+    <div className="mb-2 flex items-center justify-end">
+      <button
+        type="button"
+        className="text-xs text-orange-500 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300 transition-colors"
+        onClick={() =>
+          handleInputModeChange(
+            inputMode === "fields" ? "connection-string" : "fields"
+          )
+        }
+      >
+        {inputMode === "fields" ? "Use connection string" : "Use form fields"}
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="space-y-3">
+      {modeToggle}
+      {fieldGroups}
+    </div>
+  );
 }
