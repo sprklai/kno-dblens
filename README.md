@@ -371,6 +371,57 @@ Supabase integration will add specialized support for Supabase-hosted PostgreSQL
 
 **Estimated Effort**: 26-38 hours of development
 
+## AI Skill System
+
+**Status**: ✅ Complete - See [docs/features/SKILL_SYSTEM.md](docs/features/SKILL_SYSTEM.md) for full documentation
+
+The Skill System provides modular, composable AI capabilities for database analysis. Skills can be enabled/disabled per workspace and composed together for complex analyses.
+
+**Available Skills (8 total):**
+
+| Category | Skills |
+|----------|--------|
+| **Understanding** | Schema Explainer, Relationship Mapper, Query Explainer, Query Comparer, Collection Explainer |
+| **Performance** | Query Optimizer |
+| **Security** | Security Audit |
+| **Documentation** | Onboarding Generator |
+
+**Key Features:**
+
+- **Modular Design**: Enable/disable skills per workspace
+- **Skill Composition**: Combine skills for complex analyses (merge, chain, parallel)
+- **Automatic Selection**: LLM-based skill selection from user requests
+- **Skill Suggestions**: Get relevant skill recommendations for any query
+- **Extensible**: Add custom skills via markdown + YAML frontmatter
+
+**Architecture:**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     SKILL ENGINE                            │
+│  Loader → Selector → Composer → Executor                    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   APPLICATION ADAPTER                       │
+│  Database context • Tools • Output mapping                  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Usage:**
+
+```typescript
+// Get skill suggestions
+const suggestions = await suggestSkills(workspaceId, "optimize this query", "postgresql");
+
+// Execute with automatic skill selection
+const result = await executeWithSkills(workspaceId, "Explain the users table", providerId, apiKey);
+
+// Execute a specific skill
+const result = await executeSkill(workspaceId, "query-optimizer", query, providerId, apiKey);
+```
+
 ## Features (Planned)
 
 - **Database Comprehension** — AI-powered explanations of database schemas, tables, and relationships
@@ -494,6 +545,11 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 - [Phase 4.4: Onboarding Commands](docs/phases/PHASE_4.4_ONBOARDING_COMMANDS.md)
 - [Phase 4.5: Knowledge Commands](docs/phases/PHASE_4.5_KNOWLEDGE_COMMANDS.md)
 
+### Feature Documentation
+
+- [AI Skill System](docs/features/SKILL_SYSTEM.md) - Modular AI capabilities for database analysis
+- [Chat Functionality](docs/features/CHAT_FUNCTIONALITY.md) - Database chat interface
+
 ### Database Documentation
 
 - [Database Connection Methods](docs/database/DATABASE_CONNECTION_METHODS.md) - Local, Docker, remote, and SSH tunnel connections
@@ -529,12 +585,18 @@ See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for d
 │  ├─ SQLite Provider ✅                                  │
 │  ├─ PostgreSQL Provider ✅                              │
 │  ├─ MySQL Provider ✅                                   │
-│  └─ MongoDB Provider (planned)                          │
+│  └─ MongoDB Provider ✅                                 │
 ├─────────────────────────────────────────────────────────┤
 │  Schema Intelligence                                     │
 │  ├─ Introspection Engine ✅                             │
 │  ├─ Fingerprinting & Change Detection ✅                │
 │  └─ Pattern Recognition ✅                              │
+├─────────────────────────────────────────────────────────┤
+│  AI Skill System ✅                                      │
+│  ├─ Skill Engine (Loader, Selector, Composer)           │
+│  ├─ 8 Embedded Skills                                   │
+│  ├─ Per-workspace Settings                              │
+│  └─ Application Adapter                                 │
 ├─────────────────────────────────────────────────────────┤
 │  AI Integration                                          │
 │  ├─ LLM Provider Abstraction ✅                         │
