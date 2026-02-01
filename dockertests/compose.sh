@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 # Available databases
-AVAILABLE_DBS=("sqlite" "postgres" "mysql" "mongodb" "all")
+AVAILABLE_DBS=("sqlite" "postgres" "mysql" "mongodb" "mariadb" "cockroachdb" "all")
 
 # Function to print colored output
 print_info() {
@@ -46,6 +46,8 @@ DATABASES:
     postgres     PostgreSQL test database
     mysql        MySQL test database
     mongodb      MongoDB test database
+    mariadb      MariaDB test database (port 3308)
+    cockroachdb  CockroachDB test database (port 26257)
     all          All test databases
 
 COMMANDS:
@@ -92,6 +94,12 @@ get_compose_file() {
         mongodb)
             echo "mongodb/docker-compose.yml"
             ;;
+        mariadb)
+            echo "mariadb/docker-compose.yml"
+            ;;
+        cockroachdb)
+            echo "cockroachdb/docker-compose.yml"
+            ;;
     esac
 }
 
@@ -103,7 +111,7 @@ execute_db_command() {
 
     if [ "$db" = "all" ]; then
         print_info "Executing '$command' on all databases..."
-        for db_type in sqlite postgres mysql mongodb; do
+        for db_type in sqlite postgres mysql mongodb mariadb cockroachdb; do
             execute_db_command "$db_type" "$command"
         done
         return 0

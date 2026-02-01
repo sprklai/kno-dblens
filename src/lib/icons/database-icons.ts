@@ -102,6 +102,8 @@ export const DATABASE_BRAND_COLORS: Partial<Record<DatabaseType, string>> = {
   [DatabaseType.MariaDB]: "#003545",
   [DatabaseType.PlanetScale]: "#000000",
   [DatabaseType.Neon]: "#00E699",
+  [DatabaseType.DuckDB]: "#FFF000",
+  [DatabaseType.TiDB]: "#FF3232",
 };
 
 /**

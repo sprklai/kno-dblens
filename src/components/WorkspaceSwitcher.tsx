@@ -121,7 +121,7 @@ export function WorkspaceSwitcher() {
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setShowConnectionDialog(true)}>
             <Plus className="h-4 w-4" />
-            New Connection
+            New Database Connection
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

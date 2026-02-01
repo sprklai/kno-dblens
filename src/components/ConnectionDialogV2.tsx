@@ -441,9 +441,15 @@ export function ConnectionDialogV2({
           break;
         }
         case DatabaseType.PostgreSQL:
+        case DatabaseType.Supabase:
+        case DatabaseType.Neon:
+        case DatabaseType.CockroachDB:
         case DatabaseType.MySQL:
-        case DatabaseType.Supabase: {
-          // Use effectiveType for backend (Supabase uses PostgreSQL provider)
+        case DatabaseType.MariaDB:
+        case DatabaseType.PlanetScale: {
+          // Use effectiveType for backend (variants use their base provider)
+          // PostgreSQL variants: Supabase, Neon, CockroachDB
+          // MySQL variants: MariaDB, PlanetScale
           connectionParams = {
             databaseType: effectiveType as "PostgreSQL" | "MySQL",
             host: databaseConfig.host as string,
@@ -577,9 +583,13 @@ export function ConnectionDialogV2({
             break;
           }
           case DatabaseType.PostgreSQL:
+          case DatabaseType.Supabase:
+          case DatabaseType.Neon:
+          case DatabaseType.CockroachDB:
           case DatabaseType.MySQL:
-          case DatabaseType.Supabase: {
-            // Use effectiveType for backend (Supabase uses PostgreSQL provider)
+          case DatabaseType.MariaDB:
+          case DatabaseType.PlanetScale: {
+            // Use effectiveType for backend (variants use their base provider)
             updateParams.databaseType = effectiveType as "PostgreSQL" | "MySQL";
             updateParams.host = databaseConfig.host as string;
             updateParams.port = databaseConfig.port as number;
@@ -613,8 +623,12 @@ export function ConnectionDialogV2({
         // Save connection details to Tauri store
         if (
           selectedDatabaseType === DatabaseType.PostgreSQL ||
+          selectedDatabaseType === DatabaseType.Supabase ||
+          selectedDatabaseType === DatabaseType.Neon ||
+          selectedDatabaseType === DatabaseType.CockroachDB ||
           selectedDatabaseType === DatabaseType.MySQL ||
-          selectedDatabaseType === DatabaseType.Supabase
+          selectedDatabaseType === DatabaseType.MariaDB ||
+          selectedDatabaseType === DatabaseType.PlanetScale
         ) {
           try {
             await invoke("save_connection_details_command", {
@@ -650,9 +664,13 @@ export function ConnectionDialogV2({
             break;
           }
           case DatabaseType.PostgreSQL:
+          case DatabaseType.Supabase:
+          case DatabaseType.Neon:
+          case DatabaseType.CockroachDB:
           case DatabaseType.MySQL:
-          case DatabaseType.Supabase: {
-            // Use effectiveType for backend (Supabase uses PostgreSQL provider)
+          case DatabaseType.MariaDB:
+          case DatabaseType.PlanetScale: {
+            // Use effectiveType for backend (variants use their base provider)
             workspaceId = await createWorkspace({
               name: workspaceName,
               databaseType: effectiveType as "PostgreSQL" | "MySQL",
@@ -785,7 +803,7 @@ export function ConnectionDialogV2({
       >
         <DialogHeader className="space-y-1">
           <DialogTitle className="text-base">
-            {isEditMode ? "Edit Connection" : "New Connection"}
+            {isEditMode ? "Edit Connection" : "New Database Connection"}
           </DialogTitle>
         </DialogHeader>
 

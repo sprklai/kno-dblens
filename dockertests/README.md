@@ -25,6 +25,15 @@ This directory contains Docker Compose configurations for testing Kno with vario
   - [Supabase Cloud](#supabase-cloud)
   - [Connection Modes Explained](#connection-modes-explained)
   - [Step-by-Step: Connect in Kno](#step-by-step-connect-in-kno-1)
+- [Mode 5: MariaDB Testing](#mode-5-mariadb-testing)
+  - [Quick Start](#quick-start-mariadb)
+  - [Connection Parameters](#connection-parameters-mariadb)
+  - [MariaDB-Specific Features](#mariadb-specific-features)
+- [Mode 6: CockroachDB Testing](#mode-6-cockroachdb-testing)
+  - [Quick Start](#quick-start-cockroachdb)
+  - [Connection Parameters](#connection-parameters-cockroachdb)
+  - [CockroachDB-Specific Features](#cockroachdb-specific-features)
+  - [Admin UI](#admin-ui)
 - [Testing Integration](#testing-integration)
 - [Troubleshooting](#troubleshooting)
   - [Port Conflicts](#port-conflicts)
@@ -47,15 +56,34 @@ There are two distinct testing environments that can run **simultaneously** (the
 | **PostgreSQL Container** | `kno-postgres-test` | `kno-postgres` |
 | **MySQL Container** | `kno-mysql-test` | `kno-mysql` |
 | **MongoDB Container** | `kno-mongodb-test` | - |
+| **MariaDB Container** | `kno-mariadb-test` | - |
+| **CockroachDB Container** | `kno-cockroachdb-test` | - |
 | **PostgreSQL Port** | 5433 | 5434 |
 | **MySQL Port** | 3307 | 3308 |
 | **MongoDB Port** | 27018 | - |
+| **MariaDB Port** | 3308 | - |
+| **CockroachDB Port** | 26257 | - |
 | **Database Name** | `testdb` | `testdb` |
 | **SSH Bastion** | None | `kno-ssh-bastion` (port 2222) |
 | **Credentials** | `testuser`/`testpass` | `testuser`/`testpass` |
 | **Can Run Together** | Yes (with SSH) | Yes (with Direct) |
 
 **Key Point**: Both environments are completely isolated and can run simultaneously without conflicts.
+
+### Database Test Data Themes
+
+Each database has uniquely themed test data to make exploration and testing more realistic:
+
+| Database | Theme | Description |
+|----------|-------|-------------|
+| PostgreSQL | Blog/CMS | Posts, authors, comments, tags - content management |
+| MySQL | Automotive/Dealership | Vehicles, customers, sales, inventory |
+| MongoDB | Toronto Car Sales | Dealerships, vehicles, customers, sales (NoSQL document structures) |
+| MariaDB | IT Help Desk | Tickets, agents, departments, SLAs - support ticketing system |
+| CockroachDB | Marketing & Advertising | Campaigns, ads, leads, analytics - ad platform |
+| SQLite | Simple Blog | Basic posts and users |
+
+> **Note**: CockroachDB runs in insecure mode (no password required) for local Docker testing. Use `root` user or `testuser` without a password.
 
 ---
 
@@ -69,10 +97,12 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 
 ```bash
 # Start individual databases
-./compose.sh postgres up    # Start PostgreSQL on port 5433
-./compose.sh mysql up       # Start MySQL on port 3307
-./compose.sh mongodb up     # Start MongoDB on port 27018
-./compose.sh sqlite up      # Start SQLite (generates db file)
+./compose.sh postgres up      # Start PostgreSQL on port 5433
+./compose.sh mysql up         # Start MySQL on port 3307
+./compose.sh mongodb up       # Start MongoDB on port 27018
+./compose.sh sqlite up        # Start SQLite (generates db file)
+./compose.sh mariadb up       # Start MariaDB on port 3308
+./compose.sh cockroachdb up   # Start CockroachDB on port 26257
 
 # Start all at once
 ./compose.sh all up
@@ -82,6 +112,8 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 ./compose.sh mysql down
 ./compose.sh mongodb down
 ./compose.sh sqlite down
+./compose.sh mariadb down
+./compose.sh cockroachdb down
 ./compose.sh all down
 ```
 
@@ -93,6 +125,10 @@ Quick local testing without SSH. Databases are directly accessible on localhost 
 | MySQL | localhost | 3307 | testdb | testuser | testpass |
 | MongoDB | localhost | 27018 | testdb | testuser | testpass |
 | SQLite | - | - | testdb.db | - | - |
+| MariaDB | localhost | 3308 | testdb | testuser | testpass |
+| CockroachDB | localhost | 26257 | testdb | root | *(empty)* |
+
+> **Note**: CockroachDB local Docker runs in insecure mode. Use `root` user with no password, or `testuser` with no password.
 
 #### Quick Connection Test
 
@@ -907,6 +943,246 @@ postgres://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:
 | "Connection refused" (local) | Ensure `supabase start` is running |
 | "Timeout" on cloud | Check if your IP is allowed in Database Settings |
 | Port confusion | Direct=5432, Session=6543, Transaction=5433 |
+
+---
+
+## Mode 5: MariaDB Testing
+
+MariaDB is a community-developed fork of MySQL with additional features like system-versioned tables, sequences, and invisible columns.
+
+### Quick Start {#quick-start-mariadb}
+
+```bash
+# Start MariaDB on port 3308
+./compose.sh mariadb up
+
+# Check status
+./compose.sh mariadb status
+
+# View logs
+./compose.sh mariadb logs
+
+# Stop MariaDB
+./compose.sh mariadb down
+
+# Clean up (removes data)
+./compose.sh mariadb clean
+```
+
+### Connection Parameters {#connection-parameters-mariadb}
+
+| Parameter | Value |
+|-----------|-------|
+| Host | `localhost` |
+| Port | `3308` |
+| Database | `testdb` |
+| Username | `testuser` |
+| Password | `testpass` |
+
+#### Connection String
+
+```
+mysql://testuser:testpass@localhost:3308/testdb
+```
+
+#### Quick Connection Test
+
+```bash
+# Using MySQL client (MariaDB is MySQL-compatible)
+mysql -h localhost -P 3308 -u testuser -p testdb
+# Password: testpass
+```
+
+### MariaDB-Specific Features {#mariadb-specific-features}
+
+The test schema showcases MariaDB-unique features:
+
+#### 1. System-Versioned Tables (Temporal Tables)
+
+```sql
+-- Tables with WITH SYSTEM VERSIONING automatically track row history
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255),
+    price DECIMAL(10,2)
+) WITH SYSTEM VERSIONING;
+
+-- Query historical data
+SELECT * FROM products FOR SYSTEM_TIME AS OF '2024-01-01 00:00:00';
+SELECT * FROM products FOR SYSTEM_TIME BETWEEN '2024-01-01' AND '2024-12-31';
+SELECT * FROM products FOR SYSTEM_TIME ALL;
+```
+
+#### 2. Sequence Objects
+
+```sql
+-- Oracle-style sequences (not just AUTO_INCREMENT)
+CREATE SEQUENCE order_number_seq
+    START WITH 10000
+    INCREMENT BY 1
+    CYCLE
+    CACHE 20;
+
+-- Use in queries
+SELECT NEXT VALUE FOR order_number_seq;
+```
+
+#### 3. Invisible Columns
+
+```sql
+-- Columns that don't appear in SELECT * but can be queried explicitly
+CREATE TABLE customers (
+    id INT PRIMARY KEY,
+    email VARCHAR(255),
+    legacy_id VARCHAR(50) INVISIBLE  -- Hidden from SELECT *
+);
+
+-- Query invisible columns explicitly
+SELECT id, email, legacy_id FROM customers;
+```
+
+#### 4. Virtual/Computed Columns
+
+```sql
+-- Both stored and virtual computed columns
+CREATE TABLE orders (
+    subtotal DECIMAL(12,2),
+    tax_rate DECIMAL(5,4),
+    -- Virtual (calculated on read)
+    tax_amount DECIMAL(12,2) AS (subtotal * tax_rate) VIRTUAL,
+    -- Stored (persisted to disk)
+    order_year INT AS (YEAR(order_date)) STORED
+);
+```
+
+---
+
+## Mode 6: CockroachDB Testing
+
+CockroachDB is a distributed SQL database with PostgreSQL wire compatibility. It offers unique features for horizontal scaling and geo-distribution.
+
+### Quick Start {#quick-start-cockroachdb}
+
+```bash
+# Start CockroachDB on port 26257
+./compose.sh cockroachdb up
+
+# Check status
+./compose.sh cockroachdb status
+
+# View logs
+./compose.sh cockroachdb logs
+
+# Stop CockroachDB
+./compose.sh cockroachdb down
+
+# Clean up (removes data)
+./compose.sh cockroachdb clean
+```
+
+### Connection Parameters {#connection-parameters-cockroachdb}
+
+| Parameter | Value |
+|-----------|-------|
+| Host | `localhost` |
+| Port | `26257` |
+| Database | `testdb` |
+| Username | `root` |
+| Password | *(leave empty)* |
+| SSL | Not required for local Docker |
+
+> **Note:** Local Docker runs in insecure mode with the `root` user and no password.
+
+#### Connection String
+
+```
+postgresql://root@localhost:26257/testdb?sslmode=disable
+```
+
+#### Quick Connection Test
+
+```bash
+# Using psql (CockroachDB is PostgreSQL-compatible)
+psql -h localhost -p 26257 -U root -d testdb
+# No password needed (insecure mode)
+
+# Or using CockroachDB client
+docker exec -it kno-cockroachdb-test cockroach sql --insecure --database=testdb
+```
+
+### Admin UI {#admin-ui}
+
+CockroachDB includes a web-based admin UI for monitoring:
+
+- **URL**: http://localhost:8090
+- **Features**: Cluster overview, SQL activity, jobs, node metrics
+
+### CockroachDB-Specific Features {#cockroachdb-specific-features}
+
+The test schema showcases CockroachDB-unique features:
+
+#### 1. Hash-Sharded Indexes
+
+```sql
+-- For high-throughput sequential write workloads
+CREATE TABLE events (
+    id UUID PRIMARY KEY,
+    created_at TIMESTAMPTZ,
+    -- Hash-sharded index distributes writes across ranges
+    INDEX idx_events_created_at (created_at) USING HASH WITH (bucket_count = 8)
+);
+```
+
+#### 2. Inverted Indexes for JSONB
+
+```sql
+-- Efficient queries on JSON document contents
+CREATE TABLE documents (
+    id UUID PRIMARY KEY,
+    content JSONB,
+    tags STRING[],
+    -- Inverted indexes for fast JSONB and array queries
+    INVERTED INDEX idx_content (content),
+    INVERTED INDEX idx_tags (tags)
+);
+
+-- Query using inverted index
+SELECT * FROM documents WHERE content @> '{"status": "published"}';
+SELECT * FROM documents WHERE 'database' = ANY(tags);
+```
+
+#### 3. Computed Columns
+
+```sql
+-- Both stored and virtual computed columns
+CREATE TABLE orders (
+    subtotal DECIMAL(12,2),
+    tax_rate DECIMAL(5,4),
+    -- Virtual (calculated on read)
+    tax_amount DECIMAL(12,2) AS (subtotal * tax_rate) VIRTUAL,
+    -- Stored (persisted)
+    order_year INT AS (EXTRACT(YEAR FROM order_date)::INT) STORED
+);
+```
+
+#### 4. Spatial Data Types
+
+```sql
+-- PostGIS-compatible spatial data
+CREATE TABLE stores (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255),
+    -- Spatial columns
+    location GEOMETRY(POINT, 4326),
+    service_area GEOMETRY(POLYGON, 4326),
+    -- Spatial indexes
+    INDEX idx_location (location) USING GIST
+);
+
+-- Spatial queries
+SELECT name, ST_Distance(location, ST_GeomFromText('POINT(-79.4 43.7)', 4326)) AS distance
+FROM stores ORDER BY distance LIMIT 5;
+```
 
 ---
 

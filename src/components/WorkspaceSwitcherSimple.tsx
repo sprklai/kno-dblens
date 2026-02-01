@@ -61,7 +61,7 @@ export function WorkspaceSwitcherSimple() {
       <>
         <Button variant="outline" onClick={() => setShowConnectionDialog(true)}>
           <Plus className="h-4 w-4" />
-          New Connection
+          New Database Connection
         </Button>
         <ConnectionDialogV2
           open={showConnectionDialog}
@@ -139,7 +139,7 @@ export function WorkspaceSwitcherSimple() {
               }}
             >
               <Plus className="h-4 w-4" />
-              New Connection
+              New Database Connection
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

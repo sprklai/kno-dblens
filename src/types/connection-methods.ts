@@ -328,7 +328,13 @@ export function convertNewToLegacyConfig(
     };
   }
 
-  if (config.databaseType === DatabaseType.PostgreSQL) {
+  // PostgreSQL and PostgreSQL-compatible variants (Supabase, Neon, CockroachDB)
+  if (
+    config.databaseType === DatabaseType.PostgreSQL ||
+    config.databaseType === DatabaseType.Supabase ||
+    config.databaseType === DatabaseType.Neon ||
+    config.databaseType === DatabaseType.CockroachDB
+  ) {
     const db = config.database.PostgreSQL!;
     const method = config.connectionMethod;
 
@@ -360,7 +366,12 @@ export function convertNewToLegacyConfig(
     };
   }
 
-  if (config.databaseType === DatabaseType.MySQL) {
+  // MySQL and MySQL-compatible variants (MariaDB, PlanetScale)
+  if (
+    config.databaseType === DatabaseType.MySQL ||
+    config.databaseType === DatabaseType.MariaDB ||
+    config.databaseType === DatabaseType.PlanetScale
+  ) {
     const db = config.database.MySQL!;
     const method = config.connectionMethod;
 
