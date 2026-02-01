@@ -8,25 +8,8 @@ import type {
   TableDetails,
 } from "@/types/schema";
 
+import { getOnlineStatus } from "@/lib/online-status";
 import { cacheSchema, getCachedSchema, isSchemaStale } from "@/lib/store";
-import { useWorkspaceStore } from "@/stores/workspace-store";
-
-/**
- * Get online status without importing from hooks to avoid circular dependency
- */
-function getOnlineStatus(): {
-  isOnline: boolean;
-  connectionStatus: "connected" | "disconnected" | "connecting";
-} {
-  const workspaceState = useWorkspaceStore.getState();
-  return {
-    isOnline:
-      typeof navigator !== "undefined" &&
-      navigator.onLine &&
-      workspaceState.connectionStatus === "connected",
-    connectionStatus: workspaceState.connectionStatus,
-  };
-}
 
 // Schema loading timeout in milliseconds (30 seconds)
 const SCHEMA_LOADING_TIMEOUT = 30000;

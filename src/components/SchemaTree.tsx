@@ -7,6 +7,7 @@ import {
   useContainerTerm,
   useNoContainersMessage,
 } from "@/hooks/use-terminology";
+import { formatCacheTimestamp } from "@/lib/date-utils";
 import {
   AlertCircle,
   ChevronDown,
@@ -17,37 +18,6 @@ import {
 } from "@/lib/icons";
 import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-// Format cache timestamp for display
-function formatCacheTimestamp(timestamp: number | null): string {
-  if (!timestamp) return "";
-  const date = new Date(timestamp);
-  const now = new Date();
-
-  // Check if the date is invalid or from epoch (1970)
-  // Unix epoch is January 1, 1970 00:00:00 UTC
-  const epochTime = new Date(0).getTime();
-  // Reject timestamps from 1970 or before January 1, 2020 (reasonable minimum)
-  const minimumValidTime = new Date("2020-01-01").getTime();
-
-  if (date.getTime() <= epochTime || date.getTime() < minimumValidTime) {
-    return "";
-  }
-
-  // Also reject future timestamps
-  if (date.getTime() > now.getTime()) {
-    return "";
-  }
-
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return date.toLocaleDateString();
-}
 
 export function SchemaTree() {
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();

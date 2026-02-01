@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatBytes } from "@/lib/format-utils";
 import {
   Calendar,
   Check,
@@ -188,14 +189,6 @@ export function MetadataPanel() {
     }
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    if (bytes < 1024 * 1024 * 1024)
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-  };
-
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
@@ -320,7 +313,7 @@ export function MetadataPanel() {
                 <MetadataRow
                   icon={File}
                   label="File Size"
-                  value={formatFileSize(fileSize)}
+                  value={formatBytes(fileSize)}
                 />
               )}
             </div>

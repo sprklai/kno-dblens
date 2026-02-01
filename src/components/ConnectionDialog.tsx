@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "@/lib/icons";
+import { getFileName, stripDatabaseExtension } from "@/lib/path-utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 const connectionSchema = z.object({
@@ -110,10 +111,8 @@ export function ConnectionDialog({
   const handleRecentFileSelect = (file: RecentFile) => {
     setValue("dbPath", file.path);
     // Auto-fill the name with a new name based on the file
-    const fileName =
-      file.path.split("/").pop()?.replace(".db", "").replace(".sqlite", "") ||
-      "";
-    setValue("name", fileName || file.name);
+    const baseName = stripDatabaseExtension(getFileName(file.path));
+    setValue("name", baseName || file.name);
     setTestResult(null);
   };
 
@@ -206,10 +205,6 @@ export function ConnectionDialog({
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
     return date.toLocaleDateString();
-  };
-
-  const getFileName = (path: string) => {
-    return path.split("/").pop() || path;
   };
 
   return (

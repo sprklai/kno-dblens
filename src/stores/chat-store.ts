@@ -5,25 +5,9 @@ import { create } from "zustand";
 import { cacheService } from "@/lib/cache-service";
 import { KeychainStorage } from "@/lib/keychain-storage";
 import { DEFAULT_MODEL } from "@/lib/models";
+import { getOnlineStatus } from "@/lib/online-status";
 import { useLLMStore } from "@/stores/llm";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-/**
- * Get online status without importing from hooks to avoid circular dependency
- */
-function getOnlineStatus(): {
-  isOnline: boolean;
-  connectionStatus: "connected" | "disconnected" | "connecting";
-} {
-  const workspaceState = useWorkspaceStore.getState();
-  return {
-    isOnline:
-      typeof navigator !== "undefined" &&
-      navigator.onLine &&
-      workspaceState.connectionStatus === "connected",
-    connectionStatus: workspaceState.connectionStatus,
-  };
-}
 
 export interface ChatMessage {
   id: string;

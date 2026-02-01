@@ -2,25 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 
 import { cacheService } from "@/lib/cache-service";
-import { useWorkspaceStore } from "@/stores/workspace-store";
-
-/**
- * Get online status without importing from hooks to avoid circular dependency
- */
-function getOnlineStatus(): {
-  isOnline: boolean;
-  connectionStatus: "connected" | "disconnected" | "connecting";
-} {
-  const workspaceState = useWorkspaceStore.getState();
-  return {
-    isOnline:
-      typeof navigator !== "undefined" &&
-      navigator.onLine &&
-      workspaceState.connectionStatus === "connected",
-    connectionStatus: workspaceState.connectionStatus,
-  };
-}
 import { KeychainStorage } from "@/lib/keychain-storage";
+import { getOnlineStatus } from "@/lib/online-status";
 import { getVerbosity } from "@/lib/settings";
 import { getVercelProvider, useLLMStore } from "@/stores/llm";
 

@@ -12,26 +12,8 @@ import { create } from "zustand";
 import type { Workspace } from "@/types/workspace";
 
 import { cacheService, type DatabaseType } from "@/lib/cache-service";
+import { getOnlineStatus } from "@/lib/online-status";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-
-/**
- * Get online status without importing from hooks to avoid circular dependency
- */
-function getOnlineStatus(): {
-  isOnline: boolean;
-  isBrowserOnline: boolean;
-  isBackendOnline: boolean;
-  connectionStatus: "connected" | "disconnected" | "connecting";
-} {
-  const workspaceState = useWorkspaceStore.getState();
-  return {
-    isOnline:
-      navigator.onLine && workspaceState.connectionStatus === "connected",
-    isBrowserOnline: navigator.onLine,
-    isBackendOnline: workspaceState.connectionStatus === "connected",
-    connectionStatus: workspaceState.connectionStatus,
-  };
-}
 
 /**
  * Database overview statistics

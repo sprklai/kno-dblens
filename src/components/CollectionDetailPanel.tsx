@@ -26,6 +26,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatBytes } from "@/lib/format-utils";
 import {
   BarChart3,
   Braces,
@@ -135,13 +136,6 @@ export function CollectionDetailPanel({
     },
     relationships = [],
   } = collectionDetails;
-
-  const formatBytes = (bytes: number | undefined | null): string => {
-    if (bytes === undefined || bytes === null) return "N/A";
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
 
   return (
     <div className="flex h-full flex-col">

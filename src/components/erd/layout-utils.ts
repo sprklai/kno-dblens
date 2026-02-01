@@ -2,6 +2,9 @@ import type { Node, Edge } from "reactflow";
 
 import dagre from "dagre";
 
+// Re-export formatCacheTimestamp from centralized location for backwards compatibility
+export { formatCacheTimestamp } from "@/lib/date-utils";
+
 /**
  * Shared layout utilities for ERD panels.
  * Used by both relational (ERDPanel) and document (DocumentERDPanel) diagrams.
@@ -50,37 +53,6 @@ export function getNodeDimensions(
   const height = headerHeight! + itemCount * rowHeight!;
 
   return { width, height };
-}
-
-/**
- * Format cache timestamp for display.
- */
-export function formatCacheTimestamp(timestamp: number | null): string {
-  if (!timestamp) return "";
-  const date = new Date(timestamp);
-  const now = new Date();
-
-  // Check if the date is invalid or from epoch (1970)
-  const epochTime = new Date(0).getTime();
-  const minimumValidTime = new Date("2020-01-01").getTime();
-
-  if (date.getTime() <= epochTime || date.getTime() < minimumValidTime) {
-    return "";
-  }
-
-  // Reject future timestamps
-  if (date.getTime() > now.getTime()) {
-    return "";
-  }
-
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return date.toLocaleDateString();
 }
 
 /**

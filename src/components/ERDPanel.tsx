@@ -16,6 +16,7 @@ import type { LayoutAlgorithm } from "@/lib/erd/types";
 import type { RelationshipMetadata, TableMetadata } from "@/types/schema";
 
 import { useContainerTerm } from "@/hooks/use-terminology";
+import { formatCacheTimestamp } from "@/lib/date-utils";
 import { applyLayout, getNodeDimensions } from "@/lib/erd";
 import { useERDSettingsStore } from "@/stores/erd-settings-store";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -35,35 +36,6 @@ const nodeTypes = {
 const edgeTypes = {
   relationship: ERDEdge,
 };
-
-// Format cache timestamp for display
-function formatCacheTimestamp(timestamp: number | null): string {
-  if (!timestamp) return "";
-  const date = new Date(timestamp);
-  const now = new Date();
-
-  // Check if the date is invalid or from epoch (1970)
-  const epochTime = new Date(0).getTime();
-  const minimumValidTime = new Date("2020-01-01").getTime();
-
-  if (date.getTime() <= epochTime || date.getTime() < minimumValidTime) {
-    return "";
-  }
-
-  // Also reject future timestamps
-  if (date.getTime() > now.getTime()) {
-    return "";
-  }
-
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return date.toLocaleDateString();
-}
 
 /**
  * Get node background color based on color mode and table type.
