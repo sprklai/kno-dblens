@@ -21,6 +21,7 @@ diesel::table! {
         requires_api_key -> Integer,
         is_active -> Integer,
         created_at -> Text,
+        is_user_defined -> Integer,
     }
 }
 
@@ -111,6 +112,8 @@ diesel::table! {
         enable_caching -> Integer,
         debug_mode -> Integer,
         custom_base_url -> Nullable<Text>,
+        default_provider_id -> Nullable<Text>,
+        default_model_id -> Nullable<Text>,
     }
 }
 

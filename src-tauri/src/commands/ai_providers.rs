@@ -6,8 +6,9 @@ use crate::ai::provider::LLMProvider;
 use crate::ai::providers::openai_compatible::{OpenAICompatibleConfig, OpenAICompatibleProvider};
 use crate::ai::types::{CompletionRequest, Message};
 use crate::database::models::ai_provider::{
-    AIModel, AIModelData, AIProvider, AIProviderData, ProviderWithModels,
+    AIModel, AIModelData, AIProvider, AIProviderData, NewAIModel, NewAIProvider, ProviderWithModels,
 };
+use crate::database::schema::settings;
 use crate::database::{DbError, DbPool};
 use crate::database::schema::{ai_models, ai_providers};
 use crate::ai::model_registry::get_all_standard_models;
@@ -467,6 +468,199 @@ pub fn reset_and_seed_models_command(
     Ok(seeded_count)
 }
 
+/// Initial model specification for creating user-defined providers
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InitialModelSpec {
+    pub model_id: String,
+    pub display_name: Option<String>,
+}
+
+/// Global default model configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GlobalDefaultModel {
+    pub provider_id: String,
+    pub model_id: String,
+}
+
+/// Add a user-defined AI provider
+///
+/// Creates a new user-defined provider with initial models.
+/// The provider is marked as user-defined and can be deleted by the user.
+#[tauri::command]
+pub fn add_user_provider_command(
+    pool: State<'_, DbPool>,
+    id: String,
+    name: String,
+    base_url: String,
+    requires_api_key: bool,
+    initial_models: Vec<InitialModelSpec>,
+) -> Result<(), String> {
+    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+
+    // Validate provider ID format (lowercase, alphanumeric with hyphens)
+    if !id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
+        return Err("Provider ID must be lowercase alphanumeric with hyphens only".to_string());
+    }
+    if id.len() < 3 || id.len() > 50 {
+        return Err("Provider ID must be 3-50 characters".to_string());
+    }
+
+    // Check if provider already exists
+    let existing = ai_providers::table
+        .filter(ai_providers::id.eq(&id))
+        .first::<AIProvider>(&mut conn)
+        .optional()
+        .map_err(|e| format!("Failed to check existing provider: {}", e))?;
+
+    if existing.is_some() {
+        return Err(format!("Provider with ID '{}' already exists", id));
+    }
+
+    // Require at least one model
+    if initial_models.is_empty() {
+        return Err("At least one initial model is required".to_string());
+    }
+
+    // Create the user-defined provider
+    let new_provider = NewAIProvider::user_defined(&id, &name, &base_url, requires_api_key);
+
+    diesel::insert_into(ai_providers::table)
+        .values(&new_provider)
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to create provider: {}", e))?;
+
+    // Add initial models
+    for model_spec in initial_models {
+        let display_name = model_spec.display_name.unwrap_or_else(|| model_spec.model_id.clone());
+        let model_db_id = format!("{}-{}", id, model_spec.model_id.replace('/', "-"));
+
+        let new_model = NewAIModel::custom(&model_db_id, &id, &model_spec.model_id, &display_name);
+
+        diesel::insert_into(ai_models::table)
+            .values(&new_model)
+            .execute(&mut conn)
+            .map_err(|e| format!("Failed to add model '{}': {}", model_spec.model_id, e))?;
+    }
+
+    Ok(())
+}
+
+/// Delete a user-defined AI provider
+///
+/// Deletes the provider, all associated models, and removes the API key from keychain.
+/// Only user-defined providers can be deleted.
+#[tauri::command]
+pub async fn delete_user_provider_command(
+    pool: State<'_, DbPool>,
+    provider_id: String,
+) -> Result<(), String> {
+    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+
+    // Check if provider exists and is user-defined
+    let provider = ai_providers::table
+        .filter(ai_providers::id.eq(&provider_id))
+        .first::<AIProvider>(&mut conn)
+        .optional()
+        .map_err(|e| format!("Failed to check provider: {}", e))?
+        .ok_or_else(|| format!("Provider not found: {}", provider_id))?;
+
+    if provider.is_user_defined == 0 {
+        return Err("Cannot delete built-in providers. Only user-defined providers can be deleted.".to_string());
+    }
+
+    // Delete all models for this provider
+    diesel::delete(ai_models::table.filter(ai_models::provider_id.eq(&provider_id)))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to delete provider models: {}", e))?;
+
+    // Delete the provider
+    diesel::delete(ai_providers::table.filter(ai_providers::id.eq(&provider_id)))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to delete provider: {}", e))?;
+
+    // Delete API key from keychain (best effort)
+    let key = format!("api_key:{}", provider_id);
+    if let Ok(entry) = keyring::Entry::new(KEYCHAIN_SERVICE, &key) {
+        let _ = entry.delete_password(); // Ignore errors - key might not exist
+    }
+
+    Ok(())
+}
+
+/// Get the global default model configuration
+///
+/// Returns the provider_id and model_id stored in settings,
+/// or null if no default is configured.
+#[tauri::command]
+pub fn get_global_default_model_command(
+    pool: State<'_, DbPool>,
+) -> Result<Option<GlobalDefaultModel>, String> {
+    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+
+    let result: (Option<String>, Option<String>) = settings::table
+        .select((settings::default_provider_id, settings::default_model_id))
+        .first(&mut conn)
+        .map_err(|e| format!("Failed to load settings: {}", e))?;
+
+    match (result.0, result.1) {
+        (Some(provider_id), Some(model_id)) => Ok(Some(GlobalDefaultModel {
+            provider_id,
+            model_id,
+        })),
+        _ => Ok(None),
+    }
+}
+
+/// Set the global default model configuration
+///
+/// Updates the settings table with the selected provider and model.
+#[tauri::command]
+pub fn set_global_default_model_command(
+    pool: State<'_, DbPool>,
+    provider_id: String,
+    model_id: String,
+) -> Result<(), String> {
+    let mut conn = pool.get().map_err(|e| format!("Database error: {}", e))?;
+
+    // Verify provider exists
+    let provider_exists = ai_providers::table
+        .filter(ai_providers::id.eq(&provider_id))
+        .first::<AIProvider>(&mut conn)
+        .optional()
+        .map_err(|e| format!("Failed to check provider: {}", e))?
+        .is_some();
+
+    if !provider_exists {
+        return Err(format!("Provider not found: {}", provider_id));
+    }
+
+    // Verify model exists for this provider
+    let model_exists = ai_models::table
+        .filter(ai_models::provider_id.eq(&provider_id))
+        .filter(ai_models::model_id.eq(&model_id))
+        .first::<AIModel>(&mut conn)
+        .optional()
+        .map_err(|e| format!("Failed to check model: {}", e))?
+        .is_some();
+
+    if !model_exists {
+        return Err(format!("Model '{}' not found for provider '{}'", model_id, provider_id));
+    }
+
+    // Update settings
+    diesel::update(settings::table)
+        .set((
+            settings::default_provider_id.eq(Some(&provider_id)),
+            settings::default_model_id.eq(Some(&model_id)),
+        ))
+        .execute(&mut conn)
+        .map_err(|e| format!("Failed to update default model: {}", e))?;
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -498,6 +692,7 @@ mod tests {
             requires_api_key: true,
             is_active: true,
             created_at: "2024-01-01T00:00:00Z".to_string(),
+            is_user_defined: false,
         };
 
         let response = ProviderWithKeyStatusResponse {

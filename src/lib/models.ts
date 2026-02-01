@@ -13,6 +13,7 @@ export interface AIProvider {
   baseUrl: string;
   requiresApiKey: boolean;
   isActive: boolean;
+  isUserDefined: boolean;
 }
 
 /**
@@ -35,6 +36,22 @@ export interface AIModel {
  */
 export interface ProviderWithModels extends AIProvider {
   models: AIModel[];
+}
+
+/**
+ * Initial model specification for creating user-defined providers.
+ */
+export interface InitialModelSpec {
+  modelId: string;
+  displayName?: string;
+}
+
+/**
+ * Global default model configuration.
+ */
+export interface GlobalDefaultModel {
+  providerId: string;
+  modelId: string;
 }
 
 /**

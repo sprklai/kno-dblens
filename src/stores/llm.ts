@@ -5,6 +5,8 @@ import { KeychainStorage } from "@/lib/keychain-storage";
 import {
   DEFAULT_MODEL,
   DEFAULT_PROVIDER,
+  type GlobalDefaultModel,
+  type InitialModelSpec,
   type ProviderWithKeyStatus,
   type ProviderWithModels,
   type TestResult,
@@ -133,6 +135,31 @@ interface LLMStore {
 
   // Update provider details
   updateProvider: (providerId: string, baseUrl: string) => Promise<void>;
+
+  // Add a user-defined provider with initial models
+  addUserProvider: (
+    id: string,
+    name: string,
+    baseUrl: string,
+    requiresApiKey: boolean,
+    initialModels: InitialModelSpec[],
+    apiKey?: string
+  ) => Promise<void>;
+
+  // Delete a user-defined provider
+  deleteUserProvider: (providerId: string) => Promise<void>;
+
+  // Get the global default model configuration
+  getGlobalDefaultModel: () => Promise<GlobalDefaultModel | null>;
+
+  // Set the global default model configuration
+  setGlobalDefaultModel: (
+    providerId: string,
+    modelId: string
+  ) => Promise<void>;
+
+  // Get user-defined providers (computed)
+  getUserDefinedProviders: () => ProviderWithModels[];
 }
 
 export const useLLMStore = create<LLMStore>((set, get) => ({
@@ -503,6 +530,78 @@ export const useLLMStore = create<LLMStore>((set, get) => ({
     // Reload providers to get the newly seeded models
     await get().loadProvidersAndModels();
     return seededCount;
+  },
+
+  addUserProvider: async (
+    id: string,
+    name: string,
+    baseUrl: string,
+    requiresApiKey: boolean,
+    initialModels: InitialModelSpec[],
+    apiKey?: string
+  ) => {
+    // Create the provider with initial models
+    await invoke("add_user_provider_command", {
+      id,
+      name,
+      baseUrl,
+      requiresApiKey,
+      initialModels,
+    });
+
+    // If API key provided, save it to keychain
+    if (apiKey && requiresApiKey) {
+      await KeychainStorage.setApiKey(id, apiKey);
+      // Update cache
+      set((state) => ({
+        apiKeyCache: {
+          ...state.apiKeyCache,
+          [id]: apiKey,
+        },
+      }));
+    }
+
+    // Reload providers to get the new provider
+    await get().loadProvidersAndModels();
+    await get().loadProvidersWithKeyStatus();
+  },
+
+  deleteUserProvider: async (providerId: string) => {
+    await invoke("delete_user_provider_command", { providerId });
+
+    // Remove from API key cache
+    set((state) => {
+      const newCache = { ...state.apiKeyCache };
+      delete newCache[providerId];
+      return { apiKeyCache: newCache };
+    });
+
+    // Reload providers
+    await get().loadProvidersAndModels();
+    await get().loadProvidersWithKeyStatus();
+  },
+
+  getGlobalDefaultModel: async () => {
+    try {
+      const result = await invoke<GlobalDefaultModel | null>(
+        "get_global_default_model_command"
+      );
+      return result;
+    } catch (error) {
+      console.error("[LLMStore] Failed to get global default model:", error);
+      return null;
+    }
+  },
+
+  setGlobalDefaultModel: async (providerId: string, modelId: string) => {
+    await invoke("set_global_default_model_command", {
+      providerId,
+      modelId,
+    });
+  },
+
+  getUserDefinedProviders: () => {
+    return get().providersWithModels.filter((p) => p.isUserDefined);
   },
 }));
 

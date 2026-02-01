@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import type {
+  GlobalDefaultModel,
+  InitialModelSpec,
   ProviderWithKeyStatus,
   ProviderWithModels,
   TestResult,
 } from "@/lib/models";
 
 import { AIModelQuickAccess } from "@/components/ai/AIModelQuickAccess";
+import { AddProviderDialog } from "@/components/settings/AddProviderDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +52,7 @@ import {
   EyeOff,
   Loader2,
   Plus,
+  RefreshCw,
   Trash2,
 } from "@/lib/icons";
 import { useLLMStore } from "@/stores/llm";
@@ -70,6 +74,7 @@ interface ProviderCardProps {
   ) => Promise<void>;
   onDeleteModel?: (modelId: string) => Promise<void>;
   onRefreshOllamaModels?: () => Promise<void>;
+  onDeleteProvider?: (providerId: string) => Promise<void>;
 }
 
 function ProviderCard({
@@ -82,6 +87,7 @@ function ProviderCard({
   onAddCustomModel,
   onDeleteModel,
   onRefreshOllamaModels,
+  onDeleteProvider,
 }: ProviderCardProps) {
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState("");
@@ -133,11 +139,23 @@ function ProviderCard({
     try {
       const result = await testProviderConnection(provider.id, apiKey);
       setTestResult(result);
+      if (result.success) {
+        toast.success(
+          result.latencyMs
+            ? `Connection successful (${result.latencyMs}ms)`
+            : "Connection successful"
+        );
+      } else {
+        toast.error(result.error || "Connection test failed");
+      }
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       setTestResult({
         success: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage,
       });
+      toast.error(errorMessage || "Connection test failed");
     } finally {
       setIsTesting(false);
     }
@@ -190,6 +208,12 @@ function ProviderCard({
       (m: { isCustom: boolean }) => m.isCustom
     ) || [];
 
+  // Get discovered/standard models for this provider (non-custom)
+  const discoveredModels =
+    providerWithModels?.models.filter(
+      (m: { isCustom: boolean }) => !m.isCustom
+    ) || [];
+
   return (
     <div className="rounded-lg border bg-card p-4 space-y-4">
       {/* Header with status */}
@@ -210,6 +234,27 @@ function ProviderCard({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          {onRefreshOllamaModels && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => {
+                setIsRefreshing(true);
+                onRefreshOllamaModels().finally(() => {
+                  setIsRefreshing(false);
+                });
+              }}
+              disabled={isRefreshing}
+              title="Refresh models"
+            >
+              {isRefreshing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+            </Button>
+          )}
           {onAddCustomModel && (
             <Button
               variant="ghost"
@@ -230,15 +275,17 @@ function ProviderCard({
           >
             <Edit2 className="h-4 w-4" />
           </Button>
-          {/* <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-destructive"
-            onClick={() => onDelete(provider)}
-            title="Delete provider"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button> */}
+          {onDeleteProvider && provider.isUserDefined && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-destructive"
+              onClick={() => onDeleteProvider(provider.id)}
+              title="Delete provider"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -380,32 +427,42 @@ function ProviderCard({
         )}
       </div>
 
-      {/* Refresh Models Button - Only for Ollama */}
-      {provider.id === "ollama" && (
+      {/* Discovered Models Section - Only for local providers like Ollama */}
+      {provider.id === "ollama" && discoveredModels.length > 0 && (
         <div className="pt-2 border-t">
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              if (onRefreshOllamaModels) {
-                setIsRefreshing(true);
-                onRefreshOllamaModels().finally(() => {
-                  setIsRefreshing(false);
-                });
-              }
-            }}
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Discovering...
-              </>
-            ) : (
-              "Refresh Models"
-            )}
-          </Button>
+          {/* Discovered Models Accordion */}
+          {discoveredModels.length > 0 && (
+            <Collapsible defaultOpen={false}>
+              <CollapsibleTrigger className="flex items-center justify-between w-full">
+                <label className="text-sm font-bold">Discovered Models</label>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-blue-600">
+                    {discoveredModels.length} model(s)
+                  </span>
+                  <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-1 mt-2">
+                {discoveredModels.map(
+                  (model: { id: string; modelId: string; displayName: string }) => (
+                    <div
+                      key={model.id}
+                      className="flex items-center justify-between rounded-md border bg-muted/50 p-2"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">
+                          {model.displayName}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {model.modelId}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                )}
+              </CollapsibleContent>
+            </Collapsible>
+          )}
         </div>
       )}
 
@@ -480,6 +537,10 @@ export function AISettingsTab() {
     addCustomModel,
     deleteModel,
     updateProvider,
+    addUserProvider,
+    deleteUserProvider,
+    getGlobalDefaultModel,
+    setGlobalDefaultModel,
   } = useLLMStore();
 
   const [selectedProvider, setSelectedProvider] =
@@ -489,12 +550,17 @@ export function AISettingsTab() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingBaseUrl, setEditingBaseUrl] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("gateway");
+  const [activeTab, setActiveTab] = useState<"gateway" | "providers" | "local" | "user-defined">("gateway");
   const [selectedModel, setSelectedModel] = useState("");
   const [refreshMessage, setRefreshMessage] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [showAddProviderDialog, setShowAddProviderDialog] = useState(false);
+  const [showGlobalModelSelector, setShowGlobalModelSelector] = useState(false);
+  const [globalDefaultModel, setGlobalDefaultModelState] = useState<GlobalDefaultModel | null>(null);
+  const [showDeleteProviderDialog, setShowDeleteProviderDialog] = useState(false);
+  const [providerToDelete, setProviderToDelete] = useState<string | null>(null);
 
   // Calculate expected model count from models.json
   const getExpectedModelCount = () => {
@@ -611,6 +677,11 @@ export function AISettingsTab() {
     discoverOllamaModels,
   ]);
 
+  // Load global default model on mount
+  useEffect(() => {
+    getGlobalDefaultModel().then(setGlobalDefaultModelState);
+  }, [getGlobalDefaultModel]);
+
   // Filter providers by category
   const gatewayProviders = providersWithKeyStatus.filter((p) =>
     AI_GATEWAY_PROVIDERS.includes(p.id as any)
@@ -621,13 +692,16 @@ export function AISettingsTab() {
   const localProviders = providersWithKeyStatus.filter((p) =>
     LOCAL_PROVIDERS.includes(p.id as any)
   );
+  const userDefinedProviders = providersWithKeyStatus.filter((p) => p.isUserDefined);
 
   const currentProviders =
     activeTab === "gateway"
       ? gatewayProviders
       : activeTab === "providers"
         ? aiProviders
-        : localProviders;
+        : activeTab === "local"
+          ? localProviders
+          : userDefinedProviders;
 
   const handleSetDefault = (providerId: string) => {
     const provider = providersWithModels.find((p) => p.id === providerId);
@@ -753,40 +827,89 @@ export function AISettingsTab() {
     }
   };
 
-  const handleSeedModels = async () => {
+  const handleAddUserProvider = async (
+    id: string,
+    name: string,
+    baseUrl: string,
+    requiresApiKey: boolean,
+    initialModels: InitialModelSpec[],
+    apiKey?: string
+  ) => {
     try {
-      const insertedCount = await seedStandardModels();
-      if (insertedCount > 0) {
-        toast.success(
-          `Successfully seeded ${insertedCount} model(s) from the model registry`
-        );
-        setRefreshMessage({
-          type: "success",
-          message: `Successfully seeded ${insertedCount} model(s) from the model registry`,
-        });
-      } else {
-        toast.success("All models are already up to date");
-        setRefreshMessage({
-          type: "success",
-          message: "All models are already up to date",
-        });
-      }
-      setTimeout(() => setRefreshMessage(null), 5000);
+      await addUserProvider(id, name, baseUrl, requiresApiKey, initialModels, apiKey);
+      toast.success(`Successfully added provider "${name}"`);
+      // Switch to user-defined tab to show the new provider
+      setActiveTab("user-defined");
     } catch (error) {
-      console.error("[AISettings] Failed to seed models:", error);
-      const errorMsg =
-        error instanceof Error ? error.message : "Failed to seed models";
+      console.error("[AISettings] Failed to add user provider:", error);
+      const errorMsg = error instanceof Error ? error.message : "Failed to add provider";
       toast.error(errorMsg);
-      setRefreshMessage({
-        type: "error",
-        message: errorMsg,
-      });
-      setTimeout(() => setRefreshMessage(null), 5000);
+      throw error;
     }
+  };
+
+  const handleDeleteUserProvider = async (providerId: string) => {
+    setProviderToDelete(providerId);
+    setShowDeleteProviderDialog(true);
+  };
+
+  const confirmDeleteProvider = async () => {
+    if (!providerToDelete) return;
+
+    try {
+      await deleteUserProvider(providerToDelete);
+      toast.success("Provider deleted successfully");
+      setShowDeleteProviderDialog(false);
+      setProviderToDelete(null);
+    } catch (error) {
+      console.error("[AISettings] Failed to delete provider:", error);
+      const errorMsg = error instanceof Error ? error.message : "Failed to delete provider";
+      toast.error(errorMsg);
+    }
+  };
+
+  const handleSetGlobalDefaultModel = async (providerId: string, modelId: string) => {
+    try {
+      await setGlobalDefaultModel(providerId, modelId);
+      setGlobalDefaultModelState({ providerId, modelId });
+      toast.success("Global default model updated");
+    } catch (error) {
+      console.error("[AISettings] Failed to set global default model:", error);
+      const errorMsg = error instanceof Error ? error.message : "Failed to set default model";
+      toast.error(errorMsg);
+    }
+  };
+
+  // Get display name for global default model
+  const getGlobalDefaultModelDisplayName = () => {
+    if (!globalDefaultModel) return "Select Model";
+    const provider = providersWithModels.find((p) => p.id === globalDefaultModel.providerId);
+    if (!provider) return globalDefaultModel.modelId;
+    const model = provider.models.find((m) => m.modelId === globalDefaultModel.modelId);
+    return model?.displayName || globalDefaultModel.modelId;
   };
 
   return (
     <div className="space-y-6">
+      {/* Global Default Model Section */}
+      <div className="mb-6 p-4 border rounded-lg bg-muted/30">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-medium">Global Default Model</h3>
+            <p className="text-xs text-muted-foreground">
+              Used across all workspaces unless overridden
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowGlobalModelSelector(true)}
+          >
+            {getGlobalDefaultModelDisplayName()}
+          </Button>
+        </div>
+      </div>
+
       {/* Default Model Selection */}
       {/* <SettingsSection
         title="Default Model"
@@ -834,9 +957,13 @@ export function AISettingsTab() {
           </div>
 
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleSeedModels}>
-              Add New Models
+            <Button variant="outline" size="sm" onClick={() => setShowAddProviderDialog(true)}>
+              <Plus className="h-4 w-4 mr-1" />
+              Add Provider
             </Button>
+            {/* <Button variant="outline" size="sm" onClick={handleSeedModels}>
+              Add New Models
+            </Button> */}
             <Button
               variant="outline"
               size="sm"
@@ -883,6 +1010,19 @@ export function AISettingsTab() {
             >
               Local
             </button>
+            {userDefinedProviders.length > 0 && (
+              <button
+                type="button"
+                className={`pb-2 px-1 text-sm font-bold border-b-2 transition-colors ${
+                  activeTab === "user-defined"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+                onClick={() => setActiveTab("user-defined")}
+              >
+                User Defined
+              </button>
+            )}
           </div>
         </div>
 
@@ -914,6 +1054,11 @@ export function AISettingsTab() {
                 onRefreshOllamaModels={
                   provider.id === "ollama"
                     ? handleRefreshOllamaModels
+                    : undefined
+                }
+                onDeleteProvider={
+                  provider.isUserDefined
+                    ? handleDeleteUserProvider
                     : undefined
                 }
               />
@@ -1055,6 +1200,50 @@ export function AISettingsTab() {
         open={showModelSelector}
         onOpenChange={setShowModelSelector}
       />
+
+      {/* Global Default Model Selector Dialog */}
+      <AIModelQuickAccess
+        open={showGlobalModelSelector}
+        onOpenChange={setShowGlobalModelSelector}
+        mode="global-default"
+        filterAvailable={true}
+        onSelectGlobalDefault={handleSetGlobalDefaultModel}
+      />
+
+      {/* Add Provider Dialog */}
+      <AddProviderDialog
+        open={showAddProviderDialog}
+        onOpenChange={setShowAddProviderDialog}
+        onAdd={handleAddUserProvider}
+      />
+
+      {/* Delete Provider Confirmation Dialog */}
+      <AlertDialog
+        open={showDeleteProviderDialog}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowDeleteProviderDialog(false);
+            setProviderToDelete(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Provider</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the provider and all its models.
+              Any API key associated with this provider will also be removed.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteProvider} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -32,6 +32,7 @@ import {
   OpenRouter,
   Vercel,
   Cpu as LucideCpu,
+  Sparkles,
 } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -288,7 +289,41 @@ export const ModelSelectorLogo = ({
     );
   }
 
-  // Fallback to external image
+  // Check if this is likely a user-defined provider (not in our known providers list)
+  // User-defined providers won't have logos on models.dev
+  const knownProviders = [
+    "moonshotai-cn", "lucidquery", "moonshotai", "zai-coding-plan", "alibaba",
+    "xai", "vultr", "nvidia", "upstage", "groq", "github-copilot", "mistral",
+    "vercel", "nebius", "deepseek", "alibaba-cn", "google-vertex-anthropic",
+    "venice", "chutes", "cortecs", "github-models", "togetherai", "azure",
+    "baseten", "huggingface", "opencode", "fastrouter", "google", "google-vertex",
+    "cloudflare-workers-ai", "inception", "wandb", "openai", "zhipuai-coding-plan",
+    "perplexity", "openrouter", "zenmux", "v0", "iflowcn", "synthetic", "deepinfra",
+    "zhipuai", "submodel", "zai", "inference", "requesty", "morph", "lmstudio",
+    "anthropic", "aihubmix", "fireworks-ai", "modelscope", "llama", "scaleway",
+    "amazon-bedrock", "cerebras", "vercel-ai-gateway", "ollama", "gemini",
+  ];
+
+  const isKnownProvider = knownProviders.some(
+    (known) => known.toLowerCase().replace(/[_-]/g, "") === normalizedProvider
+  );
+
+  // For unknown (user-defined) providers, use a generic custom icon
+  if (!isKnownProvider) {
+    return (
+      <div
+        className={cn(
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 p-1.5",
+          className
+        )}
+        style={style}
+      >
+        <Sparkles className="h-full w-full text-primary" />
+      </div>
+    );
+  }
+
+  // Fallback to external image for known providers
   return (
     <img
       src={`https://models.dev/logos/${provider}.svg`}

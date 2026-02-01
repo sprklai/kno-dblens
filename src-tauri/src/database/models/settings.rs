@@ -95,6 +95,8 @@ pub struct SettingsRow {
     pub enable_caching: i32,
     pub debug_mode: i32,
     pub custom_base_url: Option<String>,
+    pub default_provider_id: Option<String>,
+    pub default_model_id: Option<String>,
 }
 
 /// Application settings with typed enums
@@ -123,6 +125,8 @@ pub struct Settings {
     pub enable_caching: bool,
     pub debug_mode: bool,
     pub custom_base_url: Option<String>,
+    pub default_provider_id: Option<String>,
+    pub default_model_id: Option<String>,
 }
 
 impl Settings {
@@ -151,6 +155,8 @@ impl Settings {
             enable_caching: int_to_bool(row.enable_caching),
             debug_mode: int_to_bool(row.debug_mode),
             custom_base_url: row.custom_base_url,
+            default_provider_id: row.default_provider_id,
+            default_model_id: row.default_model_id,
         })
     }
 }
@@ -181,6 +187,8 @@ pub struct SettingsUpdate {
     pub enable_caching: Option<bool>,
     pub debug_mode: Option<bool>,
     pub custom_base_url: Option<Option<String>>,
+    pub default_provider_id: Option<Option<String>>,
+    pub default_model_id: Option<Option<String>>,
 }
 
 /// Diesel changeset for updating settings
@@ -210,6 +218,8 @@ pub struct SettingsChangeset {
     pub enable_caching: Option<i32>,
     pub debug_mode: Option<i32>,
     pub custom_base_url: Option<Option<String>>,
+    pub default_provider_id: Option<Option<String>>,
+    pub default_model_id: Option<Option<String>>,
 }
 
 impl From<SettingsUpdate> for SettingsChangeset {
@@ -237,6 +247,8 @@ impl From<SettingsUpdate> for SettingsChangeset {
             enable_caching: update.enable_caching.map(bool_to_int),
             debug_mode: update.debug_mode.map(bool_to_int),
             custom_base_url: update.custom_base_url,
+            default_provider_id: update.default_provider_id,
+            default_model_id: update.default_model_id,
         }
     }
 }
