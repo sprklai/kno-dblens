@@ -17,6 +17,50 @@ interface ERDEdgeData {
   isDimmed?: boolean;
 }
 
+/**
+ * Get edge color based on color mode and relationship.
+ */
+function getEdgeColor(
+  relationship: RelationshipMetadata,
+  colorMode: string,
+  colors: {
+    edgeExplicitColor: string;
+    edgeInferredColor: string;
+    edgeCustomColor: string;
+    edgeOneToOneColor: string;
+    edgeOneToManyColor: string;
+    edgeManyToOneColor: string;
+    edgeManyToManyColor: string;
+  }
+): string {
+  switch (colorMode) {
+    case "by-explicit":
+      return relationship.is_explicit
+        ? colors.edgeExplicitColor
+        : colors.edgeInferredColor;
+    case "by-relationship":
+      switch (relationship.relationship_type) {
+        case "OneToOne":
+          return colors.edgeOneToOneColor;
+        case "OneToMany":
+          return colors.edgeOneToManyColor;
+        case "ManyToOne":
+          return colors.edgeManyToOneColor;
+        case "ManyToMany":
+          return colors.edgeManyToManyColor;
+        default:
+          return colors.edgeExplicitColor;
+      }
+    case "custom":
+      return colors.edgeCustomColor;
+    default:
+      // Default: use explicit/inferred colors
+      return relationship.is_explicit
+        ? colors.edgeExplicitColor
+        : colors.edgeInferredColor;
+  }
+}
+
 export function ERDEdge({
   id,
   sourceX,
@@ -27,7 +71,7 @@ export function ERDEdge({
   targetPosition,
   data,
 }: EdgeProps<ERDEdgeData>) {
-  const { display } = useERDSettingsStore();
+  const { display, colors } = useERDSettingsStore();
   const relationship = data?.relationship;
   const isDimmed = data?.isDimmed ?? false;
   if (!relationship) {
@@ -60,14 +104,12 @@ export function ERDEdge({
     return typeMap[type] || "";
   };
 
-  // Determine edge color and style
+  // Determine edge color based on settings
   const isExplicit = relationship.is_explicit;
-  const edgeColor = isExplicit
-    ? "hsl(var(--primary))"
-    : "hsl(var(--muted-foreground))";
+  const edgeColor = getEdgeColor(relationship, colors.edgeColorMode, colors);
   const edgeStroke = isExplicit ? 2 : 1;
   const edgeDashArray = isExplicit ? "0" : "5,5";
-  const baseOpacity = isExplicit ? 1 : 0.6;
+  const baseOpacity = isExplicit ? 1 : 0.8;
   const opacity = isDimmed ? 0.1 : baseOpacity;
 
   const typeLabel = getTypeLabel(relationship.relationship_type);

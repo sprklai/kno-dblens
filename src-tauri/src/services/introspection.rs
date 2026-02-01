@@ -66,15 +66,16 @@ impl IntrospectionService {
         let tables = self.provider.get_tables().await?;
         let mut all_relationships = self.provider.get_relationships().await?;
 
-        // Enrich each table
+        // Enrich each table and view
         let mut enriched_tables = Vec::new();
         for table in tables {
-            if !matches!(table.table_type, TableType::Table) {
-                // Skip views for now
-                continue;
-            }
-
-            let enriched = self.enrich_table(&table).await?;
+            let enriched = if matches!(table.table_type, TableType::Table) {
+                // Full enrichment for tables
+                self.enrich_table(&table).await?
+            } else {
+                // Lightweight enrichment for views (columns but no stats)
+                self.enrich_view(&table).await?
+            };
             enriched_tables.push(enriched);
         }
 
@@ -149,6 +150,33 @@ impl IntrospectionService {
             constraints,
             indexes,
             stats,
+        })
+    }
+
+    /// Enrich a view with column metadata but no stats or role inference.
+    /// Views need columns for display but don't need the expensive analysis.
+    async fn enrich_view(&self, view: &TableMetadata) -> DbResult<EnrichedTableMetadata> {
+        // Fetch columns for the view (with timeout protection via unwrap_or_default)
+        let columns = self.provider.get_columns(&view.name).await.unwrap_or_default();
+
+        // Create enriched columns with basic metadata (no stats, no FK detection)
+        let enriched_columns: Vec<EnrichedColumnMetadata> = columns
+            .into_iter()
+            .map(|column| EnrichedColumnMetadata {
+                metadata: column,
+                semantic_type: ColumnSemanticType::Regular,
+                is_foreign_key: false,
+                stats: None,
+            })
+            .collect();
+
+        Ok(EnrichedTableMetadata {
+            metadata: view.clone(),
+            role: TableRole::Unknown,
+            columns: enriched_columns,
+            constraints: vec![],
+            indexes: vec![],
+            stats: None,
         })
     }
 
@@ -282,13 +310,18 @@ impl IntrospectionService {
     ) -> DbResult<Vec<RelationshipMetadata>> {
         let mut relationships = Vec::new();
 
-        // Build a map of table names for quick lookup
+        // Build a map of table names for quick lookup (tables only, not views)
         let table_map: HashMap<String, &EnrichedTableMetadata> = tables
             .iter()
+            .filter(|t| matches!(t.metadata.table_type, TableType::Table))
             .map(|t| (t.metadata.name.clone(), t))
             .collect();
 
         for table in tables {
+            // Skip views for relationship inference
+            if !matches!(table.metadata.table_type, TableType::Table) {
+                continue;
+            }
             for column in &table.columns {
                 // Skip if already a foreign key
                 if column.is_foreign_key {

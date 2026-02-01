@@ -499,27 +499,26 @@ export function DocumentERDPanel() {
     setHighlightedEdge(null);
   }, []);
 
-  // Handle pane click to deselect
+  // Handle pane click - clear selection to show all nodes/edges
   const onPaneClick = useCallback(() => {
-    if (selectedCollectionName) {
-      clearCollectionSelection();
-    }
-  }, [selectedCollectionName, clearCollectionSelection]);
+    clearCollectionSelection();
+    setHighlightedEdge(null);
+    setHighlightedCollection(null);
+  }, [clearCollectionSelection]);
 
-  // Handle Escape key to deselect
+  // Handle Escape key - clear selection to show all nodes/edges
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (selectedCollectionName) {
-          clearCollectionSelection();
-        }
+        clearCollectionSelection();
         setHighlightedEdge(null);
+        setHighlightedCollection(null);
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectedCollectionName, clearCollectionSelection]);
+  }, [clearCollectionSelection]);
 
   // Handle fit view
   const handleFitView = useCallback(() => {

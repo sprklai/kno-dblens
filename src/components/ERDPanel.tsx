@@ -9,7 +9,6 @@ import ReactFlow, {
   useEdgesState,
   useReactFlow,
   Panel,
-  MarkerType,
   Position,
 } from "reactflow";
 import "reactflow/dist/style.css";
@@ -87,48 +86,6 @@ function getNodeBackgroundColor(
       return colors.nodeCustomColor;
     default:
       return undefined;
-  }
-}
-
-/**
- * Get edge color based on color mode and relationship.
- */
-function getEdgeColor(
-  relationship: RelationshipMetadata,
-  colorMode: string,
-  colors: {
-    edgeExplicitColor: string;
-    edgeInferredColor: string;
-    edgeCustomColor: string;
-    edgeOneToOneColor: string;
-    edgeOneToManyColor: string;
-    edgeManyToOneColor: string;
-    edgeManyToManyColor: string;
-  }
-): string {
-  switch (colorMode) {
-    case "by-explicit":
-      return relationship.is_explicit
-        ? colors.edgeExplicitColor
-        : colors.edgeInferredColor;
-    case "by-relationship":
-      switch (relationship.relationship_type) {
-        case "OneToOne":
-          return colors.edgeOneToOneColor;
-        case "OneToMany":
-          return colors.edgeOneToManyColor;
-        case "ManyToOne":
-          return colors.edgeManyToOneColor;
-        case "ManyToMany":
-          return colors.edgeManyToManyColor;
-        default:
-          return colors.edgeExplicitColor;
-      }
-    case "custom":
-      return colors.edgeCustomColor;
-    default:
-      // Use actual color values (CSS variables don't work in SVG inline styles)
-      return relationship.is_explicit ? "#3b82f6" : "#9ca3af";
   }
 }
 
@@ -316,70 +273,16 @@ export function ERDPanel() {
     });
 
     // Create edges from relationships
+    // ERDEdge component handles styling, labels, and dimming internally
     const newEdges: Edge[] = filteredRelationships.map(
-      (rel: RelationshipMetadata) => {
-        const edgeColor = getEdgeColor(rel, colors.edgeColorMode, colors);
-
-        const getEdgeStyle = (relationship: RelationshipMetadata) => {
-          if (relationship.is_explicit) {
-            return { strokeWidth: 2, stroke: edgeColor };
-          }
-          return { strokeWidth: 1, strokeDasharray: "5,5", stroke: edgeColor };
-        };
-
-        const getTypeLabel = (type: string) => {
-          const typeMap: Record<string, string> = {
-            OneToOne: "1:1",
-            OneToMany: "1:N",
-            ManyToOne: "N:1",
-            ManyToMany: "N:N",
-          };
-          return typeMap[type] || "";
-        };
-
-        const typeLabel = getTypeLabel(rel.relationship_type);
-        const columnLabel = `${rel.from_column} → ${rel.to_column}`;
-        let label = display.showEdgeLabels
-          ? `${typeLabel} | ${columnLabel}`
-          : "";
-
-        if (!rel.is_explicit && rel.confidence && display.showEdgeLabels) {
-          label += ` (${Math.round(rel.confidence * 100)}%)`;
-        }
-
-        // Use high contrast colors for labels
-        const labelColor = rel.is_explicit ? "#2563eb" : "#dc2626";
-        const bgColor = "#ffffff";
-
-        return {
-          id: rel.id,
-          source: rel.from_table,
-          target: rel.to_table,
-          type: display.edgeType,
-          label,
-          labelStyle: display.showEdgeLabels
-            ? {
-                fontSize: 14,
-                fontWeight: 700,
-                fill: labelColor,
-              }
-            : undefined,
-          labelBgStyle: display.showEdgeLabels
-            ? {
-                fill: bgColor,
-                fillOpacity: 1,
-                stroke: labelColor,
-                strokeWidth: 2,
-              }
-            : undefined,
-          style: getEdgeStyle(rel),
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            color: edgeColor,
-          },
-          animated: display.animateEdges && !rel.is_explicit,
-        };
-      }
+      (rel: RelationshipMetadata) => ({
+        id: rel.id,
+        source: rel.from_table,
+        target: rel.to_table,
+        type: "relationship", // Use custom ERDEdge component for proper dimming
+        data: { relationship: rel },
+        animated: display.animateEdges && !rel.is_explicit,
+      })
     );
 
     return { filteredNodes: newNodes, filteredEdges: newEdges };
@@ -390,9 +293,7 @@ export function ERDPanel() {
     selectedTableName,
     highlightedTable,
     colors,
-    display.showEdgeLabels,
     display.animateEdges,
-    display.edgeType,
   ]);
 
   // Compute focused nodes and edges based on selection/highlight state
@@ -581,27 +482,26 @@ export function ERDPanel() {
     setHighlightedEdge(null);
   }, []);
 
-  // Handle pane click to deselect
+  // Handle pane click - clear selection to show all nodes/edges
   const onPaneClick = useCallback(() => {
-    if (selectedTableName) {
-      clearSelection();
-    }
-  }, [selectedTableName, clearSelection]);
+    clearSelection();
+    setHighlightedEdge(null);
+    setHighlightedTable(null);
+  }, [clearSelection]);
 
-  // Handle Escape key to deselect
+  // Handle Escape key - clear selection to show all nodes/edges
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (selectedTableName) {
-          clearSelection();
-        }
+        clearSelection();
         setHighlightedEdge(null);
+        setHighlightedTable(null);
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectedTableName, clearSelection]);
+  }, [clearSelection]);
 
   // Handle fit view - centers and fits all nodes in viewport
   const handleFitView = useCallback(() => {
