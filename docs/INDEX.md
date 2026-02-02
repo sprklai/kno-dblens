@@ -33,6 +33,12 @@ This file provides a comprehensive index of all markdown documentation in the Kn
 
 All documentation is now organized into thematic subdirectories for easier navigation.
 
+### Root Level
+
+| File | Description | Purpose |
+|------|-------------|---------|
+| [RELEASING.md](RELEASING.md) | Version management and release automation | Release guide |
+
 ---
 
 ## `/docs/phases/` - Implementation Phase Documentation

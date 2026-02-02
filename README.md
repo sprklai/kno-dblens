@@ -510,6 +510,29 @@ cargo test --lib -- --nocapture
 
 See [Phase 5.1 Documentation](docs/phases/PHASE_5.1_BACKEND_UNIT_TESTS.md) for detailed test information.
 
+## Releasing
+
+The project uses automated release scripts and GitHub Actions for cross-platform builds.
+
+```bash
+# Check version status
+./scripts/release.sh status
+
+# Create a release (choose one)
+./scripts/release.sh patch   # Bug fix: 0.0.1 → 0.0.2
+./scripts/release.sh minor   # Feature: 0.0.2 → 0.1.0
+./scripts/release.sh major   # Breaking: 0.1.0 → 1.0.0
+```
+
+This will:
+1. Sync versions across `package.json`, `Cargo.toml`, and `tauri.conf.json`
+2. Create a release commit with changelog
+3. Push to `release` branch, triggering GitHub Actions
+4. Build for macOS (universal), Windows, and Linux
+5. Create a draft GitHub release with all artifacts
+
+See [docs/RELEASING.md](docs/RELEASING.md) for detailed instructions including code signing setup.
+
 ## Documentation
 
 - [Implementation Plan](PLAN.md) - Complete architecture and design

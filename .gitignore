@@ -47,4 +47,4 @@ target
 .tanstack
 target
 dockertests
-worktrees
+worktrees/*
