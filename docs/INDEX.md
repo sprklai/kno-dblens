@@ -199,6 +199,7 @@ Phase-by-phase implementation documentation covering the complete development ro
 | ----------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
 | `TASKS_MONGODB.md`                                          | MongoDB integration tasks (~95% complete, 66 tasks)           | 2026-01-30 |
 | `TASKS_SUPABASE.md`                                         | Supabase database integration tasks (48 tasks)                | 2025-01-24 |
+| `TASKS_I18N.md`                                             | Internationalization implementation tasks (45 tasks)          | 2026-02-01 |
 | `2025-01-24-database-overview-confidence.md`                | Database overview confidence design                           | 2025-01-24 |
 | `2025-01-24-database-overview-confidence-implementation.md` | Database overview confidence implementation                   | 2025-01-24 |
 | `2025-01-24-explanation-verbosity-design.md`                | Explanation verbosity design                                  | 2025-01-24 |

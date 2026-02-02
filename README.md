@@ -448,6 +448,7 @@ const result = await executeSkill(
 - **SSH Tunneling** — Secure remote database connections via SSH tunnel (in progress)
 - **MongoDB Support** — NoSQL/document database support with schema inference (planned)
 - **Supabase Support** — Specialized Supabase integration with connection string parsing and schema detection (planned)
+- **Internationalization** — Multi-language support with frontend-only i18n (planned - see [i18n Implementation Plan](docs/plans/TASKS_I18N.md))
 
 ## MVP Scope
 
