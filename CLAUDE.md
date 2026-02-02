@@ -65,6 +65,21 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+## 5. Learn from Corrections
+
+**When corrected, update CLAUDE.md to prevent repeating mistakes.**
+
+After receiving feedback or correction:
+
+- Identify the pattern or behavior that caused the issue.
+- Add a specific, actionable guideline to the appropriate CLAUDE.md:
+  - **Root CLAUDE.md** - High-level architectural decisions, general workflow patterns
+  - **src/CLAUDE.md** - Frontend/React/TypeScript learnings
+  - **src-tauri/CLAUDE.md** - Backend/Rust learnings
+- Make the guideline verifiable - it should be clear when it's being followed.
+
+This creates a feedback loop: corrections become permanent project knowledge.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

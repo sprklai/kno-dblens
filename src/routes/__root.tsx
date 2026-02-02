@@ -1,6 +1,7 @@
 import { Outlet, createRootRoute, useLocation } from "@tanstack/react-router";
 import { Component, ErrorInfo, ReactNode, useEffect } from "react";
 
+import logo from "@/assets/logo.png";
 import { ConnectionStatus } from "@/components/ConnectionStatus";
 import { Sidebar } from "@/components/ui/sidebar";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -79,8 +80,11 @@ function RootLayout() {
           data-tauri-drag-region
           className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
         >
-          <div className="text-xl font-bold">
-            {activeWorkspace?.name || "No Database"}
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="Kno" className="h-7 w-7" />
+            {activeWorkspace && (
+              <span className="text-xl font-bold">{activeWorkspace.name}</span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <WorkspaceHeader />
