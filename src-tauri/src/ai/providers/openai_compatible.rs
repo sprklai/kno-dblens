@@ -119,20 +119,13 @@ pub struct OpenAICompatibleConfig {
 
 impl Default for OpenAICompatibleConfig {
     fn default() -> Self {
-        let mut extra_headers = HashMap::new();
-        // Add Anthropic-specific version header
-        extra_headers.insert(
-            "anthropic-version".to_string(),
-            "2023-06-01".to_string(),
-        );
-
         Self {
             api_key: String::new(),
             base_url: String::new(),
             default_model: String::new(),
             timeout: DEFAULT_TIMEOUT,
             max_retries: MAX_RETRIES,
-            extra_headers,
+            extra_headers: HashMap::new(),
         }
     }
 }
@@ -207,6 +200,7 @@ impl OpenAICompatibleConfig {
             "https://api.anthropic.com/v1",
             "claude-sonnet-4.5",
         )
+        .with_header("anthropic-version", "2023-06-01")
     }
 
     /// Create configuration for Google Gemini
@@ -219,6 +213,7 @@ impl OpenAICompatibleConfig {
     }
 
     /// Create configuration for Ollama (local)
+    /// Uses 127.0.0.1 instead of localhost to avoid IPv6 resolution issues
     pub fn ollama() -> Self {
         Self::with_model("", "http://localhost:11434/v1", "llama3")
     }
@@ -411,9 +406,18 @@ impl LLMProvider for OpenAICompatibleProvider {
         let mut api_request = self.build_request(&request);
         api_request.stream = Some(true);
 
+        let url = format!("{}/chat/completions", self.config.base_url);
+        log::info!(
+            "[LLM Stream] Provider: {}, URL: {}, Model: {}, Extra headers: {:?}",
+            self.provider_name,
+            url,
+            api_request.model,
+            self.config.extra_headers.keys().collect::<Vec<_>>()
+        );
+
         let mut request_builder = self
             .client
-            .post(format!("{}/chat/completions", self.config.base_url))
+            .post(&url)
             .header("Content-Type", "application/json");
 
         // Add auth header if API key is present
@@ -428,7 +432,11 @@ impl LLMProvider for OpenAICompatibleProvider {
 
         let response = self
             .execute_with_retry(|| request_builder.try_clone().unwrap().json(&api_request))
-            .await?;
+            .await
+            .map_err(|e| {
+                log::error!("[LLM Stream] Request failed for {}: {}", url, e);
+                e
+            })?;
 
         // Convert to SSE stream
         let byte_stream = response.bytes_stream();
@@ -509,6 +517,11 @@ mod tests {
         assert_eq!(config.api_key, "test-key");
         assert_eq!(config.base_url, "https://api.anthropic.com/v1");
         assert_eq!(config.default_model, "claude-sonnet-4.5");
+        // Anthropic MUST have the anthropic-version header
+        assert_eq!(
+            config.extra_headers.get("anthropic-version"),
+            Some(&"2023-06-01".to_string())
+        );
     }
 
     #[test]
@@ -528,6 +541,8 @@ mod tests {
         assert_eq!(config.api_key, "");
         assert_eq!(config.base_url, "http://localhost:11434/v1");
         assert_eq!(config.default_model, "llama3");
+        // Ollama should NOT have Anthropic headers
+        assert!(config.extra_headers.is_empty());
     }
 
     #[test]

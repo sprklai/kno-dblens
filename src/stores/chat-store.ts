@@ -107,6 +107,7 @@ interface ChatState {
     message: string,
     model?: string
   ) => Promise<void>;
+  regenerateResponse: (assistantMessageId: string) => Promise<void>;
 
   // Actions - Streaming
   stopStreaming: () => void;
@@ -168,14 +169,16 @@ export const useChatStore = create<ChatState>((set, get) => {
 
     // Stop streaming
     stopStreaming: () => {
-      const { streamUnlisten, isStreaming } = get();
-      if (isStreaming && streamUnlisten) {
+      const { streamUnlisten, isStreaming, isLoading } = get();
+      if ((isStreaming || isLoading) && streamUnlisten) {
         streamUnlisten();
-        set({
-          isStreaming: false,
-          streamUnlisten: null,
-        });
       }
+      // Always clear both loading and streaming states when stop is called
+      set({
+        isStreaming: false,
+        isLoading: false,
+        streamUnlisten: null,
+      });
     },
 
     // Load available models
@@ -566,6 +569,56 @@ export const useChatStore = create<ChatState>((set, get) => {
             : null,
         }));
       }
+    },
+
+    // Regenerate an assistant response
+    regenerateResponse: async (assistantMessageId) => {
+      const { activeSession, sendMessage } = get();
+      const activeWorkspaceId = useWorkspaceStore.getState().activeWorkspaceId;
+
+      if (!activeSession || !activeWorkspaceId) {
+        set({ error: "No active session or workspace" });
+        return;
+      }
+
+      // Find the assistant message
+      const messageIndex = activeSession.messages.findIndex(
+        (msg) => msg.id === assistantMessageId
+      );
+
+      if (messageIndex === -1) {
+        set({ error: "Message not found" });
+        return;
+      }
+
+      // Find the preceding user message
+      let userMessage: ChatMessage | null = null;
+      for (let i = messageIndex - 1; i >= 0; i--) {
+        if (activeSession.messages[i].role === "user") {
+          userMessage = activeSession.messages[i];
+          break;
+        }
+      }
+
+      if (!userMessage) {
+        set({ error: "Could not find the original user message" });
+        return;
+      }
+
+      // Remove the assistant message from the session
+      set((state) => ({
+        activeSession: state.activeSession
+          ? {
+              ...state.activeSession,
+              messages: state.activeSession.messages.filter(
+                (msg) => msg.id !== assistantMessageId
+              ),
+            }
+          : null,
+      }));
+
+      // Re-send the user message to generate a new response
+      await sendMessage(activeWorkspaceId, userMessage.content);
     },
 
     // Tags Actions

@@ -83,21 +83,22 @@ You are an expert at explaining MongoDB collections in clear, educational terms.
 ### Field Details
 
 | Field | Type | Required | Purpose | Indexed |
-|-------|------|----------|---------|---------|
-| ... | ... | ... | ... | ... |
+| ----- | ---- | -------- | ------- | ------- |
+| ...   | ...  | ...      | ...     | ...     |
 
 ### Embedded Documents
 
 For each embedded structure:
+
 - **Path**: field.subfield
 - **Purpose**: What this nesting represents
 - **Pattern**: Why embedding vs referencing
 
 ### References
 
-| Field | References Collection | Relationship Type |
-|-------|----------------------|-------------------|
-| ... | ... | One-to-One / One-to-Many / Many-to-Many |
+| Field | References Collection | Relationship Type                       |
+| ----- | --------------------- | --------------------------------------- |
+| ...   | ...                   | One-to-One / One-to-Many / Many-to-Many |
 
 ### Indexes (Observed or Recommended)
 

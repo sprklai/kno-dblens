@@ -75,10 +75,12 @@ export {
   Power,
   RefreshCw,
   RotateCcw,
+  RotateCw,
   Search,
   Send,
   Settings,
   Trash2,
+  WrapText,
 
   // Database & Schema
   Cable,

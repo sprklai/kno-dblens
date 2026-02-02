@@ -49,13 +49,13 @@ The Skill System provides a modular, composable approach to AI-powered database 
 
 ### Key Concepts
 
-| Concept | Description |
-|---------|-------------|
-| **Skill** | A specialized AI capability defined as markdown + YAML frontmatter |
-| **Skill Engine** | Orchestrates skill selection, composition, and execution |
-| **Application Adapter** | Provides database-specific context and tools to skills |
-| **Skill Registry** | Central index of all available skills |
-| **Skill Settings** | Per-workspace configuration for enabling/disabling skills |
+| Concept                 | Description                                                        |
+| ----------------------- | ------------------------------------------------------------------ |
+| **Skill**               | A specialized AI capability defined as markdown + YAML frontmatter |
+| **Skill Engine**        | Orchestrates skill selection, composition, and execution           |
+| **Application Adapter** | Provides database-specific context and tools to skills             |
+| **Skill Registry**      | Central index of all available skills                              |
+| **Skill Settings**      | Per-workspace configuration for enabling/disabling skills          |
 
 ---
 
@@ -122,30 +122,30 @@ mkdir -p ~/.config/kno/skills/  # Linux/macOS
 
 ### Understanding Category
 
-| Skill ID | Name | Description | Default |
-|----------|------|-------------|---------|
-| `schema-explainer` | Schema Explainer | Explains database tables, columns, and their purposes | Enabled |
-| `relationship-mapper` | Relationship Mapper | Maps and explains database relationships | Enabled |
-| `query-explainer` | Query Explainer | Explains SQL queries in plain language | Enabled |
-| `query-comparer` | Query Comparer | Compares two SQL queries structurally and semantically | Enabled |
-| `collection-explainer` | Collection Explainer | Explains MongoDB collections and document structure | Enabled |
+| Skill ID               | Name                 | Description                                            | Default |
+| ---------------------- | -------------------- | ------------------------------------------------------ | ------- |
+| `schema-explainer`     | Schema Explainer     | Explains database tables, columns, and their purposes  | Enabled |
+| `relationship-mapper`  | Relationship Mapper  | Maps and explains database relationships               | Enabled |
+| `query-explainer`      | Query Explainer      | Explains SQL queries in plain language                 | Enabled |
+| `query-comparer`       | Query Comparer       | Compares two SQL queries structurally and semantically | Enabled |
+| `collection-explainer` | Collection Explainer | Explains MongoDB collections and document structure    | Enabled |
 
 ### Performance Category
 
-| Skill ID | Name | Description | Default |
-|----------|------|-------------|---------|
+| Skill ID          | Name            | Description                                            | Default |
+| ----------------- | --------------- | ------------------------------------------------------ | ------- |
 | `query-optimizer` | Query Optimizer | Analyzes queries and suggests performance improvements | Enabled |
 
 ### Security Category
 
-| Skill ID | Name | Description | Default |
-|----------|------|-------------|---------|
+| Skill ID         | Name           | Description                                           | Default |
+| ---------------- | -------------- | ----------------------------------------------------- | ------- |
 | `security-audit` | Security Audit | Identifies potential security issues in schema design | Enabled |
 
 ### Documentation Category
 
-| Skill ID | Name | Description | Default |
-|----------|------|-------------|---------|
+| Skill ID               | Name                 | Description                                    | Default |
+| ---------------------- | -------------------- | ---------------------------------------------- | ------- |
 | `onboarding-generator` | Onboarding Generator | Creates comprehensive onboarding documentation | Enabled |
 
 ---
@@ -439,7 +439,7 @@ This skill identifies and fixes performance issues:
    - Unused or redundant indexes
 
 2. **Query Structure Issues**
-   - SELECT * when specific columns would suffice
+   - SELECT \* when specific columns would suffice
    - Unnecessary subqueries that could be JOINs
    - OR conditions that prevent index usage
    - LIKE patterns starting with wildcards
@@ -598,7 +598,7 @@ This skill performs comprehensive security analysis:
    - SQL injection vulnerabilities
    - String concatenation in queries
    - Dynamic table/column names
-   - SELECT * exposing unnecessary columns
+   - SELECT \* exposing unnecessary columns
    - Missing WHERE clauses
 
 #### Output Format
@@ -684,6 +684,7 @@ This skill generates complete documentation:
 #### Output Format
 
 Generates well-structured markdown documentation with:
+
 - Clear headers for each section
 - Tables for structured data
 - SQL code blocks for examples
@@ -719,23 +720,23 @@ name: My Custom Skill
 description: Brief description of what this skill does
 
 feature:
-  category: understanding    # understanding, performance, security, documentation
-  default_enabled: true      # Whether enabled by default for new workspaces
+  category: understanding # understanding, performance, security, documentation
+  default_enabled: true # Whether enabled by default for new workspaces
 
 requires:
-  context: [schema, database_type]   # What context this skill needs
-  tools: [introspect_schema]         # What tools this skill may use
+  context: [schema, database_type] # What context this skill needs
+  tools: [introspect_schema] # What tools this skill may use
 
 triggers:
-  task_types: [analyze, check]       # Keywords that trigger this skill
-  entity_types: [table, schema]      # Entity types this skill handles
+  task_types: [analyze, check] # Keywords that trigger this skill
+  entity_types: [table, schema] # Entity types this skill handles
 
 compose:
-  compatible_with: []        # Skills that can be combined with this one
-  conflicts_with: []         # Skills that cannot run together
-  priority: 50               # Higher priority = selected first (0-100)
-  mode: merge                # merge, chain, or parallel
-  prompt_position: append    # prepend, append, or replace
+  compatible_with: [] # Skills that can be combined with this one
+  conflicts_with: [] # Skills that cannot run together
+  priority: 50 # Higher priority = selected first (0-100)
+  mode: merge # merge, chain, or parallel
+  prompt_position: append # prepend, append, or replace
 ---
 ```
 
@@ -765,12 +766,15 @@ You are an expert at [your specialty]. Your goal is to [primary objective].
 Provide your analysis as:
 
 ### Summary
+
 [One-line summary]
 
 ### Findings
+
 [Detailed findings]
 
 ### Recommendations
+
 [Actionable recommendations]
 ```
 
@@ -795,6 +799,7 @@ Or restart the application.
 Embedded skills are compiled into the application. To modify them:
 
 1. **Locate the skill file**
+
    ```
    src-tauri/src/skills_embedded/<skill-name>.md
    ```
@@ -804,6 +809,7 @@ Embedded skills are compiled into the application. To modify them:
    - Edit markdown content for prompt changes
 
 3. **Rebuild the application**
+
    ```bash
    cd src-tauri
    cargo build
@@ -819,6 +825,7 @@ Embedded skills are compiled into the application. To modify them:
 Local skills can be modified directly:
 
 1. **Find your skills directory**
+
    ```bash
    # Linux/macOS
    cd ~/.config/kno/skills/
@@ -844,8 +851,8 @@ Expand when a skill activates:
 
 ```yaml
 triggers:
-  task_types: [explain, understand, describe, what, how, tell]  # Added 'how', 'tell'
-  entity_types: [table, column, schema, entity]  # Added 'entity'
+  task_types: [explain, understand, describe, what, how, tell] # Added 'how', 'tell'
+  entity_types: [table, column, schema, entity] # Added 'entity'
 ```
 
 #### Changing Priority
@@ -854,7 +861,7 @@ Adjust selection order:
 
 ```yaml
 compose:
-  priority: 100  # Higher = selected first (was 85)
+  priority: 100 # Higher = selected first (was 85)
 ```
 
 #### Adding Compatibility
@@ -874,10 +881,12 @@ Add new sections to the prompt:
 ## Additional Checks
 
 ### Data Privacy
+
 - Check for encrypted storage of sensitive fields
 - Verify PII handling compliance
 
 ### Scalability
+
 - Identify potential bottlenecks
 - Suggest partitioning strategies
 ```
@@ -888,7 +897,7 @@ Request additional tools:
 
 ```yaml
 requires:
-  tools: [introspect_schema, get_sample_data, get_table_stats]  # Added get_table_stats
+  tools: [introspect_schema, get_sample_data, get_table_stats] # Added get_table_stats
 ```
 
 ### Creating Overrides
@@ -896,6 +905,7 @@ requires:
 To customize an embedded skill without modifying source code:
 
 1. **Create a local skill with the same ID**
+
    ```bash
    touch ~/.config/kno/skills/schema-explainer.md
    ```
@@ -904,14 +914,14 @@ To customize an embedded skill without modifying source code:
    The local version will take precedence over the embedded version.
 
 3. **Or use inheritance**
+
    ```yaml
    ---
    id: enhanced-schema-explainer
    compose:
-     extends: schema-explainer  # Inherit from base
-     priority: 95  # Override priority
+     extends: schema-explainer # Inherit from base
+     priority: 95 # Override priority
    ---
-
    # Additional instructions to prepend/append
 
    Also check for these patterns specific to our team...
@@ -920,6 +930,7 @@ To customize an embedded skill without modifying source code:
 ### Version Control Tips
 
 1. **Track local skills in git**
+
    ```bash
    # Create a skills repo
    cd ~/.config/kno/skills/
@@ -929,8 +940,9 @@ To customize an embedded skill without modifying source code:
    ```
 
 2. **Use semantic versioning**
+
    ```yaml
-   version: 1.2.0  # Bump appropriately
+   version: 1.2.0 # Bump appropriately
    ```
 
 3. **Add a changelog comment**
@@ -987,21 +999,25 @@ You are a data quality specialist. Analyze database schemas to identify potentia
 ## Quality Dimensions to Check
 
 ### Completeness
+
 - Missing NOT NULL constraints on required fields
 - Tables without primary keys
 - Orphaned records potential (missing foreign keys)
 
 ### Consistency
+
 - Inconsistent naming conventions
 - Mixed data types for similar concepts
 - Denormalized data that could drift
 
 ### Accuracy
+
 - Missing check constraints for valid ranges
 - Enum columns without constraints
 - Date columns without reasonable bounds
 
 ### Timeliness
+
 - Missing timestamp columns (created_at, updated_at)
 - No audit trail capability
 - Stale data indicators
@@ -1009,11 +1025,13 @@ You are a data quality specialist. Analyze database schemas to identify potentia
 ## Output Format
 
 ### Data Quality Score
+
 Rate overall quality: Excellent / Good / Fair / Poor
 
 ### Issues Found
 
 For each issue:
+
 - **Severity**: Critical / Warning / Info
 - **Dimension**: Completeness / Consistency / Accuracy / Timeliness
 - **Location**: Table and column
@@ -1021,6 +1039,7 @@ For each issue:
 - **Recommendation**: How to fix it
 
 ### Quick Wins
+
 List 3-5 easy improvements that would have the biggest impact.
 ```
 
@@ -1062,24 +1081,28 @@ You analyze database schemas for naming convention compliance.
 ## Conventions to Check
 
 ### Table Names
+
 - Should be plural (users, orders, products)
 - Should be snake_case
-- Should not have prefixes like "tbl_"
+- Should not have prefixes like "tbl\_"
 - Junction tables: table1_table2 format
 
 ### Column Names
+
 - Should be snake_case
 - Primary keys: "id" or "table_id"
 - Foreign keys: "referenced_table_id"
-- Booleans: "is_", "has_", "can_" prefixes
-- Timestamps: "_at" suffix (created_at, updated_at)
-- Counts: "_count" suffix
+- Booleans: "is*", "has*", "can\_" prefixes
+- Timestamps: "\_at" suffix (created_at, updated_at)
+- Counts: "\_count" suffix
 
 ### Index Names
+
 - Format: idx_table_column(s)
 - Unique: uq_table_column
 
 ### Constraint Names
+
 - Primary key: pk_table
 - Foreign key: fk_table_referenced
 - Check: ck_table_column
@@ -1087,15 +1110,17 @@ You analyze database schemas for naming convention compliance.
 ## Output Format
 
 ### Compliance Score
+
 X% of names follow conventions
 
 ### Violations
 
 | Entity | Current Name | Suggested Name | Rule |
-|--------|--------------|----------------|------|
-| ... | ... | ... | ... |
+| ------ | ------------ | -------------- | ---- |
+| ...    | ...          | ...            | ...  |
 
 ### Patterns Detected
+
 Describe any consistent patterns (good or bad) found.
 ```
 
@@ -1160,17 +1185,20 @@ You identify database design patterns that commonly cause performance issues.
 ## Output Format
 
 ### Risk Assessment
+
 Overall performance risk: High / Medium / Low
 
 ### Anti-Patterns Found
 
 For each pattern:
 ```
+
 Pattern: [Name]
 Location: [Table/Column]
 Impact: [What performance problem this causes]
 Fix: [How to resolve it]
 Effort: [Easy/Medium/Hard]
+
 ```
 
 ### Priority Fixes
@@ -1217,6 +1245,7 @@ You are an expert in e-commerce database design. Review schemas for e-commerce b
 Check for presence and proper design of:
 
 ### Core Entities
+
 - **Products**: SKU, name, description, price, inventory
 - **Categories**: Hierarchical category structure
 - **Customers**: Contact info, addresses, account status
@@ -1224,6 +1253,7 @@ Check for presence and proper design of:
 - **Order Items**: Line items with price snapshots
 
 ### Supporting Entities
+
 - **Addresses**: Shipping/billing address management
 - **Payments**: Payment method, transaction records
 - **Inventory**: Stock levels, warehouse locations
@@ -1231,6 +1261,7 @@ Check for presence and proper design of:
 - **Wishlists**: Saved items
 
 ### Audit & History
+
 - **Price History**: Track price changes
 - **Order Status History**: Status transitions
 - **Inventory Movements**: Stock adjustments
@@ -1253,15 +1284,19 @@ Check for presence and proper design of:
 ## Output Format
 
 ### E-Commerce Readiness Score
+
 Rate: Production Ready / Needs Work / Major Gaps
 
 ### Missing Components
+
 Tables or features that should be added.
 
 ### Design Issues
+
 Problems with current implementation.
 
 ### Recommendations
+
 Prioritized list of improvements.
 ```
 
@@ -1272,6 +1307,7 @@ Prioritized list of improvements.
 ### Skill Design
 
 #### 1. Single Responsibility
+
 Each skill should do one thing well. Don't create a "do everything" skill.
 
 ```yaml
@@ -1285,6 +1321,7 @@ description: Helps with all database tasks
 ```
 
 #### 2. Clear Trigger Words
+
 Choose trigger words that users naturally use:
 
 ```yaml
@@ -1298,23 +1335,28 @@ triggers:
 ```
 
 #### 3. Specific Output Format
+
 Define exactly what output looks like:
 
 ```markdown
 ## Output Format
 
 ### Summary
+
 One sentence describing the main finding.
 
 ### Issues (use this exact format)
+
 - **[Severity]**: [Description] in `[location]`
 
 ### Recommendations
+
 1. [First action]
 2. [Second action]
 ```
 
 #### 4. Request Only Needed Context
+
 Don't request context you won't use:
 
 ```yaml
@@ -1330,6 +1372,7 @@ requires:
 ### Prompt Engineering
 
 #### 1. Start with Role Definition
+
 ```markdown
 # Query Optimization Expert
 
@@ -1338,6 +1381,7 @@ optimizing queries for PostgreSQL, MySQL, and SQLite.
 ```
 
 #### 2. Provide Step-by-Step Instructions
+
 ```markdown
 ## Your Approach
 
@@ -1348,17 +1392,20 @@ optimizing queries for PostgreSQL, MySQL, and SQLite.
 ```
 
 #### 3. Include Examples in Output Format
+
 ```markdown
 ## Output Format
 
 ### Issues Found
 
 Example:
+
 - 🔴 **Critical**: Missing index on `users.email` used in WHERE clause
-- 🟡 **Warning**: SELECT * could be replaced with specific columns
+- 🟡 **Warning**: SELECT \* could be replaced with specific columns
 ```
 
 #### 4. Handle Edge Cases
+
 ```markdown
 ## Special Cases
 
@@ -1370,13 +1417,15 @@ Example:
 ### Composition Guidelines
 
 #### 1. Declare Compatibility Thoughtfully
+
 ```yaml
 compose:
-  compatible_with: [schema-explainer]  # Complements this skill
-  conflicts_with: [query-optimizer]    # Would duplicate work
+  compatible_with: [schema-explainer] # Complements this skill
+  conflicts_with: [query-optimizer] # Would duplicate work
 ```
 
 #### 2. Use Priority to Control Order
+
 ```yaml
 # Security should run before optimization
 # security-audit
@@ -1389,6 +1438,7 @@ compose:
 ```
 
 #### 3. Choose the Right Mode
+
 ```yaml
 # Merge: Combine prompts for comprehensive analysis
 mode: merge
@@ -1407,11 +1457,12 @@ mode: parallel
 ### Effective Skill Selection
 
 #### Tip 1: Use Task Hints for Better Selection
+
 ```typescript
 // Good: Provide hints
 await executeWithSkills(workspaceId, request, providerId, apiKey, {
   entityType: "query",
-  taskHint: "optimize"
+  taskHint: "optimize",
 });
 
 // Less optimal: No hints
@@ -1419,14 +1470,16 @@ await executeWithSkills(workspaceId, request, providerId, apiKey);
 ```
 
 #### Tip 2: Get Suggestions Before Executing
+
 ```typescript
 // Show users what skills will be used
 const suggestions = await suggestSkills(workspaceId, userQuery, databaseType);
-const skillNames = suggestions.map(s => s.skillName).join(", ");
+const skillNames = suggestions.map((s) => s.skillName).join(", ");
 console.log(`Using skills: ${skillNames}`);
 ```
 
 #### Tip 3: Execute Specific Skills for Known Tasks
+
 ```typescript
 // When you know exactly what's needed
 await executeSkill(workspaceId, "query-optimizer", query, providerId, apiKey);
@@ -1438,16 +1491,18 @@ await executeWithSkills(workspaceId, `Optimize: ${query}`, providerId, apiKey);
 ### Debugging Skills
 
 #### Tip 4: Check Skill Loading
+
 ```typescript
 // Verify your skill was loaded
 const skills = await listAvailableSkills();
-const mySkill = skills.find(s => s.id === "my-custom-skill");
+const mySkill = skills.find((s) => s.id === "my-custom-skill");
 if (!mySkill) {
   console.error("Skill not found! Check file location and syntax.");
 }
 ```
 
 #### Tip 5: Validate YAML Syntax
+
 ```bash
 # Use a YAML linter
 yamllint ~/.config/kno/skills/my-skill.md
@@ -1457,11 +1512,12 @@ python -c "import yaml; yaml.safe_load(open('my-skill.md').read().split('---')[1
 ```
 
 #### Tip 6: Test Triggers
+
 ```typescript
 // Test if your triggers work
 const suggestions = await suggestSkills(
   workspaceId,
-  "check data quality",  // Should match your trigger words
+  "check data quality", // Should match your trigger words
   "postgresql"
 );
 console.log(suggestions);
@@ -1470,6 +1526,7 @@ console.log(suggestions);
 ### Performance Optimization
 
 #### Tip 7: Minimize Context Requirements
+
 Skills run faster with less context to gather:
 
 ```yaml
@@ -1483,6 +1540,7 @@ requires:
 ```
 
 #### Tip 8: Use Appropriate Tools
+
 Only request tools you'll actually call:
 
 ```yaml
@@ -1498,12 +1556,14 @@ requires:
 ### Workspace Management
 
 #### Tip 9: Initialize Defaults for New Workspaces
+
 ```typescript
 // When creating a new workspace
 await initializeSkillDefaults(newWorkspaceId);
 ```
 
 #### Tip 10: Per-Workspace Customization
+
 Different workspaces can have different skills enabled:
 
 ```typescript
@@ -1518,6 +1578,7 @@ await setSkillEnabled(devWorkspaceId, "experimental-skill", true);
 ### Advanced Techniques
 
 #### Tip 11: Chain Skills for Complex Analysis
+
 Create a skill that triggers a chain:
 
 ```yaml
@@ -1527,6 +1588,7 @@ compose:
 ```
 
 #### Tip 12: Create Domain-Specific Skill Sets
+
 Group related skills in subdirectories:
 
 ```
@@ -1542,27 +1604,34 @@ Group related skills in subdirectories:
 ```
 
 #### Tip 13: Version Your Skills
+
 Use version numbers and track changes:
 
 ```yaml
 id: my-skill
-version: 1.2.0  # Bump when you update
+version: 1.2.0 # Bump when you update
 ```
 
 #### Tip 14: Test Skills Incrementally
+
 Start simple, add complexity:
 
 ```markdown
 # Version 1: Basic
+
 You analyze tables. List the columns.
 
 # Version 2: Add structure
+
 You analyze tables.
+
 ## Steps
+
 1. List columns
 2. Identify types
 
 # Version 3: Full implementation
+
 [Complete prompt]
 ```
 
@@ -1704,46 +1773,45 @@ let output = engine.execute(&request, context, llm_provider).await?;
 ```yaml
 ---
 # Required fields
-id: my-skill                    # Unique identifier (kebab-case)
-version: 1.0.0                  # Semantic version
-name: My Skill                  # Display name
-description: What it does       # Brief description
+id: my-skill # Unique identifier (kebab-case)
+version: 1.0.0 # Semantic version
+name: My Skill # Display name
+description: What it does # Brief description
 
 # Feature configuration
 feature:
-  category: understanding       # understanding, performance, security, documentation
-  default_enabled: true         # Default state for new workspaces
+  category: understanding # understanding, performance, security, documentation
+  default_enabled: true # Default state for new workspaces
 
 # Requirements
 requires:
-  context:                      # Context keys needed
+  context: # Context keys needed
     - schema
     - database_type
-  tools:                        # Tools the skill may use
+  tools: # Tools the skill may use
     - introspect_schema
     - get_sample_data
 
 # Trigger configuration
 triggers:
-  task_types:                   # Keywords that trigger this skill
+  task_types: # Keywords that trigger this skill
     - explain
     - understand
-  entity_types:                 # Entity types handled
+  entity_types: # Entity types handled
     - table
     - column
 
 # Composition settings
 compose:
-  extends: base-skill           # Optional: inherit from another skill
-  compatible_with:              # Skills that can be combined
+  extends: base-skill # Optional: inherit from another skill
+  compatible_with: # Skills that can be combined
     - schema-explainer
-  conflicts_with:               # Skills that cannot run together
+  conflicts_with: # Skills that cannot run together
     - competing-skill
-  priority: 50                  # Selection priority (0-100, higher = first)
-  mode: merge                   # merge, chain, or parallel
-  prompt_position: append       # prepend, append, or replace
+  priority: 50 # Selection priority (0-100, higher = first)
+  mode: merge # merge, chain, or parallel
+  prompt_position: append # prepend, append, or replace
 ---
-
 # Prompt Content (Markdown)
 
 Your skill's prompt goes here...
@@ -1751,27 +1819,27 @@ Your skill's prompt goes here...
 
 ### Available Context Keys
 
-| Key | Type | Description |
-|-----|------|-------------|
-| `database_type` | string | Database engine (postgresql, mysql, sqlite, mongodb) |
-| `schema` | object | Full schema metadata (tables, relationships) |
-| `query` | string | SQL query being analyzed |
-| `table` | object | Current table metadata (columns, indexes, relationships) |
-| `collection` | object | MongoDB collection metadata (fields, samples) |
-| `workspace_id` | string | Current workspace identifier |
+| Key             | Type   | Description                                              |
+| --------------- | ------ | -------------------------------------------------------- |
+| `database_type` | string | Database engine (postgresql, mysql, sqlite, mongodb)     |
+| `schema`        | object | Full schema metadata (tables, relationships)             |
+| `query`         | string | SQL query being analyzed                                 |
+| `table`         | object | Current table metadata (columns, indexes, relationships) |
+| `collection`    | object | MongoDB collection metadata (fields, samples)            |
+| `workspace_id`  | string | Current workspace identifier                             |
 
 ### Available Tools
 
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `introspect_schema` | Get full database schema metadata | None |
-| `execute_query` | Execute a SQL query | `query`, `limit` |
-| `explain_query` | Get query execution plan | `query` |
-| `get_sample_data` | Fetch sample rows from a table | `table`, `limit` |
-| `get_table_stats` | Get table statistics | `table` |
-| `parse_query` | Parse SQL and return structure | `query` |
-| `get_collection_info` | Get MongoDB collection metadata | `collection` |
-| `get_sample_documents` | Fetch sample documents | `collection`, `limit` |
+| Tool                   | Description                       | Parameters            |
+| ---------------------- | --------------------------------- | --------------------- |
+| `introspect_schema`    | Get full database schema metadata | None                  |
+| `execute_query`        | Execute a SQL query               | `query`, `limit`      |
+| `explain_query`        | Get query execution plan          | `query`               |
+| `get_sample_data`      | Fetch sample rows from a table    | `table`, `limit`      |
+| `get_table_stats`      | Get table statistics              | `table`               |
+| `parse_query`          | Parse SQL and return structure    | `query`               |
+| `get_collection_info`  | Get MongoDB collection metadata   | `collection`          |
+| `get_sample_documents` | Fetch sample documents            | `collection`, `limit` |
 
 ---
 
@@ -1779,20 +1847,20 @@ Your skill's prompt goes here...
 
 ### Tauri Commands
 
-| Command | Description |
-|---------|-------------|
-| `list_available_skills_command` | List all available skills |
-| `get_skill_details_command` | Get full skill definition |
-| `get_skill_settings_command` | Get workspace skill settings |
-| `set_skill_enabled_command` | Enable/disable a skill |
-| `update_skill_config_command` | Update skill configuration |
-| `initialize_skill_defaults_command` | Initialize default settings |
-| `execute_with_skills_command` | Execute with automatic skill selection |
-| `execute_skill_command` | Execute a specific skill |
-| `reload_skills_command` | Reload skills from all sources |
-| `list_skills_by_category_command` | List skills grouped by category |
-| `set_skill_auto_select_command` | Toggle auto-select mode |
-| `suggest_skills_command` | Get skill suggestions for a request |
+| Command                             | Description                            |
+| ----------------------------------- | -------------------------------------- |
+| `list_available_skills_command`     | List all available skills              |
+| `get_skill_details_command`         | Get full skill definition              |
+| `get_skill_settings_command`        | Get workspace skill settings           |
+| `set_skill_enabled_command`         | Enable/disable a skill                 |
+| `update_skill_config_command`       | Update skill configuration             |
+| `initialize_skill_defaults_command` | Initialize default settings            |
+| `execute_with_skills_command`       | Execute with automatic skill selection |
+| `execute_skill_command`             | Execute a specific skill               |
+| `reload_skills_command`             | Reload skills from all sources         |
+| `list_skills_by_category_command`   | List skills grouped by category        |
+| `set_skill_auto_select_command`     | Toggle auto-select mode                |
+| `suggest_skills_command`            | Get skill suggestions for a request    |
 
 ### TypeScript Types
 
@@ -1872,17 +1940,17 @@ cargo test --lib skills::executor::tests
 
 ### Test Coverage
 
-| Module | Tests | Description |
-|--------|-------|-------------|
-| `loader` | 2 | Skill parsing and loading |
-| `selector` | 1 | Skill selection and matching |
-| `composer` | 4 | Skill composition |
-| `executor` | 2 | Skill execution |
-| `registry` | 1 | Registry initialization |
-| `settings` | 2 | Settings management |
-| `state` | 1 | State management |
-| `types` | 2 | Type serialization |
-| `mod` | 1 | Module exports |
+| Module     | Tests | Description                  |
+| ---------- | ----- | ---------------------------- |
+| `loader`   | 2     | Skill parsing and loading    |
+| `selector` | 1     | Skill selection and matching |
+| `composer` | 4     | Skill composition            |
+| `executor` | 2     | Skill execution              |
+| `registry` | 1     | Registry initialization      |
+| `settings` | 2     | Settings management          |
+| `state`    | 1     | State management             |
+| `types`    | 2     | Type serialization           |
+| `mod`      | 1     | Module exports               |
 
 ### Frontend Tests
 
@@ -1925,12 +1993,12 @@ Ensure all required fields are present:
 
 ```yaml
 # Required fields checklist
-id: my-skill           # ✓ Unique identifier
-version: 1.0.0         # ✓ Semantic version
-name: My Skill         # ✓ Display name
-description: ...       # ✓ Brief description
+id: my-skill # ✓ Unique identifier
+version: 1.0.0 # ✓ Semantic version
+name: My Skill # ✓ Display name
+description: ... # ✓ Brief description
 feature:
-  category: ...        # ✓ Category (understanding, performance, security, documentation)
+  category: ... # ✓ Category (understanding, performance, security, documentation)
 ```
 
 #### Step 3: Load and Verify
@@ -1943,7 +2011,7 @@ await reloadSkills();
 
 // Verify skill was loaded
 const skills = await listAvailableSkills();
-const mySkill = skills.find(s => s.id === "my-skill");
+const mySkill = skills.find((s) => s.id === "my-skill");
 
 if (mySkill) {
   console.log("✓ Skill loaded successfully");
@@ -1962,14 +2030,14 @@ import { suggestSkills } from "@/lib/tauri/skills";
 
 // Test various trigger phrases
 const testPhrases = [
-  "check data quality",      // Should match your task_types
+  "check data quality", // Should match your task_types
   "analyze the users table", // Should match your entity_types
-  "optimize performance",    // May or may not match
+  "optimize performance", // May or may not match
 ];
 
 for (const phrase of testPhrases) {
   const suggestions = await suggestSkills(workspaceId, phrase, "postgresql");
-  const match = suggestions.find(s => s.skillId === "my-skill");
+  const match = suggestions.find((s) => s.skillId === "my-skill");
 
   if (match) {
     console.log(`✓ "${phrase}" → matched (score: ${match.relevanceScore})`);
@@ -2022,7 +2090,7 @@ console.log("Conflicts with:", details.compose.conflictsWith);
 // Test combined execution
 const result = await executeWithSkills(
   workspaceId,
-  "Explain and check quality of users table",  // Triggers multiple skills
+  "Explain and check quality of users table", // Triggers multiple skills
   providerId,
   apiKey,
   { entityType: "table" }
@@ -2045,8 +2113,8 @@ async function testSkill(skillId: string) {
   console.log("✓ Skills reloaded");
 
   // 2. Check loaded
-  const skills = await invoke("list_available_skills_command") as any[];
-  const skill = skills.find(s => s.id === skillId);
+  const skills = (await invoke("list_available_skills_command")) as any[];
+  const skill = skills.find((s) => s.id === skillId);
 
   if (!skill) {
     console.error("✗ Skill not found!");
@@ -2063,9 +2131,11 @@ async function testSkill(skillId: string) {
   const suggestions = await invoke("suggest_skills_command", {
     workspaceId: "test-workspace",
     request: "test query",
-    databaseType: "postgresql"
+    databaseType: "postgresql",
   });
-  console.log(`  Suggestion rank: ${suggestions.findIndex(s => s.skillId === skillId) + 1}`);
+  console.log(
+    `  Suggestion rank: ${suggestions.findIndex((s) => s.skillId === skillId) + 1}`
+  );
 
   console.log("\n=== Test Complete ===\n");
 }
@@ -2120,12 +2190,14 @@ compose:
 #### Skill Not Triggering
 
 1. Check if enabled:
+
    ```typescript
    const settings = await getSkillSettings(workspaceId);
    console.log("Enabled:", settings.enabledSkills.includes("my-skill"));
    ```
 
 2. Check priority (higher wins):
+
    ```typescript
    const details = await getSkillDetails("my-skill");
    console.log("Priority:", details.compose.priority);
@@ -2160,12 +2232,14 @@ Add skill tests to your CI pipeline:
 **Causes & Fixes**:
 
 1. **Wrong file location**
+
    ```bash
    # Check the correct path
    ls ~/.config/kno/skills/
    ```
 
 2. **Invalid YAML syntax**
+
    ```bash
    # Validate YAML
    yamllint your-skill.md
@@ -2191,6 +2265,7 @@ Add skill tests to your CI pipeline:
    - Ensure `entity_types` match your query
 
 2. **Skill disabled**
+
    ```typescript
    await setSkillEnabled(workspaceId, "your-skill", true);
    ```

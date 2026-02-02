@@ -62,10 +62,12 @@ export {
   Power,
   RefreshCw,
   RotateCcw,
+  RotateCw,
   Search,
   Send,
   Settings,
   Trash2,
+  WrapText,
 } from "lucide-react";
 
 // ============================================

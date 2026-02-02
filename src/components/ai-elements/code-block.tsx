@@ -4,13 +4,23 @@
  * Provides syntax highlighting, line numbers, and copy to clipboard functionality
  * for code blocks. Wraps react-syntax-highlighter with custom styling.
  *
+ * Features:
+ * - Text wrap toggle for long lines
+ * - Database-agnostic language detection (SQL, MongoDB)
+ * - Copy to clipboard functionality
+ *
  * Based on: https://ai-sdk.dev/elements/components/code-block
  */
 
 import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Check, Copy } from "@/lib/icons";
+import { Tooltip } from "@/components/ui/tooltip";
+import {
+  languageColors,
+  type DetectedLanguage,
+} from "@/lib/code-language-detection";
+import { Check, Copy, WrapText } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface CodeBlockProps {
@@ -24,6 +34,36 @@ interface CodeBlockProps {
   children?: React.ReactNode;
   /** Additional CSS classes to apply to the root container. */
   className?: string;
+  /** Default text wrap state. Default: false (horizontal scroll). */
+  defaultTextWrap?: boolean;
+}
+
+/**
+ * Gets the color class for a language.
+ */
+function getLanguageColor(language: string): string {
+  const normalizedLang = language.toLowerCase();
+
+  // Check if it's a known language type
+  if (normalizedLang in languageColors) {
+    return languageColors[normalizedLang as DetectedLanguage];
+  }
+
+  // Map common aliases
+  if (["postgresql", "mysql", "sqlite"].includes(normalizedLang)) {
+    return languageColors.sql;
+  }
+  if (["mongo"].includes(normalizedLang)) {
+    return languageColors.mongodb;
+  }
+  if (["ts", "typescript"].includes(normalizedLang)) {
+    return "text-blue-300";
+  }
+  if (["js"].includes(normalizedLang)) {
+    return languageColors.javascript;
+  }
+
+  return languageColors.text;
 }
 
 export function CodeBlock({
@@ -32,15 +72,16 @@ export function CodeBlock({
   showLineNumbers: _showLineNumbers = false,
   children,
   className,
+  defaultTextWrap = false,
 }: CodeBlockProps) {
-  // Lazy load react-syntax-highlighter to avoid SSR issues
-  const [_SyntaxHighlighter] = useState<any>(null);
+  const [isTextWrapEnabled, setIsTextWrapEnabled] = useState(defaultTextWrap);
 
-  // useEffect could be used here for dynamic imports in the future
-  // For now, we're using a simpler styled code block approach
+  const toggleTextWrap = useCallback(() => {
+    setIsTextWrapEnabled((prev) => !prev);
+  }, []);
 
-  // For now, render a simple code block without dynamic imports
-  // This avoids SSR/build issues with Tauri
+  const colorClass = getLanguageColor(language);
+
   return (
     <div
       className={cn(
@@ -48,27 +89,48 @@ export function CodeBlock({
         className
       )}
     >
-      {/* Header with language indicator */}
+      {/* Header with language indicator and controls */}
       <div className="flex items-center justify-between border-b border-border bg-muted px-4 py-2">
-        <span className="text-xs font-medium text-muted-foreground uppercase">
+        <span className={cn("text-xs font-medium uppercase", colorClass)}>
           {language}
         </span>
-        {children}
+        <div className="flex items-center gap-1">
+          {/* Text wrap toggle */}
+          <Tooltip
+            content={isTextWrapEnabled ? "Disable wrap" : "Enable wrap"}
+            side="top"
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "h-7 w-7 p-0",
+                isTextWrapEnabled && "bg-accent text-accent-foreground"
+              )}
+              onClick={toggleTextWrap}
+              type="button"
+              aria-label={
+                isTextWrapEnabled ? "Disable text wrap" : "Enable text wrap"
+              }
+              aria-pressed={isTextWrapEnabled}
+            >
+              <WrapText className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </Tooltip>
+          {children}
+        </div>
       </div>
 
       {/* Code content */}
-      <pre className="overflow-x-auto p-4">
-        <code
-          className={cn(
-            "text-sm font-mono",
-            language === "sql" && "text-blue-400",
-            language === "typescript" && "text-blue-300",
-            language === "javascript" && "text-yellow-300",
-            language === "json" && "text-green-300"
-          )}
-        >
-          {code}
-        </code>
+      <pre
+        className={cn(
+          "p-4",
+          isTextWrapEnabled
+            ? "whitespace-pre-wrap break-words"
+            : "overflow-x-auto"
+        )}
+      >
+        <code className={cn("text-sm font-mono", colorClass)}>{code}</code>
       </pre>
     </div>
   );

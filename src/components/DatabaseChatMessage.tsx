@@ -4,6 +4,7 @@
  * A modern, minimal chat message component inspired by ChatGPT/Perplexity.
  * Features clean typography, subtle visual hierarchy, and refined spacing.
  * Automatically detects SQL code blocks and renders them with syntax highlighting.
+ * Includes hover actions (Copy, Rerun) for message interaction.
  */
 
 import ReactMarkdown from "react-markdown";
@@ -14,6 +15,7 @@ import {
   CodeBlock,
   CodeBlockCopyButton,
 } from "@/components/ai-elements/code-block";
+import { MessageActions } from "@/components/chat/MessageActions";
 import { Bot, Loader2, User } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +26,8 @@ interface DatabaseChatMessageProps {
   isLastMessage?: boolean;
   /** Whether the assistant is currently streaming */
   isStreaming?: boolean;
+  /** Callback when regenerate is clicked (for assistant messages) */
+  onRegenerate?: (messageId: string) => void;
 }
 
 /**
@@ -214,14 +218,20 @@ function MarkdownContent({ content }: { content: string }) {
 /**
  * Modern chat message component with minimal, clean design.
  * Removes heavy chat bubbles in favor of subtle visual hierarchy.
+ * Includes hover actions for Copy and Rerun functionality.
  */
 export function DatabaseChatMessage({
   message,
   isLastMessage = false,
   isStreaming = false,
+  onRegenerate,
 }: DatabaseChatMessageProps) {
   const isUser = message.role === "user";
+  const isAssistant = message.role === "assistant";
   const hasContent = Boolean(message.content?.trim());
+
+  // Don't show actions while streaming
+  const showActions = hasContent && !isStreaming;
 
   return (
     <div
@@ -230,6 +240,20 @@ export function DatabaseChatMessage({
         isUser && "bg-background/50" // Subtle background for user messages
       )}
     >
+      {/* Hover actions - positioned in top right */}
+      {showActions && (
+        <MessageActions
+          content={message.content}
+          isAssistant={isAssistant}
+          onRerun={
+            isAssistant && onRegenerate
+              ? () => onRegenerate(message.id)
+              : undefined
+          }
+          className="absolute right-4 top-4 sm:right-6"
+        />
+      )}
+
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="flex gap-4">
           {/* Avatar - refined styling */}

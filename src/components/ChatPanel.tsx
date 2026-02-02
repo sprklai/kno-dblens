@@ -63,6 +63,7 @@ export function ChatPanel() {
   );
   const tags = useChatStore((state) => state.tags);
   const stopStreaming = useChatStore((state) => state.stopStreaming);
+  const regenerateResponse = useChatStore((state) => state.regenerateResponse);
 
   // Use global model from LLM store
   const selectedModel = config?.modelId || null;
@@ -122,6 +123,13 @@ export function ChatPanel() {
       }
     },
     [activeSession, removeTagFromSession]
+  );
+
+  const handleRegenerate = useCallback(
+    async (messageId: string) => {
+      await regenerateResponse(messageId);
+    },
+    [regenerateResponse]
   );
 
   const examplePrompts = [
@@ -296,6 +304,7 @@ export function ChatPanel() {
                       message={message}
                       isLastMessage={index === messages.length - 1}
                       isStreaming={isStreaming}
+                      onRegenerate={handleRegenerate}
                     />
                   ))}
                 </div>

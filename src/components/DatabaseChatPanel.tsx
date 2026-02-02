@@ -3,6 +3,7 @@ import type { Components } from "react-markdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { MessageActions } from "@/components/chat/MessageActions";
 import { TagManagementDialog } from "@/components/TagManagementDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -132,6 +133,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
   const removeTagFromSession = useChatStore(
     (state) => state.removeTagFromSession
   );
+  const regenerateResponse = useChatStore((state) => state.regenerateResponse);
 
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -208,6 +210,13 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
       }
     },
     [activeSession, removeTagFromSession]
+  );
+
+  const handleRegenerate = useCallback(
+    async (messageId: string) => {
+      await regenerateResponse(messageId);
+    },
+    [regenerateResponse]
   );
 
   // Example prompts for users
@@ -416,6 +425,7 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
                   message={message}
                   isLastMessage={index === messages.length - 1}
                   isStreaming={isStreaming}
+                  onRegenerate={handleRegenerate}
                 />
               ))}
               <div ref={messagesEndRef} />
@@ -492,20 +502,47 @@ export function DatabaseChatPanel({ className }: DatabaseChatPanelProps) {
 /**
  * Individual chat message bubble component.
  * Modern, minimal styling without heavy backgrounds.
+ * Includes hover actions for Copy and Rerun functionality.
  */
 function ChatMessageBubble({
   message,
   isLastMessage,
   isStreaming,
+  onRegenerate,
 }: {
   message: ChatMessage;
   isLastMessage: boolean;
   isStreaming: boolean;
+  onRegenerate?: (messageId: string) => void;
 }) {
   const isUser = message.role === "user";
+  const isAssistant = message.role === "assistant";
+  const hasContent = Boolean(message.content?.trim());
+
+  // Don't show actions while streaming
+  const showActions = hasContent && !isStreaming;
 
   return (
-    <div className={cn("flex gap-3 py-4", isUser && "bg-background/50")}>
+    <div
+      className={cn(
+        "group relative flex gap-3 py-4",
+        isUser && "bg-background/50"
+      )}
+    >
+      {/* Hover actions - positioned in top right */}
+      {showActions && (
+        <MessageActions
+          content={message.content}
+          isAssistant={isAssistant}
+          onRerun={
+            isAssistant && onRegenerate
+              ? () => onRegenerate(message.id)
+              : undefined
+          }
+          className="absolute right-0 top-2"
+        />
+      )}
+
       {/* Avatar - refined */}
       <div
         className={cn(

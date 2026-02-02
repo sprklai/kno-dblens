@@ -379,12 +379,12 @@ The Skill System provides modular, composable AI capabilities for database analy
 
 **Available Skills (8 total):**
 
-| Category | Skills |
-|----------|--------|
+| Category          | Skills                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------- |
 | **Understanding** | Schema Explainer, Relationship Mapper, Query Explainer, Query Comparer, Collection Explainer |
-| **Performance** | Query Optimizer |
-| **Security** | Security Audit |
-| **Documentation** | Onboarding Generator |
+| **Performance**   | Query Optimizer                                                                              |
+| **Security**      | Security Audit                                                                               |
+| **Documentation** | Onboarding Generator                                                                         |
 
 **Key Features:**
 
@@ -413,13 +413,28 @@ The Skill System provides modular, composable AI capabilities for database analy
 
 ```typescript
 // Get skill suggestions
-const suggestions = await suggestSkills(workspaceId, "optimize this query", "postgresql");
+const suggestions = await suggestSkills(
+  workspaceId,
+  "optimize this query",
+  "postgresql"
+);
 
 // Execute with automatic skill selection
-const result = await executeWithSkills(workspaceId, "Explain the users table", providerId, apiKey);
+const result = await executeWithSkills(
+  workspaceId,
+  "Explain the users table",
+  providerId,
+  apiKey
+);
 
 // Execute a specific skill
-const result = await executeSkill(workspaceId, "query-optimizer", query, providerId, apiKey);
+const result = await executeSkill(
+  workspaceId,
+  "query-optimizer",
+  query,
+  providerId,
+  apiKey
+);
 ```
 
 ## Features (Planned)

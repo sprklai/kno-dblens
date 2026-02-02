@@ -74,15 +74,15 @@ One-sentence comparison: "Query A [relationship] Query B"
 
 ### Side-by-Side Analysis
 
-| Aspect | Query A | Query B |
-|--------|---------|---------|
-| Type | ... | ... |
-| Tables | ... | ... |
-| Joins | ... | ... |
-| Filters | ... | ... |
-| Columns | ... | ... |
-| Grouping | ... | ... |
-| Ordering | ... | ... |
+| Aspect   | Query A | Query B |
+| -------- | ------- | ------- |
+| Type     | ...     | ...     |
+| Tables   | ...     | ...     |
+| Joins    | ...     | ...     |
+| Filters  | ...     | ...     |
+| Columns  | ...     | ...     |
+| Grouping | ...     | ...     |
+| Ordering | ...     | ...     |
 
 ### Key Differences
 

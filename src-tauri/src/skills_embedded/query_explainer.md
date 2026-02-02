@@ -71,15 +71,15 @@ One or two sentences describing what this query accomplishes in business terms.
 
 ### Tables Involved
 
-| Table | Role | Alias |
-|-------|------|-------|
-| ... | Primary/Joined/Subquery | ... |
+| Table | Role                    | Alias |
+| ----- | ----------------------- | ----- |
+| ...   | Primary/Joined/Subquery | ...   |
 
 ### Step-by-Step Breakdown
 
 1. **[Clause]**: [What it does]
 2. **[Clause]**: [What it does]
-...
+   ...
 
 ### Filters and Conditions
 

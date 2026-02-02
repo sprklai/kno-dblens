@@ -145,8 +145,9 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
       [handleSubmit]
     );
 
-    const defaultSubmitButton = submitButton ?? (
-      isStreaming || isLoading ? (
+    const defaultSubmitButton =
+      submitButton ??
+      (isStreaming || isLoading ? (
         <Button
           type="button"
           size="icon"
@@ -167,8 +168,7 @@ export const PromptInput = forwardRef<HTMLFormElement, PromptInputProps>(
         >
           <Send className="h-4 w-4" />
         </Button>
-      )
-    );
+      ));
 
     return (
       <form
