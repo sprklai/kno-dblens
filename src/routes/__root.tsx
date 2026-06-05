@@ -1,5 +1,6 @@
 import { Outlet, createRootRoute, useLocation } from "@tanstack/react-router";
 import { Component, ErrorInfo, ReactNode, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import logo from "@/assets/logo.png";
 import { ConnectionStatus } from "@/components/ConnectionStatus";
@@ -37,6 +38,15 @@ class WorkspaceErrorBoundary extends Component<
   }
 }
 
+function StatusFallback() {
+  const { t } = useTranslation("common");
+  return (
+    <div className="text-sm text-muted-foreground">
+      {t("home.statusUnavailable")}
+    </div>
+  );
+}
+
 function WorkspaceHeader() {
   const location = useLocation();
   const loadWorkspaces = useWorkspaceStore((state) => state.loadWorkspaces);
@@ -53,13 +63,7 @@ function WorkspaceHeader() {
   return (
     <div className="flex items-center gap-4">
       {!isHomePage && (
-        <WorkspaceErrorBoundary
-          fallback={
-            <div className="text-sm text-muted-foreground">
-              Status unavailable
-            </div>
-          }
-        >
+        <WorkspaceErrorBoundary fallback={<StatusFallback />}>
           <ConnectionStatus />
         </WorkspaceErrorBoundary>
       )}

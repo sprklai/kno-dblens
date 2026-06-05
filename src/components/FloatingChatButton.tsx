@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { MessageSquare } from "@/lib/icons";
@@ -18,6 +19,7 @@ export function FloatingChatButton({
   onSwitchToChatTab,
   activeTab,
 }: FloatingChatButtonProps) {
+  const { t } = useTranslation("common");
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
   );
@@ -55,7 +57,7 @@ export function FloatingChatButton({
         size="icon"
         className="h-14 w-14 rounded-full shadow-lg transition-all duration-300 hover:scale-105"
         onClick={handleClick}
-        title="Open chat"
+        title={t("chat.openChat")}
       >
         <MessageSquare className="h-6 w-6" />
       </Button>

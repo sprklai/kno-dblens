@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { OnboardingDashboard } from "@/components/OnboardingDashboard";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/workspace/$id/onboarding")({
 });
 
 function OnboardingPage() {
+  const { t } = useTranslation("workspace");
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
@@ -29,7 +31,9 @@ function OnboardingPage() {
   if (!activeWorkspace || activeWorkspace.id !== id) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Workspace not found</p>
+        <p className="text-muted-foreground">
+          {t("messages.workspaceNotFound")}
+        </p>
       </div>
     );
   }
@@ -37,7 +41,9 @@ function OnboardingPage() {
   if (connectionStatus !== "connected") {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Database not connected</p>
+        <p className="text-muted-foreground">
+          {t("messages.databaseNotConnected")}
+        </p>
       </div>
     );
   }

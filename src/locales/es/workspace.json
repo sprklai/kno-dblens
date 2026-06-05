@@ -1,0 +1,103 @@
+{
+  "sidebar": {
+    "title": "Explorador",
+    "tables": "Tablas",
+    "views": "Vistas",
+    "search": "Buscar tablas...",
+    "searchPlaceholder": "Escribe para buscar...",
+    "noResults": "No se encontraron tablas",
+    "noTables": "No hay tablas en esta base de datos",
+    "noViews": "No hay vistas en esta base de datos",
+    "tablesCount": "{{count}} tabla",
+    "tablesCount_other": "{{count}} tablas",
+    "viewsCount": "{{count}} vista",
+    "viewsCount_other": "{{count}} vistas",
+    "filter": "Filtrar",
+    "sortBy": "Ordenar por",
+    "sortByName": "Nombre",
+    "sortByRows": "Cantidad de filas",
+    "sortByUpdated": "Última actualización"
+  },
+  "header": {
+    "workspace": "Espacio de Trabajo",
+    "switchWorkspace": "Cambiar Espacio de Trabajo",
+    "workspaceSettings": "Configuración del Espacio de Trabajo",
+    "connectionInfo": "Información de Conexión"
+  },
+  "actions": {
+    "switchWorkspace": "Cambiar Espacio de Trabajo",
+    "deleteWorkspace": "Eliminar Espacio de Trabajo",
+    "renameWorkspace": "Renombrar Espacio de Trabajo",
+    "duplicateWorkspace": "Duplicar Espacio de Trabajo",
+    "exportWorkspace": "Exportar Espacio de Trabajo",
+    "refreshSchema": "Actualizar Esquema",
+    "disconnect": "Desconectar"
+  },
+  "status": {
+    "connected": "Conectado",
+    "disconnected": "Desconectado",
+    "connecting": "Conectando...",
+    "lastAccessed": "Último acceso {{date}}",
+    "lastRefreshed": "Esquema actualizado {{date}}",
+    "rowCount": "{{count}} fila",
+    "rowCount_other": "{{count}} filas"
+  },
+  "tableDetails": {
+    "title": "Detalles de Tabla",
+    "columns": "Columnas",
+    "columnsCount": "{{count}} columna",
+    "columnsCount_other": "{{count}} columnas",
+    "relationships": "Relaciones",
+    "relationshipsCount": "{{count}} relación",
+    "relationshipsCount_other": "{{count}} relaciones",
+    "indexes": "Índices",
+    "indexesCount": "{{count}} índice",
+    "indexesCount_other": "{{count}} índices",
+    "constraints": "Restricciones",
+    "statistics": "Estadísticas",
+    "sampleData": "Datos de Muestra",
+    "description": "Descripción",
+    "noDescription": "Sin descripción disponible",
+    "primaryKey": "Clave Primaria",
+    "foreignKey": "Clave Foránea",
+    "unique": "Único",
+    "nullable": "Permite Nulos",
+    "notNull": "No Nulo",
+    "autoIncrement": "Auto Incremento",
+    "defaultValue": "Predeterminado"
+  },
+  "empty": {
+    "noWorkspaces": "Sin espacios de trabajo",
+    "noWorkspacesDescription": "Crea una conexión para comenzar",
+    "createFirst": "Crea tu primera conexión",
+    "selectTable": "Selecciona una tabla para ver detalles",
+    "noTableSelected": "Ninguna tabla seleccionada"
+  },
+  "tabs": {
+    "overview": "Resumen",
+    "schema": "Esquema",
+    "erd": "ERD",
+    "chat": "Chat",
+    "insights": "Perspectivas",
+    "metadata": "Metadatos",
+    "columns": "Columnas",
+    "relationships": "Relaciones",
+    "indexes": "Índices",
+    "data": "Datos",
+    "explain": "Explicar"
+  },
+  "messages": {
+    "workspaceNotFound": "Espacio de trabajo no encontrado",
+    "loadingWorkspace": "Cargando espacio de trabajo...",
+    "connectingToDatabase": "Conectando a la base de datos...",
+    "disconnectedTitle": "Base de datos desconectada",
+    "disconnectedDescription": "Mostrando datos en caché. Algunas funciones pueden estar limitadas.",
+    "selectTableFromTree": "Selecciona una tabla del árbol de esquema",
+    "selectTableHint": "Elige una tabla para ver sus columnas, relaciones y explicación con IA",
+    "databaseNotConnected": "Base de datos no conectada"
+  },
+  "confirmations": {
+    "deleteWorkspace": "¿Estás seguro de que deseas eliminar este espacio de trabajo? Esta acción no se puede deshacer.",
+    "disconnectWorkspace": "¿Estás seguro de que deseas desconectarte de este espacio de trabajo?"
+  }
+}

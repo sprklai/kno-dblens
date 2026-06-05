@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { AlertCircle, WifiOff, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -55,6 +57,8 @@ export function OfflineBanner({
   onDismiss,
   className,
 }: OfflineBannerProps) {
+  const { t } = useTranslation("common");
+
   // Don't render if online
   if (!isOffline) {
     return null;
@@ -74,9 +78,8 @@ export function OfflineBanner({
               aria-hidden="true"
             />
           ),
-          message: "Offline Mode - Showing cached data (may be outdated)",
-          ariaLabel:
-            "Offline mode - displaying cached data that may be significantly outdated",
+          message: t("offline.veryStaleMessage"),
+          ariaLabel: t("offline.veryStaleAriaLabel"),
         };
       case "stale":
         return {
@@ -86,9 +89,8 @@ export function OfflineBanner({
               aria-hidden="true"
             />
           ),
-          message: "Offline Mode - Showing cached data",
-          ariaLabel:
-            "Offline mode - displaying cached data that may be slightly outdated",
+          message: t("offline.staleMessage"),
+          ariaLabel: t("offline.staleAriaLabel"),
         };
       case "fresh":
       default:
@@ -99,8 +101,8 @@ export function OfflineBanner({
               aria-hidden="true"
             />
           ),
-          message: "Offline Mode - Showing recent cached data",
-          ariaLabel: "Offline mode - displaying recently cached data",
+          message: t("offline.freshMessage"),
+          ariaLabel: t("offline.freshAriaLabel"),
         };
     }
   };
@@ -128,7 +130,7 @@ export function OfflineBanner({
               className="text-xs text-amber-700 dark:text-amber-300"
               aria-hidden="true"
             >
-              (from cache)
+              {t("offline.fromCache")}
             </span>
           )}
         </div>
@@ -140,9 +142,9 @@ export function OfflineBanner({
               variant="outline"
               onClick={onRetry}
               className="h-7 px-2 text-xs"
-              aria-label="Retry connection to database"
+              aria-label={t("offline.retryAriaLabel")}
             >
-              Retry Connection
+              {t("offline.retryConnection")}
             </Button>
           )}
           {onDismiss && (
@@ -151,7 +153,7 @@ export function OfflineBanner({
               variant="ghost"
               onClick={onDismiss}
               className="h-7 w-7"
-              aria-label="Dismiss offline notification"
+              aria-label={t("offline.dismissAriaLabel")}
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </Button>

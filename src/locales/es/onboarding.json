@@ -1,0 +1,96 @@
+{
+  "wizard": {
+    "title": "Bienvenido a Kno",
+    "subtitle": "Comencemos a entender tu base de datos",
+    "step": "Paso {{current}} de {{total}}",
+    "skipAll": "Omitir Incorporación",
+    "completeSetup": "Completar Configuración"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Bienvenido",
+      "description": "Configuremos tu base de datos para comprensión con IA"
+    },
+    "connect": {
+      "title": "Conectar Base de Datos",
+      "description": "Conecta a tu primera base de datos"
+    },
+    "explore": {
+      "title": "Explorar Esquema",
+      "description": "Navega la estructura de tu base de datos"
+    },
+    "understand": {
+      "title": "Comprender",
+      "description": "Obtén explicaciones con IA"
+    },
+    "complete": {
+      "title": "¡Todo Listo!",
+      "description": "Estás listo para explorar tu base de datos"
+    }
+  },
+  "dashboard": {
+    "title": "Incorporación de Base de Datos",
+    "subtitle": "Documentación con IA para tu base de datos",
+    "generateDocs": "Generar Documentación",
+    "regenerate": "Regenerar",
+    "viewAll": "Ver Todo",
+    "progress": "Progreso de Incorporación",
+    "progressDescription": "{{completed}} de {{total}} entidades documentadas",
+    "entities": "Entidades",
+    "patterns": "Patrones",
+    "relationships": "Relaciones",
+    "glossary": "Glosario"
+  },
+  "entities": {
+    "title": "Entidades Documentadas",
+    "table": "Tabla",
+    "view": "Vista",
+    "column": "Columna",
+    "relationship": "Relación",
+    "description": "Descripción",
+    "businessContext": "Contexto de Negocio",
+    "suggestedName": "Nombre Sugerido",
+    "acceptSuggestion": "Aceptar",
+    "rejectSuggestion": "Rechazar",
+    "editDescription": "Editar Descripción"
+  },
+  "patterns": {
+    "title": "Patrones Detectados",
+    "description": "Patrones comunes de base de datos identificados en tu esquema",
+    "auditTrail": "Pista de Auditoría",
+    "auditTrailDescription": "Las tablas registran marcas de tiempo de creación y modificación",
+    "softDelete": "Eliminación Lógica",
+    "softDeleteDescription": "Los registros usan deleted_at en lugar de eliminación física",
+    "polymorphic": "Asociación Polimórfica",
+    "polymorphicDescription": "Una tabla se relaciona con múltiples tipos de entidades",
+    "selfReference": "Auto-Referencial",
+    "selfReferenceDescription": "La tabla se referencia a sí misma para datos jerárquicos",
+    "manyToMany": "Muchos a Muchos",
+    "manyToManyDescription": "Tabla de unión conecta dos entidades",
+    "enumPattern": "Tabla Enum/Consulta",
+    "enumPatternDescription": "Tabla almacena conjunto fijo de valores de referencia"
+  },
+  "empty": {
+    "noEntities": "Aún no hay entidades documentadas",
+    "noEntitiesDescription": "Haz clic en 'Generar Documentación' para comenzar",
+    "noPatterns": "No se detectaron patrones",
+    "noPatternsDescription": "Los patrones aparecerán después del análisis"
+  },
+  "actions": {
+    "startOnboarding": "Iniciar Incorporación",
+    "continueOnboarding": "Continuar Incorporación",
+    "resetOnboarding": "Reiniciar Incorporación",
+    "exportDocs": "Exportar Documentación"
+  },
+  "progress": {
+    "analyzing": "Analizando estructura de base de datos...",
+    "documenting": "Documentando entidades...",
+    "detectingPatterns": "Detectando patrones...",
+    "complete": "¡Incorporación completa!"
+  },
+  "tooltips": {
+    "generateDocs": "Usar IA para generar documentación para el esquema de tu base de datos",
+    "patterns": "Patrones comunes de diseño de base de datos detectados en tu esquema",
+    "entities": "Tablas, vistas y otros objetos de base de datos con sus descripciones"
+  }
+}

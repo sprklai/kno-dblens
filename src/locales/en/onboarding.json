@@ -1,0 +1,96 @@
+{
+  "wizard": {
+    "title": "Welcome to Kno",
+    "subtitle": "Let's get you started understanding your database",
+    "step": "Step {{current}} of {{total}}",
+    "skipAll": "Skip Onboarding",
+    "completeSetup": "Complete Setup"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Welcome",
+      "description": "Let's set up your database for AI-powered understanding"
+    },
+    "connect": {
+      "title": "Connect Database",
+      "description": "Connect to your first database"
+    },
+    "explore": {
+      "title": "Explore Schema",
+      "description": "Browse your database structure"
+    },
+    "understand": {
+      "title": "Understand",
+      "description": "Get AI-powered explanations"
+    },
+    "complete": {
+      "title": "All Set!",
+      "description": "You're ready to explore your database"
+    }
+  },
+  "dashboard": {
+    "title": "Database Onboarding",
+    "subtitle": "AI-powered documentation for your database",
+    "generateDocs": "Generate Documentation",
+    "regenerate": "Regenerate",
+    "viewAll": "View All",
+    "progress": "Onboarding Progress",
+    "progressDescription": "{{completed}} of {{total}} entities documented",
+    "entities": "Entities",
+    "patterns": "Patterns",
+    "relationships": "Relationships",
+    "glossary": "Glossary"
+  },
+  "entities": {
+    "title": "Documented Entities",
+    "table": "Table",
+    "view": "View",
+    "column": "Column",
+    "relationship": "Relationship",
+    "description": "Description",
+    "businessContext": "Business Context",
+    "suggestedName": "Suggested Name",
+    "acceptSuggestion": "Accept",
+    "rejectSuggestion": "Reject",
+    "editDescription": "Edit Description"
+  },
+  "patterns": {
+    "title": "Detected Patterns",
+    "description": "Common database patterns identified in your schema",
+    "auditTrail": "Audit Trail",
+    "auditTrailDescription": "Tables track creation and modification timestamps",
+    "softDelete": "Soft Delete",
+    "softDeleteDescription": "Records use deleted_at instead of hard deletion",
+    "polymorphic": "Polymorphic Association",
+    "polymorphicDescription": "Single table relates to multiple entity types",
+    "selfReference": "Self-Referential",
+    "selfReferenceDescription": "Table references itself for hierarchical data",
+    "manyToMany": "Many-to-Many",
+    "manyToManyDescription": "Junction table connects two entities",
+    "enumPattern": "Enum/Lookup Table",
+    "enumPatternDescription": "Table stores fixed set of reference values"
+  },
+  "empty": {
+    "noEntities": "No entities documented yet",
+    "noEntitiesDescription": "Click 'Generate Documentation' to start",
+    "noPatterns": "No patterns detected",
+    "noPatternsDescription": "Patterns will appear after analysis"
+  },
+  "actions": {
+    "startOnboarding": "Start Onboarding",
+    "continueOnboarding": "Continue Onboarding",
+    "resetOnboarding": "Reset Onboarding",
+    "exportDocs": "Export Documentation"
+  },
+  "progress": {
+    "analyzing": "Analyzing database structure...",
+    "documenting": "Documenting entities...",
+    "detectingPatterns": "Detecting patterns...",
+    "complete": "Onboarding complete!"
+  },
+  "tooltips": {
+    "generateDocs": "Use AI to generate documentation for your database schema",
+    "patterns": "Common database design patterns detected in your schema",
+    "entities": "Tables, views, and other database objects with their descriptions"
+  }
+}

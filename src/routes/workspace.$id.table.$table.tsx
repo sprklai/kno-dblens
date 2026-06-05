@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { TableDetailPanel } from "@/components/TableDetailPanel";
 import { useSchemaStore } from "@/stores/schema-store";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/workspace/$id/table/$table")({
 });
 
 function TableDetailPage() {
+  const { t } = useTranslation("workspace");
   const { id, table } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
@@ -46,7 +48,9 @@ function TableDetailPage() {
   if (!activeWorkspace || activeWorkspace.id !== id) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Workspace not found</p>
+        <p className="text-muted-foreground">
+          {t("messages.workspaceNotFound")}
+        </p>
       </div>
     );
   }
@@ -54,7 +58,9 @@ function TableDetailPage() {
   if (connectionStatus !== "connected") {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Database not connected</p>
+        <p className="text-muted-foreground">
+          {t("messages.databaseNotConnected")}
+        </p>
       </div>
     );
   }

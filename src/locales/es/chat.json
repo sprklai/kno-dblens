@@ -1,0 +1,82 @@
+{
+  "title": "Chat de Base de Datos",
+  "subtitle": "Haz preguntas sobre tu base de datos",
+  "input": {
+    "placeholder": "Pregunta sobre tu base de datos...",
+    "send": "Enviar",
+    "stop": "Detener",
+    "attachFile": "Adjuntar archivo",
+    "voiceInput": "Entrada de voz"
+  },
+  "messages": {
+    "thinking": "Pensando...",
+    "generating": "Generando respuesta...",
+    "welcome": "¡Hola! Soy tu asistente de base de datos. Pregúntame cualquier cosa sobre la estructura, consultas o datos de tu base de datos.",
+    "error": "Lo siento, encontré un error. Por favor, inténtalo de nuevo.",
+    "rateLimit": "Demasiadas solicitudes. Por favor, espera un momento.",
+    "contextLost": "El contexto fue reiniciado. Iniciando una nueva conversación."
+  },
+  "suggestions": {
+    "title": "Sugerencias",
+    "whatTables": "¿Qué tablas hay en mi base de datos?",
+    "explainTable": "Explica la tabla {{table}}",
+    "showRelationships": "Muestra las relaciones de {{table}}",
+    "howToQuery": "¿Cómo consulto {{table}}?",
+    "bestPractices": "Mejores prácticas para este esquema"
+  },
+  "actions": {
+    "copy": "Copiar",
+    "regenerate": "Regenerar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "bookmark": "Marcar",
+    "share": "Compartir",
+    "clearChat": "Limpiar Chat",
+    "newChat": "Nuevo Chat",
+    "exportChat": "Exportar Chat"
+  },
+  "history": {
+    "title": "Historial de Chat",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "earlier": "Anteriormente",
+    "noHistory": "Sin historial de chat",
+    "loadMore": "Cargar más"
+  },
+  "settings": {
+    "title": "Configuración de Chat",
+    "showTimestamps": "Mostrar marcas de tiempo",
+    "enableSuggestions": "Mostrar sugerencias",
+    "autoScroll": "Desplazamiento automático a nuevos mensajes",
+    "soundNotifications": "Notificaciones de sonido"
+  },
+  "feedback": {
+    "helpful": "Útil",
+    "notHelpful": "No útil",
+    "reportIssue": "Reportar problema",
+    "thankYou": "¡Gracias por tu comentario!"
+  },
+  "context": {
+    "title": "Contexto",
+    "currentTable": "Tabla actual: {{table}}",
+    "selectedTables": "Tablas seleccionadas",
+    "addTable": "Agregar tabla al contexto",
+    "removeTable": "Eliminar del contexto",
+    "clearContext": "Limpiar contexto"
+  },
+  "empty": {
+    "noMessages": "Aún no hay mensajes",
+    "startConversation": "Inicia una conversación para obtener ayuda con tu base de datos"
+  },
+  "errors": {
+    "sendFailed": "Error al enviar mensaje",
+    "connectionLost": "Conexión perdida. Reconectando...",
+    "aiUnavailable": "El servicio de IA no está disponible actualmente"
+  },
+  "formatting": {
+    "code": "Código",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "link": "Enlace"
+  }
+}

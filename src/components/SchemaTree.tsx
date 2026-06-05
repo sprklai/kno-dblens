@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { SchemaSearch } from "@/components/SchemaSearch";
 import { SchemaTreeNode } from "@/components/SchemaTreeNode";
@@ -20,6 +21,7 @@ import { useSchemaStore } from "@/stores/schema-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function SchemaTree() {
+  const { t } = useTranslation(["schema", "common"]);
   const { activeWorkspaceId, connectionStatus } = useWorkspaceStore();
   const containerTermPlural = useContainerTerm(true);
   const noContainersMessage = useNoContainersMessage();
@@ -141,7 +143,7 @@ export function SchemaTree() {
         <AlertCircle className="h-8 w-8 text-destructive" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-destructive">
-            Database Analysis Failed
+            {t("tree.analysisFailed")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{error}</p>
         </div>
@@ -154,10 +156,10 @@ export function SchemaTree() {
             }
           >
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-            Retry
+            {t("buttons.retry", { ns: "common" })}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => clearError()}>
-            Dismiss
+            {t("buttons.close", { ns: "common" })}
           </Button>
         </div>
       </div>
@@ -172,11 +174,9 @@ export function SchemaTree() {
           aria-hidden="true"
         />
         <div>
-          <p className="text-sm font-medium">
-            Analyzing your database structure
-          </p>
+          <p className="text-sm font-medium">{t("tree.analyzing")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            This may take a moment for larger databases...
+            {t("tree.analyzingHint")}
           </p>
         </div>
         <Button
@@ -187,7 +187,7 @@ export function SchemaTree() {
           }}
         >
           <XCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-          Cancel
+          {t("buttons.cancel", { ns: "common" })}
         </Button>
       </div>
     );
@@ -197,7 +197,7 @@ export function SchemaTree() {
     return (
       <div className="flex h-full items-center justify-center p-4 text-center">
         <p className="text-sm text-muted-foreground">
-          No schema loaded. Connect to a database to get started.
+          {t("empty.noSchemaLoaded")}
         </p>
       </div>
     );
@@ -208,13 +208,13 @@ export function SchemaTree() {
       {/* Header */}
       <div className="border-b border-border p-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Schema</h2>
+          <h2 className="text-sm font-semibold">{t("tree.title")}</h2>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={expandAll}>
-              Expand All
+              {t("explorer.expandAll")}
             </Button>
             <Button size="sm" variant="ghost" onClick={collapseAll}>
-              Collapse All
+              {t("explorer.collapseAll")}
             </Button>
             <Button
               disabled={!activeWorkspaceId}
@@ -247,16 +247,17 @@ export function SchemaTree() {
           <div className="mt-2 flex items-center gap-2 text-xs">
             <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400" />
             <span className="text-blue-700 dark:text-blue-300">
-              Cached {cachedAt ? formatCacheTimestamp(cachedAt) : ""}
+              {t("tree.cached")}{" "}
+              {cachedAt ? formatCacheTimestamp(cachedAt) : ""}
             </span>
             {staleFlag && (
               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-                Stale
+                {t("tree.stale")}
               </span>
             )}
             {connectionStatus === "disconnected" && (
               <span className="text-amber-700 dark:text-amber-400">
-                • Offline
+                • {t("tree.offline")}
               </span>
             )}
           </div>
@@ -277,7 +278,7 @@ export function SchemaTree() {
                 })
               }
             >
-              <option value="">All schemas</option>
+              <option value="">{t("tree.allSchemas")}</option>
               {availableSchemas.map((schemaName) => (
                 <option key={schemaName} value={schemaName}>
                   {schemaName}
@@ -308,9 +309,9 @@ export function SchemaTree() {
               }
             }}
           >
-            <option value="all">All types</option>
-            <option value="table">Tables only</option>
-            <option value="view">Views only</option>
+            <option value="all">{t("tree.allTypes")}</option>
+            <option value="table">{t("tree.tablesOnly")}</option>
+            <option value="view">{t("tree.viewsOnly")}</option>
           </select>
           <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         </div>

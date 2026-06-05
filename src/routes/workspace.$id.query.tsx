@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { QueryComparisonView } from "@/components/QueryComparisonView";
 import { QueryExplanationView } from "@/components/QueryExplanationView";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/workspace/$id/query")({
 });
 
 function QueryPage() {
+  const { t } = useTranslation(["query", "workspace"]);
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
@@ -36,7 +38,9 @@ function QueryPage() {
   if (!activeWorkspace || activeWorkspace.id !== id) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Workspace not found</p>
+        <p className="text-muted-foreground">
+          {t("messages.workspaceNotFound", { ns: "workspace" })}
+        </p>
       </div>
     );
   }
@@ -44,7 +48,9 @@ function QueryPage() {
   if (connectionStatus !== "connected") {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Database not connected</p>
+        <p className="text-muted-foreground">
+          {t("messages.databaseNotConnected", { ns: "workspace" })}
+        </p>
       </div>
     );
   }
@@ -64,10 +70,8 @@ function QueryPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Query Understanding</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Analyze and explain SQL queries
-        </p>
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4">

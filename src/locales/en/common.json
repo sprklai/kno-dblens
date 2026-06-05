@@ -1,0 +1,134 @@
+{
+  "buttons": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "next": "Next",
+    "confirm": "Confirm",
+    "close": "Close",
+    "submit": "Submit",
+    "reset": "Reset",
+    "continue": "Continue",
+    "finish": "Finish",
+    "skip": "Skip",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "refresh": "Refresh",
+    "search": "Search",
+    "clear": "Clear",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "more": "More",
+    "less": "Less",
+    "viewAll": "View All",
+    "learnMore": "Learn More"
+  },
+  "labels": {
+    "name": "Name",
+    "description": "Description",
+    "status": "Status",
+    "type": "Type",
+    "created": "Created",
+    "updated": "Updated",
+    "size": "Size",
+    "count": "Count",
+    "version": "Version",
+    "path": "Path",
+    "optional": "Optional",
+    "required": "Required",
+    "skills": "Skills"
+  },
+  "states": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "empty": "No data",
+    "pending": "Pending",
+    "active": "Active",
+    "inactive": "Inactive",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "connecting": "Connecting...",
+    "processing": "Processing..."
+  },
+  "actions": {
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "refresh": "Refresh",
+    "export": "Export",
+    "import": "Import",
+    "download": "Download",
+    "upload": "Upload",
+    "view": "View",
+    "preview": "Preview"
+  },
+  "confirmations": {
+    "areYouSure": "Are you sure?",
+    "confirmDelete": "Are you sure you want to delete this?",
+    "unsavedChanges": "You have unsaved changes. Are you sure you want to leave?",
+    "confirmDisconnect": "Are you sure you want to disconnect?",
+    "cannotUndo": "This action cannot be undone."
+  },
+  "messages": {
+    "noResults": "No results found",
+    "tryDifferentSearch": "Try a different search term",
+    "somethingWentWrong": "Something went wrong",
+    "pleaseTryAgain": "Please try again",
+    "operationSuccessful": "Operation completed successfully",
+    "changesApplied": "Changes have been applied"
+  },
+  "time": {
+    "now": "Just now",
+    "minutesAgo": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "hoursAgo": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "accessibility": {
+    "closeDialog": "Close dialog",
+    "openMenu": "Open menu",
+    "toggleSidebar": "Toggle sidebar",
+    "loading": "Loading content",
+    "required": "This field is required"
+  },
+  "errors": {
+    "loadFailed": "Failed to load",
+    "saveFailed": "Failed to save",
+    "deleteFailed": "Failed to delete",
+    "connectionFailed": "Connection failed",
+    "unknownError": "An unknown error occurred"
+  },
+  "home": {
+    "welcome": "Welcome to Kno",
+    "description": "Connect to a database to get started with AI-powered schema comprehension and onboarding.",
+    "connectDatabase": "Connect Database",
+    "newConnection": "New Connection",
+    "workspaceCount": "You have {{count}} workspace. Select one from the header or create a new connection.",
+    "workspaceCount_other": "You have {{count}} workspaces. Select one from the header or create a new connection.",
+    "statusUnavailable": "Status unavailable"
+  },
+  "offline": {
+    "veryStaleMessage": "Offline Mode - Showing cached data (may be outdated)",
+    "veryStaleAriaLabel": "Offline mode - displaying cached data that may be significantly outdated",
+    "staleMessage": "Offline Mode - Showing cached data",
+    "staleAriaLabel": "Offline mode - displaying cached data that may be slightly outdated",
+    "freshMessage": "Offline Mode - Showing recent cached data",
+    "freshAriaLabel": "Offline mode - displaying recently cached data",
+    "fromCache": "(from cache)",
+    "retryConnection": "Retry Connection",
+    "retryAriaLabel": "Retry connection to database",
+    "dismissAriaLabel": "Dismiss offline notification"
+  },
+  "chat": {
+    "openChat": "Open chat"
+  }
+}

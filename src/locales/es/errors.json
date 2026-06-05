@@ -1,0 +1,90 @@
+{
+  "connection": {
+    "failed": "Error al conectar a {{host}}: {{detail}}",
+    "timeout": "Tiempo de conexión agotado después de {{seconds}} segundos",
+    "refused": "Conexión rechazada por {{host}}",
+    "networkError": "Error de red: No se puede alcanzar {{host}}",
+    "sslError": "Error SSL/TLS: {{detail}}",
+    "closed": "La conexión se cerró inesperadamente"
+  },
+  "auth": {
+    "invalid": "Credenciales inválidas para el usuario '{{user}}'",
+    "expired": "La autenticación ha expirado. Por favor, reconéctate.",
+    "denied": "Acceso denegado para el usuario '{{user}}' a la base de datos '{{database}}'",
+    "missingCredentials": "Se requieren usuario y contraseña"
+  },
+  "database": {
+    "notFound": "Base de datos '{{database}}' no encontrada",
+    "accessDenied": "Acceso denegado a la base de datos '{{database}}'",
+    "corrupted": "El archivo de base de datos parece estar corrupto",
+    "locked": "La base de datos está bloqueada por otro proceso",
+    "versionMismatch": "Incompatibilidad de versión de base de datos: se esperaba {{expected}}, se obtuvo {{actual}}"
+  },
+  "workspace": {
+    "notFound": "Espacio de trabajo no encontrado",
+    "createFailed": "Error al crear espacio de trabajo: {{detail}}",
+    "deleteFailed": "Error al eliminar espacio de trabajo: {{detail}}",
+    "loadFailed": "Error al cargar espacio de trabajo: {{detail}}"
+  },
+  "schema": {
+    "loadFailed": "Error al cargar esquema: {{detail}}",
+    "refreshFailed": "Error al actualizar esquema: {{detail}}",
+    "tableNotFound": "Tabla '{{table}}' no encontrada",
+    "columnNotFound": "Columna '{{column}}' no encontrada en la tabla '{{table}}'",
+    "parseError": "Error al analizar esquema: {{detail}}"
+  },
+  "query": {
+    "syntaxError": "Error de sintaxis SQL: {{detail}}",
+    "executionFailed": "Error en la ejecución de consulta: {{detail}}",
+    "timeout": "Tiempo de consulta agotado después de {{seconds}} segundos",
+    "cancelled": "La consulta fue cancelada",
+    "tooManyResults": "La consulta devolvió demasiados resultados (límite: {{limit}})"
+  },
+  "ai": {
+    "unavailable": "El servicio de IA no está disponible actualmente",
+    "rateLimited": "Demasiadas solicitudes. Por favor, espera {{seconds}} segundos.",
+    "invalidApiKey": "Clave API inválida. Por favor, verifica tu configuración.",
+    "modelUnavailable": "El modelo seleccionado '{{model}}' no está disponible",
+    "responseFailed": "Error al obtener respuesta de IA: {{detail}}",
+    "contextTooLong": "El contexto es demasiado largo. Por favor, reduce la entrada."
+  },
+  "ssh": {
+    "connectionFailed": "Error de conexión SSH: {{detail}}",
+    "authFailed": "Autenticación SSH fallida para el usuario '{{user}}'",
+    "keyInvalid": "Clave privada SSH inválida",
+    "keyPassphraseRequired": "Se requiere frase de contraseña de clave SSH",
+    "hostKeyVerificationFailed": "Error en la verificación de clave de host SSH",
+    "tunnelFailed": "Error al establecer túnel SSH: {{detail}}"
+  },
+  "file": {
+    "notFound": "Archivo no encontrado: {{path}}",
+    "accessDenied": "Acceso denegado al archivo: {{path}}",
+    "readError": "Error al leer archivo: {{path}}",
+    "writeError": "Error al escribir archivo: {{path}}",
+    "invalidFormat": "Formato de archivo inválido"
+  },
+  "storage": {
+    "quotaExceeded": "Cuota de almacenamiento excedida",
+    "saveFailed": "Error al guardar datos: {{detail}}",
+    "loadFailed": "Error al cargar datos: {{detail}}",
+    "corruptedData": "Los datos almacenados parecen estar corruptos"
+  },
+  "validation": {
+    "required": "Este campo es requerido",
+    "invalidEmail": "Por favor, ingresa una dirección de correo válida",
+    "invalidUrl": "Por favor, ingresa una URL válida",
+    "invalidPort": "El puerto debe estar entre 1 y 65535",
+    "invalidPath": "Por favor, ingresa una ruta de archivo válida",
+    "tooShort": "Debe tener al menos {{min}} caracteres",
+    "tooLong": "Debe tener como máximo {{max}} caracteres",
+    "invalidFormat": "Formato inválido"
+  },
+  "generic": {
+    "unknown": "Ocurrió un error desconocido",
+    "unexpected": "Ocurrió un error inesperado: {{detail}}",
+    "notImplemented": "Esta función aún no está implementada",
+    "operationFailed": "Operación fallida: {{detail}}",
+    "tryAgain": "Por favor, inténtalo de nuevo más tarde",
+    "contactSupport": "Si el problema persiste, por favor contacta a soporte"
+  }
+}

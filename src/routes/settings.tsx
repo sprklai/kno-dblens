@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AdvancedSettingsTab } from "@/components/settings/AdvancedSettingsTab";
 import { AISettingsTab } from "@/components/settings/AISettingsTab";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
+  const { t } = useTranslation(["settings", "common"]);
   const [activeTab, setActiveTab] = useState("ai");
   const activeWorkspaceId = useWorkspaceStore(
     (state) => state.activeWorkspaceId
@@ -35,7 +37,9 @@ function SettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-muted-foreground">Loading settings...</p>
+        <p className="text-muted-foreground">
+          {t("states.loading", { ns: "common" })}
+        </p>
       </div>
     );
   }
@@ -43,7 +47,9 @@ function SettingsPage() {
   if (!settings) {
     return (
       <div className="flex items-center justify-center p-12">
-        <p className="text-destructive">Failed to load settings</p>
+        <p className="text-destructive">
+          {t("errors.loadFailed", { ns: "common" })}
+        </p>
       </div>
     );
   }
@@ -56,26 +62,24 @@ function SettingsPage() {
           <Settings className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl">Settings</h1>
-          <p className="text-sm text-muted-foreground">
-            Configure your AI providers and model settings
-          </p>
+          <h1 className="text-xl font-bold sm:text-2xl">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full">
           <TabsTrigger value="ai" className="flex-1 font-bold">
-            AI Provider
+            {t("sections.ai")}
           </TabsTrigger>
           <TabsTrigger value="skills" className="flex-1 font-bold">
-            Skills
+            {t("labels.skills", { ns: "common" })}
           </TabsTrigger>
           <TabsTrigger value="app" className="flex-1 font-bold">
-            App Settings
+            {t("sections.general")}
           </TabsTrigger>
           <TabsTrigger value="advanced" className="flex-1 font-bold">
-            Advanced
+            {t("sections.advanced")}
           </TabsTrigger>
         </TabsList>
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { showError, showInfo, showSuccess } from "@/lib/toast";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
 export function ConnectionStatus() {
+  const { t } = useTranslation("connection");
   const {
     workspaces,
     activeWorkspaceId,
@@ -34,18 +36,20 @@ export function ConnectionStatus() {
       const isConnected = connectionStatus === "connected";
 
       if (wasConnected && !isConnected) {
-        showError("Database connection lost", {
-          description: "Showing cached data. Check your connection.",
+        showError(t("toasts.connectionLost"), {
+          description: t("toasts.connectionLostDescription"),
         });
       } else if (!wasConnected && isConnected) {
-        showSuccess("Database connected", {
-          description: `${activeWorkspace?.name || "Database"} is now accessible.`,
+        showSuccess(t("toasts.databaseConnected"), {
+          description: t("toasts.databaseConnectedDescription", {
+            name: activeWorkspace?.name || "Database",
+          }),
         });
       }
 
       previousConnectionStatus.current = connectionStatus;
     }
-  }, [connectionStatus, activeWorkspace?.name]);
+  }, [connectionStatus, activeWorkspace?.name, t]);
 
   // Refresh connection status every 10 minutes (runs even when disconnected to auto-reconnect if DB becomes available)
   useEffect(() => {
@@ -78,16 +82,16 @@ export function ConnectionStatus() {
   const handleDisconnect = useCallback(async () => {
     try {
       await disconnect();
-      showInfo("Disconnected", {
-        description: "Database disconnected. Showing cached data.",
+      showInfo(t("toasts.disconnected"), {
+        description: t("toasts.disconnectedDescription"),
       });
     } catch (error) {
-      showError("Disconnect failed", {
+      showError(t("toasts.disconnectFailed"), {
         description:
-          error instanceof Error ? error.message : "Failed to disconnect",
+          error instanceof Error ? error.message : t("toasts.disconnectFailed"),
       });
     }
-  }, [disconnect]);
+  }, [disconnect, t]);
 
   const isDisconnected =
     connectionStatus === "disconnected" || !activeWorkspace;
@@ -98,19 +102,19 @@ export function ConnectionStatus() {
         <div className="flex items-center gap-2">
           <Badge variant="outline">
             <Database className="mr-1 h-3 w-3" />
-            Disconnected
+            {t("status.disconnected")}
           </Badge>
           <Button
             size="sm"
             variant="outline"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            title="Check connection status"
+            title={t("status.checkConnectionTitle")}
           >
             <RefreshCw
               className={`mr-1 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Check Connection
+            {t("status.checkConnection")}
           </Button>
         </div>
       ) : (
@@ -124,7 +128,7 @@ export function ConnectionStatus() {
                   {activeWorkspace.id.slice(0, 8)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Read-only mode (safe browsing)
+                  {t("status.readOnlyMode")}
                 </p>
               </div>
             }
@@ -132,7 +136,7 @@ export function ConnectionStatus() {
             <div className="flex items-center gap-2">
               <Badge variant="success">
                 <Database className="mr-1 h-3 w-3" />
-                Connected
+                {t("status.connectedBadge")}
               </Badge>
               <Shield className="h-4 w-4 text-muted-foreground" />
             </div>
@@ -143,7 +147,7 @@ export function ConnectionStatus() {
             variant="ghost"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            title="Refresh connection status"
+            title={t("status.refreshConnectionTitle")}
           >
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
@@ -154,7 +158,7 @@ export function ConnectionStatus() {
             size="sm"
             variant="ghost"
             onClick={handleDisconnect}
-            title="Disconnect"
+            title={t("status.disconnectTitle")}
           >
             <Power className="h-4 w-4" />
           </Button>

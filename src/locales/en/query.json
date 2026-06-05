@@ -1,0 +1,101 @@
+{
+  "title": "Query Understanding",
+  "subtitle": "Analyze and understand SQL queries",
+  "input": {
+    "title": "Enter Query",
+    "sqlQuery": "SQL Query",
+    "placeholder": "Paste your SQL query here...",
+    "analyze": "Analyze Query",
+    "analyzing": "Analyzing...",
+    "clear": "Clear",
+    "examples": "Examples",
+    "loadExample": "Load Example",
+    "history": "History",
+    "explainQuery": "Explain Query",
+    "hint": "Enter a SELECT query to analyze. Write operations are not allowed.",
+    "autocompleteHint": "Press Ctrl+Space for autocomplete."
+  },
+  "explanation": {
+    "title": "Query Explanation",
+    "summary": "Summary",
+    "purpose": "Purpose",
+    "whatItDoes": "What it does",
+    "tablesUsed": "Tables Used",
+    "columnsSelected": "Columns Selected",
+    "conditions": "Conditions",
+    "joins": "Joins",
+    "ordering": "Ordering",
+    "grouping": "Grouping",
+    "aggregations": "Aggregations",
+    "subqueries": "Subqueries",
+    "stepByStep": "Step-by-Step Breakdown",
+    "step": "Step {{number}}",
+    "naturalLanguage": "In Plain English",
+    "technicalDetails": "Technical Details"
+  },
+  "comparison": {
+    "title": "Query Comparison",
+    "original": "Original Query",
+    "optimized": "Optimized Query",
+    "differences": "Key Differences",
+    "improvements": "Improvements",
+    "performanceImpact": "Performance Impact"
+  },
+  "validation": {
+    "title": "Validation",
+    "valid": "Query is valid",
+    "invalid": "Query has issues",
+    "errors": "Errors",
+    "warnings": "Warnings",
+    "suggestions": "Suggestions",
+    "emptyQuery": "Query cannot be empty",
+    "readOnlyMode": "Only SELECT queries are allowed (read-only mode)"
+  },
+  "performance": {
+    "title": "Performance Analysis",
+    "estimatedCost": "Estimated Cost",
+    "rowsAffected": "Rows Affected",
+    "executionPlan": "Execution Plan",
+    "bottlenecks": "Potential Bottlenecks",
+    "indexUsage": "Index Usage",
+    "recommendations": "Recommendations"
+  },
+  "history": {
+    "title": "Query History",
+    "recent": "Recent Queries",
+    "saved": "Saved Queries",
+    "clearHistory": "Clear History",
+    "saveQuery": "Save Query",
+    "queryName": "Query Name",
+    "noHistory": "No query history"
+  },
+  "actions": {
+    "copy": "Copy Query",
+    "format": "Format Query",
+    "share": "Share",
+    "export": "Export",
+    "runQuery": "Run Query",
+    "explainMore": "Explain More",
+    "simplify": "Simplify"
+  },
+  "empty": {
+    "noQuery": "Enter a query to analyze",
+    "noExplanation": "No explanation available",
+    "enterQuery": "Type or paste a SQL query above to get started"
+  },
+  "errors": {
+    "invalidSyntax": "Invalid SQL syntax",
+    "unknownTable": "Unknown table: {{table}}",
+    "unknownColumn": "Unknown column: {{column}}",
+    "analysisError": "Error analyzing query: {{detail}}"
+  },
+  "types": {
+    "select": "SELECT Query",
+    "insert": "INSERT Query",
+    "update": "UPDATE Query",
+    "delete": "DELETE Query",
+    "create": "CREATE Statement",
+    "alter": "ALTER Statement",
+    "drop": "DROP Statement"
+  }
+}

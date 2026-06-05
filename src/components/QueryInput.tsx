@@ -2,6 +2,7 @@ import { sql, SQLite } from "@codemirror/lang-sql";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import { useState, useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -38,37 +39,41 @@ export function QueryInput({
   queryHistory = [],
   onSelectHistory,
 }: QueryInputProps) {
+  const { t } = useTranslation("query");
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const validateQuery = useCallback((query: string): boolean => {
-    if (!query.trim()) {
-      setValidationError("Query cannot be empty");
-      return false;
-    }
+  const validateQuery = useCallback(
+    (query: string): boolean => {
+      if (!query.trim()) {
+        setValidationError(t("validation.emptyQuery"));
+        return false;
+      }
 
-    const trimmedQuery = query.trim().toLowerCase();
+      const trimmedQuery = query.trim().toLowerCase();
 
-    const writeOperations = [
-      "insert",
-      "update",
-      "delete",
-      "drop",
-      "create",
-      "alter",
-      "truncate",
-    ];
-    const hasWriteOperation = writeOperations.some(
-      (op) => trimmedQuery.startsWith(op) || trimmedQuery.includes(` ${op} `)
-    );
+      const writeOperations = [
+        "insert",
+        "update",
+        "delete",
+        "drop",
+        "create",
+        "alter",
+        "truncate",
+      ];
+      const hasWriteOperation = writeOperations.some(
+        (op) => trimmedQuery.startsWith(op) || trimmedQuery.includes(` ${op} `)
+      );
 
-    if (hasWriteOperation) {
-      setValidationError("Only SELECT queries are allowed (read-only mode)");
-      return false;
-    }
+      if (hasWriteOperation) {
+        setValidationError(t("validation.readOnlyMode"));
+        return false;
+      }
 
-    setValidationError(null);
-    return true;
-  }, []);
+      setValidationError(null);
+      return true;
+    },
+    [t]
+  );
 
   useEffect(() => {
     if (value) {
@@ -104,14 +109,14 @@ export function QueryInput({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium">SQL Query</h3>
+        <h3 className="text-sm font-medium">{t("input.sqlQuery")}</h3>
         <div className="flex items-center gap-2">
           {queryHistory.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
                   <History className="h-4 w-4 mr-2" />
-                  History
+                  {t("input.history")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -138,7 +143,7 @@ export function QueryInput({
             size="sm"
           >
             <Play className="h-4 w-4 mr-2" />
-            Explain Query
+            {t("input.explainQuery")}
           </Button>
         </div>
       </div>
@@ -183,16 +188,8 @@ export function QueryInput({
       )}
 
       <div className="text-xs text-gray-500">
-        <p>
-          Enter a SELECT query to analyze. Write operations are not allowed.
-        </p>
-        <p className="mt-1">
-          Press{" "}
-          <kbd className="px-1 py-0.5 bg-gray-100 border rounded">
-            Ctrl+Space
-          </kbd>{" "}
-          for autocomplete.
-        </p>
+        <p>{t("input.hint")}</p>
+        <p className="mt-1">{t("input.autocompleteHint")}</p>
       </div>
     </div>
   );

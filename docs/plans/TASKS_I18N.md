@@ -9,10 +9,10 @@ Internationalization adds multi-language support to Kno, enabling users worldwid
 
 ### Why Frontend-Only i18n
 
-| Approach             | Pros                                                         | Cons                                            |
-| -------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
-| **Frontend-only** ✅ | Single source of truth, simpler backend, richer error handling | Slightly larger frontend bundle                 |
-| Backend + Frontend   | Error messages in logs are localized                         | Two translation systems, complex, harder to maintain |
+| Approach             | Pros                                                           | Cons                                                 |
+| -------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| **Frontend-only** ✅ | Single source of truth, simpler backend, richer error handling | Slightly larger frontend bundle                      |
+| Backend + Frontend   | Error messages in logs are localized                           | Two translation systems, complex, harder to maintain |
 
 ### Key Decisions
 
@@ -31,18 +31,18 @@ Internationalization adds multi-language support to Kno, enabling users worldwid
 
 ## Progress Tracking
 
-| Phase | Description                      | Status    | Progress |
-| ----- | -------------------------------- | --------- | -------- |
-| 8.1   | Infrastructure Setup             | ⏳ Pending | 0%       |
-| 8.2   | Translation File Structure       | ⏳ Pending | 0%       |
-| 8.3   | Backend Error Code Pattern       | ⏳ Pending | 0%       |
+| Phase | Description                        | Status     | Progress |
+| ----- | ---------------------------------- | ---------- | -------- |
+| 8.1   | Infrastructure Setup               | ⏳ Pending | 0%       |
+| 8.2   | Translation File Structure         | ⏳ Pending | 0%       |
+| 8.3   | Backend Error Code Pattern         | ⏳ Pending | 0%       |
 | 8.4   | High-Priority Component Extraction | ⏳ Pending | 0%       |
-| 8.5   | Route File Extraction            | ⏳ Pending | 0%       |
-| 8.6   | Remaining Component Extraction   | ⏳ Pending | 0%       |
-| 8.7   | Form Validation Messages         | ⏳ Pending | 0%       |
-| 8.8   | Language Selector & Persistence  | ⏳ Pending | 0%       |
-| 8.9   | CI/CD & Tooling                  | ⏳ Pending | 0%       |
-| 8.10  | Second Language & Testing        | ⏳ Pending | 0%       |
+| 8.5   | Route File Extraction              | ⏳ Pending | 0%       |
+| 8.6   | Remaining Component Extraction     | ⏳ Pending | 0%       |
+| 8.7   | Form Validation Messages           | ⏳ Pending | 0%       |
+| 8.8   | Language Selector & Persistence    | ⏳ Pending | 0%       |
+| 8.9   | CI/CD & Tooling                    | ⏳ Pending | 0%       |
+| 8.10  | Second Language & Testing          | ⏳ Pending | 0%       |
 
 **Overall Progress: 0%**
 
@@ -63,12 +63,12 @@ pnpm add -D i18next-parser @types/i18next
 
 **Dependencies**:
 
-| Package                          | Purpose                          |
-| -------------------------------- | -------------------------------- |
-| `react-i18next`                  | React bindings for i18next       |
-| `i18next`                        | Core i18n framework              |
-| `i18next-browser-languagedetector` | Auto-detect user language        |
-| `i18next-parser`                 | Extract translation keys from code |
+| Package                            | Purpose                            |
+| ---------------------------------- | ---------------------------------- |
+| `react-i18next`                    | React bindings for i18next         |
+| `i18next`                          | Core i18n framework                |
+| `i18next-browser-languagedetector` | Auto-detect user language          |
+| `i18next-parser`                   | Extract translation keys from code |
 
 ### Task 8.1.2: Create i18n Configuration
 
@@ -134,13 +134,13 @@ src/locales/
 
 **Contents**:
 
-| Key Category   | Examples                                                  |
-| -------------- | --------------------------------------------------------- |
-| Buttons        | `save`, `cancel`, `delete`, `edit`, `back`, `next`, `confirm` |
-| Labels         | `name`, `description`, `status`, `type`, `created`, `updated` |
-| States         | `loading`, `error`, `success`, `empty`, `pending`         |
-| Actions        | `connect`, `disconnect`, `refresh`, `export`, `import`    |
-| Confirmations  | `areYouSure`, `confirmDelete`, `unsavedChanges`           |
+| Key Category  | Examples                                                      |
+| ------------- | ------------------------------------------------------------- |
+| Buttons       | `save`, `cancel`, `delete`, `edit`, `back`, `next`, `confirm` |
+| Labels        | `name`, `description`, `status`, `type`, `created`, `updated` |
+| States        | `loading`, `error`, `success`, `empty`, `pending`             |
+| Actions       | `connect`, `disconnect`, `refresh`, `export`, `import`        |
+| Confirmations | `areYouSure`, `confirmDelete`, `unsavedChanges`               |
 
 ### Task 8.2.3: Create Connection Namespace
 
@@ -148,15 +148,15 @@ src/locales/
 
 **Contents**:
 
-| Key Category   | Examples                                                    |
-| -------------- | ----------------------------------------------------------- |
-| Dialog         | `title`, `subtitle`, `newConnection`                        |
-| Database Types | `sqlite`, `postgresql`, `mysql`, `mongodb`                  |
-| Form Fields    | `host`, `port`, `database`, `username`, `password`, `dbPath` |
-| Validation     | `hostRequired`, `portInvalid`, `pathRequired`               |
-| Status         | `testing`, `connected`, `failed`, `connecting`              |
+| Key Category   | Examples                                                       |
+| -------------- | -------------------------------------------------------------- |
+| Dialog         | `title`, `subtitle`, `newConnection`                           |
+| Database Types | `sqlite`, `postgresql`, `mysql`, `mongodb`                     |
+| Form Fields    | `host`, `port`, `database`, `username`, `password`, `dbPath`   |
+| Validation     | `hostRequired`, `portInvalid`, `pathRequired`                  |
+| Status         | `testing`, `connected`, `failed`, `connecting`                 |
 | SSH            | `sshEnabled`, `sshHost`, `sshPort`, `privateKey`, `passphrase` |
-| Helpers        | `defaultPort`, `localPath`, `srvFormat`                     |
+| Helpers        | `defaultPort`, `localPath`, `srvFormat`                        |
 
 ### Task 8.2.4: Create Workspace Namespace
 
@@ -164,12 +164,12 @@ src/locales/
 
 **Contents**:
 
-| Key Category  | Examples                                                 |
-| ------------- | -------------------------------------------------------- |
-| Sidebar       | `tables`, `views`, `search`, `noResults`                 |
-| Actions       | `switchWorkspace`, `deleteWorkspace`, `renameWorkspace`  |
-| Status        | `connected`, `disconnected`, `lastAccessed`              |
-| Table Details | `columns`, `relationships`, `statistics`, `indexes`      |
+| Key Category  | Examples                                                |
+| ------------- | ------------------------------------------------------- |
+| Sidebar       | `tables`, `views`, `search`, `noResults`                |
+| Actions       | `switchWorkspace`, `deleteWorkspace`, `renameWorkspace` |
+| Status        | `connected`, `disconnected`, `lastAccessed`             |
+| Table Details | `columns`, `relationships`, `statistics`, `indexes`     |
 
 ### Task 8.2.5: Create Error Namespace
 
@@ -183,12 +183,12 @@ src/locales/
 
 **Key Mapping**:
 
-| Backend Code         | Translation Key          | Example Message                                 |
-| -------------------- | ------------------------ | ----------------------------------------------- |
-| `CONNECTION_FAILED`  | `errors.connection.failed` | "Failed to connect to {{host}}: {{detail}}"     |
-| `AUTH_INVALID`       | `errors.auth.invalid`    | "Invalid credentials for {{user}}"              |
-| `WORKSPACE_NOT_FOUND` | `errors.workspace.notFound` | "Workspace not found"                           |
-| `SCHEMA_LOAD_FAILED` | `errors.schema.loadFailed` | "Failed to load schema: {{detail}}"             |
+| Backend Code          | Translation Key             | Example Message                             |
+| --------------------- | --------------------------- | ------------------------------------------- |
+| `CONNECTION_FAILED`   | `errors.connection.failed`  | "Failed to connect to {{host}}: {{detail}}" |
+| `AUTH_INVALID`        | `errors.auth.invalid`       | "Invalid credentials for {{user}}"          |
+| `WORKSPACE_NOT_FOUND` | `errors.workspace.notFound` | "Workspace not found"                       |
+| `SCHEMA_LOAD_FAILED`  | `errors.schema.loadFailed`  | "Failed to load schema: {{detail}}"         |
 
 ### Task 8.2.6: Create Remaining Namespaces
 
@@ -439,10 +439,10 @@ Internationalize all form validation using Zod.
 
 ```typescript
 // Before
-z.string().min(1, "Host is required")
+z.string().min(1, "Host is required");
 
 // After
-z.string().min(1, { message: "validation.hostRequired" })
+z.string().min(1, { message: "validation.hostRequired" });
 ```
 
 ### Task 8.7.3: Update All Form Schemas
@@ -725,17 +725,17 @@ ICU MessageFormat supports complex pluralization. Different languages have diffe
 
 **Plural Categories by Language**:
 
-| Language | Categories                     |
-| -------- | ------------------------------ |
-| English  | one, other                     |
-| French   | one, other                     |
-| Spanish  | one, other                     |
-| German   | one, other                     |
-| Russian  | one, few, many, other          |
-| Polish   | one, few, many, other          |
+| Language | Categories                       |
+| -------- | -------------------------------- |
+| English  | one, other                       |
+| French   | one, other                       |
+| Spanish  | one, other                       |
+| German   | one, other                       |
+| Russian  | one, few, many, other            |
+| Polish   | one, few, many, other            |
 | Arabic   | zero, one, two, few, many, other |
-| Japanese | other (no plural forms)        |
-| Chinese  | other (no plural forms)        |
+| Japanese | other (no plural forms)          |
+| Chinese  | other (no plural forms)          |
 
 ### Step 5: Handle Interpolation
 
@@ -780,19 +780,24 @@ Add your language to the i18n configuration:
 
 ```typescript
 const resources = {
-  en: { /* ... */ },
-  es: { /* ... */ },
-  fr: {  // Add new language
-    common: require('../locales/fr/common.json'),
-    connection: require('../locales/fr/connection.json'),
+  en: {
+    /* ... */
+  },
+  es: {
+    /* ... */
+  },
+  fr: {
+    // Add new language
+    common: require("../locales/fr/common.json"),
+    connection: require("../locales/fr/connection.json"),
     // ... other namespaces
   },
 };
 
 export const supportedLanguages = [
-  { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'es', name: 'Spanish', nativeName: 'Español' },
-  { code: 'fr', name: 'French', nativeName: 'Français' },  // Add entry
+  { code: "en", name: "English", nativeName: "English" },
+  { code: "es", name: "Spanish", nativeName: "Español" },
+  { code: "fr", name: "French", nativeName: "Français" }, // Add entry
 ];
 ```
 
@@ -827,23 +832,23 @@ For right-to-left languages, additional CSS is needed:
 **i18n Configuration**:
 
 ```typescript
-const rtlLanguages = ['ar', 'he', 'fa', 'ur'];
+const rtlLanguages = ["ar", "he", "fa", "ur"];
 
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.dir = rtlLanguages.includes(lng) ? 'rtl' : 'ltr';
+i18n.on("languageChanged", (lng) => {
+  document.documentElement.dir = rtlLanguages.includes(lng) ? "rtl" : "ltr";
 });
 ```
 
 ### Translation Quality Guidelines
 
-| Guideline | Description |
-| --------- | ----------- |
-| **Natural phrasing** | Translate meaning, not words. Avoid literal translations. |
-| **Consistency** | Use the same term for the same concept throughout. |
-| **Context** | Consider where the string appears (button vs. heading vs. description). |
-| **Length** | Some languages expand (German +30%) or contract (Chinese -20%). Test layouts. |
-| **Technical terms** | Database terms may stay in English or use established translations. |
-| **Brand names** | Keep product names unchanged (e.g., "Kno", "SQLite"). |
+| Guideline            | Description                                                                   |
+| -------------------- | ----------------------------------------------------------------------------- |
+| **Natural phrasing** | Translate meaning, not words. Avoid literal translations.                     |
+| **Consistency**      | Use the same term for the same concept throughout.                            |
+| **Context**          | Consider where the string appears (button vs. heading vs. description).       |
+| **Length**           | Some languages expand (German +30%) or contract (Chinese -20%). Test layouts. |
+| **Technical terms**  | Database terms may stay in English or use established translations.           |
+| **Brand names**      | Keep product names unchanged (e.g., "Kno", "SQLite").                         |
 
 ### Translation Workflow Options
 
@@ -866,12 +871,12 @@ Platforms like Crowdin, Lokalise, or Phrase provide:
 
 **Recommended Platforms**:
 
-| Platform | Best For | Pricing |
-| -------- | -------- | ------- |
-| Crowdin | Open source projects | Free for OSS |
-| Lokalise | Professional teams | Paid |
-| Phrase | Enterprise | Paid |
-| Weblate | Self-hosted | Free |
+| Platform | Best For             | Pricing      |
+| -------- | -------------------- | ------------ |
+| Crowdin  | Open source projects | Free for OSS |
+| Lokalise | Professional teams   | Paid         |
+| Phrase   | Enterprise           | Paid         |
+| Weblate  | Self-hosted          | Free         |
 
 ---
 
@@ -879,51 +884,51 @@ Platforms like Crowdin, Lokalise, or Phrase provide:
 
 ### New Files to Create
 
-| File                                     | Purpose                      |
-| ---------------------------------------- | ---------------------------- |
-| `src/lib/i18n.ts`                        | i18n configuration           |
-| `src/lib/translateError.ts`              | Backend error translation    |
-| `src/lib/zodI18n.ts`                     | Zod validation i18n          |
-| `src/hooks/useTypedTranslation.ts`       | Type-safe translation hook   |
-| `src/locales/en/*.json`                  | English translations (9 files) |
-| `src/locales/es/*.json`                  | Spanish translations (9 files) |
-| `src/locales/index.ts`                   | Namespace exports            |
-| `src/locales/types.ts`                   | TypeScript definitions       |
-| `src/components/settings/LanguageSelector.tsx` | Language picker UI           |
-| `i18next-parser.config.js`               | Key extraction config        |
-| `docs/i18n/ERROR_CODES.md`               | Error code documentation     |
-| `docs/i18n/CONTRIBUTING.md`              | Translation guide            |
+| File                                           | Purpose                        |
+| ---------------------------------------------- | ------------------------------ |
+| `src/lib/i18n.ts`                              | i18n configuration             |
+| `src/lib/translateError.ts`                    | Backend error translation      |
+| `src/lib/zodI18n.ts`                           | Zod validation i18n            |
+| `src/hooks/useTypedTranslation.ts`             | Type-safe translation hook     |
+| `src/locales/en/*.json`                        | English translations (9 files) |
+| `src/locales/es/*.json`                        | Spanish translations (9 files) |
+| `src/locales/index.ts`                         | Namespace exports              |
+| `src/locales/types.ts`                         | TypeScript definitions         |
+| `src/components/settings/LanguageSelector.tsx` | Language picker UI             |
+| `i18next-parser.config.js`                     | Key extraction config          |
+| `docs/i18n/ERROR_CODES.md`                     | Error code documentation       |
+| `docs/i18n/CONTRIBUTING.md`                    | Translation guide              |
 
 ### Files to Modify
 
-| File                                     | Changes                                      |
-| ---------------------------------------- | -------------------------------------------- |
-| `src/main.tsx`                           | Add i18n initialization                      |
-| `src/components/ConnectionDialogSimple.tsx` | Extract ~200 strings                         |
-| `src/components/onboarding/*.tsx`        | Extract strings                              |
-| `src/components/settings/*.tsx`          | Extract strings, add language selector       |
-| `src/routes/*.tsx`                       | Extract strings (7 files)                    |
-| `src-tauri/src/commands/*.rs`            | Return error codes (18 files)                |
-| `package.json`                           | Add i18n scripts                             |
-| `biome.json`                             | Add i18n lint rules                          |
+| File                                        | Changes                                |
+| ------------------------------------------- | -------------------------------------- |
+| `src/main.tsx`                              | Add i18n initialization                |
+| `src/components/ConnectionDialogSimple.tsx` | Extract ~200 strings                   |
+| `src/components/onboarding/*.tsx`           | Extract strings                        |
+| `src/components/settings/*.tsx`             | Extract strings, add language selector |
+| `src/routes/*.tsx`                          | Extract strings (7 files)              |
+| `src-tauri/src/commands/*.rs`               | Return error codes (18 files)          |
+| `package.json`                              | Add i18n scripts                       |
+| `biome.json`                                | Add i18n lint rules                    |
 
 ---
 
 ## Estimated Effort
 
-| Phase                     | Tasks | Estimated Hours |
-| ------------------------- | ----- | --------------- |
-| 8.1 Infrastructure        | 4     | 2-3             |
-| 8.2 Translation Files     | 6     | 3-4             |
-| 8.3 Backend Error Codes   | 4     | 4-6             |
-| 8.4 High-Priority Components | 3     | 6-8             |
-| 8.5 Route Extraction      | 6     | 4-5             |
-| 8.6 Remaining Components  | 5     | 4-6             |
-| 8.7 Form Validation       | 3     | 2-3             |
-| 8.8 Language Selector     | 4     | 3-4             |
-| 8.9 CI/CD & Tooling       | 5     | 3-4             |
-| 8.10 Second Language      | 5     | 4-6             |
-| **Total**                 | **45** | **35-49 hours** |
+| Phase                        | Tasks  | Estimated Hours |
+| ---------------------------- | ------ | --------------- |
+| 8.1 Infrastructure           | 4      | 2-3             |
+| 8.2 Translation Files        | 6      | 3-4             |
+| 8.3 Backend Error Codes      | 4      | 4-6             |
+| 8.4 High-Priority Components | 3      | 6-8             |
+| 8.5 Route Extraction         | 6      | 4-5             |
+| 8.6 Remaining Components     | 5      | 4-6             |
+| 8.7 Form Validation          | 3      | 2-3             |
+| 8.8 Language Selector        | 4      | 3-4             |
+| 8.9 CI/CD & Tooling          | 5      | 3-4             |
+| 8.10 Second Language         | 5      | 4-6             |
+| **Total**                    | **45** | **35-49 hours** |
 
 ---
 

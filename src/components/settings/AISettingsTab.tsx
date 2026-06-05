@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type {
   GlobalDefaultModel,
@@ -89,6 +90,7 @@ function ProviderCard({
   onRefreshOllamaModels,
   onDeleteProvider,
 }: ProviderCardProps) {
+  const { t } = useTranslation(["settings", "common"]);
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -122,10 +124,10 @@ function ProviderCard({
       setTestResult(null);
       // Refresh provider status to show the API key is saved
       await loadProvidersWithKeyStatus();
-      showSuccess("API key saved successfully");
+      showSuccess(t("ai.providerCard.apiKeySaved"));
     } catch (error) {
       console.error("Failed to save API key:", error);
-      showError("Failed to save API key");
+      showError(t("ai.providerCard.apiKeySaveFailed"));
     } finally {
       setIsSaving(false);
     }
@@ -142,11 +144,11 @@ function ProviderCard({
       if (result.success) {
         showSuccess(
           result.latencyMs
-            ? `Connection successful (${result.latencyMs}ms)`
-            : "Connection successful"
+            ? `${t("ai.connectionSuccess")} (${result.latencyMs}ms)`
+            : t("ai.connectionSuccess")
         );
       } else {
-        showError(result.error || "Connection test failed");
+        showError(result.error || t("ai.connectionFailed"));
       }
     } catch (error) {
       const errorMessage =
@@ -155,7 +157,7 @@ function ProviderCard({
         success: false,
         error: errorMessage,
       });
-      showError(errorMessage || "Connection test failed");
+      showError(errorMessage || t("ai.connectionFailed"));
     } finally {
       setIsTesting(false);
     }
@@ -163,7 +165,7 @@ function ProviderCard({
 
   const handleAddCustomModel = async () => {
     if (!newModelId.trim()) {
-      showError("Please enter a model ID");
+      showError(t("ai.dialogs.modelIdPlaceholder"));
       return;
     }
 
@@ -176,7 +178,10 @@ function ProviderCard({
       });
       await addCustomModel(provider.id, newModelId.trim(), newModelId.trim());
       showSuccess(
-        `Successfully added model "${newModelId}" to ${provider.name}`
+        t("ai.dialogs.modelAdded", {
+          model: newModelId,
+          provider: provider.name,
+        })
       );
       setNewModelId("");
       setShowAddModelDialog(false);
@@ -193,11 +198,13 @@ function ProviderCard({
   const handleDeleteModel = async (modelId: string) => {
     try {
       await deleteModel(modelId);
-      showSuccess("Model deleted successfully");
+      showSuccess(t("ai.providerCard.modelDeleted"));
     } catch (error) {
       console.error("Failed to delete model:", error);
       showError(
-        error instanceof Error ? error.message : "Failed to delete model"
+        error instanceof Error
+          ? error.message
+          : t("ai.providerCard.modelDeleteFailed")
       );
     }
   };
@@ -224,7 +231,11 @@ function ProviderCard({
             {(provider.hasApiKey || !provider.requiresApiKey) && (
               <div className="flex items-center gap-1 text-xs text-green-600">
                 <div className="h-2 w-2 rounded-full bg-green-600" />
-                <span>{!provider.requiresApiKey ? "Local" : "Configured"}</span>
+                <span>
+                  {!provider.requiresApiKey
+                    ? t("ai.providerCard.local")
+                    : t("ai.providerCard.configured")}
+                </span>
               </div>
             )}
           </div>
@@ -246,7 +257,7 @@ function ProviderCard({
                 });
               }}
               disabled={isRefreshing}
-              title="Refresh models"
+              title={t("ai.providerCard.refreshModels")}
             >
               {isRefreshing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -261,7 +272,7 @@ function ProviderCard({
               size="icon"
               className="h-8 w-8"
               onClick={() => setShowAddModelDialog(true)}
-              title="Add custom model"
+              title={t("ai.providerCard.addCustomModel")}
             >
               <Plus className="h-4 w-4" />
             </Button>
@@ -271,7 +282,7 @@ function ProviderCard({
             size="icon"
             className="h-8 w-8"
             onClick={() => onEdit(provider)}
-            title="Edit provider"
+            title={t("ai.providerCard.editProvider")}
           >
             <Edit2 className="h-4 w-4" />
           </Button>
@@ -281,7 +292,7 @@ function ProviderCard({
               size="icon"
               className="h-8 w-8 text-destructive"
               onClick={() => onDeleteProvider(provider.id)}
-              title="Delete provider"
+              title={t("ai.providerCard.deleteProvider")}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -292,12 +303,12 @@ function ProviderCard({
       {/* API Key Input - only show if provider requires API key */}
       {provider.requiresApiKey && (
         <div className="space-y-2">
-          <label className="text-sm font-medium">API Key</label>
+          <label className="text-sm font-medium">{t("ai.apiKey")}</label>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Input
                 type={showApiKey ? "text" : "password"}
-                placeholder="Enter API key"
+                placeholder={t("ai.apiKeyPlaceholder")}
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 className="pr-10"
@@ -323,7 +334,11 @@ function ProviderCard({
               variant="outline"
               size="sm"
             >
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+              {isSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                t("buttons.save", { ns: "common" })
+              )}
             </Button>
           </div>
         </div>
@@ -339,8 +354,8 @@ function ProviderCard({
           }`}
         >
           {testResult.success
-            ? `Connection successful!${testResult.latencyMs ? ` (${testResult.latencyMs}ms)` : ""}`
-            : testResult.error || "Connection failed"}
+            ? `${t("ai.connectionSuccess")}${testResult.latencyMs ? ` (${testResult.latencyMs}ms)` : ""}`
+            : testResult.error || t("ai.connectionFailed")}
         </div>
       )}
 
@@ -348,10 +363,14 @@ function ProviderCard({
       {customModels.length > 0 && (
         <Collapsible defaultOpen={false}>
           <CollapsibleTrigger className="flex items-center justify-between w-full">
-            <label className="text-sm font-bold">Custom Models</label>
+            <label className="text-sm font-bold">
+              {t("ai.providerCard.customModels")}
+            </label>
             <div className="flex items-center gap-2">
               <span className="text-xs text-orange-600">
-                {customModels.length} model(s)
+                {t("ai.providerCard.modelCount", {
+                  count: customModels.length,
+                })}
               </span>
               <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
             </div>
@@ -377,7 +396,7 @@ function ProviderCard({
                       size="icon"
                       className="h-7 w-7 text-destructive"
                       onClick={() => handleDeleteModel(model.id)}
-                      title="Delete model"
+                      title={t("buttons.delete", { ns: "common" })}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -397,7 +416,7 @@ function ProviderCard({
           className="flex-1"
           onClick={() => onConfigure(provider)}
         >
-          Configure
+          {t("ai.providerCard.configure")}
         </Button>
         <Button
           variant="outline"
@@ -409,10 +428,10 @@ function ProviderCard({
           {isTesting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Testing...
+              {t("ai.testingConnection")}
             </>
           ) : (
-            "Test Connection"
+            t("ai.testConnection")
           )}
         </Button>
         {!isDefault && (
@@ -434,10 +453,14 @@ function ProviderCard({
           {discoveredModels.length > 0 && (
             <Collapsible defaultOpen={false}>
               <CollapsibleTrigger className="flex items-center justify-between w-full">
-                <label className="text-sm font-bold">Discovered Models</label>
+                <label className="text-sm font-bold">
+                  {t("ai.providerCard.discoveredModels")}
+                </label>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-blue-600">
-                    {discoveredModels.length} model(s)
+                    {t("ai.providerCard.modelCount", {
+                      count: discoveredModels.length,
+                    })}
                   </span>
                   <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
                 </div>
@@ -477,17 +500,20 @@ function ProviderCard({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Custom Model to {provider.name}</DialogTitle>
+            <DialogTitle>
+              {t("ai.dialogs.addModelTitle", { provider: provider.name })}
+            </DialogTitle>
             <DialogDescription>
-              Enter the model ID (e.g., claude-sonnet-4-5-20250929 or
-              gpt-4-turbo)
+              {t("ai.dialogs.addModelDescription")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Model ID</label>
+              <label className="text-sm font-medium">
+                {t("ai.dialogs.modelId")}
+              </label>
               <Input
-                placeholder="Enter model ID"
+                placeholder={t("ai.dialogs.modelIdPlaceholder")}
                 value={newModelId}
                 onChange={(e) => setNewModelId(e.target.value)}
                 onKeyDown={(e) => {
@@ -505,7 +531,7 @@ function ProviderCard({
                 onClick={() => setShowAddModelDialog(false)}
                 disabled={isAddingModel}
               >
-                Cancel
+                {t("buttons.cancel", { ns: "common" })}
               </Button>
               <Button
                 size="sm"
@@ -515,7 +541,7 @@ function ProviderCard({
                 {isAddingModel ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                  "Add Model"
+                  t("ai.dialogs.addModel")
                 )}
               </Button>
             </div>
@@ -527,6 +553,7 @@ function ProviderCard({
 }
 
 export function AISettingsTab() {
+  const { t } = useTranslation(["settings", "common"]);
   const {
     config,
     providersWithKeyStatus,
@@ -610,7 +637,7 @@ export function AISettingsTab() {
           const insertedCount = await seedStandardModels();
           if (insertedCount > 0) {
             showSuccess(
-              `Updated model registry: ${insertedCount} new model(s) added`
+              t("ai.discovery.modelRegistryUpdated", { count: insertedCount })
             );
             // Reload providers to get the updated models
             await loadProvidersAndModels();
@@ -636,7 +663,7 @@ export function AISettingsTab() {
               `[AISettings] Auto-discovered ${addedCount} Ollama model(s)`
             );
             showSuccess(
-              `Auto-discovered ${addedCount} Ollama model(s) at startup`
+              t("ai.discovery.autoDiscovered", { count: addedCount })
             );
             // Get the updated providers after discovery
             const { providersWithModels: updatedModels } =
@@ -742,13 +769,17 @@ export function AISettingsTab() {
     setIsSaving(true);
     try {
       await updateProvider(selectedProvider.id, editingBaseUrl);
-      showSuccess(`Successfully updated ${selectedProvider.name} base URL`);
+      showSuccess(
+        t("ai.dialogs.baseUrlUpdated", { provider: selectedProvider.name })
+      );
       setShowEditDialog(false);
       setSelectedProvider(null);
     } catch (error) {
       console.error("Failed to update provider:", error);
       showError(
-        error instanceof Error ? error.message : "Failed to update provider"
+        error instanceof Error
+          ? error.message
+          : t("ai.dialogs.baseUrlUpdateFailed")
       );
     } finally {
       setIsSaving(false);
@@ -759,16 +790,18 @@ export function AISettingsTab() {
     setShowResetDialog(false);
     try {
       const seededCount = await resetAndSeedModels();
-      showSuccess(`Reset and seeded ${seededCount} model(s) from models.json`);
+      showSuccess(t("ai.discovery.resetComplete", { count: seededCount }));
       setRefreshMessage({
         type: "success",
-        message: `Reset complete: ${seededCount} model(s) from models.json`,
+        message: t("ai.discovery.resetComplete", { count: seededCount }),
       });
       setTimeout(() => setRefreshMessage(null), 5000);
     } catch (error) {
       console.error("[AISettings] Failed to reset models:", error);
       const errorMsg =
-        error instanceof Error ? error.message : "Failed to reset models";
+        error instanceof Error
+          ? error.message
+          : t("ai.discovery.discoveryFailed");
       showError(errorMsg);
     }
   };
@@ -799,19 +832,16 @@ export function AISettingsTab() {
       }
 
       if (addedCount > 0) {
-        showSuccess(
-          `Successfully discovered ${addedCount} new Ollama model(s)`
-        );
+        showSuccess(t("ai.discovery.modelsDiscovered", { count: addedCount }));
         setRefreshMessage({
           type: "success",
-          message: `Successfully discovered ${addedCount} new model(s)`,
+          message: t("ai.discovery.modelsDiscovered", { count: addedCount }),
         });
       } else {
-        showInfo("Ollama models are already up to date");
+        showInfo(t("ai.discovery.modelsUpToDate"));
         setRefreshMessage({
           type: "success",
-          message:
-            "Models are already up to date. Check the Configure section to see your available models.",
+          message: t("ai.discovery.modelsUpToDateDetail"),
         });
       }
       // Clear message after 5 seconds
@@ -819,7 +849,7 @@ export function AISettingsTab() {
     } catch (error) {
       console.error("[AISettings] Ollama model discovery failed:", error);
       // Extract the actual error message from the backend
-      let errorMsg = "Failed to discover models";
+      let errorMsg = t("ai.discovery.discoveryFailed");
       if (error instanceof Error) {
         errorMsg = error.message;
       } else if (typeof error === "string") {
@@ -852,13 +882,15 @@ export function AISettingsTab() {
         initialModels,
         apiKey
       );
-      showSuccess(`Successfully added provider "${name}"`);
+      showSuccess(t("ai.dialogs.providerAdded", { provider: name }));
       // Switch to user-defined tab to show the new provider
       setActiveTab("user-defined");
     } catch (error) {
       console.error("[AISettings] Failed to add user provider:", error);
       const errorMsg =
-        error instanceof Error ? error.message : "Failed to add provider";
+        error instanceof Error
+          ? error.message
+          : t("ai.dialogs.providerDeleteFailed");
       showError(errorMsg);
       throw error;
     }
@@ -874,13 +906,15 @@ export function AISettingsTab() {
 
     try {
       await deleteUserProvider(providerToDelete);
-      showSuccess("Provider deleted successfully");
+      showSuccess(t("ai.dialogs.providerDeleted"));
       setShowDeleteProviderDialog(false);
       setProviderToDelete(null);
     } catch (error) {
       console.error("[AISettings] Failed to delete provider:", error);
       const errorMsg =
-        error instanceof Error ? error.message : "Failed to delete provider";
+        error instanceof Error
+          ? error.message
+          : t("ai.dialogs.providerDeleteFailed");
       showError(errorMsg);
     }
   };
@@ -892,18 +926,20 @@ export function AISettingsTab() {
     try {
       await setGlobalDefaultModel(providerId, modelId);
       setGlobalDefaultModelState({ providerId, modelId });
-      showSuccess("Global default model updated");
+      showSuccess(t("ai.globalDefault.updated"));
     } catch (error) {
       console.error("[AISettings] Failed to set global default model:", error);
       const errorMsg =
-        error instanceof Error ? error.message : "Failed to set default model";
+        error instanceof Error
+          ? error.message
+          : t("ai.dialogs.baseUrlUpdateFailed");
       showError(errorMsg);
     }
   };
 
   // Get display name for global default model
   const getGlobalDefaultModelDisplayName = () => {
-    if (!globalDefaultModel) return "Select Model";
+    if (!globalDefaultModel) return t("ai.globalDefault.selectModel");
     const provider = providersWithModels.find(
       (p) => p.id === globalDefaultModel.providerId
     );
@@ -920,9 +956,11 @@ export function AISettingsTab() {
       <div className="mb-6 p-4 border rounded-lg bg-muted/30">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-medium">Global Default Model</h3>
+            <h3 className="text-sm font-medium">
+              {t("ai.globalDefault.title")}
+            </h3>
             <p className="text-xs text-muted-foreground">
-              Used across all workspaces unless overridden
+              {t("ai.globalDefault.description")}
             </p>
           </div>
           <Button
@@ -935,49 +973,13 @@ export function AISettingsTab() {
         </div>
       </div>
 
-      {/* Default Model Selection */}
-      {/* <SettingsSection
-        title="Default Model"
-        description="Select the default AI model to use across the application"
-      >
-        <div className="flex items-center gap-2">
-          <AIModelQuickAccessTrigger onClick={() => setShowModelSelector(true)} />
-          <span className="text-sm text-muted-foreground">
-            Click the brain icon to select your default model
-          </span>
-        </div>
-      </SettingsSection> */}
-
-      {/* Developer Options: Seed Models */}
-      {/* <SettingsSection
-        title="Model Registry"
-        description="Add new models from the backend registry. Only models not already in the database will be added. Use this after updating models.json in the backend."
-      >
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSeedModels}
-          >
-            Add New Models
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowResetDialog(true)}
-          >
-            Reset Models
-          </Button>
-        </div>
-      </SettingsSection> */}
-
       {/* AI Providers Tabs */}
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold">AI Providers</h2>
+            <h2 className="text-lg font-semibold">{t("ai.providers.title")}</h2>
             <p className="text-sm text-muted-foreground">
-              Manage your AI provider configurations
+              {t("ai.providers.description")}
             </p>
           </div>
 
@@ -988,17 +990,14 @@ export function AISettingsTab() {
               onClick={() => setShowAddProviderDialog(true)}
             >
               <Plus className="h-4 w-4 mr-1" />
-              Add Provider
+              {t("ai.providers.addProvider")}
             </Button>
-            {/* <Button variant="outline" size="sm" onClick={handleSeedModels}>
-              Add New Models
-            </Button> */}
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowResetDialog(true)}
             >
-              Reset Models
+              {t("ai.providers.resetModels")}
             </Button>
           </div>
         </div>
@@ -1015,7 +1014,7 @@ export function AISettingsTab() {
               }`}
               onClick={() => setActiveTab("gateway")}
             >
-              AI Gateway
+              {t("ai.providers.gateway")}
             </button>
             <button
               type="button"
@@ -1026,7 +1025,7 @@ export function AISettingsTab() {
               }`}
               onClick={() => setActiveTab("providers")}
             >
-              AI Providers
+              {t("ai.providers.aiProviders")}
             </button>
             <button
               type="button"
@@ -1037,7 +1036,7 @@ export function AISettingsTab() {
               }`}
               onClick={() => setActiveTab("local")}
             >
-              Local
+              {t("ai.providers.local")}
             </button>
             {userDefinedProviders.length > 0 && (
               <button
@@ -1049,7 +1048,7 @@ export function AISettingsTab() {
                 }`}
                 onClick={() => setActiveTab("user-defined")}
               >
-                User Defined
+                {t("ai.providers.userDefined")}
               </button>
             )}
           </div>
@@ -1108,7 +1107,7 @@ export function AISettingsTab() {
 
         {currentProviders.length === 0 && (
           <div className="text-center py-8 text-muted-foreground">
-            No providers found in this category.
+            {t("ai.providers.noProviders")}
           </div>
         )}
       </div>
@@ -1121,9 +1120,15 @@ export function AISettingsTab() {
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Configure {selectedProvider.name}</DialogTitle>
+              <DialogTitle>
+                {t("ai.dialogs.configureTitle", {
+                  provider: selectedProvider.name,
+                })}
+              </DialogTitle>
               <DialogDescription>
-                Select the model to use with {selectedProvider.name}
+                {t("ai.dialogs.configureDescription", {
+                  provider: selectedProvider.name,
+                })}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
@@ -1138,7 +1143,7 @@ export function AISettingsTab() {
                       label: model.displayName,
                     })) || []
                 }
-                placeholder="Select a model"
+                placeholder={t("ai.dialogs.selectModel")}
               />
             </div>
           </DialogContent>
@@ -1158,21 +1163,27 @@ export function AISettingsTab() {
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit {selectedProvider.name}</DialogTitle>
+              <DialogTitle>
+                {t("ai.dialogs.editTitle", { provider: selectedProvider.name })}
+              </DialogTitle>
               <DialogDescription>
-                Update the base URL for {selectedProvider.name}
+                {t("ai.dialogs.editDescription", {
+                  provider: selectedProvider.name,
+                })}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4 space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Base URL</label>
+                <label className="text-sm font-medium">
+                  {t("ai.dialogs.baseUrl")}
+                </label>
                 <Input
                   value={editingBaseUrl}
                   onChange={(e) => setEditingBaseUrl(e.target.value)}
                   placeholder="https://api.example.com/v1"
                 />
                 <p className="text-xs text-muted-foreground">
-                  The API endpoint URL for this provider
+                  {t("ai.dialogs.baseUrlHelper")}
                 </p>
               </div>
             </div>
@@ -1183,7 +1194,7 @@ export function AISettingsTab() {
                 onClick={() => setShowEditDialog(false)}
                 disabled={isSaving}
               >
-                Cancel
+                {t("buttons.cancel", { ns: "common" })}
               </Button>
               <Button
                 size="sm"
@@ -1193,7 +1204,7 @@ export function AISettingsTab() {
                 {isSaving ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                  "Save"
+                  t("buttons.save", { ns: "common" })
                 )}
               </Button>
             </div>
@@ -1208,16 +1219,18 @@ export function AISettingsTab() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset Models</AlertDialogTitle>
+            <AlertDialogTitle>{t("ai.dialogs.resetTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will delete all standard models and re-seed from models.json.
-              Custom models will be preserved. Are you sure you want to
-              continue?
+              {t("ai.dialogs.resetDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmReset}>Reset</AlertDialogAction>
+            <AlertDialogCancel>
+              {t("buttons.cancel", { ns: "common" })}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReset}>
+              {t("advanced.resetSettings")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -1256,20 +1269,22 @@ export function AISettingsTab() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Provider</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("ai.dialogs.deleteProviderTitle")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the provider and all its models. Any
-              API key associated with this provider will also be removed. This
-              action cannot be undone.
+              {t("ai.dialogs.deleteProviderDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              {t("buttons.cancel", { ns: "common" })}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteProvider}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {t("buttons.delete", { ns: "common" })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

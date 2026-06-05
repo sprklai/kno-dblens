@@ -1,0 +1,101 @@
+{
+  "title": "Comprensión de Consultas",
+  "subtitle": "Analiza y comprende consultas SQL",
+  "input": {
+    "title": "Ingresar Consulta",
+    "sqlQuery": "Consulta SQL",
+    "placeholder": "Pega tu consulta SQL aquí...",
+    "analyze": "Analizar Consulta",
+    "analyzing": "Analizando...",
+    "clear": "Limpiar",
+    "examples": "Ejemplos",
+    "loadExample": "Cargar Ejemplo",
+    "history": "Historial",
+    "explainQuery": "Explicar Consulta",
+    "hint": "Ingresa una consulta SELECT para analizar. Las operaciones de escritura no están permitidas.",
+    "autocompleteHint": "Presiona Ctrl+Espacio para autocompletar."
+  },
+  "explanation": {
+    "title": "Explicación de Consulta",
+    "summary": "Resumen",
+    "purpose": "Propósito",
+    "whatItDoes": "Qué hace",
+    "tablesUsed": "Tablas Utilizadas",
+    "columnsSelected": "Columnas Seleccionadas",
+    "conditions": "Condiciones",
+    "joins": "Joins",
+    "ordering": "Ordenamiento",
+    "grouping": "Agrupamiento",
+    "aggregations": "Agregaciones",
+    "subqueries": "Subconsultas",
+    "stepByStep": "Desglose Paso a Paso",
+    "step": "Paso {{number}}",
+    "naturalLanguage": "En Español Simple",
+    "technicalDetails": "Detalles Técnicos"
+  },
+  "comparison": {
+    "title": "Comparación de Consultas",
+    "original": "Consulta Original",
+    "optimized": "Consulta Optimizada",
+    "differences": "Diferencias Clave",
+    "improvements": "Mejoras",
+    "performanceImpact": "Impacto en Rendimiento"
+  },
+  "validation": {
+    "title": "Validación",
+    "valid": "La consulta es válida",
+    "invalid": "La consulta tiene problemas",
+    "errors": "Errores",
+    "warnings": "Advertencias",
+    "suggestions": "Sugerencias",
+    "emptyQuery": "La consulta no puede estar vacía",
+    "readOnlyMode": "Solo se permiten consultas SELECT (modo solo lectura)"
+  },
+  "performance": {
+    "title": "Análisis de Rendimiento",
+    "estimatedCost": "Costo Estimado",
+    "rowsAffected": "Filas Afectadas",
+    "executionPlan": "Plan de Ejecución",
+    "bottlenecks": "Cuellos de Botella Potenciales",
+    "indexUsage": "Uso de Índices",
+    "recommendations": "Recomendaciones"
+  },
+  "history": {
+    "title": "Historial de Consultas",
+    "recent": "Consultas Recientes",
+    "saved": "Consultas Guardadas",
+    "clearHistory": "Limpiar Historial",
+    "saveQuery": "Guardar Consulta",
+    "queryName": "Nombre de Consulta",
+    "noHistory": "Sin historial de consultas"
+  },
+  "actions": {
+    "copy": "Copiar Consulta",
+    "format": "Formatear Consulta",
+    "share": "Compartir",
+    "export": "Exportar",
+    "runQuery": "Ejecutar Consulta",
+    "explainMore": "Explicar Más",
+    "simplify": "Simplificar"
+  },
+  "empty": {
+    "noQuery": "Ingresa una consulta para analizar",
+    "noExplanation": "Sin explicación disponible",
+    "enterQuery": "Escribe o pega una consulta SQL arriba para comenzar"
+  },
+  "errors": {
+    "invalidSyntax": "Sintaxis SQL inválida",
+    "unknownTable": "Tabla desconocida: {{table}}",
+    "unknownColumn": "Columna desconocida: {{column}}",
+    "analysisError": "Error al analizar consulta: {{detail}}"
+  },
+  "types": {
+    "select": "Consulta SELECT",
+    "insert": "Consulta INSERT",
+    "update": "Consulta UPDATE",
+    "delete": "Consulta DELETE",
+    "create": "Sentencia CREATE",
+    "alter": "Sentencia ALTER",
+    "drop": "Sentencia DROP"
+  }
+}

@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
+
 import type { LogLevel, Theme } from "@/lib/tauri/settings/types";
 import type { Settings } from "@/lib/tauri/settings/types";
 
 import { SettingRow } from "@/components/setting-row";
 import { SettingsSection } from "@/components/settings-section";
+import { LanguageSettingsSection } from "@/components/settings/LanguageSelector";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { LOG_LEVEL_OPTIONS, THEME_OPTIONS } from "@/constants/settings";
@@ -31,16 +34,18 @@ export function AppSettingsTab({
   onNotificationChange,
   autostartEnabled,
 }: AppSettingsTabProps) {
+  const { t } = useTranslation("settings");
+
   return (
     <div className="space-y-6">
       {/* Appearance Section */}
       <SettingsSection
-        title="Appearance"
-        description="Customize how the application looks"
+        title={t("appearance.title")}
+        description={t("appearance.description")}
       >
         <SettingRow
-          label="Theme"
-          description="Select your preferred color scheme"
+          label={t("appearance.theme")}
+          description={t("appearance.themeDescription")}
         >
           <Select
             value={theme}
@@ -52,8 +57,8 @@ export function AppSettingsTab({
         </SettingRow>
 
         <SettingRow
-          label="Sidebar Expanded"
-          description="Keep the sidebar expanded by default"
+          label={t("appearance.sidebarExpanded")}
+          description={t("appearance.sidebarExpandedDescription")}
           htmlFor="sidebar-expanded"
         >
           <Switch
@@ -67,14 +72,17 @@ export function AppSettingsTab({
         </SettingRow>
       </SettingsSection>
 
+      {/* Language Section */}
+      <LanguageSettingsSection />
+
       {/* Behavior Section */}
       <SettingsSection
-        title="Behavior"
-        description="Control how the application behaves"
+        title={t("behavior.title")}
+        description={t("behavior.description")}
       >
         <SettingRow
-          label="Show in System Tray"
-          description="Show the application icon in the system tray"
+          label={t("behavior.showInTray")}
+          description={t("behavior.showInTrayDescription")}
           htmlFor="show-in-tray"
         >
           <Switch
@@ -86,8 +94,8 @@ export function AppSettingsTab({
         </SettingRow>
 
         <SettingRow
-          label="Launch at Login"
-          description="Automatically start when you log in"
+          label={t("behavior.launchAtLogin")}
+          description={t("behavior.launchAtLoginDescription")}
           htmlFor="launch-at-login"
         >
           <Switch
@@ -101,12 +109,12 @@ export function AppSettingsTab({
 
       {/* Notifications Section */}
       <SettingsSection
-        title="Notifications"
-        description="Configure notification preferences"
+        title={t("notifications.title")}
+        description={t("notifications.description")}
       >
         <SettingRow
-          label="Enable Notifications"
-          description="Allow the app to send you notifications"
+          label={t("notifications.enableNotifications")}
+          description={t("notifications.enableNotificationsDescription")}
           htmlFor="enable-notifications"
         >
           <Switch
@@ -120,12 +128,12 @@ export function AppSettingsTab({
 
       {/* Developer Section */}
       <SettingsSection
-        title="Developer"
-        description="Advanced settings for debugging and development"
+        title={t("developer.title")}
+        description={t("developer.description")}
       >
         <SettingRow
-          label="Enable Logging"
-          description="Enable detailed application logging"
+          label={t("developer.enableLogging")}
+          description={t("developer.enableLoggingDescription")}
           htmlFor="enable-logging"
         >
           <Switch
@@ -139,8 +147,8 @@ export function AppSettingsTab({
         </SettingRow>
 
         <SettingRow
-          label="Log Level"
-          description="Set the minimum log level to record"
+          label={t("developer.logLevel")}
+          description={t("developer.logLevelDescription")}
         >
           <Select<LogLevel>
             value={settings.logLevel}

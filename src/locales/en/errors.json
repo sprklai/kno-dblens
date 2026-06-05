@@ -1,0 +1,90 @@
+{
+  "connection": {
+    "failed": "Failed to connect to {{host}}: {{detail}}",
+    "timeout": "Connection timed out after {{seconds}} seconds",
+    "refused": "Connection refused by {{host}}",
+    "networkError": "Network error: Unable to reach {{host}}",
+    "sslError": "SSL/TLS error: {{detail}}",
+    "closed": "Connection was closed unexpectedly"
+  },
+  "auth": {
+    "invalid": "Invalid credentials for user '{{user}}'",
+    "expired": "Authentication has expired. Please reconnect.",
+    "denied": "Access denied for user '{{user}}' to database '{{database}}'",
+    "missingCredentials": "Username and password are required"
+  },
+  "database": {
+    "notFound": "Database '{{database}}' not found",
+    "accessDenied": "Access denied to database '{{database}}'",
+    "corrupted": "Database file appears to be corrupted",
+    "locked": "Database is locked by another process",
+    "versionMismatch": "Database version mismatch: expected {{expected}}, got {{actual}}"
+  },
+  "workspace": {
+    "notFound": "Workspace not found",
+    "createFailed": "Failed to create workspace: {{detail}}",
+    "deleteFailed": "Failed to delete workspace: {{detail}}",
+    "loadFailed": "Failed to load workspace: {{detail}}"
+  },
+  "schema": {
+    "loadFailed": "Failed to load schema: {{detail}}",
+    "refreshFailed": "Failed to refresh schema: {{detail}}",
+    "tableNotFound": "Table '{{table}}' not found",
+    "columnNotFound": "Column '{{column}}' not found in table '{{table}}'",
+    "parseError": "Failed to parse schema: {{detail}}"
+  },
+  "query": {
+    "syntaxError": "SQL syntax error: {{detail}}",
+    "executionFailed": "Query execution failed: {{detail}}",
+    "timeout": "Query timed out after {{seconds}} seconds",
+    "cancelled": "Query was cancelled",
+    "tooManyResults": "Query returned too many results (limit: {{limit}})"
+  },
+  "ai": {
+    "unavailable": "AI service is currently unavailable",
+    "rateLimited": "Too many requests. Please wait {{seconds}} seconds.",
+    "invalidApiKey": "Invalid API key. Please check your settings.",
+    "modelUnavailable": "Selected model '{{model}}' is not available",
+    "responseFailed": "Failed to get AI response: {{detail}}",
+    "contextTooLong": "Context is too long. Please reduce the input."
+  },
+  "ssh": {
+    "connectionFailed": "SSH connection failed: {{detail}}",
+    "authFailed": "SSH authentication failed for user '{{user}}'",
+    "keyInvalid": "Invalid SSH private key",
+    "keyPassphraseRequired": "SSH key passphrase required",
+    "hostKeyVerificationFailed": "SSH host key verification failed",
+    "tunnelFailed": "Failed to establish SSH tunnel: {{detail}}"
+  },
+  "file": {
+    "notFound": "File not found: {{path}}",
+    "accessDenied": "Access denied to file: {{path}}",
+    "readError": "Error reading file: {{path}}",
+    "writeError": "Error writing file: {{path}}",
+    "invalidFormat": "Invalid file format"
+  },
+  "storage": {
+    "quotaExceeded": "Storage quota exceeded",
+    "saveFailed": "Failed to save data: {{detail}}",
+    "loadFailed": "Failed to load data: {{detail}}",
+    "corruptedData": "Stored data appears to be corrupted"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Please enter a valid email address",
+    "invalidUrl": "Please enter a valid URL",
+    "invalidPort": "Port must be between 1 and 65535",
+    "invalidPath": "Please enter a valid file path",
+    "tooShort": "Must be at least {{min}} characters",
+    "tooLong": "Must be at most {{max}} characters",
+    "invalidFormat": "Invalid format"
+  },
+  "generic": {
+    "unknown": "An unknown error occurred",
+    "unexpected": "An unexpected error occurred: {{detail}}",
+    "notImplemented": "This feature is not yet implemented",
+    "operationFailed": "Operation failed: {{detail}}",
+    "tryAgain": "Please try again later",
+    "contactSupport": "If the problem persists, please contact support"
+  }
+}

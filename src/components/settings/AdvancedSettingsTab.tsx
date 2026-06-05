@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { Settings } from "@/lib/tauri/settings/types";
 
@@ -12,6 +13,7 @@ interface AdvancedSettingsTabProps {
 }
 
 export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
+  const { t } = useTranslation(["settings", "common"]);
   const { settings, updateSettings, isLoading } = useSettings();
 
   // Local state for inputs (updated on change, debounced save)
@@ -74,20 +76,24 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
   };
 
   if (isLoading) {
-    return <div className="p-4 text-muted-foreground">Loading settings...</div>;
+    return (
+      <div className="p-4 text-muted-foreground">
+        {t("states.loading", { ns: "common" })}
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
       {/* Caching Settings */}
       <SettingsSection
-        title="Caching"
-        description="Configure AI response caching to reduce API calls and improve performance"
+        title={t("advanced.caching.title")}
+        description={t("advanced.caching.description")}
       >
         <div className="space-y-4">
           <SettingRow
-            label="Enable Caching"
-            description="Cache AI responses to avoid redundant API calls"
+            label={t("advanced.caching.enable")}
+            description={t("advanced.caching.enableDescription")}
           >
             <Switch
               checked={enableCaching}
@@ -99,8 +105,8 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
           </SettingRow>
 
           <SettingRow
-            label="Cache Duration"
-            description="How long to cache responses (in hours)"
+            label={t("advanced.caching.duration")}
+            description={t("advanced.caching.durationDescription")}
           >
             <div className="flex items-center gap-2">
               <input
@@ -111,7 +117,9 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
                 max={168}
                 className="w-20 rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
-              <span className="text-sm text-muted-foreground">hours</span>
+              <span className="text-sm text-muted-foreground">
+                {t("advanced.caching.hours")}
+              </span>
             </div>
           </SettingRow>
         </div>
@@ -119,13 +127,13 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
 
       {/* Request Settings */}
       <SettingsSection
-        title="Request Settings"
-        description="Configure AI request parameters and behavior"
+        title={t("advanced.request.title")}
+        description={t("advanced.request.description")}
       >
         <div className="space-y-4">
           <SettingRow
-            label="Temperature"
-            description="Controls randomness in responses (0.0 - 1.0)"
+            label={t("advanced.request.temperature")}
+            description={t("advanced.request.temperatureDescription")}
           >
             <div className="flex items-center gap-2">
               <input
@@ -141,8 +149,8 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
           </SettingRow>
 
           <SettingRow
-            label="Max Tokens"
-            description="Maximum number of tokens in the response"
+            label={t("advanced.request.maxTokens")}
+            description={t("advanced.request.maxTokensDescription")}
           >
             <div className="flex items-center gap-2">
               <input
@@ -157,7 +165,10 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
             </div>
           </SettingRow>
 
-          <SettingRow label="Timeout" description="Request timeout in seconds">
+          <SettingRow
+            label={t("advanced.request.timeout")}
+            description={t("advanced.request.timeoutDescription")}
+          >
             <div className="flex items-center gap-2">
               <input
                 type="number"
@@ -167,7 +178,9 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
                 max={300}
                 className="w-20 rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
-              <span className="text-sm text-muted-foreground">seconds</span>
+              <span className="text-sm text-muted-foreground">
+                {t("advanced.request.seconds")}
+              </span>
             </div>
           </SettingRow>
         </div>
@@ -175,13 +188,13 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
 
       {/* Advanced Options */}
       <SettingsSection
-        title="Advanced Options"
-        description="Additional configuration options for power users"
+        title={t("advanced.options.title")}
+        description={t("advanced.options.description")}
       >
         <div className="space-y-4">
           <SettingRow
-            label="Stream Responses"
-            description="Enable streaming for real-time response generation"
+            label={t("advanced.options.streamResponses")}
+            description={t("advanced.options.streamResponsesDescription")}
           >
             <Switch
               checked={streamResponses}
@@ -193,8 +206,8 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
           </SettingRow>
 
           <SettingRow
-            label="Debug Mode"
-            description="Enable detailed logging for AI requests and responses"
+            label={t("advanced.options.debugMode")}
+            description={t("advanced.options.debugModeDescription")}
           >
             <Switch
               checked={debugMode}
@@ -206,8 +219,8 @@ export function AdvancedSettingsTab(_props: AdvancedSettingsTabProps) {
           </SettingRow>
 
           <SettingRow
-            label="Custom Base URL"
-            description="Use a custom base URL for API requests (overrides provider default)"
+            label={t("advanced.options.customBaseUrl")}
+            description={t("advanced.options.customBaseUrlDescription")}
           >
             <input
               type="text"

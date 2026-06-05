@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ReactFlowProvider } from "reactflow";
 
 import {
@@ -39,40 +40,17 @@ export const Route = createFileRoute("/workspace/$id")({
 
 type MainTab = "overview" | "schema" | "erd" | "chat" | "insights" | "metadata";
 
-const tabs = [
-  {
-    id: "overview" as MainTab,
-    label: "Overview",
-    icon: Database,
-  },
-  {
-    id: "schema" as MainTab,
-    label: "Schema",
-    icon: Network,
-  },
-  {
-    id: "erd" as MainTab,
-    label: "ERD",
-    icon: Cable,
-  },
-  {
-    id: "chat" as MainTab,
-    label: "Chat",
-    icon: MessageSquare,
-  },
-  {
-    id: "insights" as MainTab,
-    label: "Insights",
-    icon: Lightbulb,
-  },
-  {
-    id: "metadata" as MainTab,
-    label: "Metadata",
-    icon: FileText,
-  },
+const tabConfig = [
+  { id: "overview" as MainTab, icon: Database },
+  { id: "schema" as MainTab, icon: Network },
+  { id: "erd" as MainTab, icon: Cable },
+  { id: "chat" as MainTab, icon: MessageSquare },
+  { id: "insights" as MainTab, icon: Lightbulb },
+  { id: "metadata" as MainTab, icon: FileText },
 ];
 
 function WorkspacePage() {
+  const { t } = useTranslation("workspace");
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const workspaces = useWorkspaceStore((state) => state.workspaces);
@@ -236,7 +214,9 @@ function WorkspacePage() {
   if (!activeWorkspace && activeWorkspaceId !== id) {
     return (
       <div className="flex h-full items-center justify-center p-12">
-        <p className="text-lg text-muted-foreground">Workspace not found</p>
+        <p className="text-lg text-muted-foreground">
+          {t("messages.workspaceNotFound")}
+        </p>
       </div>
     );
   }
@@ -246,7 +226,9 @@ function WorkspacePage() {
   if (!activeWorkspace && workspaces.some((ws) => ws.id === id)) {
     return (
       <div className="flex h-full items-center justify-center p-12">
-        <p className="text-lg text-muted-foreground">Loading workspace...</p>
+        <p className="text-lg text-muted-foreground">
+          {t("messages.loadingWorkspace")}
+        </p>
       </div>
     );
   }
@@ -255,7 +237,7 @@ function WorkspacePage() {
     return (
       <div className="flex h-full items-center justify-center p-12">
         <p className="text-lg text-muted-foreground">
-          Connecting to database...
+          {t("messages.connectingToDatabase")}
         </p>
       </div>
     );
@@ -268,9 +250,9 @@ function WorkspacePage() {
         <div className="flex items-center gap-3 border-b border-border bg-destructive/10 px-4 py-2 text-sm text-destructive">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <div>
-            <p className="font-medium">Database disconnected</p>
+            <p className="font-medium">{t("messages.disconnectedTitle")}</p>
             <p className="text-xs text-destructive/80">
-              Showing cached data. Some features may be limited.
+              {t("messages.disconnectedDescription")}
             </p>
           </div>
         </div>
@@ -279,7 +261,7 @@ function WorkspacePage() {
       <div className="shrink-0 border-b border-border bg-card">
         <div className="flex items-center justify-between gap-1 px-4">
           <div className="flex gap-1">
-            {tabs.map((tab) => {
+            {tabConfig.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
 
@@ -296,7 +278,7 @@ function WorkspacePage() {
                   onClick={() => setActiveTab(tab.id)}
                 >
                   <Icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
+                  <span>{t(`tabs.${tab.id}`)}</span>
                   {isActive && (
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
                   )}
@@ -384,11 +366,10 @@ function WorkspacePage() {
                   <div className="text-center">
                     <Network className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
                     <p className="text-lg font-medium text-muted-foreground">
-                      Select a table from the schema tree
+                      {t("messages.selectTableFromTree")}
                     </p>
                     <p className="mt-2 text-sm text-muted-foreground/70">
-                      Choose a table to view its columns, relationships, and AI
-                      explanation
+                      {t("messages.selectTableHint")}
                     </p>
                   </div>
                 </div>
