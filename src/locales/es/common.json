@@ -1,0 +1,134 @@
+{
+  "buttons": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "submit": "Enviar",
+    "reset": "Restablecer",
+    "continue": "Continuar",
+    "finish": "Finalizar",
+    "skip": "Omitir",
+    "retry": "Reintentar",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "refresh": "Actualizar",
+    "search": "Buscar",
+    "clear": "Limpiar",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "more": "Más",
+    "less": "Menos",
+    "viewAll": "Ver Todo",
+    "learnMore": "Más Información"
+  },
+  "labels": {
+    "name": "Nombre",
+    "description": "Descripción",
+    "status": "Estado",
+    "type": "Tipo",
+    "created": "Creado",
+    "updated": "Actualizado",
+    "size": "Tamaño",
+    "count": "Cantidad",
+    "version": "Versión",
+    "path": "Ruta",
+    "optional": "Opcional",
+    "required": "Requerido",
+    "skills": "Habilidades"
+  },
+  "states": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "empty": "Sin datos",
+    "pending": "Pendiente",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado",
+    "connected": "Conectado",
+    "disconnected": "Desconectado",
+    "connecting": "Conectando...",
+    "processing": "Procesando..."
+  },
+  "actions": {
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "refresh": "Actualizar",
+    "export": "Exportar",
+    "import": "Importar",
+    "download": "Descargar",
+    "upload": "Subir",
+    "view": "Ver",
+    "preview": "Vista previa"
+  },
+  "confirmations": {
+    "areYouSure": "¿Estás seguro?",
+    "confirmDelete": "¿Estás seguro de que deseas eliminar esto?",
+    "unsavedChanges": "Tienes cambios sin guardar. ¿Estás seguro de que deseas salir?",
+    "confirmDisconnect": "¿Estás seguro de que deseas desconectarte?",
+    "cannotUndo": "Esta acción no se puede deshacer."
+  },
+  "messages": {
+    "noResults": "No se encontraron resultados",
+    "tryDifferentSearch": "Intenta con un término de búsqueda diferente",
+    "somethingWentWrong": "Algo salió mal",
+    "pleaseTryAgain": "Por favor, inténtalo de nuevo",
+    "operationSuccessful": "Operación completada exitosamente",
+    "changesApplied": "Los cambios han sido aplicados"
+  },
+  "time": {
+    "now": "Justo ahora",
+    "minutesAgo": "Hace {{count}} minuto",
+    "minutesAgo_other": "Hace {{count}} minutos",
+    "hoursAgo": "Hace {{count}} hora",
+    "hoursAgo_other": "Hace {{count}} horas",
+    "daysAgo": "Hace {{count}} día",
+    "daysAgo_other": "Hace {{count}} días",
+    "today": "Hoy",
+    "yesterday": "Ayer"
+  },
+  "accessibility": {
+    "closeDialog": "Cerrar diálogo",
+    "openMenu": "Abrir menú",
+    "toggleSidebar": "Alternar barra lateral",
+    "loading": "Cargando contenido",
+    "required": "Este campo es requerido"
+  },
+  "errors": {
+    "loadFailed": "Error al cargar",
+    "saveFailed": "Error al guardar",
+    "deleteFailed": "Error al eliminar",
+    "connectionFailed": "Conexión fallida",
+    "unknownError": "Ocurrió un error desconocido"
+  },
+  "home": {
+    "welcome": "Bienvenido a Kno",
+    "description": "Conecta a una base de datos para comenzar con la comprensión de esquemas y onboarding potenciados por IA.",
+    "connectDatabase": "Conectar Base de Datos",
+    "newConnection": "Nueva Conexión",
+    "workspaceCount": "Tienes {{count}} espacio de trabajo. Selecciona uno del encabezado o crea una nueva conexión.",
+    "workspaceCount_other": "Tienes {{count}} espacios de trabajo. Selecciona uno del encabezado o crea una nueva conexión.",
+    "statusUnavailable": "Estado no disponible"
+  },
+  "offline": {
+    "veryStaleMessage": "Modo Sin Conexión - Mostrando datos en caché (pueden estar desactualizados)",
+    "veryStaleAriaLabel": "Modo sin conexión - mostrando datos en caché que pueden estar significativamente desactualizados",
+    "staleMessage": "Modo Sin Conexión - Mostrando datos en caché",
+    "staleAriaLabel": "Modo sin conexión - mostrando datos en caché que pueden estar ligeramente desactualizados",
+    "freshMessage": "Modo Sin Conexión - Mostrando datos recientes en caché",
+    "freshAriaLabel": "Modo sin conexión - mostrando datos recientemente guardados en caché",
+    "fromCache": "(desde caché)",
+    "retryConnection": "Reintentar Conexión",
+    "retryAriaLabel": "Reintentar conexión a la base de datos",
+    "dismissAriaLabel": "Descartar notificación de sin conexión"
+  },
+  "chat": {
+    "openChat": "Abrir chat"
+  }
+}

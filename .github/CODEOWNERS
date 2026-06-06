@@ -1,0 +1,26 @@
+# Default owners for everything in the repo.
+# Per-area owners override the default. Add yourself below as the project grows.
+
+# Replace with the real GitHub handles of the project maintainers.
+# @<maintainer-1>
+# @<maintainer-2>
+
+# Frontend
+/src/                        @<maintainer-1>
+
+# Backend (Rust + Tauri)
+/src-tauri/                  @<maintainer-1>
+/src-tauri/tauri.conf.json   @<maintainer-1>
+/src-tauri/Cargo.toml        @<maintainer-1>
+
+# Database providers and integration tests
+/dockertests/                @<maintainer-1>
+
+# Documentation
+/docs/                       @<maintainer-1>
+/README.md                   @<maintainer-1>
+/CHANGELOG.md                @<maintainer-1>
+
+# Release / CI configuration
+/.github/workflows/          @<maintainer-1>
+/scripts/release.sh          @<maintainer-1>

@@ -1,0 +1,82 @@
+{
+  "title": "Database Chat",
+  "subtitle": "Ask questions about your database",
+  "input": {
+    "placeholder": "Ask about your database...",
+    "send": "Send",
+    "stop": "Stop",
+    "attachFile": "Attach file",
+    "voiceInput": "Voice input"
+  },
+  "messages": {
+    "thinking": "Thinking...",
+    "generating": "Generating response...",
+    "welcome": "Hello! I'm your database assistant. Ask me anything about your database structure, queries, or data.",
+    "error": "Sorry, I encountered an error. Please try again.",
+    "rateLimit": "Too many requests. Please wait a moment.",
+    "contextLost": "Context was reset. Starting a new conversation."
+  },
+  "suggestions": {
+    "title": "Suggestions",
+    "whatTables": "What tables are in my database?",
+    "explainTable": "Explain the {{table}} table",
+    "showRelationships": "Show relationships for {{table}}",
+    "howToQuery": "How do I query {{table}}?",
+    "bestPractices": "Best practices for this schema"
+  },
+  "actions": {
+    "copy": "Copy",
+    "regenerate": "Regenerate",
+    "edit": "Edit",
+    "delete": "Delete",
+    "bookmark": "Bookmark",
+    "share": "Share",
+    "clearChat": "Clear Chat",
+    "newChat": "New Chat",
+    "exportChat": "Export Chat"
+  },
+  "history": {
+    "title": "Chat History",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "noHistory": "No chat history",
+    "loadMore": "Load more"
+  },
+  "settings": {
+    "title": "Chat Settings",
+    "showTimestamps": "Show timestamps",
+    "enableSuggestions": "Show suggestions",
+    "autoScroll": "Auto-scroll to new messages",
+    "soundNotifications": "Sound notifications"
+  },
+  "feedback": {
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "reportIssue": "Report issue",
+    "thankYou": "Thanks for your feedback!"
+  },
+  "context": {
+    "title": "Context",
+    "currentTable": "Current table: {{table}}",
+    "selectedTables": "Selected tables",
+    "addTable": "Add table to context",
+    "removeTable": "Remove from context",
+    "clearContext": "Clear context"
+  },
+  "empty": {
+    "noMessages": "No messages yet",
+    "startConversation": "Start a conversation to get help with your database"
+  },
+  "errors": {
+    "sendFailed": "Failed to send message",
+    "connectionLost": "Connection lost. Reconnecting...",
+    "aiUnavailable": "AI service is currently unavailable"
+  },
+  "formatting": {
+    "code": "Code",
+    "bold": "Bold",
+    "italic": "Italic",
+    "link": "Link"
+  }
+}

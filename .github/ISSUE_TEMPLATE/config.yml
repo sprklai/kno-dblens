@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issues
+    url: https://github.com/<your-org>/Kno/security/advisories/new
+    about: Please report security vulnerabilities privately, not as public issues.
+  - name: Discussions
+    url: https://github.com/<your-org>/Kno/discussions
+    about: For questions, ideas, and general conversation.

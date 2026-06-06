@@ -1,0 +1,15 @@
+services:
+  sqlite-test:
+    image: alpine:latest
+    container_name: kno-sqlite-test
+    volumes:
+      - ./test-data:/data
+      - ./init.sh:/init.sh:ro
+    command: sh /init.sh
+    working_dir: /data
+    networks:
+      - kno-test
+
+networks:
+  kno-test:
+    driver: bridge

@@ -1,0 +1,7 @@
+packages:
+  - .
+  - ./src-tauri
+
+onlyBuiltDependencies:
+  - esbuild
+  - lefthook

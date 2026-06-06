@@ -1,0 +1,178 @@
+# Docker Compose for SSH tunnel testing
+# These containers use different names and ports from the main docker-compose.yml
+name: "kno-ssh-test-databases"
+
+services:
+  # ============================================
+  # SSH BASTION HOST
+  # ============================================
+
+  # SSH Bastion Host for testing SSH tunneling
+  ssh-bastion:
+    build:
+      context: ./ssh-bastion
+      dockerfile: Dockerfile
+    container_name: kno-ssh-bastion-test
+    hostname: ssh-bastion
+    ports:
+      - "2222:22"
+    networks:
+      - kno-ssh-test
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "22"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # DATABASES (accessible via SSH tunnel)
+  # ============================================
+
+  # PostgreSQL database (accessible via SSH tunnel)
+  postgres:
+    image: postgres:17-alpine
+    container_name: kno-postgres-ssh-test
+    hostname: postgres
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      POSTGRES_INITDB_ARGS: --encoding=UTF-8
+    ports:
+      - "5434:5432"
+    networks:
+      - kno-ssh-test
+    volumes:
+      - postgres-ssh-data:/var/lib/postgresql/data
+      - ./postgres/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "testuser", "-d", "testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MySQL database (accessible via SSH tunnel)
+  mysql:
+    image: mysql:9.1
+    container_name: kno-mysql-ssh-test
+    hostname: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+    ports:
+      - "3309:3306"
+    networks:
+      - kno-ssh-test
+    volumes:
+      - mysql-ssh-data:/var/lib/mysql
+      - ./mysql/ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "testuser", "-ptestpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # MariaDB database (accessible via SSH tunnel)
+  mariadb:
+    image: mariadb:11.6
+    container_name: kno-mariadb-ssh-test
+    hostname: mariadb
+    environment:
+      MARIADB_DATABASE: testdb
+      MARIADB_USER: testuser
+      MARIADB_PASSWORD: testpass
+      MARIADB_ROOT_PASSWORD: rootpass
+    ports:
+      - "3310:3306"
+    networks:
+      - kno-ssh-test
+    volumes:
+      - mariadb-ssh-data:/var/lib/mysql
+      - ./mariadb/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # POSTGRESQL FAMILY (accessible via SSH tunnel)
+  # ============================================
+
+  # CockroachDB database (accessible via SSH tunnel)
+  cockroachdb:
+    image: cockroachdb/cockroach:v24.3.0
+    container_name: kno-cockroachdb-ssh-test
+    hostname: cockroachdb
+    command: start-single-node --insecure --store=cockroach-data --advertise-addr=localhost
+    ports:
+      - "26258:26257"
+      - "8091:8080"    # Admin UI
+    networks:
+      - kno-ssh-test
+    volumes:
+      - cockroachdb-ssh-data:/cockroach/cockroach-data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # CockroachDB init container
+  cockroachdb-init:
+    image: cockroachdb/cockroach:v24.3.0
+    container_name: kno-cockroachdb-ssh-init
+    depends_on:
+      cockroachdb:
+        condition: service_healthy
+    volumes:
+      - ./cockroachdb/init.sql:/init.sql:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        /cockroach/cockroach sql --insecure --host=cockroachdb:26257 -e "CREATE DATABASE IF NOT EXISTS testdb;"
+        /cockroach/cockroach sql --insecure --host=cockroachdb:26257 -e "CREATE USER IF NOT EXISTS testuser;"
+        /cockroach/cockroach sql --insecure --host=cockroachdb:26257 -e "GRANT ALL ON DATABASE testdb TO testuser;"
+        /cockroach/cockroach sql --insecure --host=cockroachdb:26257 --database=testdb < /init.sql
+        /cockroach/cockroach sql --insecure --host=cockroachdb:26257 -e "GRANT ALL ON TABLE testdb.* TO testuser;"
+    networks:
+      - kno-ssh-test
+
+  # ============================================
+  # DOCUMENT DATABASES (accessible via SSH tunnel)
+  # ============================================
+
+  # MongoDB database (accessible via SSH tunnel)
+  mongodb:
+    image: mongo:7.0
+    container_name: kno-mongodb-ssh-test
+    hostname: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: adminpass
+      MONGO_INITDB_DATABASE: testdb
+    ports:
+      - "27019:27017"
+    networks:
+      - kno-ssh-test
+    volumes:
+      - mongodb-ssh-data:/data/db
+      - ./mongodb/init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  kno-ssh-test:
+    driver: bridge
+
+volumes:
+  postgres-ssh-data:
+  mysql-ssh-data:
+  mariadb-ssh-data:
+  cockroachdb-ssh-data:
+  mongodb-ssh-data:

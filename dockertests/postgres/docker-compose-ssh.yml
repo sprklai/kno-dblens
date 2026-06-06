@@ -1,0 +1,67 @@
+# PostgreSQL + SSH Bastion Host for SSH Tunnel Testing
+#
+# This compose file sets up an isolated environment with:
+# - SSH Bastion Host (port 2222) for testing SSH tunnel connections
+# - PostgreSQL database accessible ONLY through the SSH bastion
+#
+# Quick Start:
+#   docker-compose -f docker-compose-ssh.yml up -d
+#   docker-compose -f docker-compose-ssh.yml down
+
+services:
+  # SSH Bastion Host - Acts as the gateway to the database
+  ssh-bastion:
+    image: linuxserver/openssh-server:latest
+    container_name: kno-postgres-ssh-bastion
+    hostname: ssh-bastion
+    environment:
+      - PASSWORD=password
+      - USER_NAME=kno
+      - PUBLIC_KEY_PORT=2222
+      - SUDO_ACCESS=true
+    ports:
+      - "2222:2222"
+    volumes:
+      # SSH keys for authentication
+      - ../ssh-keys/authorized_keys:/config/.ssh/authorized_keys:ro
+      - ../ssh-keys/ssh_host_rsa_key:/config/.ssh/ssh_host_rsa_key:ro
+      - ../ssh-keys/ssh_host_rsa_key.pub:/config/.ssh/ssh_host_rsa_key.pub:ro
+    networks:
+      - postgres-ssh-test
+    healthcheck:
+      test: ["CMD", "netstat", "-tuln", "|", "grep", "2222"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # PostgreSQL - Accessible ONLY via SSH tunnel through ssh-bastion
+  postgres:
+    image: postgres:17-alpine
+    container_name: kno-postgres-ssh
+    hostname: postgres
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=testuser
+      - POSTGRES_PASSWORD=testpass
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+    # No ports exposed - only accessible via SSH tunnel
+    networks:
+      - postgres-ssh-test
+    volumes:
+      - ./ssh_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - postgres-ssh-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "testuser", "-d", "testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  postgres-ssh-test:
+    driver: bridge
+
+volumes:
+  postgres-ssh-data:
+    driver: local

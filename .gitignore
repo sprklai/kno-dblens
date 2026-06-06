@@ -1,0 +1,124 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Diesel
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# node_modules
+node_modules
+dist
+dist-ssr
+*.local
+
+# Turborepo
+.turbo
+
+# Vitest
+coverage
+
+# TanStack Router
+src/routeTree.gen.ts
+.tanstack/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+
+# Env files (allow only the template)
+.env*
+!.env.example
+
+# Git worktrees
+.worktrees
+target
+.tanstack
+worktrees/*
+
+# Local AI/IDE assistant configs (often contain secrets)
+.claude/settings.json
+.claude/settings.local.json
+.claude/COPY_settings.local.json
+.claude/settings.*.local.json
+.claude/commands/
+.cursor/
+.zed/
+.serena/
+.aider*
+.continue/
+.cody/
+
+# Internal agent framework (not part of the project)
+.agent/
+.shared/
+
+# Internal/scratch content (mirrored locally in no_commit/)
+no_commit/
+
+# Local-only scratch / planning (regenerated per developer)
+PLAN.md
+TODO.md
+TASKS.md
+PASSIVE_CACHE_CHANGES.md
+log.txt
+check-vault.sh
+lens-focus-variations.html
+logo-concepts.html
+
+# Test infrastructure
+# Default: ignore dockertests dir, but force-include the useful files
+dockertests/
+!dockertests/README.md
+!dockertests/compose.sh
+!dockertests/composeup.sh
+!dockertests/docker-compose.yml
+!dockertests/docker-compose-ssh.yml
+!dockertests/sqlite/
+!dockertests/postgres/
+!dockertests/mysql/
+!dockertests/mariadb/
+!dockertests/mongodb/
+!dockertests/cockroachdb/
+!dockertests/tests/
+!dockertests/ssh-bastion/
+# But always exclude sensitive subpaths
+dockertests/ssh-keys/
+dockertests/.claude/
+
+# Backup / pre-purge snapshots
+.git.backup-pre-purge-*/
+
+# Local docs (planning / phase notes / one-off reports) — kept out of the repo
+docs/INDEX.md
+docs/index.md
+docs/changelog/
+docs/database/_MySQL-SSH-Fix-Summary.md
+docs/database/DATABASE_SELECTOR_IMPLEMENTATION.md
+docs/database/RELATIONAL_DATABASE_IMPLEMENTATION_POTENTIAL.md
+docs/debugging/
+docs/implementation/
+docs/phases/
+docs/plans/
+docs/reports/
+docs/roadmap/
+docs/security/
+docs/testing/
+docs/ui-fixes/
+docs/ux/
+docs/workspace-switching-*.md

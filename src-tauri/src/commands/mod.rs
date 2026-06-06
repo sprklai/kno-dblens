@@ -1,0 +1,17 @@
+pub mod ai_providers;
+pub mod chat;
+pub mod explanation;
+pub mod file_browser;
+pub mod keychain;
+pub mod knowledge;
+pub mod llm;
+pub mod mongodb;
+pub mod notifications;
+pub mod ollama;
+pub mod onboarding;
+pub mod schema;
+pub mod settings;
+pub mod skills;
+pub mod store;
+pub mod window;
+pub mod workspace;

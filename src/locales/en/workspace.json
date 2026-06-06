@@ -1,0 +1,103 @@
+{
+  "sidebar": {
+    "title": "Explorer",
+    "tables": "Tables",
+    "views": "Views",
+    "search": "Search tables...",
+    "searchPlaceholder": "Type to search...",
+    "noResults": "No tables found",
+    "noTables": "No tables in this database",
+    "noViews": "No views in this database",
+    "tablesCount": "{{count}} table",
+    "tablesCount_other": "{{count}} tables",
+    "viewsCount": "{{count}} view",
+    "viewsCount_other": "{{count}} views",
+    "filter": "Filter",
+    "sortBy": "Sort by",
+    "sortByName": "Name",
+    "sortByRows": "Row count",
+    "sortByUpdated": "Last updated"
+  },
+  "header": {
+    "workspace": "Workspace",
+    "switchWorkspace": "Switch Workspace",
+    "workspaceSettings": "Workspace Settings",
+    "connectionInfo": "Connection Info"
+  },
+  "actions": {
+    "switchWorkspace": "Switch Workspace",
+    "deleteWorkspace": "Delete Workspace",
+    "renameWorkspace": "Rename Workspace",
+    "duplicateWorkspace": "Duplicate Workspace",
+    "exportWorkspace": "Export Workspace",
+    "refreshSchema": "Refresh Schema",
+    "disconnect": "Disconnect"
+  },
+  "status": {
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "connecting": "Connecting...",
+    "lastAccessed": "Last accessed {{date}}",
+    "lastRefreshed": "Schema refreshed {{date}}",
+    "rowCount": "{{count}} row",
+    "rowCount_other": "{{count}} rows"
+  },
+  "tableDetails": {
+    "title": "Table Details",
+    "columns": "Columns",
+    "columnsCount": "{{count}} column",
+    "columnsCount_other": "{{count}} columns",
+    "relationships": "Relationships",
+    "relationshipsCount": "{{count}} relationship",
+    "relationshipsCount_other": "{{count}} relationships",
+    "indexes": "Indexes",
+    "indexesCount": "{{count}} index",
+    "indexesCount_other": "{{count}} indexes",
+    "constraints": "Constraints",
+    "statistics": "Statistics",
+    "sampleData": "Sample Data",
+    "description": "Description",
+    "noDescription": "No description available",
+    "primaryKey": "Primary Key",
+    "foreignKey": "Foreign Key",
+    "unique": "Unique",
+    "nullable": "Nullable",
+    "notNull": "Not Null",
+    "autoIncrement": "Auto Increment",
+    "defaultValue": "Default"
+  },
+  "empty": {
+    "noWorkspaces": "No workspaces",
+    "noWorkspacesDescription": "Create a connection to get started",
+    "createFirst": "Create your first connection",
+    "selectTable": "Select a table to view details",
+    "noTableSelected": "No table selected"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "schema": "Schema",
+    "erd": "ERD",
+    "chat": "Chat",
+    "insights": "Insights",
+    "metadata": "Metadata",
+    "columns": "Columns",
+    "relationships": "Relationships",
+    "indexes": "Indexes",
+    "data": "Data",
+    "explain": "Explain"
+  },
+  "messages": {
+    "workspaceNotFound": "Workspace not found",
+    "loadingWorkspace": "Loading workspace...",
+    "connectingToDatabase": "Connecting to database...",
+    "disconnectedTitle": "Database disconnected",
+    "disconnectedDescription": "Showing cached data. Some features may be limited.",
+    "selectTableFromTree": "Select a table from the schema tree",
+    "selectTableHint": "Choose a table to view its columns, relationships, and AI explanation",
+    "databaseNotConnected": "Database not connected"
+  },
+  "confirmations": {
+    "deleteWorkspace": "Are you sure you want to delete this workspace? This action cannot be undone.",
+    "disconnectWorkspace": "Are you sure you want to disconnect from this workspace?"
+  }
+}
